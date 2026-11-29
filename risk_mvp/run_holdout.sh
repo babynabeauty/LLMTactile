@@ -3,8 +3,12 @@
 # and the without-Astra model on the other objects, then eval_seq on the held-out object (all methods,
 # including the handwritten Bayesian baseline). Runs one after another (parallel runs fight for the CPU).
 #   bash risk_mvp/run_holdout.sh [tag]        -> outputs/risk_mvp/holdout_<tag>/<object>/...
+# Models are residual (Bayes backbone, train_risk --residual) unless LEGACY=1.
 set -euo pipefail
-TAG=${1:-v3}
+TAG=${1:-v4}
+RES=--residual
+[ "${LEGACY:-0}" = 1 ] && RES=""
+
 OUT=outputs/risk_mvp/holdout_$TAG
 OBJECTS=(065-a_cups 056_tennis_ball 015_peach 065-d_cups)
 mkdir -p "$OUT"
@@ -12,10 +16,10 @@ for O in "${OBJECTS[@]}"; do
   D=$OUT/$O
   mkdir -p "$D"
   echo "=== $O: train (with Astra, VLM dropout 0.3)"
-  python risk_mvp/train_risk.py --data collect --out "$D/model" --val-objects "$O" --vlm-dropout 0.3 > "$D/train_model.log" 2>&1
+  python risk_mvp/train_risk.py --data collect --out "$D/model" --val-objects "$O" --vlm-dropout 0.3 $RES > "$D/train_model.log" 2>&1
   tail -6 "$D/train_model.log"
   echo "=== $O: train (without Astra)"
-  python risk_mvp/train_risk.py --data collect --out "$D/novlm" --val-objects "$O" --no-vlm > "$D/train_novlm.log" 2>&1
+  python risk_mvp/train_risk.py --data collect --out "$D/novlm" --val-objects "$O" --no-vlm $RES > "$D/train_novlm.log" 2>&1
   tail -6 "$D/train_novlm.log"
   echo "=== $O: closed loop"
   python risk_mvp/eval_seq.py --objects "$O" --instances 24 --model "$D/model/risk_collect.pt" \

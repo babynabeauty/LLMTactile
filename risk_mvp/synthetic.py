@@ -139,5 +139,11 @@ def collate(samples, cfg: RiskConfig = RiskConfig()):
             archive[b, i] = a
             arc_valid[b, i] = True
     t = lambda x: torch.as_tensor(x)
-    return dict(region=t(region), hist=t(hist), reg_valid=t(reg_valid), archive=t(archive), arc_valid=t(arc_valid),
+    extra = {}
+    if samples and 'base' in samples[0]:                # residual models: Bayes posterior per region
+        base = np.tile(np.array([np.log(3.), 1.], np.float32), (B, K_MAX, 1))
+        for b, s in enumerate(samples):
+            base[b, :len(s['base'])] = s['base']
+        extra['base'] = t(base)
+    return dict(**extra, region=t(region), hist=t(hist), reg_valid=t(reg_valid), archive=t(archive), arc_valid=t(arc_valid),
                 lower=t(lower), upper=t(upper), broke=t(broke), mask=t(lab), thr=t(thr), vlm=t(vlm))

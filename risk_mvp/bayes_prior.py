@@ -102,3 +102,11 @@ def median_threshold(vlm, vlm_object, k, rows, **kw) -> np.ndarray:
     post = posterior(vlm, vlm_object, k, rows, **kw)
     c = np.cumsum(post, 1)
     return np.exp(np.array([X[min(np.searchsorted(c[r], .5), len(X)-1)] for r in range(k)]))
+
+
+def posterior_stats(vlm, vlm_object, k, rows, **kw) -> np.ndarray:
+    """(k, 2): mean and sd of each region's posterior over the log threshold (the residual model's backbone)."""
+    post = posterior(vlm, vlm_object, k, rows, **kw)
+    mu = post@X
+    sd = np.sqrt(np.maximum(post@(X**2)-mu**2, 1e-6))
+    return np.stack([mu, sd], 1).astype(np.float32)

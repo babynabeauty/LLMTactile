@@ -41,6 +41,10 @@ class RiskConfig:
     text_dim: int = 32
     extra_dim: int = 0          # extra region-card features appended at the end (collect data: the VLM's
                                 # object-level answer and the handwritten prior's median / spread per region)
+    residual: bool = False      # Bayes backbone: the model gets each region's censored-Bayes posterior over the
+                                # log threshold (mean, sd) and outputs only a shift of the mean and a log scale of
+                                # the sd, zero-initialised, so an untrained model IS the Bayes posterior
+                                # (log-normal approximation) and training can only add what Bayes misses
     d_model: int = 128
     n_heads: int = 4
     n_layers: int = 2
@@ -86,11 +90,17 @@ class RiskModel(nn.Module):
         self.kind_emb = nn.Embedding(3, d)
         layer = nn.TransformerEncoderLayer(d, cfg.n_heads, 4*d, cfg.dropout, batch_first=True, norm_first=True)
         self.encoder = nn.TransformerEncoder(layer, cfg.n_layers, enable_nested_tensor=False)
-        self.head = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, d), nn.GELU(), nn.Linear(d, len(GRID)-1+1))
+        n_out = 2 if cfg.residual else len(GRID)-1+1
+        self.head = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, d), nn.GELU(), nn.Linear(d, n_out))
+        if cfg.residual:
+            nn.init.zeros_(self.head[-1].weight)
+            nn.init.zeros_(self.head[-1].bias)
+        self.last_residual = None
 
-    def forward(self, region, hist, reg_valid, archive, arc_valid):
-        """region (B,K,region_dim), hist (B,K,T), reg_valid (B,K), archive (B,A,archive_dim), arc_valid (B,A).
-        Returns H on GRID, (B, K, 101)."""
+    def forward(self, region, hist, reg_valid, archive, arc_valid, base=None):
+        """region (B,K,region_dim), hist (B,K,T), reg_valid (B,K), archive (B,A,archive_dim), arc_valid (B,A),
+        base (B,K,2) Bayes posterior (mean, sd) of the log threshold (residual models). Returns H on GRID,
+        (B, K, 101)."""
         B, K, _ = region.shape
         A = archive.shape[1]
         _, h = self.hist(hist.reshape(B*K, -1, 1))
@@ -100,6 +110,15 @@ class RiskModel(nn.Module):
         mask = build_attention_mask(A, K, arc_valid, reg_valid, self.cfg.n_heads).to(x.device)
         z = self.encoder(x, mask=mask)[:, 1+A:]
         out = self.head(z)
+        if self.cfg.residual:
+            shift, log_scale = out[..., 0], out[..., 1].clamp(-2., 2.)
+            self.last_residual = out
+            mu = base[..., 0]+shift
+            sd = base[..., 1].clamp_min(.05)*torch.exp(log_scale)
+            g = GRID.to(z.device).clamp_min(1e-3)
+            zz = (torch.log(g)[None, None, :]-mu[..., None])/sd[..., None]
+            H = -torch.special.log_ndtr(-zz)                          # -log P(theta > f), log-normal
+            return H-H[..., :1]
         # slope_0 = softplus(out[0]) (scale), increments softplus(out[1:]) -> non-decreasing slopes
         incr = F.softplus(out[..., 1:]-3.)
         slopes = .02*F.softplus(out[..., :1])+torch.cumsum(incr, -1)*.05

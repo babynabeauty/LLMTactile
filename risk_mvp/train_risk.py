@@ -40,7 +40,8 @@ def to_device(batch, device=None):
 
 def run_model(model, batch):
     batch = to_device(batch, next(model.parameters()).device)
-    return model(batch['region'], batch['hist'], batch['reg_valid'], batch['archive'], batch['arc_valid'])
+    return model(batch['region'], batch['hist'], batch['reg_valid'], batch['archive'], batch['arc_valid'],
+                 batch.get('base'))
 
 
 def redraw_archive(s, rng):
@@ -62,7 +63,7 @@ REDRAW_CFG = [RiskConfig()]          # set by train() for with_summary
 
 
 def train(samples, cfg, epochs, open_book=False, batch_size=128, lr=3e-4, seed=0, log=None, steps=None,
-          vlm_dropout=0.):
+          vlm_dropout=0., res_l2=.01):
     """steps: total optimiser steps (overrides epochs). vlm_dropout: probability per sample and batch of
     using its Astra-withheld cards (sample['alt']), so the model learns both with and without the VLM and
     weighs Astra against geometry and the archive instead of following it."""
@@ -90,6 +91,9 @@ def train(samples, cfg, epochs, open_book=False, batch_size=128, lr=3e-4, seed=0
                 loss = censored_nll(H, None, None, None, b['mask'], exact=b['thr'])
             else:
                 loss = censored_nll(H, b['lower'], b['upper'], b['broke'], b['mask'])
+            if cfg.residual and model.last_residual is not None:     # stay on the Bayes posterior unless the data say
+                valid = b['reg_valid'].unsqueeze(-1).float()
+                loss = loss+res_l2*((model.last_residual**2)*valid).sum()/valid.sum().clamp_min(1)
             opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)
@@ -139,6 +143,8 @@ def main():
     ap.add_argument('--max-rot-deg', type=float, default=20.)
     ap.add_argument('--steps', type=int, default=4000, help='collect data: optimiser steps')
     ap.add_argument('--seed', type=int, default=0, help='collect data: split and training seed')
+    ap.add_argument('--residual', action='store_true',
+                    help='collect data: Bayes backbone - the model corrects the censored-Bayes posterior (bayes_prior.py)')
     ap.add_argument('--vlm-dropout', type=float, default=0.,
                     help='collect data: probability of training a sample with Astra withheld (e.g. 0.3)')
     ap.add_argument('--no-vlm', action='store_true',
@@ -205,7 +211,16 @@ def compare(model, samples, cfg, sigma=.5):
         for j, s in enumerate(ss):
             k = s['cards'].shape[0]
             Hp[j, :k] = torch.as_tensor(prior_hazard(s['obj'], k, sigma), dtype=H.dtype, device=H.device)
-        for name, HH in (('model', H), ('prior', Hp)):
+        whos = [('model', H), ('prior', Hp)]
+        if 'arc_rows' in ss[0]:
+            from risk_mvp import bayes_prior as BP
+            Hb = torch.zeros_like(H)
+            for j, s in enumerate(ss):
+                k = s['cards'].shape[0]
+                Hb[j, :k] = torch.as_tensor(BP.hazard(s['obj']['vlm'], s['obj']['vlm_object'], k, s['arc_rows']),
+                                            dtype=H.dtype, device=H.device)
+            whos.append(('bayes', Hb))
+        for name, HH in whos:
             med = median_threshold(HH)
             err = torch.abs(torch.log(med.clamp_min(1e-3)/b['thr']))
             for j, s in enumerate(ss):
@@ -213,7 +228,7 @@ def compare(model, samples, cfg, sigma=.5):
                     nll = censored_nll(HH[j:j+1, r:r+1], b['lower'][j:j+1, r:r+1], b['upper'][j:j+1, r:r+1],
                                        b['broke'][j:j+1, r:r+1], b['mask'][j:j+1, r:r+1]).item()
                     out.append(dict(who=name, nll=nll, err=float(err[j, r]), condition=s['obj']['condition'],
-                                    archive=len(s['archive']), oid=s['obj']['oid'],
+                                    archive=len(s['archive']), oid=s['obj']['oid'], grasp=s.get('grasp', -1),
                                     weak=s['obj']['thr'][r] < .7*np.median(s['obj']['thr'])))
     assert len(GRID) == 101
     return out
@@ -229,14 +244,15 @@ def summarise_rows(rows, keys):
 
 
 def main_collect(a):
-    from risk_mvp.collect_data import build, collect_config
+    from risk_mvp.collect_data import build, build_sequential, collect_config
     a.out.mkdir(parents=True, exist_ok=True)
-    cfg = RiskConfig() if a.no_prior_features else collect_config()
+    cfg = RiskConfig() if a.no_prior_features else collect_config(residual=a.residual)
     t0 = time.time()
     log = lambda m: print(f'[{time.time()-t0:6.0f}s] {m}', flush=True)
     split = dict(seed=a.seed, val_objects=a.val_objects, no_vlm=a.no_vlm)
-    train_s, val_s, info = build(a.collect, a.appearance, cfg, max_rot_deg=a.max_rot_deg,
-                                 keep_novlm=a.vlm_dropout > 0, **split)
+    builder = build_sequential if a.residual else build
+    train_s, val_s, info = builder(a.collect, a.appearance, cfg, max_rot_deg=a.max_rot_deg,
+                                   keep_novlm=a.vlm_dropout > 0, **split)
     log(f'data: {info}, device {DEVICE}')
     model = train(train_s, cfg, a.epochs, log=log, steps=a.steps, seed=a.seed, vlm_dropout=a.vlm_dropout)
     report = dict(config={k: str(v) for k, v in vars(a).items()}, data=info)
@@ -245,7 +261,16 @@ def main_collect(a):
     report['by_condition'] = summarise_rows(rows, ['who', 'condition'])
     report['by_object'] = summarise_rows(rows, ['who', 'oid'])
     curve = {}
-    for n in (0, 1, 2, 4, 6, 10):
+    if a.residual:          # closed-loop order: error vs the number of earlier grasps of the instance
+        for g in range(10):
+            rg = [x for x in rows if x['grasp'] == g]
+            if not rg:
+                continue
+            curve[g] = {w: summarise_rows([x for x in rg if x['who'] == w], ['who'])[w] for w in ('model', 'prior', 'bayes')}
+            curve[g]['model_by_condition'] = summarise_rows([x for x in rg if x['who'] == 'model'], ['condition'])
+            log(f"grasp {g}: model err {curve[g]['model']['median_log_err']:.3f} | bayes err "
+                f"{curve[g]['bayes']['median_log_err']:.3f} | prior err {curve[g]['prior']['median_log_err']:.3f}")
+    for n in (() if a.residual else (0, 1, 2, 4, 6, 10)):
         _, vs, _ = build(a.collect, a.appearance, cfg, max_rot_deg=a.max_rot_deg, n_archive=n, **split)
         r = compare(model, vs, cfg)
         curve[n] = dict(model=summarise_rows([x for x in r if x['who'] == 'model'], ['who'])['model'],
@@ -257,13 +282,14 @@ def main_collect(a):
     torch.save(dict(state={k: v.cpu() for k, v in model.state_dict().items()}, cfg=cfg.__dict__, no_vlm=a.no_vlm),
                a.out/'risk_collect.pt')
     (a.out/'report.json').write_text(json.dumps(report, indent=1)+'\n')
-    print(f"{'':22s}{'model err':>10s}{'prior err':>10s}{'model nll':>10s}{'prior nll':>10s}   n")
-    for c in ('plain', 'visible', 'hidden', 'decoy'):
-        m, p_ = report['by_condition'].get(f'model/{c}'), report['by_condition'].get(f'prior/{c}')
-        if m:
-            print(f'{c:22s}{m["median_log_err"]:10.3f}{p_["median_log_err"]:10.3f}{m["nll"]:10.3f}{p_["nll"]:10.3f}   {m["n"]}')
-    m, p_ = report['overall']['model'], report['overall']['prior']
-    print(f'{"all":22s}{m["median_log_err"]:10.3f}{p_["median_log_err"]:10.3f}{m["nll"]:10.3f}{p_["nll"]:10.3f}   {m["n"]}')
+    whos = ['model', 'prior'] + (['bayes'] if 'bayes' in report['overall'] else [])
+    print(f"{'':12s}" + ''.join(f'{w+" err":>11s}' for w in whos) + ''.join(f'{w+" nll":>11s}' for w in whos) + '    n')
+    for c in ('plain', 'visible', 'hidden', 'decoy', None):
+        key = (lambda w: f'{w}/{c}') if c else (lambda w: w)
+        src = report['by_condition'] if c else report['overall']
+        if key('model') in src:
+            print(f"{c or 'all':12s}" + ''.join(f"{src[key(w)]['median_log_err']:11.3f}" for w in whos)
+                  + ''.join(f"{src[key(w)]['nll']:11.3f}" for w in whos) + f"    {src[key('model')]['n']}")
     plot_compare(report, a.out/'compare.png')
     log(f'WROTE {a.out}')
 
@@ -278,9 +304,13 @@ def plot_compare(report, path):
     fig, axs = plt.subplots(1, 3, figsize=(15, 4))
     for ax, key, lab in ((axs[0], 'median_log_err', 'median |log(pred / true threshold)|'), (axs[1], 'nll', 'censored NLL')):
         x = np.arange(len(conds))
-        for k, who in enumerate(('prior', 'model')):
+        whos = ['prior'] + (['bayes'] if 'bayes' in report['overall'] else []) + ['model']
+        names = dict(prior='handwritten prior (Astra labels)', bayes='handwritten prior + Bayes updates',
+                     model='trained model')
+        w = .8/len(whos)
+        for k, who in enumerate(whos):
             v = [report['by_condition'].get(f'{who}/{c}', {}).get(key, np.nan) for c in conds]
-            ax.bar(x+(k-.5)*.38, v, .38, label='handwritten prior (Astra labels)' if who == 'prior' else 'trained model')
+            ax.bar(x+(k-(len(whos)-1)/2)*w, v, w, label=names[who])
         ax.set_xticks(x, conds)
         ax.set_ylabel(lab)
         ax.legend(fontsize=8)
@@ -291,7 +321,9 @@ def plot_compare(report, path):
     for c in conds:
         ax.plot(ns, [cur[n]['model_by_condition'].get(c, {}).get('median_log_err', np.nan) for n in ns], 'o-', label=f'model, {c}')
     ax.plot(ns, [cur[n]['prior']['median_log_err'] for n in ns], 'k--', label='prior (no archive)')
-    ax.set_xlabel('archive cards (earlier grasps of this instance)')
+    if 'bayes' in cur[ns[0]]:
+        ax.plot(ns, [cur[n]['bayes']['median_log_err'] for n in ns], 'k:', lw=2, label='handwritten prior + Bayes updates')
+    ax.set_xlabel('earlier grasps of this instance' if 'bayes' in cur[ns[0]] else 'archive cards (earlier grasps of this instance)')
     ax.set_ylabel('median |log error|')
     ax.set_title('does the model improve with grasps of the same object?', fontsize=9)
     ax.legend(fontsize=7)

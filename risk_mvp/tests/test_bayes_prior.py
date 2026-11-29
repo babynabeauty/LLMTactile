@@ -31,3 +31,15 @@ def test_hazard_is_allocator_ready():
     H = B.hazard(VLM, {'safe_force_N': [1, 4]}, 5, [dict(region=1, broke=False, lower=.5, upper=np.inf)])
     d = np.diff(H, axis=1)
     assert H.shape == (5, 101) and (H[:, 0] == 0).all() and (d >= -1e-12).all() and (np.diff(d, axis=1) >= -1e-9).all()
+
+
+def test_untrained_residual_model_is_the_bayes_posterior():
+    import torch
+    from risk_mvp.risk_model import RiskConfig, RiskModel, median_threshold
+    rows = [dict(region=0, broke=True, lower=1.4, upper=1.5)]
+    base = B.posterior_stats(VLM, {'safe_force_N': [5, 10]}, 5, rows)
+    cfg = RiskConfig(residual=True)
+    m = RiskModel(cfg).eval()
+    H = m(torch.randn(1, 5, cfg.region_dim), torch.zeros(1, 5, 30), torch.ones(1, 5, dtype=torch.bool),
+          torch.zeros(1, 0, cfg.archive_dim), torch.zeros(1, 0, dtype=torch.bool), torch.as_tensor(base)[None])
+    assert np.allclose(median_threshold(H)[0].detach().numpy(), np.exp(base[:, 0]), rtol=.02)

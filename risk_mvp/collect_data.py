@@ -238,3 +238,62 @@ def prior_hazard(obj: dict, k: int, sigma: float = .5) -> np.ndarray:
 
 
 assert GEOM_DIM == 8
+
+
+def build_sequential(collect_dir: Path, appearance: Path, cfg: RiskConfig, max_rot_deg: float = 20.,
+                     val_frac: float = .2, seed: int = 0, sigma: float = .5, val_objects=None,
+                     no_vlm: bool = False, keep_novlm: bool = False, max_cards: int = 10):
+    """Samples for the residual (Bayes-backbone) model, in closed-loop order: for grasp g of an instance the
+    archive is the instance's earlier grasps 0..g-1 (as in eval_seq), the Bayes posterior of every region
+    given those outcomes is precomputed (sample['base']), the archive cards are the last max_cards rows.
+    sample['arc_rows'] keeps the rows for the Bayes comparison; sample['grasp'] = g."""
+    from risk_mvp import bayes_prior as B
+    eps, inst, traces = load_episodes(collect_dir, max_rot_deg)
+    manifest = json.loads((Path(appearance)/'manifest.json').read_text())
+    rng = np.random.default_rng(seed)
+    by_inst = defaultdict(list)
+    for e in eps:
+        by_inst[(e['object'], e['instance'])].append(e)
+    keys = sorted(by_inst)
+    perm = rng.permutation(len(keys))
+    if val_objects:
+        val_keys = {k for k in keys if k[0] in set(val_objects)}
+    else:
+        val_keys = {keys[i] for i in perm[:int(round(val_frac*len(keys)))]}
+    geom = {oid: region_features(m) for oid, m in manifest.items()}
+    train, val = [], []
+    for key in keys:
+        oid, i = key
+        rec = inst[oid][i]
+        k = len(rec['thresholds_N'])
+        G = geom[oid]
+        variants = [(no_vlm,)] + ([(True,)] if keep_novlm and not no_vlm else [])
+        built = {}
+        for (nv,) in variants:
+            obj, vlm_part, extra = instance_obj(rec, oid, cfg, sigma, nv)
+            built[nv] = (obj, vlm_part, extra)
+        grasps = sorted(by_inst[key], key=lambda e: e['grasp'])
+        prev_rows = []
+        for g, e in enumerate(grasps):
+            tr = traces[oid]
+            t = e['trace_index']
+            tact, hist = settle_features(tr['fn'][t].astype(float), tr['ft'][t].astype(float),
+                                         tr['region_F'][t].astype(float), e['finger_region'], k)
+            rows = archive_rows_of(e['archive'], hist)
+            arc = prev_rows[-max_cards:]
+            out = {}
+            for nv, (obj, vlm_part, extra) in built.items():
+                base = B.posterior_stats(obj['vlm'], obj['vlm_object'], k, prev_rows)
+                cards = with_summary(np.concatenate([vlm_part, G, tact, extra], 1).astype(np.float32), arc, cfg)
+                out[nv] = dict(cards=cards, base=base,
+                               archive=[archive_row(G, obj['label'], obj['conf'], r) for r in arc])
+            main = out[no_vlm]
+            s = dict(obj=built[no_vlm][0], rows=rows, policy=e['policy'], scale=e['scale'], grasp=g,
+                     arc_rows=list(prev_rows), **main)
+            if keep_novlm and not no_vlm:
+                s['alt'] = out[True]
+            (val if key in val_keys else train).append(s)
+            prev_rows = prev_rows+rows
+    info = dict(episodes=len(eps), instances=len(keys), val_instances=len(val_keys),
+                train_samples=len(train), val_samples=len(val))
+    return train, val, info

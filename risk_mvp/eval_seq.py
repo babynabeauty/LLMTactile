@@ -65,12 +65,20 @@ def model_hazard(model, cfg, no_vlm, recs, oid, G, settle, archives, sigma):
         cards = CD.with_summary(np.concatenate([vlm_part, G, tact, extra], 1).astype(np.float32), arc[-10:], cfg)
         rows = [dict(region=r, broke=False, lower=1., upper=np.inf, max_force=0., hist=hist[r])
                 for r in sorted(set(fr.values()))]                           # carries the history; no label
-        samples.append(dict(obj=obj, cards=cards, rows=rows,
-                            archive=[CD.archive_row(G, obj['label'], obj['conf'], row) for row in arc[-10:]]))
+        smp = dict(obj=obj, cards=cards, rows=rows,
+                   archive=[CD.archive_row(G, obj['label'], obj['conf'], row) for row in arc[-10:]])
+        if cfg.residual:                  # Bayes backbone: posterior given ALL of this env's earlier grasps
+            from risk_mvp import bayes_prior as BP
+            smp['base'] = BP.posterior_stats(obj['vlm'], obj['vlm_object'], G.shape[0], arc)
+        samples.append(smp)
     with torch.no_grad():
         H = run_model(model, collate(samples, cfg)).numpy()
     k = G.shape[0]
-    return H[:, :k]
+    H = H[:, :k]
+    if cfg.residual:                      # the log-normal hazard bends over far out: make it convex for the allocator
+        slope = np.maximum.accumulate(np.maximum(np.diff(H, axis=-1), 0), axis=-1)
+        H = np.concatenate([np.zeros(H.shape[:-1]+(1,)), np.cumsum(slope, -1)], -1)
+    return H
 
 
 def run_object(oid, a, labels, manifest, models, rng, out):
