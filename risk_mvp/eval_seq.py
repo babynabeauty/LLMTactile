@@ -11,6 +11,9 @@ the method's own forces (no exploration scale):
                    handwritten baseline - updating without learning
   bayes_novlm      the same updates from an uninformative prior (class median 3.2 N, wider, no region
                    labels): what the first grasps lose without Astra
+  bayes_where      Astra's region labels (where it is weak) on the uninformative object scale (not Astra's
+                   newtons): Astra located marks reliably but its force numbers were off (cups 5-10 N,
+                   true 1-4 N; foam brick 0.3-1.5 N, true 5-10 N)
   model            risk allocator, trained risk model (--model): Astra's labels + geometry + settle-phase
                    touch + the archive of THIS method's earlier grasps of the instance
   model_novlm      the same with a model trained without Astra's answers (--model-novlm), if given
@@ -136,7 +139,10 @@ def run_object(oid, a, labels, manifest, models, rng, out):
                 hazard[e] = B.hazard(inst[e]['vlm'], inst[e]['vlm_object'], part.k, archives[e])
             elif m == 'bayes_novlm':
                 hazard[e] = B.hazard({}, {}, part.k, archives[e])
-        modes = ['risk' if m in ('prior', 'bayes', 'bayes_novlm', 'model', 'model_novlm') else m for _, m in envs]
+            elif m == 'bayes_where':
+                hazard[e] = B.hazard(inst[e]['vlm'], {}, part.k, archives[e])
+        modes = ['risk' if m in ('prior', 'bayes', 'bayes_novlm', 'bayes_where', 'model', 'model_novlm') else m
+                 for _, m in envs]
         res = run_trial(sc, snap, part, modes, thr, cfg, mass_kg=mass, hazard=hazard)
         for e, (i, m) in enumerate(envs):
             tact, hist, _ = settle[e]
@@ -163,8 +169,8 @@ def C_prior(rec, k, sigma):
 
 def summarise(out: Path, max_rot_deg):
     rows = [json.loads(l) for l in open(out/'episodes.jsonl')]
-    methods = sorted({r['method'] for r in rows}, key=lambda m: ['equal', 'tactile', 'prior', 'bayes_novlm', 'bayes',
-                                                                 'model_novlm', 'model', 'oracle'].index(m))
+    methods = sorted({r['method'] for r in rows}, key=lambda m: ['equal', 'tactile', 'prior', 'bayes_novlm', 'bayes_where',
+                                                                 'bayes', 'model_novlm', 'model', 'oracle'].index(m))
     G = max(r['grasp'] for r in rows)+1
     S = dict(n=len(rows), methods={}, max_rot_deg=max_rot_deg)
     for m in methods:
@@ -176,6 +182,10 @@ def summarise(out: Path, max_rot_deg):
                  by_condition={c: {k: float(np.mean([r[k] for r in rm if r['condition'] == c]))
                                    for k in ('success', 'broke', 'dropped')}
                                for c in ('plain', 'visible', 'hidden', 'decoy') if any(r['condition'] == c for r in rm)},
+                 first_grasp_by_condition={c: {k: float(np.mean([r[k] for r in rm if r['condition'] == c and r['grasp'] == 0]))
+                                               for k in ('success', 'broke', 'dropped')}
+                                           for c in ('plain', 'visible', 'hidden', 'decoy')
+                                           if any(r['condition'] == c and r['grasp'] == 0 for r in rm)},
                  stable_only={k: float(np.mean([r[k] for r in rm if r['max_rot_deg'] <= max_rot_deg] or [np.nan]))
                               for k in ('success', 'broke', 'dropped')})
         S['methods'][m] = d
