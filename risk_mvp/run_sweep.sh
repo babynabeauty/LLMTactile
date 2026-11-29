@@ -48,7 +48,7 @@ for a in amps:
     for m in methods:
         t = table.get((a, m))
         cells.append('-' if t is None else f'{t[0]:.2f}/{t[1]:.2f}/{t[2]:.2f} ({t[3]:.2f},{t[4]:.2f})')
-    print(f'{a:>5d} mm' + ''.join(f'{c:>24s}' for c in cells))
+    print(f'{a:>5d} mm ' + ''.join(f'{c:>24s}' for c in cells))
 (out/'sweep.json').write_text(json.dumps({f'{a}/{m}': v for (a, m), v in table.items()}, indent=1))
 os.environ.setdefault('MPLCONFIGDIR', '/tmp/risk_mvp_mpl')
 import matplotlib
