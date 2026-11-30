@@ -72,9 +72,21 @@ class SoftScene:
         self.robot = scene.add_entity(gs.morphs.URDF(file=str(model), fixed=True, pos=(0, 0, .2), merge_fixed_links=True,
                                                      links_to_keep=['right_hand_link', 'tool0']),
                                       material=gs.materials.Rigid(friction=BASE_FRICTION))
-        self.center0 = np.array([*OBJECT_XY, TABLE_TOP_Z+a.radius+.0005])
+        # A perfect FEM sphere on the floor has no rolling resistance and drifts away (34 mm in 0.7 s before any
+        # finger touched it): the bottom is cut flat by --flat-mm (a resting patch, like a fruit's)
+        h = a.flat_mm/1000
+        self.center0 = np.array([*OBJECT_XY, TABLE_TOP_Z+a.radius-h+.0003])
         rho = a.mass_kg/(4/3*np.pi*a.radius**3)
-        self.ball = scene.add_entity(gs.morphs.Sphere(radius=a.radius, pos=tuple(self.center0), maxvolume=a.maxvolume),
+        if h > 0:
+            import trimesh
+            m = trimesh.creation.icosphere(subdivisions=4, radius=a.radius)
+            m = m.slice_plane([0, 0, -a.radius+h], [0, 0, 1], cap=True)
+            path = Path(a.out)/f'ball_r{a.radius*1000:.1f}_flat{a.flat_mm:.1f}.obj'
+            m.export(path)
+            morph = gs.morphs.Mesh(file=str(path), pos=tuple(self.center0), scale=1., maxvolume=a.maxvolume)
+        else:
+            morph = gs.morphs.Sphere(radius=a.radius, pos=tuple(self.center0), maxvolume=a.maxvolume)
+        self.ball = scene.add_entity(morph,
                                      material=gs.materials.FEM.Elastic(E=E, nu=a.nu, rho=rho, model='linear_corotated',
                                                                        friction_mu=a.mu))
         self.cams = [scene.add_camera(res=(480, 360), pos=tuple(self.center0+np.array(off)),
@@ -354,6 +366,7 @@ def main():
     ap.add_argument('--mass-kg', type=float, default=.058, help='ball mass (tennis ball 58 g)')
     ap.add_argument('--mu', type=float, default=.8)
     ap.add_argument('--radius', type=float, default=.0335)
+    ap.add_argument('--flat-mm', type=float, default=3., help='flat resting patch cut off the ball bottom (0: sphere)')
     ap.add_argument('--maxvolume', type=float, default=2e-7, help='tet size; smaller = finer mesh, slower')
     ap.add_argument('--offset', type=float, nargs=3, default=list(TENNIS_OFFSET), help='palm offset from the template, m')
     ap.add_argument('--grid', type=float, default=7.5, help='mm; envs at offset + {-g,0,g} in x and z (0: one env)')
