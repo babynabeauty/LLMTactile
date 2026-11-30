@@ -310,8 +310,9 @@ def run(a, E, offsets):
                 a.no_render = True
         if k % 20 == 0 or k == T-1:
             e = 0
+            vN = np.linalg.norm(vimp[e].sum(0))/(sc.n_ctrl*a.dt)
             print(f'  E {E:.0e} {phase:6s} t {k/60:4.2f}s  env0 fn {np.round(log["fn"][-1][e], 2)}  touch {log["has"][-1][e].astype(int)}'
-                  f'  travel mm {np.round(trav[e]*1000, 2)}  ball dz mm {1000*log["z"][-1][e]:5.1f}'
+                  f'  travel mm {np.round(trav[e]*1000, 2)}  ball dz mm {1000*log["z"][-1][e]:5.1f}  vertex contact N {vN:.2f}'
                   f'  | all envs dz mm {np.round(1000*log["z"][-1], 1)}  ({(time.time()-t0)/(k+1):.1f} s/tick)', flush=True)
     out = {k: np.asarray(v) for k, v in log.items()}
     out['phase'] = np.array(names)
@@ -352,7 +353,7 @@ def main():
     ap.add_argument('--mass-kg', type=float, default=.058, help='ball mass (tennis ball 58 g)')
     ap.add_argument('--mu', type=float, default=.8)
     ap.add_argument('--radius', type=float, default=.0335)
-    ap.add_argument('--maxvolume', type=float, default=1e-6, help='tet size; smaller = finer mesh, slower')
+    ap.add_argument('--maxvolume', type=float, default=2e-7, help='tet size; smaller = finer mesh, slower')
     ap.add_argument('--offset', type=float, nargs=3, default=list(TENNIS_OFFSET), help='palm offset from the template, m')
     ap.add_argument('--grid', type=float, default=7.5, help='mm; envs at offset + {-g,0,g} in x and z (0: one env)')
     ap.add_argument('--weak-factor', type=float, default=1.)
