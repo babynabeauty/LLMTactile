@@ -68,8 +68,9 @@ def run(a, E):
         sim_options=gs.options.SimOptions(dt=a.dt, substeps=1),
         rigid_options=gs.options.RigidOptions(enable_self_collision=False, enable_joint_limit=True),
         fem_options=gs.options.FEMOptions(use_implicit_solver=True, floor_height=TABLE_TOP_Z),
-        coupler_options=gs.options.SAPCouplerOptions(rigid_floor_contact_type='none', rigid_rigid_contact_type='none',
-                                                     enable_fem_self_tet_contact=False),
+        # FEM self-contact must stay on: the rigid-FEM contact detection uses the FEM surface AABB tree that
+        # the SAP coupler only builds with it ('SAPCoupler' object has no attribute 'fem_surface_tet_aabb')
+        coupler_options=gs.options.SAPCouplerOptions(rigid_floor_contact_type='none', rigid_rigid_contact_type='none'),
         show_viewer=False)
     robot = scene.add_entity(gs.morphs.URDF(file=str(model), fixed=True, pos=(0, 0, .2), merge_fixed_links=True,
                                             links_to_keep=['right_hand_link', 'tool0']),
