@@ -72,7 +72,9 @@ class SoftScene:
             show_viewer=False)
         self.robot = scene.add_entity(gs.morphs.URDF(file=str(model), fixed=True, pos=(0, 0, .2), merge_fixed_links=True,
                                                      links_to_keep=['right_hand_link', 'tool0']),
-                                      material=gs.materials.Rigid(friction=BASE_FRICTION))
+                                      # rigid-FEM friction = sqrt(FEM friction_mu * coup_friction); Genesis's default
+                                      # coup_friction 0.1 gives only 0.28 with mu 0.8 and the ball slips out on the lift
+                                      material=gs.materials.Rigid(friction=BASE_FRICTION, coup_friction=a.hand_mu))
         # A perfect FEM sphere on the floor has no rolling resistance and drifts away (34 mm in 0.7 s before any
         # finger touched it): the bottom is cut flat by --flat-mm (a resting patch, like a fruit's)
         h = a.flat_mm/1000
@@ -412,7 +414,8 @@ def main():
     ap.add_argument('--E', type=float, nargs='*', default=[5e5])
     ap.add_argument('--nu', type=float, default=.45)
     ap.add_argument('--mass-kg', type=float, default=.058, help='ball mass (tennis ball 58 g)')
-    ap.add_argument('--mu', type=float, default=.8)
+    ap.add_argument('--mu', type=float, default=.8, help='ball friction_mu')
+    ap.add_argument('--hand-mu', type=float, default=.8, help='hand coup_friction (contact mu = sqrt(mu*hand_mu))')
     ap.add_argument('--radius', type=float, default=.0335)
     ap.add_argument('--flat-mm', type=float, default=3., help='flat resting patch cut off the ball bottom (0: sphere)')
     ap.add_argument('--maxvolume', type=float, default=2e-7, help='tet size; smaller = finer mesh, slower')
