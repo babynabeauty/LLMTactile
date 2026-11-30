@@ -50,6 +50,15 @@ TEMPLATE_HALF_X = .045/2
 TENNIS_OFFSET = (-.015, .005, 0.)   # from the 9-pose grid: dx -15 mm held at every dz tried
 
 
+def rigid_fit(P, Q):
+    """Kabsch: R, t minimising |P R^T + t - Q|."""
+    pc, qc = P.mean(0), Q.mean(0)
+    U, _, Wt = np.linalg.svd((P-pc).T@(Q-qc))
+    D = np.diag([1, 1, np.sign(np.linalg.det(Wt.T@U.T))])
+    R = Wt.T@D@U.T
+    return R, qc-R@pc
+
+
 class SoftScene:
     def __init__(self, a, E, offsets):
         import genesis as gs
@@ -277,7 +286,8 @@ def run(a, E, offsets):
         tau, vimp = sc.step(t)
     c = sc.finger_contacts(tau, vimp)
     pre_touch = np.any([c[f]['has'] for f in FINGERS], 0)
-    sc.soften(sc.link_pos('index')[0]-sc.verts()[0].mean(0), a.weak_deg, a.weak_factor)
+    sc.soften(sc.link_pos('index')[0]-sc.verts()[0].mean(0), a.weak_deg, 1.)   # masks only; softened at index touch
+    softened = a.weak_factor == 1
     flex = {c_ for f in FINGERS for c_ in sc.cols[f]}
     others = [k for k in range(6, 18) if k not in flex]
     sc.target[:, others] = sc.closed_h[[k-6 for k in others]]          # thumb rotation, abduction, ring, pinky
@@ -292,7 +302,7 @@ def run(a, E, offsets):
     q0 = {f: np.zeros((N, 2)) for f in FINGERS}
     u = {f: np.zeros((N, 2)) for f in FINGERS}
     delta = {f: np.zeros(N) for f in FINGERS}
-    log = {k: [] for k in ('fn', 'fn_imp', 'travel', 'has', 'z', 'ramp', 'strain_weak', 'strain_rest')}
+    log = {k: [] for k in ('fn', 'fn_imp', 'travel', 'dent', 'has', 'z', 'ramp', 'strain_weak', 'strain_rest')}
     first = [[None]*3 for _ in range(N)]
     frames, shots = [], {0, ticks['close']//2, ticks['close']-1, ticks['close']+ticks['lift']-1, T-1}
     q_arm0 = dq_lift = None
@@ -341,6 +351,22 @@ def run(a, E, offsets):
         # log
         V = sc.verts()
         cb = V.mean(1)
+        if not softened and c['index']['has'][0]:
+            # the weak cap is centred where the index first lands (env 0), in the ball's rest frame
+            R, _ = rigid_fit(sc.rest, V[0])
+            sc.soften(R.T@(c['index']['point'][0]-cb[0]), a.weak_deg, a.weak_factor)
+            softened = True
+            print(f'  softened {int(sc.weak.sum())} elements x{a.weak_factor} around the index contact')
+        dent = np.zeros((N, 3))
+        for e in range(N):
+            R, tr = rigid_fit(sc.rest, V[e])
+            disp = V[e, sc.surf]-(sc.rest[sc.surf]@R.T+tr)               # non-rigid displacement of surface vertices
+            for i, f in enumerate(FINGERS):
+                if c[f]['has'][e]:
+                    near = np.linalg.norm(V[e, sc.surf]-c[f]['point'][e], axis=1) < .008
+                    if near.any():
+                        dent[e, i] = max(0., float((disp[near]@c[f]['normal'][e]).max()))
+        log['dent'].append(dent)
         trav = np.zeros((N, 3))
         for i, f in enumerate(FINGERS):
             lp = sc.link_pos(f)
@@ -400,7 +426,10 @@ def run(a, E, offsets):
                          all_touch_s=float(all_touch[e]/60) if all_touch[e] >= 0 else None,
                          hold_fn_N=out['fn'][hold, e].mean(0).round(3).tolist(),
                          hold_touch_frac=out['has'][hold, e].mean(0).round(2).tolist(),
-                         stiffness_N_per_mm=stiff))
+                         stiffness_N_per_mm=stiff,
+                         hold_dent_mm=(out['dent'][hold, e].mean(0)*1000).round(3).tolist(),
+                         hold_force_per_dent_N_per_mm=[round(float(out['fn'][hold, e, i].mean()/(1000*out['dent'][hold, e, i].mean())), 3)
+                                                       if out['dent'][hold, e, i].mean() > 1e-5 else None for i in range(3)]))
     info = dict(E=E, n_envs=N, s_per_tick=(time.time()-t0)/T, envs=envs,
                 max_strain_weak_env0=float(out['strain_weak'].max()), max_strain_rest_env0=float(out['strain_rest'].max()),
                 weak_elements=int(sc.weak.sum()), n_elements=len(sc.el), n_vertices=len(sc.rest))
@@ -484,9 +513,9 @@ def plot(runs, info, a):
         t = np.arange(len(r['fn']))/60
         for i, f in enumerate(FINGERS):
             axs[0].plot(t, r['fn'][:, e, i], color=f'C{j}', ls=['-', '--', ':'][i], label=f'E {E:.0e} {f} (env {e})')
-            ramping = (r['ramp'][:, e] > 0) & (r['phase'] == 'close')
-            axs[1].plot(r['travel'][ramping, e, i]*1000, r['fn'][ramping, e, i], color=f'C{j}', ls=['-', '--', ':'][i],
-                        label=f'E {E:.0e} {f}'+(' (weak side)' if f == 'index' and a.weak_factor != 1 else ''))
+            sel = (r['has'][:, e, i] > 0) & (r['phase'] != 'close')
+            axs[1].scatter(r['dent'][sel, e, i]*1000, r['fn'][sel, e, i], s=8, color=f'C{i}', marker='os^'[i],
+                           label=f'{f}'+(' (weak side)' if f == 'index' and a.weak_factor != 1 else ''))
         axs[2].plot(t, r['strain_weak'], color=f'C{j}', label=f'E {E:.0e} weak cap (env 0)')
         axs[2].plot(t, r['strain_rest'], color=f'C{j}', ls='--', label=f'E {E:.0e} rest (env 0)')
         for n in range(r['z'].shape[1]):
@@ -496,8 +525,8 @@ def plot(runs, info, a):
     for ax in (axs[0], axs[2], axs[3]):
         ax.axvline(nc/60, color='k', lw=.5)
     axs[0].set(xlabel='s (close | lift | hold)', ylabel='normal force on the ball (N)', title='finger forces (joint impulse readout)')
-    axs[1].set(xlabel='fingertip travel into the ball since contact (mm)', ylabel='force (N)',
-               title='touch cue during the ramp: slope = stiffness')
+    axs[1].set(xlabel='dent depth under the finger (mm, ball surface vs its rigid fit)', ylabel='force (N)',
+               title='touch cue, lift + hold: force / dent = local stiffness')
     axs[2].set(xlabel='s', ylabel='max compressive strain', title='damage measure')
     axs[3].set(xlabel='s', ylabel='ball centre rise (mm)', title=f'lifted? (target {a.lift_m*1000:.0f} mm, faint = failed env)')
     for ax in axs:
