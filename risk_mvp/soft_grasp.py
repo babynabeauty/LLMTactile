@@ -113,8 +113,8 @@ class SoftScene:
         kp[:, flex] *= g
         kv[:, flex] *= np.sqrt(g)*a.finger_kv_scale
         self.kp = kp
-        r.set_dofs_kp(self.io(kp), self.idx)
-        r.set_dofs_kv(self.io(kv), self.idx)
+        r.set_dofs_kp(kp[0], self.idx)          # gains are shared across envs (no batch_dofs_info)
+        r.set_dofs_kv(kv[0], self.idx)
         import xml.etree.ElementTree as ET
         xml = ET.parse(model).getroot()
         self.effort = np.array([float(xml.find(f"joint[@name='{n}']/limit").get('effort')) for n in self.names])
