@@ -79,7 +79,7 @@ class SoftScene:
         rho = a.mass_kg/(4/3*np.pi*a.radius**3)
         if h > 0:
             import trimesh
-            m = trimesh.creation.icosphere(subdivisions=4, radius=a.radius)
+            m = trimesh.creation.icosphere(subdivisions=3, radius=a.radius)
             v = m.vertices.copy()
             v[:, 2] = np.maximum(v[:, 2], -a.radius+h)       # flatten the cap below the cut (stays watertight)
             m = trimesh.Trimesh(v, m.faces, process=True)
@@ -193,9 +193,25 @@ class SoftScene:
         self.target = np.clip(target, self.lower, self.upper)
         self.robot.control_dofs_position(self.io(self.target), self.idx)
         cp = self.scene.sim.coupler
+        h = cp.rigid_fem_contact
         tau = vimp = 0.
+        self.pair_n = np.zeros((self.N, 3))
+        self.pair_pos = np.zeros((self.N, 3, 3))
+        self.pair_nrm = np.zeros((self.N, 3, 3))
         for _ in range(self.n_ctrl):
             self.scene.step()
+            n = int(h.n_contact_pairs[None])
+            if n:
+                P = h.contact_pairs
+                li = P.link_idx.to_numpy()[:n]
+                bi = P.batch_idx.to_numpy()[:n] if self.batched else np.zeros(n, int)
+                pos, nrm = P.contact_pos.to_numpy()[:n], P.normal.to_numpy()[:n]
+                for i, f in enumerate(FINGERS):
+                    m = li == self.links[f].idx
+                    if m.any():
+                        np.add.at(self.pair_n[:, i], bi[m], 1)
+                        np.add.at(self.pair_pos[:, i], bi[m], pos[m])
+                        np.add.at(self.pair_nrm[:, i], bi[m], nrm[m])
             d = np.asarray(cp.rigid_state_dof.impulse.to_numpy())
             d = d.reshape(self.N, -1) if d.shape[0] == self.N or not self.batched else d.T.reshape(self.N, -1)
             tau = tau+d[:, [self.dof0+i for i in self.idx]]
@@ -204,33 +220,37 @@ class SoftScene:
         return tau/(self.n_ctrl*self.a.dt), vimp
 
     def finger_contacts(self, tau, vimp, J=None):
-        """GraspScene.finger_contacts-like dict. fn from the joint impulses, point from the vertex impulses."""
+        """GraspScene.finger_contacts-like dict, from what a robot with fingertip touch pads can measure:
+        has / point / normal from the SAP contact pairs on the finger's distal link over the last tick (pad
+        contact), fn from the servo torque kp*(target-q) (motor current) projected on the contact normal
+        (--force-readout servo, default) or from the SAP joint impulses (impulse). fn_imp is always logged."""
         from risk_mvp.force_ctrl import contact_jacobian
         V = self.verts()
         c = V.mean(1)
-        mag = np.linalg.norm(vimp, axis=-1)
-        pushed = (mag > 1e-7) & (V[..., 2] > self.floor+.004)
-        L = np.stack([self.link_pos(f) for f in FINGERS], 1)                            # (N, 3, 3)
-        dist = np.linalg.norm(V[:, :, None, :]-L[:, None, :, :], axis=-1)              # (N, n_v, 3)
-        owner = dist.argmin(-1)
         J = J or {f: self.jac(f) for f in FINGERS}
+        tau_servo = to_np(self.robot.get_dofs_control_force(self.idx)).reshape(self.N, 18)
         out = {}
         for i, f in enumerate(FINGERS):
-            m = pushed & (owner == i) & (dist[..., i] < .05)
-            w = np.where(m, mag, 0.)
-            has_v = m.any(1)
-            pt = (V*w[..., None]).sum(1)/np.maximum(w.sum(1), 1e-15)[:, None]
-            near = V[np.arange(self.N)[:, None], self.surf[None, :]]                     # fallback: nearest surface vertex
-            j = np.linalg.norm(near-L[:, i:i+1], axis=-1).argmin(1)
-            pt = np.where(has_v[:, None], pt, near[np.arange(self.N), j])
-            n = c-pt
+            lp = self.link_pos(f)
+            has = self.pair_n[:, i] > 0
+            k = np.maximum(self.pair_n[:, i], 1)[:, None]
+            pt = self.pair_pos[:, i]/k
+            n = self.pair_nrm[:, i]/k
+            # no pad contact: nearest ball surface vertex, normal to the centre (for logging only)
+            near = V[np.arange(self.N)[:, None], self.surf[None, :]]
+            j = np.linalg.norm(near-lp[:, None], axis=-1).argmin(1)
+            pt = np.where(has[:, None], pt, near[np.arange(self.N), j])
+            n = np.where(has[:, None], n, c-pt)
             n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-            fn = np.zeros(self.N)
+            fs, fi = np.zeros(self.N), np.zeros(self.N)
             for e in range(self.N):
-                g = contact_jacobian(J[f][e], L[e, i], pt[e]).T@n[e]
-                fn[e] = -(g@tau[e, self.cols[f]])/max(g@g, 1e-12)
-            fn = np.clip(fn, 0, None)
-            out[f] = dict(fn=fn, point=pt, normal=n, has=fn > self.a.contact_min_N, vertex_contact=has_v)
+                g = contact_jacobian(J[f][e], lp[e], pt[e]).T@n[e]
+                gg = max(g@g, 1e-12)
+                fs[e] = (g@tau_servo[e, self.cols[f]])/gg
+                fi[e] = -(g@tau[e, self.cols[f]])/gg
+            fs, fi = np.clip(fs, 0, None)*has, np.clip(fi, 0, None)*has
+            fn = fs if self.a.force_readout == 'servo' else fi
+            out[f] = dict(fn=fn, fn_servo=fs, fn_imp=fi, point=pt, normal=n, has=has, pairs=self.pair_n[:, i].copy())
         return out
 
     def frame(self):
@@ -265,7 +285,7 @@ def run(a, E, offsets):
     names = sum([[p]*t for p, t in ticks.items()], [])
     ramp_ticks = max(1, int(a.ramp_s*60))
     all_touch = np.full(N, -1)
-    log = {k: [] for k in ('fn', 'travel', 'has', 'vhas', 'z', 'ramp', 'strain_weak', 'strain_rest')}
+    log = {k: [] for k in ('fn', 'fn_imp', 'travel', 'has', 'z', 'ramp', 'strain_weak', 'strain_rest')}
     first = [[None]*3 for _ in range(N)]
     frames, shots = [], {0, ticks['close']//2, ticks['close']-1, ticks['close']+ticks['lift']-1, T-1}
     q_arm0 = dq_lift = None
@@ -310,7 +330,7 @@ def run(a, E, offsets):
         st = element_strain(sc.rest, V[0], sc.el)
         log['fn'].append(np.stack([c[f]['fn'] for f in FINGERS], 1))
         log['has'].append(np.stack([c[f]['has'] for f in FINGERS], 1))
-        log['vhas'].append(np.stack([c[f]['vertex_contact'] for f in FINGERS], 1))
+        log['fn_imp'].append(np.stack([c[f]['fn_imp'] for f in FINGERS], 1))
         log['travel'].append(trav)
         log['z'].append(cb[:, 2]-sc.center0[2])
         log['ramp'].append(ramp)
@@ -324,10 +344,10 @@ def run(a, E, offsets):
                 a.no_render = True
         if k % 20 == 0 or k == T-1:
             e = 0
-            npair = int(sc.scene.sim.coupler.rigid_fem_contact.n_contact_pairs[None])
+            npair = sc.pair_n[e].astype(int)
             xy = 1000*np.linalg.norm(cb[e, :2]-sc.center0[:2])
-            print(f'  E {E:.0e} {phase:6s} t {k/60:4.2f}s  env0 fn {np.round(log["fn"][-1][e], 2)}  touch {log["has"][-1][e].astype(int)}'
-                  f'  travel mm {np.round(trav[e]*1000, 2)}  ball dz mm {1000*log["z"][-1][e]:5.1f}  xy shift mm {xy:4.1f}  hand-ball pairs {npair}'
+            print(f'  E {E:.0e} {phase:6s} t {k/60:4.2f}s  env0 fn {np.round(log["fn"][-1][e], 2)} (impulse {np.round(log["fn_imp"][-1][e], 2)})  touch {log["has"][-1][e].astype(int)}'
+                  f'  travel mm {np.round(trav[e]*1000, 2)}  ball dz mm {1000*log["z"][-1][e]:5.1f}  xy shift mm {xy:4.1f}  pad pairs {npair}'
                   f'  | all envs dz mm {np.round(1000*log["z"][-1], 1)}  ({(time.time()-t0)/(k+1):.1f} s/tick)', flush=True)
     out = {k: np.asarray(v) for k, v in log.items()}
     out['phase'] = np.array(names)
@@ -376,6 +396,7 @@ def main():
     ap.add_argument('--weak-deg', type=float, default=35.)
     ap.add_argument('--touch-N', type=float, default=.2)
     ap.add_argument('--force-N', type=float, default=1., help='index/middle target after the ramp (thumb 2x)')
+    ap.add_argument('--force-readout', choices=('servo', 'impulse'), default='servo')
     ap.add_argument('--contact-min-N', type=float, default=.05)
     ap.add_argument('--close-s', type=float, default=2.5)
     ap.add_argument('--ramp-s', type=float, default=1.)
