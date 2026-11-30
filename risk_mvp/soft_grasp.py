@@ -9,7 +9,7 @@ SAP impulses on the FEM vertices; the ball was never lifted: those vertex impuls
              gives the default offset. The hand is placed there open (arm by IK, no approach motion), the
              arm sag is corrected, then the episode follows pregrasp_search: close -> lift -> hold
   close      every finger flexes toward its limit until it touches; holds a light touch (0.2 N) until all
-             three touch, then ramps over --ramp-s to thumb 2F, index F, middle F (anchored admittance, see run())
+             three touch, then ramps over --ramp-s to thumb 2F, index F, middle F (anchored press, see run())
   force      per finger, from the SAP contact impulses on the finger's flexion joints (validated against
              servo torque in soft_probe.py): tau = J_c^T n f  ->  f = -(g . tau_sap)/|g|^2, g = J_c^T n.
              The FEM vertex impulses are used only to locate the contact point (impulse-weighted centroid
@@ -286,6 +286,10 @@ def run(a, E, offsets):
     ramp_ticks = max(1, int(a.ramp_s*60))
     all_touch = np.full(N, -1)
     fsm = {f: np.zeros(N) for f in FINGERS}
+    touched = {f: np.zeros(N, bool) for f in FINGERS}
+    q0 = {f: np.zeros((N, 2)) for f in FINGERS}
+    u = {f: np.zeros((N, 2)) for f in FINGERS}
+    delta = {f: np.zeros(N) for f in FINGERS}
     log = {k: [] for k in ('fn', 'fn_imp', 'travel', 'has', 'z', 'ramp', 'strain_weak', 'strain_rest')}
     first = [[None]*3 for _ in range(N)]
     frames, shots = [], {0, ticks['close']//2, ticks['close']-1, ticks['close']+ticks['lift']-1, T-1}
@@ -301,20 +305,28 @@ def run(a, E, offsets):
         ramp = np.where(all_touch < 0, 0., np.clip((k-all_touch)/ramp_ticks, 0, 1))
         new = sc.target.copy()
         for i, f in enumerate(FINGERS):
-            # Anchored admittance on the pad force: no pad contact -> the joint target keeps closing at
-            # --close-speed; pad contact -> the target moves along g = J_c^T n by the force error (servo force
-            # kp*(target-q) is what presses the pad), so a finger knocked back by the impact is pulled back
-            # by its servo spring instead of the target following it (BatchForceController re-centres on q)
+            # Anchored press: until the pad first touches, the joint target closes at --close-speed; at first
+            # touch the joint position q0 is stored and the target becomes q0 + delta*u (u = g/|g|, the joint
+            # direction that pushes the pad into the ball). delta starts at --press-rad and integrates the
+            # force error slowly (--press-gain rad/s per N), never below --press-min, and keeps growing at
+            # --close-speed while the pad has lost contact. A fixed target held the contact steadily (static
+            # test); fast corrections on the impact spike pulled the fingers off the ball.
             cols = sc.cols[f]
             goal = a.touch_N*(2 if f == 'thumb' else 1)*(1-ramp)+ramp*goal_N[f]
-            tq, kp_f, g = new[:, cols], sc.kp[:, cols], c[f]['g']
-            closing = np.minimum(tq+a.close_speed/60, sc.upper[cols])
-            fsm[f] = np.where(c[f]['has'], a.force_smooth*fsm[f]+(1-a.force_smooth)*c[f]['fn'], 0.)
-            err = goal-fsm[f]
-            step = a.admittance*err[:, None]*g/kp_f
-            lead = np.clip(tq+step-q[:, cols], -sc.effort[cols]/kp_f, sc.effort[cols]/kp_f)
-            pressing = q[:, cols]+lead
-            new[:, cols] = np.clip(np.where(c[f]['has'][:, None], pressing, closing), sc.lower[cols], sc.upper[cols])
+            has = c[f]['has']
+            new_touch = has & ~touched[f]
+            if new_touch.any():
+                g = c[f]['g'][new_touch]
+                q0[f][new_touch] = q[new_touch][:, cols]
+                u[f][new_touch] = g/np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
+                delta[f][new_touch] = a.press_rad
+                touched[f] |= new_touch
+            fsm[f] = np.where(has, a.force_smooth*fsm[f]+(1-a.force_smooth)*c[f]['fn'], fsm[f])
+            d_dot = np.where(has, a.press_gain*(goal-fsm[f]), a.close_speed)
+            delta[f] = np.clip(delta[f]+d_dot/60, a.press_min, .6)
+            closing = np.minimum(new[:, cols]+a.close_speed/60, sc.upper[cols])
+            pressing = q0[f]+delta[f][:, None]*u[f]
+            new[:, cols] = np.clip(np.where(touched[f][:, None], pressing, closing), sc.lower[cols], sc.upper[cols])
         if phase == 'lift':
             if dq_lift is None:
                 q_arm0 = sc.target[:, :6].copy()
@@ -411,7 +423,9 @@ def main():
     ap.add_argument('--touch-N', type=float, default=.2)
     ap.add_argument('--force-N', type=float, default=1., help='index/middle target after the ramp (thumb 2x)')
     ap.add_argument('--close-speed', type=float, default=.25, help='rad/s joint target speed before pad contact')
-    ap.add_argument('--admittance', type=float, default=.3, help='fraction of the force error corrected per tick')
+    ap.add_argument('--press-rad', type=float, default=.03, help='joint press depth past the first-touch pose')
+    ap.add_argument('--press-gain', type=float, default=.02, help='press depth rate per N of force error, rad/s/N')
+    ap.add_argument('--press-min', type=float, default=.005)
     ap.add_argument('--force-readout', choices=('servo', 'impulse'), default='impulse',
                     help='impulse: SAP contact impulse on the finger joints (only while the pad has contact); servo: '
                          'kp*(target-q), which here also carries the finger weight (palm down) and is biased')
