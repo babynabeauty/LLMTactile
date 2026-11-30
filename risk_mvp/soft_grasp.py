@@ -107,6 +107,12 @@ class SoftScene:
         fem.elements_i.lam.from_numpy(lam)
         self.v0 = self.ball.v_start if hasattr(self.ball, 'v_start') else 0
         self.target = None
+        self.batched = self.E > 1
+
+    def io(self, x):
+        """Genesis wants (E, ...) inputs in a batched scene and unbatched ones with a single env."""
+        x = np.asarray(x)
+        return x if self.batched else x[0]
 
     # ---------------------------------------------------------------- state
     def verts(self):
@@ -126,7 +132,7 @@ class SoftScene:
     def step(self, target):
         """One control tick; returns the mean per-vertex contact force on the ball over its substeps (E, n_v, 3)."""
         self.target = np.clip(target, self.lower, self.upper)
-        self.robot.control_dofs_position(self.target, self.idx)
+        self.robot.control_dofs_position(self.io(self.target), self.idx)
         acc = None
         for _ in range(self.n_ctrl):
             self.scene.step()
@@ -161,11 +167,11 @@ class SoftScene:
     def ik_lift(self, dz):
         wp = to_np(self.wrist.get_pos()).reshape(self.E, 3)
         wq = to_np(self.wrist.get_quat()).reshape(self.E, 4)
-        q_here = to_np(self.robot.inverse_kinematics(self.wrist, pos=wp.astype(np.float32), quat=wq.astype(np.float32),
+        q_here = to_np(self.robot.inverse_kinematics(self.wrist, pos=self.io(wp.astype(np.float32)), quat=self.io(wq.astype(np.float32)),
                                                      dofs_idx_local=self.arm_idx, max_solver_iters=100, seed=0)
                        ).reshape(self.E, -1)[:, self.arm_idx]
-        q_up = to_np(self.robot.inverse_kinematics(self.wrist, pos=(wp+np.array([0, 0, dz])).astype(np.float32),
-                                                   quat=wq.astype(np.float32), dofs_idx_local=self.arm_idx,
+        q_up = to_np(self.robot.inverse_kinematics(self.wrist, pos=self.io((wp+np.array([0, 0, dz])).astype(np.float32)),
+                                                   quat=self.io(wq.astype(np.float32)), dofs_idx_local=self.arm_idx,
                                                    max_solver_iters=100, seed=0)).reshape(self.E, -1)[:, self.arm_idx]
         return q_up-q_here
 
@@ -182,7 +188,7 @@ def run(a, E):
     q0 = np.tile(np.asarray(snap['q'], float), (N, 1))
     tgt[:, flex] -= a.open_rad
     q0[:, flex] = np.minimum(q0[:, flex], tgt[:, flex])
-    sc.robot.set_dofs_position(q0, sc.idx, zero_velocity=True)
+    sc.robot.set_dofs_position(sc.io(q0), sc.idx, zero_velocity=True)
     for _ in range(int(.3*60)):                                         # ball settles, hand open
         sc.step(tgt)
     ctrl = {f: BatchForceController(N, contact_min_N=.1) for f in FINGERS}
