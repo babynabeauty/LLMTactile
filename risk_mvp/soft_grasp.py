@@ -80,7 +80,9 @@ class SoftScene:
         if h > 0:
             import trimesh
             m = trimesh.creation.icosphere(subdivisions=4, radius=a.radius)
-            m = m.slice_plane([0, 0, -a.radius+h], [0, 0, 1], cap=True)
+            v = m.vertices.copy()
+            v[:, 2] = np.maximum(v[:, 2], -a.radius+h)       # flatten the cap below the cut (stays watertight)
+            m = trimesh.Trimesh(v, m.faces, process=True)
             path = Path(a.out)/f'ball_r{a.radius*1000:.1f}_flat{a.flat_mm:.1f}.obj'
             m.export(path)
             morph = gs.morphs.Mesh(file=str(path), pos=tuple(self.center0), scale=1., maxvolume=a.maxvolume)
