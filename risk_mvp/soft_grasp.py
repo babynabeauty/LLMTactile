@@ -310,9 +310,10 @@ def run(a, E, offsets):
                 a.no_render = True
         if k % 20 == 0 or k == T-1:
             e = 0
-            vN = np.linalg.norm(vimp[e].sum(0))/(sc.n_ctrl*a.dt)
+            npair = int(sc.scene.sim.coupler.rigid_fem_contact.n_contact_pairs[None])
+            xy = 1000*np.linalg.norm(cb[e, :2]-sc.center0[:2])
             print(f'  E {E:.0e} {phase:6s} t {k/60:4.2f}s  env0 fn {np.round(log["fn"][-1][e], 2)}  touch {log["has"][-1][e].astype(int)}'
-                  f'  travel mm {np.round(trav[e]*1000, 2)}  ball dz mm {1000*log["z"][-1][e]:5.1f}  vertex contact N {vN:.2f}'
+                  f'  travel mm {np.round(trav[e]*1000, 2)}  ball dz mm {1000*log["z"][-1][e]:5.1f}  xy shift mm {xy:4.1f}  hand-ball pairs {npair}'
                   f'  | all envs dz mm {np.round(1000*log["z"][-1], 1)}  ({(time.time()-t0)/(k+1):.1f} s/tick)', flush=True)
     out = {k: np.asarray(v) for k, v in log.items()}
     out['phase'] = np.array(names)
