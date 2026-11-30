@@ -47,7 +47,7 @@ FINGERS = ('thumb', 'index', 'middle')
 TEMPLATE = ROOT/'configs/v1/demos/cuboid_tripod.json'
 TEMPLATE_HALF_X = .045/2
 # best pregrasp_search offset for 056_tennis_ball (CPU run of the default grid), m
-TENNIS_OFFSET = (0., 0., 0.)
+TENNIS_OFFSET = (-.015, .005, 0.)   # from the 9-pose grid: dx -15 mm held at every dz tried
 
 
 class SoftScene:
