@@ -424,11 +424,11 @@ def main():
     ap.add_argument('--weak-factor', type=float, default=1.)
     ap.add_argument('--weak-deg', type=float, default=35.)
     ap.add_argument('--touch-N', type=float, default=.2)
-    ap.add_argument('--force-N', type=float, default=1., help='index/middle target after the ramp (thumb 2x)')
+    ap.add_argument('--force-N', type=float, default=1.5, help='index/middle target after the ramp (thumb 2x)')
     ap.add_argument('--close-speed', type=float, default=.25, help='rad/s joint target speed before pad contact')
     ap.add_argument('--press-rad', type=float, default=.03, help='joint press depth past the first-touch pose')
     ap.add_argument('--press-gain', type=float, default=.02, help='press depth rate per N of force error, rad/s/N')
-    ap.add_argument('--press-min', type=float, default=.005)
+    ap.add_argument('--press-min', type=float, default=.02, help='press depth floor, rad (~1 N): the controller cannot let go')
     ap.add_argument('--force-readout', choices=('servo', 'impulse'), default='impulse',
                     help='impulse: SAP contact impulse on the finger joints (only while the pad has contact); servo: '
                          'kp*(target-q), which here also carries the finger weight (palm down) and is biased')
