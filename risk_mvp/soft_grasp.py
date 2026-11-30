@@ -348,6 +348,11 @@ def run(a, E, offsets):
             except Exception as exc:                  # noqa: BLE001
                 print('render failed:', exc, flush=True)
                 a.no_render = True
+        if a.debug and k % 5 == 0:
+            ts = to_np(sc.robot.get_dofs_control_force(sc.idx)).reshape(N, 18)[0]
+            print('   dbg', {f: dict(g=np.round(c[f]['g'][0], 4).tolist(), tau_servo=np.round(ts[sc.cols[f]], 4).tolist(),
+                                   tau_imp=np.round(tau[0, sc.cols[f]], 4).tolist(), lead=np.round(sc.target[0, sc.cols[f]]-sc.q()[0, sc.cols[f]], 4).tolist(),
+                                   pairs=int(c[f]['pairs'][0])) for f in FINGERS}, flush=True)
         if k % 20 == 0 or k == T-1:
             e = 0
             npair = sc.pair_n[e].astype(int)
@@ -412,6 +417,7 @@ def main():
     ap.add_argument('--hold-s', type=float, default=1.)
     ap.add_argument('--lift-m', type=float, default=.05)
     ap.add_argument('--dt', type=float, default=1/300)
+    ap.add_argument('--debug', action='store_true')
     ap.add_argument('--no-render', action='store_true')
     ap.add_argument('--backend', default='gpu')
     a = ap.parse_args()
