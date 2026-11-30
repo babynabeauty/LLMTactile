@@ -80,7 +80,10 @@ def run(a, E):
     ball = scene.add_entity(gs.morphs.Sphere(radius=a.radius, pos=tuple(center), maxvolume=a.maxvolume),
                             material=gs.materials.FEM.Elastic(E=E, nu=a.nu, rho=a.rho, model='linear_corotated',
                                                               friction_mu=a.mu))
-    scene.build()
+    cams = [scene.add_camera(res=(480, 360), pos=tuple(center+np.array(off)), lookat=tuple(center+np.array(la)), fov=40,
+                             GUI=False)
+            for off, la in (((.20, -.30, .16), (0, 0, .0)), ((-.05, -.34, .06), (-.02, 0, .0)))]
+    scene.build(n_envs=a.n_envs) if a.n_envs > 1 else scene.build()
     names = ARM_JOINTS+HAND_JOINTS
     idx = [robot.get_joint(n).dofs_idx_local[0] for n in names]
     robot.set_dofs_kp(np.array(KP, float), idx)
@@ -94,7 +97,8 @@ def run(a, E):
 
     # weak cap: elements whose rest centroid lies within --weak-deg of the index contact direction
     st = ball.get_state()
-    rest = to_np(st.pos).reshape(-1, 3)
+    rest = to_np(st.pos)
+    rest = (rest[0] if rest.ndim == 3 else rest).reshape(-1, 3)
     el = to_np(ball.get_el2v()).astype(int).reshape(-1, 4)
     cen = rest[el].mean(1)-rest.mean(0)
     d_idx = np.asarray(snap['contacts']['index']['point_obj'], float)
@@ -118,6 +122,14 @@ def run(a, E):
         weak_ok = False
     rr = np.linalg.norm(rest-rest.mean(0), axis=1)
     surf = np.flatnonzero(rr > .9*rr.max())                       # surface vertices of the rest sphere
+    # per finger: the surface patch around its snapshot contact direction (indentation = how far it moved in)
+    udir = (rest[surf]-rest.mean(0))/rr[surf, None]
+    patch = {}
+    for f in FINGERS:
+        d = np.asarray(snap['contacts'][f]['point_obj'], float)
+        d[2] = 0. if a.horizontal_patch else d[2]
+        d /= np.linalg.norm(d)
+        patch[f] = surf[udir@d > np.cos(np.radians(a.patch_deg))]
 
     q_snap = np.asarray(snap['q'], float)
     tgt0 = np.asarray(snap['target'], float).copy()
@@ -134,6 +146,8 @@ def run(a, E):
     n_ctrl = int(round(1/60/a.dt))
     T = int(a.ramp_s*60)+int(a.hold_s*60)
     log = {k: [] for k in ('t', 'f_servo', 'f_sap', 'indent', 'strain_weak', 'strain_rest', 'close')}
+    frames = []
+    shot_at = {int(round(x*60)) for x in np.linspace(0, a.ramp_s+a.hold_s, 5)}
     t0 = time.time()
     for k in range(T):
         s = min(1., k/(a.ramp_s*60))
@@ -144,25 +158,28 @@ def run(a, E):
         for _ in range(n_ctrl):
             scene.step()
             try:
-                imp += np.asarray(scene.sim.coupler.rigid_state_dof.impulse.to_numpy()).reshape(-1)[dof0:dof0+robot.n_dofs]
+                imp += np.asarray(scene.sim.coupler.rigid_state_dof.impulse.to_numpy()).reshape(max(a.n_envs, 1), -1)[0][dof0:dof0+robot.n_dofs]
             except Exception:                         # noqa: BLE001
                 pass
         cur = to_np(ball.get_state().pos).reshape(-1, 3)
+        if cur.shape[0] != rest.shape[0]:           # batched: env 0
+            cur = to_np(ball.get_state().pos)[0].reshape(-1, 3)
         c = cur.mean(0)
-        tau = to_np(robot.get_dofs_control_force(idx)).reshape(-1)
+        tau = to_np(robot.get_dofs_control_force(idx)).reshape(-1, len(idx))[0]
         tau_sap = imp[idx]/(n_ctrl*a.dt)
         fs, fp, ind = [], [], []
         for f in FINGERS:
-            lp = to_np(links[f].get_pos()).reshape(3)
+            lp = to_np(links[f].get_pos()).reshape(-1, 3)[0]
             j = surf[np.argmin(np.linalg.norm(cur[surf]-lp, axis=1))]
             p = cur[j]
             n = (c-p)/max(np.linalg.norm(c-p), 1e-9)
-            J = to_np(robot.get_jacobian(links[f])).reshape(6, -1)[:, [idx[i] for i in cols[f]]]
+            J = to_np(robot.get_jacobian(links[f])).reshape(-1, 6, robot.n_dofs)[0][:, [idx[i] for i in cols[f]]]
             g = contact_jacobian(J, lp, p).T@n                                     # tau = g * f_n
             gg = max(g@g, 1e-12)
-            fs.append(float(-(g@tau[cols[f]])/gg))        # servo torque resists the contact: sign flip
-            fp.append(float((g@tau_sap[cols[f]])/gg))
-            ind.append(float(a.radius-np.linalg.norm(p-c)))
+            fs.append(float((g@tau[cols[f]])/gg))         # positive = finger pressing into the object
+            fp.append(float(-(g@tau_sap[cols[f]])/gg))
+            pr = np.linalg.norm(cur[patch[f]]-c, axis=1) if len(patch[f]) else np.array([a.radius])
+            ind.append(float(np.max(a.radius-pr)))       # deepest inward displacement in the finger's patch
         strain = element_strain(rest, cur, el)
         log['t'].append(k/60)
         log['f_servo'].append(fs)
@@ -171,6 +188,11 @@ def run(a, E):
         log['strain_weak'].append(float(strain[weak & judged].max()) if (weak & judged).any() else 0.)
         log['strain_rest'].append(float(strain[~weak & judged].max()))
         log['close'].append(s)
+        if k in shot_at or k == T-1:
+            try:
+                frames.append([np.asarray(to_np(cm.render(rgb=True)[0]))[..., :3].astype(np.uint8) for cm in cams])
+            except Exception as exc:                  # noqa: BLE001
+                print('render failed:', exc, flush=True)
         if k % 30 == 0:
             print(f'  E {E:.0e}  t {k/60:4.2f}s  force servo {np.round(fs, 2)}  sap {np.round(fp, 2)}  '
                   f'indent mm {np.round(np.array(ind)*1000, 2)}  strain weak {log["strain_weak"][-1]:.3f} '
@@ -178,7 +200,11 @@ def run(a, E):
     sec = (time.time()-t0)/(T*n_ctrl)
     out = {k: np.asarray(v) for k, v in log.items()}
     np.savez(a.out/f'probe_E{E:.0e}.npz', **out, weak_elements=int(weak.sum()), n_elements=len(el))
-    return out, dict(E=E, s_per_step=sec, n_vertices=len(rest), n_elements=len(el), weak_elements=int(weak.sum()),
+    if frames:
+        from PIL import Image
+        rows_ = [np.concatenate(fr, 1) for fr in frames]
+        Image.fromarray(np.concatenate(rows_, 0)).save(a.out/f'frames_E{E:.0e}.png')
+    return out, dict(E=E, n_envs=a.n_envs, s_per_step=sec, n_vertices=len(rest), n_elements=len(el), weak_elements=int(weak.sum()),
                      weak_softened=weak_ok)
 
 
@@ -196,7 +222,11 @@ def main():
     ap.add_argument('--weak-factor', type=float, default=.3)
     ap.add_argument('--weak-deg', type=float, default=35.)
     ap.add_argument('--open-rad', type=float, default=.15, help='fingers opened by this before the squeeze')
-    ap.add_argument('--close-rad', type=float, default=.35, help='closed this far past the snapshot target')
+    ap.add_argument('--close-rad', type=float, default=.12,
+                    help='closed this far past the snapshot target (0.35 pushed the thumb to ~20 N and blew up)')
+    ap.add_argument('--patch-deg', type=float, default=20., help='surface patch per finger for the indentation')
+    ap.add_argument('--horizontal-patch', action='store_true')
+    ap.add_argument('--n-envs', type=int, default=1, help='parallel envs (timing); logs and frames are env 0')
     ap.add_argument('--ramp-s', type=float, default=3.)
     ap.add_argument('--hold-s', type=float, default=1.)
     ap.add_argument('--dt', type=float, default=1/300)
