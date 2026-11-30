@@ -65,7 +65,8 @@ class SoftScene:
         scene = gs.Scene(
             sim_options=gs.options.SimOptions(dt=a.dt, substeps=1),
             rigid_options=gs.options.RigidOptions(enable_self_collision=False, enable_joint_limit=True),
-            fem_options=gs.options.FEMOptions(use_implicit_solver=True, floor_height=TABLE_TOP_Z),
+            fem_options=gs.options.FEMOptions(use_implicit_solver=True, floor_height=TABLE_TOP_Z,
+                                              damping_alpha=a.fem_alpha, damping_beta=a.fem_beta),
             # FEM self-contact must stay on: rigid-FEM detection uses the surface AABB tree built only with it
             coupler_options=gs.options.SAPCouplerOptions(rigid_floor_contact_type='none', rigid_rigid_contact_type='none'),
             show_viewer=False)
@@ -108,7 +109,7 @@ class SoftScene:
         g = float(spec.get('grip_gain', 1.))
         flex = [c for f in FINGERS for c in self.cols[f]]
         kp[:, flex] *= g
-        kv[:, flex] *= np.sqrt(g)
+        kv[:, flex] *= np.sqrt(g)*a.finger_kv_scale
         self.kp = kp
         r.set_dofs_kp(self.io(kp), self.idx)
         r.set_dofs_kv(self.io(kv), self.idx)
@@ -222,8 +223,8 @@ class SoftScene:
     def finger_contacts(self, tau, vimp, J=None):
         """GraspScene.finger_contacts-like dict, from what a robot with fingertip touch pads can measure:
         has / point / normal from the SAP contact pairs on the finger's distal link over the last tick (pad
-        contact), fn from the servo torque kp*(target-q) (motor current) projected on the contact normal
-        (--force-readout servo, default) or from the SAP joint impulses (impulse). fn_imp is always logged."""
+        contact), fn from the SAP joint impulses (--force-readout impulse, default) or from the servo torque
+        kp*(target-q) projected on the contact normal (servo; biased by the finger weight). fn_imp is always logged."""
         from risk_mvp.force_ctrl import contact_jacobian
         V = self.verts()
         c = V.mean(1)
@@ -284,6 +285,7 @@ def run(a, E, offsets):
     names = sum([[p]*t for p, t in ticks.items()], [])
     ramp_ticks = max(1, int(a.ramp_s*60))
     all_touch = np.full(N, -1)
+    fsm = {f: np.zeros(N) for f in FINGERS}
     log = {k: [] for k in ('fn', 'fn_imp', 'travel', 'has', 'z', 'ramp', 'strain_weak', 'strain_rest')}
     first = [[None]*3 for _ in range(N)]
     frames, shots = [], {0, ticks['close']//2, ticks['close']-1, ticks['close']+ticks['lift']-1, T-1}
@@ -307,7 +309,8 @@ def run(a, E, offsets):
             goal = a.touch_N*(2 if f == 'thumb' else 1)*(1-ramp)+ramp*goal_N[f]
             tq, kp_f, g = new[:, cols], sc.kp[:, cols], c[f]['g']
             closing = np.minimum(tq+a.close_speed/60, sc.upper[cols])
-            err = goal-c[f]['fn']
+            fsm[f] = np.where(c[f]['has'], a.force_smooth*fsm[f]+(1-a.force_smooth)*c[f]['fn'], 0.)
+            err = goal-fsm[f]
             step = a.admittance*err[:, None]*g/kp_f
             lead = np.clip(tq+step-q[:, cols], -sc.effort[cols]/kp_f, sc.effort[cols]/kp_f)
             pressing = q[:, cols]+lead
@@ -409,7 +412,13 @@ def main():
     ap.add_argument('--force-N', type=float, default=1., help='index/middle target after the ramp (thumb 2x)')
     ap.add_argument('--close-speed', type=float, default=.25, help='rad/s joint target speed before pad contact')
     ap.add_argument('--admittance', type=float, default=.3, help='fraction of the force error corrected per tick')
-    ap.add_argument('--force-readout', choices=('servo', 'impulse'), default='servo')
+    ap.add_argument('--force-readout', choices=('servo', 'impulse'), default='impulse',
+                    help='impulse: SAP contact impulse on the finger joints (only while the pad has contact); servo: '
+                         'kp*(target-q), which here also carries the finger weight (palm down) and is biased')
+    ap.add_argument('--force-smooth', type=float, default=.5, help='low-pass of the measured force for the admittance')
+    ap.add_argument('--finger-kv-scale', type=float, default=3., help='finger joint damping x this (geared fingers)')
+    ap.add_argument('--fem-alpha', type=float, default=0., help='FEM Rayleigh damping, mass-proportional (1/s)')
+    ap.add_argument('--fem-beta', type=float, default=.01, help='FEM Rayleigh damping, stiffness-proportional (s)')
     ap.add_argument('--contact-min-N', type=float, default=.05)
     ap.add_argument('--close-s', type=float, default=2.5)
     ap.add_argument('--ramp-s', type=float, default=1.)
