@@ -1,30 +1,35 @@
-"""Soft-object grasp test (5090): force-controlled three-finger grasp and lift of an FEM ball, with a touch cue
-a real robot can also measure.
+"""Soft-object grasp test: force-controlled three-finger grasp and lift of an FEM ball, with a touch cue a
+real robot can also measure.
 
-soft_probe.py showed that Genesis FEM + SAP coupling works, that finger forces are readable and that envs
-batch well (8 envs: 73 ms/step vs 62 ms for 1), but borrowing the rigid plum's joint pose left the index off
-the ball and the squeeze popped it out. Here, as in the rigid pipeline (snapshot.py / episode.py):
-  contact    per finger, from the SAP contact impulses on the FEM vertices (not the rigid contact list, which
-             is empty for FEM): vertices pushed by the hand (floor contacts excluded) are given to the nearest
-             finger; force = their summed force on the ball, point = force-weighted centroid, inward normal
-             towards the ball centre -> the same dict as GraspScene.finger_contacts, so BatchForceController
-             (force_ctrl.py) is reused unchanged
-  phases     open (fingers opened by --open-rad from the snapshot pose) -> close: every finger closes until
-             it touches (0.1 N), then holds a light touch -> preload: targets ramp to thumb 2F, index/middle F
-             -> lift 3 cm -> hold
-  touch cue  per finger, travel of the fingertip (forward kinematics) along its contact normal since first
-             contact, minus the ball's own motion along it; stiffness = d force / d travel during the preload.
-             A robot measures the same from joint angles and object pose
-  damage     max principal compressive strain per element (rest shape vs now), weak cap vs the rest
-A cap of elements around the index contact direction is softer (--weak-factor): if touch can find the weak
-spot, the index should feel a lower stiffness than the middle finger on the same ball.
+Second version. The first one borrowed the rigid plum's snapshot joint pose and read finger forces from the
+SAP impulses on the FEM vertices; the ball was never lifted: those vertex impulses are tiny and flicker
+(not the full contact force) and the plum pose does not fit a ball. Now:
+  pose       the rigid pregrasp search pose (pregrasp_search.py: tripod template palm offset, x shifted by
+             the ball's half-width, plus a per-env grid offset dx/dy/dz). The tennis ball (a 33.5 mm sphere)
+             gives the default offset. The hand is placed there open (arm by IK, no approach motion), the
+             arm sag is corrected, then the episode follows pregrasp_search: close -> lift -> hold
+  close      every finger flexes toward its limit until it touches; holds a light touch (0.2 N) until all
+             three touch, then ramps over --ramp-s to thumb 2F, index F, middle F (BatchForceController)
+  force      per finger, from the SAP contact impulses on the finger's flexion joints (validated against
+             servo torque in soft_probe.py): tau = J_c^T n f  ->  f = -(g . tau_sap)/|g|^2, g = J_c^T n.
+             The FEM vertex impulses are used only to locate the contact point (impulse-weighted centroid
+             of the pushed vertices nearest each finger)
+  touch cue  per finger, fingertip travel along its inward normal since first contact minus the ball's
+             own motion; stiffness = d force / d travel during the ramp (a robot gets the same from joint
+             angles, joint torques and the object pose)
+  damage     max principal compressive strain per element (rest vs now), weak cap vs the rest
+A cap of elements around the index contact direction can be made softer (--weak-factor < 1): if touch can
+find the weak spot, the index should feel a lower stiffness than the middle finger on the same ball.
+Success per env: all three fingers touching at the end of the hold, ball raised > 70 % of --lift-m.
 
-  python risk_mvp/soft_grasp.py --snapshot outputs/risk_mvp/snapshots/018_plum.json --out outputs/risk_mvp/soft_grasp
+  python risk_mvp/soft_grasp.py --out outputs/risk_mvp/soft_grasp                     # grid around the pose
+  python risk_mvp/soft_grasp.py --grid 0 --E 2e5 1e6 --weak-factor .3 --out outputs/risk_mvp/soft_grasp_weak
 Writes summary.json, soft_grasp.png, frames_E*.png. Send back the console output, summary.json and the PNGs.
 """
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import sys
 import time
@@ -39,17 +44,22 @@ sys.path.insert(0, str(ROOT/'ur7e_xhand_sim'))
 from risk_mvp.soft_probe import element_strain, to_np   # noqa: E402
 
 FINGERS = ('thumb', 'index', 'middle')
+TEMPLATE = ROOT/'configs/v1/demos/cuboid_tripod.json'
+TEMPLATE_HALF_X = .045/2
+# best pregrasp_search offset for 056_tennis_ball (CPU run of the default grid), m
+TENNIS_OFFSET = (0., 0., 0.)
 
 
 class SoftScene:
-    def __init__(self, a, E):
+    def __init__(self, a, E, offsets):
         import genesis as gs
         from build_assets import ARM_JOINTS, HAND_JOINTS, build
         from platform_asset import TABLE_TOP_Z
         from risk_mvp.force_ctrl import FINGER_JOINTS, FINGER_LINKS
-        from risk_mvp.scene import BASE_FRICTION, KP, KV
-        self.a, self.gs, self.E = a, gs, max(1, a.n_envs)
-        self.snap = snap = json.loads(a.snapshot.read_text())
+        from risk_mvp.scene import BASE_FRICTION, HOME_ARM_DEG, KP, KV, OBJECT_XY
+        self.a, self.gs = a, gs
+        self.N = N = len(offsets)
+        self.batched = N > 1
         model, _ = build()
         self.floor = TABLE_TOP_Z
         scene = gs.Scene(
@@ -62,259 +72,313 @@ class SoftScene:
         self.robot = scene.add_entity(gs.morphs.URDF(file=str(model), fixed=True, pos=(0, 0, .2), merge_fixed_links=True,
                                                      links_to_keep=['right_hand_link', 'tool0']),
                                       material=gs.materials.Rigid(friction=BASE_FRICTION))
-        c0 = np.asarray(snap['obj_center'], float)
-        self.center0 = np.array([c0[0]+a.ball_dx, c0[1]+a.ball_dy, TABLE_TOP_Z+a.radius+.0005])
+        self.center0 = np.array([*OBJECT_XY, TABLE_TOP_Z+a.radius+.0005])
+        rho = a.mass_kg/(4/3*np.pi*a.radius**3)
         self.ball = scene.add_entity(gs.morphs.Sphere(radius=a.radius, pos=tuple(self.center0), maxvolume=a.maxvolume),
-                                     material=gs.materials.FEM.Elastic(E=E, nu=a.nu, rho=a.rho, model='linear_corotated',
+                                     material=gs.materials.FEM.Elastic(E=E, nu=a.nu, rho=rho, model='linear_corotated',
                                                                        friction_mu=a.mu))
         self.cams = [scene.add_camera(res=(480, 360), pos=tuple(self.center0+np.array(off)),
                                       lookat=tuple(self.center0+np.array(la)), fov=40, GUI=False)
-                     for off, la in (((.20, -.30, .16), (0, 0, .0)), ((-.05, -.34, .06), (-.02, 0, .0)))]
-        scene.build(n_envs=self.E) if self.E > 1 else scene.build()
+                     for off, la in (((.20, -.30, .16), (0, 0, .03)), ((-.05, -.34, .06), (-.02, 0, .03)))]
+        scene.build(n_envs=N) if self.batched else scene.build()
         self.scene = scene
         r = self.robot
         self.names = ARM_JOINTS+HAND_JOINTS
         self.idx = [r.get_joint(n).dofs_idx_local[0] for n in self.names]
         self.arm_idx = self.idx[:6]
-        self.kp = np.tile(np.array(KP, float), (self.E, 1))
-        r.set_dofs_kp(np.array(KP, float), self.idx)
-        r.set_dofs_kv(np.array(KV, float), self.idx)
+        self.dof0 = r.dof_start
+        spec = json.loads(TEMPLATE.read_text())
+        self.spec = spec
+        self.cols = {f: [self.names.index(j) for j in FINGER_JOINTS[f]] for f in FINGERS}
+        kp, kv = np.tile(np.array(KP, float), (N, 1)), np.tile(np.array(KV, float), (N, 1))
+        g = float(spec.get('grip_gain', 1.))
+        flex = [c for f in FINGERS for c in self.cols[f]]
+        kp[:, flex] *= g
+        kv[:, flex] *= np.sqrt(g)
+        self.kp = kp
+        r.set_dofs_kp(self.io(kp), self.idx)
+        r.set_dofs_kv(self.io(kv), self.idx)
         import xml.etree.ElementTree as ET
         xml = ET.parse(model).getroot()
         self.effort = np.array([float(xml.find(f"joint[@name='{n}']/limit").get('effort')) for n in self.names])
         r.set_dofs_force_range(-self.effort, self.effort, self.idx)
         lo, hi = r.get_dofs_limit(self.idx)
         self.lower, self.upper = to_np(lo).reshape(-1, 18)[0], to_np(hi).reshape(-1, 18)[0]
-        self.cols = {f: [self.names.index(j) for j in FINGER_JOINTS[f]] for f in FINGERS}
         self.links = {f: r.get_link(FINGER_LINKS[f]) for f in FINGERS}
         self.wrist = r.get_link('right_hand_link')
         self.n_ctrl = int(round(1/60/a.dt))
-        # rest shape, elements, weak cap around the index contact direction
+        self.home = np.r_[np.deg2rad(HOME_ARM_DEG), np.zeros(12)]
         self.rest = self.verts()[0]
         self.el = to_np(self.ball.get_el2v()).astype(int).reshape(-1, 4)
-        cen = self.rest[self.el].mean(1)-self.rest.mean(0)
-        d = np.asarray(snap['contacts']['index']['point_obj'], float)
-        d /= np.linalg.norm(d)
-        cosang = (cen@d)/np.maximum(np.linalg.norm(cen, axis=1), 1e-9)
-        self.weak = (cosang > np.cos(np.radians(a.weak_deg))) & (np.linalg.norm(cen, axis=1) > .4*a.radius)
-        self.judged = cen[:, 2] > -.5*a.radius
-        fem = scene.sim.fem_solver
-        e0 = self.ball.el_start
-        mu, lam = fem.elements_i.mu.to_numpy(), fem.elements_i.lam.to_numpy()
-        mu[e0:e0+len(self.el)][self.weak] *= a.weak_factor
-        lam[e0:e0+len(self.el)][self.weak] *= a.weak_factor
-        fem.elements_i.mu.from_numpy(mu)
-        fem.elements_i.lam.from_numpy(lam)
-        self.v0 = self.ball.v_start if hasattr(self.ball, 'v_start') else 0
-        self.target = None
-        self.batched = self.E > 1
+        self.v0 = getattr(self.ball, 'v_start', 0)
+        self.surf = np.flatnonzero(np.linalg.norm(self.rest-self.rest.mean(0), axis=1) > .9*a.radius)
+        # palm pose: template offset, x shifted by the half-width difference, plus the per-env offset
+        self.palm_offset = np.asarray(spec['palm_offset_m'])+np.array([a.radius-TEMPLATE_HALF_X, 0, 0])
+        self.align = self.center0+self.palm_offset+np.asarray(offsets)
+        self.quat = np.tile(np.asarray(spec['palm_quaternion_wxyz'], float), (N, 1))
+        self.open_h, self.closed_h = np.asarray(spec['open_hand_rad']), np.asarray(spec['closed_hand_rad'])
+        self.target = np.tile(self.home, (N, 1))
 
     def io(self, x):
-        """Genesis wants (E, ...) inputs in a batched scene and unbatched ones with a single env."""
+        """Genesis wants (N, ...) inputs in a batched scene and unbatched ones with a single env."""
         x = np.asarray(x)
         return x if self.batched else x[0]
 
+    def soften(self, direction, deg, factor):
+        """Lamé parameters x factor in the cap of elements around `direction` (from the ball centre)."""
+        cen = self.rest[self.el].mean(1)-self.rest.mean(0)
+        d = np.asarray(direction, float)/np.linalg.norm(direction)
+        cosang = (cen@d)/np.maximum(np.linalg.norm(cen, axis=1), 1e-9)
+        self.weak = (cosang > np.cos(np.radians(deg))) & (np.linalg.norm(cen, axis=1) > .4*self.a.radius)
+        self.judged = cen[:, 2] > -.5*self.a.radius          # bottom elements touch the table: not judged
+        if factor != 1:
+            fem = self.scene.sim.fem_solver
+            e0 = self.ball.el_start
+            for name in ('mu', 'lam'):
+                fld = getattr(fem.elements_i, name)
+                v = fld.to_numpy()
+                v[e0:e0+len(self.el)][self.weak] *= factor
+                fld.from_numpy(v)
+
     # ---------------------------------------------------------------- state
     def verts(self):
-        p = to_np(self.ball.get_state().pos)
-        return p.reshape(self.E, -1, 3)
+        return to_np(self.ball.get_state().pos).reshape(self.N, -1, 3)
 
     def q(self):
-        return to_np(self.robot.get_dofs_position(self.idx)).reshape(self.E, 18)
+        return to_np(self.robot.get_dofs_position(self.idx)).reshape(self.N, 18)
 
     def link_pos(self, f):
-        return to_np(self.links[f].get_pos()).reshape(self.E, 3)
+        return to_np(self.links[f].get_pos()).reshape(self.N, 3)
+
+    def wrist_pos(self):
+        return to_np(self.wrist.get_pos()).reshape(self.N, 3)
 
     def jac(self, f):
-        J = to_np(self.robot.get_jacobian(self.links[f])).reshape(self.E, 6, -1)
+        J = to_np(self.robot.get_jacobian(self.links[f])).reshape(self.N, 6, -1)
         return J[:, :, [self.idx[i] for i in self.cols[f]]]
 
+    def ik(self, pos):
+        q = self.robot.inverse_kinematics(self.wrist, pos=self.io(np.asarray(pos, np.float32)),
+                                          quat=self.io(self.quat.astype(np.float32)), dofs_idx_local=self.arm_idx,
+                                          max_solver_iters=100, seed=0)
+        return to_np(q).reshape(self.N, -1)[:, self.arm_idx]
+
+    def place(self):
+        """Arm at the palm pose (IK from home), hand open; no approach motion."""
+        q = np.tile(self.home, (self.N, 1))
+        self.robot.set_dofs_position(self.io(q), self.idx, zero_velocity=True)
+        q[:, :6] = self.ik(self.align)
+        q[:, 6:] = self.open_h
+        self.robot.set_dofs_position(self.io(q), self.idx, zero_velocity=True)
+        self.target = q.copy()
+        self.robot.control_dofs_position(self.io(self.target), self.idx)
+
     def step(self, target):
-        """One control tick; returns the mean per-vertex contact force on the ball over its substeps (E, n_v, 3)."""
+        """One 60 Hz control tick. Returns (tau_c (N, 18): mean SAP contact generalized force on the robot
+        joints, vimp (N, n_v, 3): summed contact impulse on the ball vertices)."""
         self.target = np.clip(target, self.lower, self.upper)
         self.robot.control_dofs_position(self.io(self.target), self.idx)
-        acc = None
+        cp = self.scene.sim.coupler
+        tau = vimp = 0.
         for _ in range(self.n_ctrl):
             self.scene.step()
-            imp = np.asarray(self.scene.sim.coupler.fem_state_v.impulse.to_numpy())
-            imp = imp.reshape(self.E, -1, 3)[:, self.v0:self.v0+len(self.rest)]
-            acc = imp if acc is None else acc+imp
-        return acc/(self.n_ctrl*self.a.dt)
+            d = np.asarray(cp.rigid_state_dof.impulse.to_numpy())
+            d = d.reshape(self.N, -1) if d.shape[0] == self.N or not self.batched else d.T.reshape(self.N, -1)
+            tau = tau+d[:, [self.dof0+i for i in self.idx]]
+            v = np.asarray(cp.fem_state_v.impulse.to_numpy()).reshape(self.N, -1, 3)
+            vimp = vimp+v[:, self.v0:self.v0+len(self.rest)]
+        return tau/(self.n_ctrl*self.a.dt), vimp
 
-    def finger_contacts(self, vforce):
-        """GraspScene.finger_contacts-like dict from the FEM vertex contact forces (floor contacts excluded)."""
+    def finger_contacts(self, tau, vimp, J=None):
+        """GraspScene.finger_contacts-like dict. fn from the joint impulses, point from the vertex impulses."""
+        from risk_mvp.force_ctrl import contact_jacobian
         V = self.verts()
         c = V.mean(1)
-        mag = np.linalg.norm(vforce, axis=-1)
-        hand = (mag > 1e-4) & (V[..., 2] > self.floor+.003)
-        L = np.stack([self.link_pos(f) for f in FINGERS], 1)                         # (E, 3, 3)
-        owner = np.linalg.norm(V[:, :, None, :]-L[:, None, :, :], axis=-1).argmin(-1)   # (E, n_v)
+        mag = np.linalg.norm(vimp, axis=-1)
+        pushed = (mag > 1e-7) & (V[..., 2] > self.floor+.004)
+        L = np.stack([self.link_pos(f) for f in FINGERS], 1)                            # (N, 3, 3)
+        dist = np.linalg.norm(V[:, :, None, :]-L[:, None, :, :], axis=-1)              # (N, n_v, 3)
+        owner = dist.argmin(-1)
+        J = J or {f: self.jac(f) for f in FINGERS}
         out = {}
         for i, f in enumerate(FINGERS):
-            m = hand & (owner == i)
+            m = pushed & (owner == i) & (dist[..., i] < .05)
             w = np.where(m, mag, 0.)
-            tot = w.sum(1)
-            has = m.any(1)
-            pt = (V*w[..., None]).sum(1)/np.maximum(tot, 1e-12)[:, None]
-            pt = np.where(has[:, None], pt, L[:, i])
+            has_v = m.any(1)
+            pt = (V*w[..., None]).sum(1)/np.maximum(w.sum(1), 1e-15)[:, None]
+            near = V[np.arange(self.N)[:, None], self.surf[None, :]]                     # fallback: nearest surface vertex
+            j = np.linalg.norm(near-L[:, i:i+1], axis=-1).argmin(1)
+            pt = np.where(has_v[:, None], pt, near[np.arange(self.N), j])
             n = c-pt
             n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-            F = (vforce*m[..., None]).sum(1)                                              # force on the ball
-            fn = np.clip((F*n).sum(1), 0, None)
-            out[f] = dict(fn=fn, point=pt, normal=n, has=has & (fn > 0))
+            fn = np.zeros(self.N)
+            for e in range(self.N):
+                g = contact_jacobian(J[f][e], L[e, i], pt[e]).T@n[e]
+                fn[e] = -(g@tau[e, self.cols[f]])/max(g@g, 1e-12)
+            fn = np.clip(fn, 0, None)
+            out[f] = dict(fn=fn, point=pt, normal=n, has=fn > self.a.contact_min_N, vertex_contact=has_v)
         return out
-
-    def ik_lift(self, dz):
-        wp = to_np(self.wrist.get_pos()).reshape(self.E, 3)
-        wq = to_np(self.wrist.get_quat()).reshape(self.E, 4)
-        q_here = to_np(self.robot.inverse_kinematics(self.wrist, pos=self.io(wp.astype(np.float32)), quat=self.io(wq.astype(np.float32)),
-                                                     dofs_idx_local=self.arm_idx, max_solver_iters=100, seed=0)
-                       ).reshape(self.E, -1)[:, self.arm_idx]
-        q_up = to_np(self.robot.inverse_kinematics(self.wrist, pos=self.io((wp+np.array([0, 0, dz])).astype(np.float32)),
-                                                   quat=self.io(wq.astype(np.float32)), dofs_idx_local=self.arm_idx,
-                                                   max_solver_iters=100, seed=0)).reshape(self.E, -1)[:, self.arm_idx]
-        return q_up-q_here
 
     def frame(self):
         return np.concatenate([np.asarray(to_np(cm.render(rgb=True)[0]))[..., :3].astype(np.uint8) for cm in self.cams], 1)
 
 
-def run(a, E):
+def run(a, E, offsets):
     from risk_mvp.force_ctrl import BatchForceController
-    sc = SoftScene(a, E)
-    snap, N = sc.snap, sc.E
-    flex = [c for f in FINGERS for c in sc.cols[f]]
-    tgt = np.tile(np.asarray(snap['target'], float), (N, 1))
-    q0 = np.tile(np.asarray(snap['q'], float), (N, 1))
-    tgt[:, flex] -= a.open_rad
-    q0[:, flex] = np.minimum(q0[:, flex], tgt[:, flex])
-    sc.robot.set_dofs_position(sc.io(q0), sc.idx, zero_velocity=True)
-    for _ in range(int(.3*60)):                                         # ball settles, hand open
-        sc.step(tgt)
-    ctrl = {f: BatchForceController(N, contact_min_N=.1) for f in FINGERS}
-    touch = {'thumb': 2*a.touch_N, 'index': a.touch_N, 'middle': a.touch_N}
-    final = {'thumb': 2*a.force_N, 'index': a.force_N, 'middle': a.force_N}
-    ph = [('close', a.close_s), ('preload', a.preload_s), ('lift', a.lift_s), ('hold', a.hold_s)]
-    ticks = [(p, int(s*60)) for p, s in ph]
-    T = sum(t for _, t in ticks)
-    names = sum([[p]*t for p, t in ticks], [])
-    log = {k: [] for k in ('fn', 'travel', 'has', 'strain_weak', 'strain_rest', 'z')}
-    first = {f: None for f in FINGERS}
-    frames, shots = [], {0, ticks[0][1], ticks[0][1]+ticks[1][1], T-ticks[-1][1], T-1}
-    q_arm0 = tgt[:, :6].copy()
-    dq_lift = None
-    vf = sc.step(tgt)
+    sc = SoftScene(a, E, offsets)
+    N = sc.N
+    sc.place()
+    tau, vimp = sc.step(sc.target)
+    for _ in range(int(.2*60)):                                         # ball settles, hand open
+        tau, vimp = sc.step(sc.target)
+    sag = sc.align-sc.wrist_pos()                                       # re-aim so the measured wrist lands on the pose
+    q_fix = sc.ik(sc.align+sag)
+    q_a = sc.target[:, :6].copy()
+    for i in range(1, 11):
+        t = sc.target.copy()
+        t[:, :6] = q_a+(i/10)*(q_fix-q_a)
+        tau, vimp = sc.step(t)
+    c = sc.finger_contacts(tau, vimp)
+    pre_touch = np.any([c[f]['has'] for f in FINGERS], 0)
+    sc.soften(sc.link_pos('index')[0]-sc.verts()[0].mean(0), a.weak_deg, a.weak_factor)
+    flex = {c_ for f in FINGERS for c_ in sc.cols[f]}
+    others = [k for k in range(6, 18) if k not in flex]
+    sc.target[:, others] = sc.closed_h[[k-6 for k in others]]          # thumb rotation, abduction, ring, pinky
+    ctrl = {f: BatchForceController(N, contact_min_N=a.contact_min_N) for f in FINGERS}
+    goal_N = {'thumb': 2*a.force_N, 'index': a.force_N, 'middle': a.force_N}
+    ticks = dict(close=int(a.close_s*60), lift=int(a.lift_s*60), hold=int(a.hold_s*60))
+    T = sum(ticks.values())
+    names = sum([[p]*t for p, t in ticks.items()], [])
+    ramp_ticks = max(1, int(a.ramp_s*60))
+    all_touch = np.full(N, -1)
+    log = {k: [] for k in ('fn', 'travel', 'has', 'vhas', 'z', 'ramp', 'strain_weak', 'strain_rest')}
+    first = [[None]*3 for _ in range(N)]
+    frames, shots = [], {0, ticks['close']//2, ticks['close']-1, ticks['close']+ticks['lift']-1, T-1}
+    q_arm0 = dq_lift = None
     t0 = time.time()
-    k_pre = ticks[0][1]
     for k in range(T):
         phase = names[k]
-        c = sc.finger_contacts(vf)
         J = {f: sc.jac(f) for f in FINGERS}
+        c = sc.finger_contacts(tau, vimp, J)
         q = sc.q()
-        new = tgt.copy()
-        for f in FINGERS:
-            if phase == 'close':
-                t_N = np.full(N, touch[f])
-            else:
-                s = min(1., (k-k_pre+1)/max(1, ticks[1][1]))
-                t_N = np.full(N, touch[f]+s*(final[f]-touch[f]))
+        touching = np.all([ctrl[f].in_contact | c[f]['has'] for f in FINGERS], 0)
+        all_touch[touching & (all_touch < 0)] = k
+        ramp = np.where(all_touch < 0, 0., np.clip((k-all_touch)/ramp_ticks, 0, 1))
+        new = sc.target.copy()
+        for i, f in enumerate(FINGERS):
             cols = sc.cols[f]
-            qt, _ = ctrl[f].step(t_N, q[:, cols], sc.kp[:, cols], sc.effort[cols], sc.lower[cols], sc.upper[cols],
-                                 J[f], sc.link_pos(f),
-                                 c[f]['point'], c[f]['normal'], c[f]['fn'], c[f]['has'], np.tile(sc.upper[cols], (N, 1)))
+            goal = a.touch_N*(2 if f == 'thumb' else 1)*(1-ramp)+ramp*goal_N[f]
+            qt, _ = ctrl[f].step(goal, q[:, cols], sc.kp[:, cols], sc.effort[cols], sc.lower[cols], sc.upper[cols],
+                                 J[f], sc.link_pos(f), c[f]['point'], c[f]['normal'], c[f]['fn'], c[f]['has'],
+                                 np.tile(sc.upper[cols], (N, 1)))
             new[:, cols] = qt
         if phase == 'lift':
             if dq_lift is None:
-                dq_lift = sc.ik_lift(a.lift_m)
-            s = (k-k_pre-ticks[1][1]+1)/ticks[2][1]
+                q_arm0 = sc.target[:, :6].copy()
+                dq_lift = sc.ik(sc.align+sag+np.array([0, 0, a.lift_m]))-sc.ik(sc.align+sag)
+            s = (k-ticks['close']+1)/ticks['lift']
             new[:, :6] = q_arm0+(s*s*(3-2*s))*dq_lift
-        elif phase == 'hold' and dq_lift is not None:
+        elif phase == 'hold':
             new[:, :6] = q_arm0+dq_lift
-        tgt = new
-        vf = sc.step(tgt)
-        # log (env 0 for the scalars that need a reference: travel since first contact)
+        tau, vimp = sc.step(new)
+        # log
         V = sc.verts()
         cb = V.mean(1)
-        trav = []
-        for f in FINGERS:
-            lp = sc.link_pos(f)[0]
-            if first[f] is None and c[f]['has'][0]:
-                first[f] = (lp.copy(), cb[0].copy(), c[f]['normal'][0].copy())
-            if first[f] is None:
-                trav.append(0.)
-            else:
-                lp0, cb0, n0 = first[f]
-                trav.append(float(((lp-lp0)-(cb[0]-cb0))@n0))
+        trav = np.zeros((N, 3))
+        for i, f in enumerate(FINGERS):
+            lp = sc.link_pos(f)
+            for e in range(N):
+                if first[e][i] is None and c[f]['has'][e]:
+                    first[e][i] = (lp[e].copy(), cb[e].copy(), c[f]['normal'][e].copy())
+                if first[e][i] is not None:
+                    lp0, cb0, n0 = first[e][i]
+                    trav[e, i] = ((lp[e]-lp0)-(cb[e]-cb0))@n0
         st = element_strain(sc.rest, V[0], sc.el)
-        log['fn'].append([float(c[f]['fn'][0]) for f in FINGERS])
-        log['has'].append([bool(c[f]['has'][0]) for f in FINGERS])
+        log['fn'].append(np.stack([c[f]['fn'] for f in FINGERS], 1))
+        log['has'].append(np.stack([c[f]['has'] for f in FINGERS], 1))
+        log['vhas'].append(np.stack([c[f]['vertex_contact'] for f in FINGERS], 1))
         log['travel'].append(trav)
+        log['z'].append(cb[:, 2]-sc.center0[2])
+        log['ramp'].append(ramp)
         log['strain_weak'].append(float(st[sc.weak & sc.judged].max()) if (sc.weak & sc.judged).any() else 0.)
         log['strain_rest'].append(float(st[~sc.weak & sc.judged].max()))
-        log['z'].append(float(cb[0, 2]-sc.center0[2]))
-        if k in shots:
+        if k in shots and not a.no_render:
             try:
                 frames.append(sc.frame())
             except Exception as exc:                  # noqa: BLE001
                 print('render failed:', exc, flush=True)
-        if k % 30 == 0:
-            print(f'  E {E:.0e} {phase:8s} t {k/60:4.2f}s  fn {np.round(log["fn"][-1], 2)}  touching {log["has"][-1]}  '
-                  f'travel mm {np.round(np.array(trav)*1000, 2)}  strain weak {log["strain_weak"][-1]:.3f} '
-                  f'rest {log["strain_rest"][-1]:.3f}  ball dz mm {1000*log["z"][-1]:.1f}', flush=True)
-    sec = (time.time()-t0)/(T*sc.n_ctrl)
+                a.no_render = True
+        if k % 20 == 0 or k == T-1:
+            e = 0
+            print(f'  E {E:.0e} {phase:6s} t {k/60:4.2f}s  env0 fn {np.round(log["fn"][-1][e], 2)}  touch {log["has"][-1][e].astype(int)}'
+                  f'  travel mm {np.round(trav[e]*1000, 2)}  ball dz mm {1000*log["z"][-1][e]:5.1f}'
+                  f'  | all envs dz mm {np.round(1000*log["z"][-1], 1)}  ({(time.time()-t0)/(k+1):.1f} s/tick)', flush=True)
     out = {k: np.asarray(v) for k, v in log.items()}
     out['phase'] = np.array(names)
+    out['offsets'] = np.asarray(offsets)
     if frames:
         from PIL import Image
         Image.fromarray(np.concatenate(frames, 0)).save(a.out/f'frames_E{E:.0e}.png')
-    # stiffness per finger during the preload: slope of force vs travel
-    pre = out['phase'] == 'preload'
-    stiff = {}
-    for i, f in enumerate(FINGERS):
-        x, y = out['travel'][pre, i]*1000, out['fn'][pre, i]
-        stiff[f] = float(np.polyfit(x, y, 1)[0]) if pre.sum() > 5 and np.ptp(x) > 1e-3 else None
-    info = dict(E=E, n_envs=N, s_per_step=sec, stiffness_N_per_mm=stiff,
-                all_touching_at_preload=[bool(v) for v in out['has'][k_pre]] if len(out['has']) > k_pre else None,
-                lifted_mm=float(1000*out['z'][-1]), max_strain_weak=float(out['strain_weak'].max()),
-                max_strain_rest=float(out['strain_rest'].max()),
-                force_end_N=[float(v) for v in out['fn'][-1]])
+    # per env: success, stiffness per finger during the ramp (slope of force vs travel)
+    envs = []
+    for e in range(N):
+        ramping = (out['ramp'][:, e] > 0) & (out['ramp'][:, e] < 1) | (np.roll(out['ramp'][:, e], 1) < 1) & (out['ramp'][:, e] >= 1)
+        ramping &= out['phase'] == 'close'
+        stiff = {}
+        for i, f in enumerate(FINGERS):
+            x, y = out['travel'][ramping, e, i]*1000, out['fn'][ramping, e, i]
+            stiff[f] = float(np.polyfit(x, y, 1)[0]) if ramping.sum() > 5 and np.ptp(x) > 1e-3 else None
+        hold = out['phase'] == 'hold'
+        lifted = float(out['z'][-1, e])
+        ok = bool(out['has'][-1, e].all() and lifted > .7*a.lift_m and not pre_touch[e])
+        envs.append(dict(env=e, offset_mm=(np.asarray(offsets[e])*1000).round(1).tolist(), success=ok,
+                         lifted_mm=lifted*1000, pre_touch=bool(pre_touch[e]),
+                         all_touch_s=float(all_touch[e]/60) if all_touch[e] >= 0 else None,
+                         hold_fn_N=out['fn'][hold, e].mean(0).round(3).tolist(),
+                         hold_touch_frac=out['has'][hold, e].mean(0).round(2).tolist(),
+                         stiffness_N_per_mm=stiff))
+    info = dict(E=E, n_envs=N, s_per_tick=(time.time()-t0)/T, envs=envs,
+                max_strain_weak_env0=float(out['strain_weak'].max()), max_strain_rest_env0=float(out['strain_rest'].max()),
+                weak_elements=int(sc.weak.sum()), n_elements=len(sc.el), n_vertices=len(sc.rest))
     np.savez(a.out/f'grasp_E{E:.0e}.npz', **out)
     return out, info
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--snapshot', type=Path, default=ROOT/'outputs/risk_mvp/snapshots/018_plum.json')
     ap.add_argument('--out', type=Path, default=ROOT/'outputs/risk_mvp/soft_grasp')
-    ap.add_argument('--E', type=float, nargs='*', default=[2e5, 1e6])
+    ap.add_argument('--E', type=float, nargs='*', default=[5e5])
     ap.add_argument('--nu', type=float, default=.45)
-    ap.add_argument('--rho', type=float, default=1000.)
+    ap.add_argument('--mass-kg', type=float, default=.058, help='ball mass (tennis ball 58 g)')
     ap.add_argument('--mu', type=float, default=.8)
-    ap.add_argument('--radius', type=float, default=.027)
-    ap.add_argument('--ball-dx', type=float, default=0.)
-    ap.add_argument('--ball-dy', type=float, default=0.)
-    ap.add_argument('--maxvolume', type=float, default=2e-7)
-    ap.add_argument('--weak-factor', type=float, default=.3)
+    ap.add_argument('--radius', type=float, default=.0335)
+    ap.add_argument('--maxvolume', type=float, default=1e-6, help='tet size; smaller = finer mesh, slower')
+    ap.add_argument('--offset', type=float, nargs=3, default=list(TENNIS_OFFSET), help='palm offset from the template, m')
+    ap.add_argument('--grid', type=float, default=7.5, help='mm; envs at offset + {-g,0,g} in x and z (0: one env)')
+    ap.add_argument('--weak-factor', type=float, default=1.)
     ap.add_argument('--weak-deg', type=float, default=35.)
-    ap.add_argument('--open-rad', type=float, default=.25)
     ap.add_argument('--touch-N', type=float, default=.2)
-    ap.add_argument('--force-N', type=float, default=1.5, help='index/middle target after the preload (thumb 2x)')
-    ap.add_argument('--close-s', type=float, default=2.)
-    ap.add_argument('--preload-s', type=float, default=1.5)
+    ap.add_argument('--force-N', type=float, default=1., help='index/middle target after the ramp (thumb 2x)')
+    ap.add_argument('--contact-min-N', type=float, default=.05)
+    ap.add_argument('--close-s', type=float, default=2.5)
+    ap.add_argument('--ramp-s', type=float, default=1.)
     ap.add_argument('--lift-s', type=float, default=1.)
     ap.add_argument('--hold-s', type=float, default=1.)
-    ap.add_argument('--lift-m', type=float, default=.03)
+    ap.add_argument('--lift-m', type=float, default=.05)
     ap.add_argument('--dt', type=float, default=1/300)
-    ap.add_argument('--n-envs', type=int, default=1)
+    ap.add_argument('--no-render', action='store_true')
     ap.add_argument('--backend', default='gpu')
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
+    g = a.grid/1000
+    offsets = [np.asarray(a.offset)+np.array([dx, 0, dz]) for dx, dz in itertools.product((-g, 0, g), (-g, 0, g))] \
+        if g > 0 else [np.asarray(a.offset)]
     import genesis as gs
     gs.init(backend=getattr(gs, a.backend), precision='64', logging_level='warning')
     runs, info = {}, []
     for E in a.E:
         try:
-            runs[E], inf = run(a, E)
+            runs[E], inf = run(a, E, offsets)
             info.append(inf)
             print('done', json.dumps(inf), flush=True)
         except Exception as exc:                      # noqa: BLE001
@@ -324,32 +388,44 @@ def main():
     (a.out/'summary.json').write_text(json.dumps(dict(config={k: (str(v) if isinstance(v, Path) else v)
                                                               for k, v in vars(a).items()}, runs=info), indent=1)+'\n')
     if runs:
-        import os
-        os.environ.setdefault('MPLCONFIGDIR', '/tmp/risk_mvp_mpl')
-        import matplotlib
-        matplotlib.use('Agg')
-        import matplotlib.pyplot as plt
-        fig, axs = plt.subplots(1, 4, figsize=(19, 4))
-        for j, (E, r) in enumerate(runs.items()):
-            t = np.arange(len(r['fn']))/60
-            for i, f in enumerate(FINGERS):
-                axs[0].plot(t, r['fn'][:, i], color=f'C{j}', ls=['-', '--', ':'][i], label=f'E {E:.0e} {f}')
-                pre = r['phase'] == 'preload'
-                axs[1].plot(r['travel'][pre, i]*1000, r['fn'][pre, i], color=f'C{j}', ls=['-', '--', ':'][i],
-                            label=f'E {E:.0e} {f}' + (' (weak side)' if f == 'index' else ''))
-            axs[2].plot(t, r['strain_weak'], color=f'C{j}', label=f'E {E:.0e} weak cap')
-            axs[2].plot(t, r['strain_rest'], color=f'C{j}', ls='--', label=f'E {E:.0e} rest')
-            axs[3].plot(t, r['z']*1000, color=f'C{j}', label=f'E {E:.0e}')
-        axs[0].set(xlabel='s (close | preload | lift | hold)', ylabel='normal force on the ball (N)', title='finger forces (force control)')
-        axs[1].set(xlabel='fingertip travel into the ball since contact (mm)', ylabel='force (N)',
-                   title='touch cue during the preload: slope = stiffness')
-        axs[2].set(xlabel='s', ylabel='max compressive strain', title='damage measure')
-        axs[3].set(xlabel='s', ylabel='ball centre rise (mm)', title='lifted? (target 30 mm)')
-        for ax in axs:
-            ax.legend(fontsize=7)
-        fig.tight_layout()
-        fig.savefig(a.out/'soft_grasp.png', dpi=110)
+        plot(runs, info, a)
     print('WROTE', a.out)
+
+
+def plot(runs, info, a):
+    import os
+    os.environ.setdefault('MPLCONFIGDIR', '/tmp/risk_mvp_mpl')
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    fig, axs = plt.subplots(1, 4, figsize=(19, 4))
+    for j, (E, r) in enumerate(runs.items()):
+        inf = next(i for i in info if i.get('E') == E)
+        ok = [d['success'] for d in inf['envs']]
+        e = int(np.argmax(ok)) if any(ok) else 0              # show a successful env when there is one
+        t = np.arange(len(r['fn']))/60
+        for i, f in enumerate(FINGERS):
+            axs[0].plot(t, r['fn'][:, e, i], color=f'C{j}', ls=['-', '--', ':'][i], label=f'E {E:.0e} {f} (env {e})')
+            ramping = (r['ramp'][:, e] > 0) & (r['phase'] == 'close')
+            axs[1].plot(r['travel'][ramping, e, i]*1000, r['fn'][ramping, e, i], color=f'C{j}', ls=['-', '--', ':'][i],
+                        label=f'E {E:.0e} {f}'+(' (weak side)' if f == 'index' and a.weak_factor != 1 else ''))
+        axs[2].plot(t, r['strain_weak'], color=f'C{j}', label=f'E {E:.0e} weak cap (env 0)')
+        axs[2].plot(t, r['strain_rest'], color=f'C{j}', ls='--', label=f'E {E:.0e} rest (env 0)')
+        for n in range(r['z'].shape[1]):
+            axs[3].plot(t, r['z'][:, n]*1000, color=f'C{j}', alpha=1 if ok[n] else .35,
+                        label=f'E {E:.0e}' if n == 0 else None)
+    nc = int((runs[next(iter(runs))]['phase'] == 'close').sum())
+    for ax in (axs[0], axs[2], axs[3]):
+        ax.axvline(nc/60, color='k', lw=.5)
+    axs[0].set(xlabel='s (close | lift | hold)', ylabel='normal force on the ball (N)', title='finger forces (joint impulse readout)')
+    axs[1].set(xlabel='fingertip travel into the ball since contact (mm)', ylabel='force (N)',
+               title='touch cue during the ramp: slope = stiffness')
+    axs[2].set(xlabel='s', ylabel='max compressive strain', title='damage measure')
+    axs[3].set(xlabel='s', ylabel='ball centre rise (mm)', title=f'lifted? (target {a.lift_m*1000:.0f} mm, faint = failed env)')
+    for ax in axs:
+        ax.legend(fontsize=7)
+    fig.tight_layout()
+    fig.savefig(a.out/'soft_grasp.png', dpi=110)
 
 
 if __name__ == '__main__':
