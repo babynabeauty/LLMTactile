@@ -1,23 +1,27 @@
 #!/usr/bin/env bash
 # Soft-ball grasp robustness sweep (GPU). For each grip force, a 3x3 palm-pose grid (9 envs in one batch) on the
 # uniform ball; then the weak-cap touch test with a narrower cap. Prints success / lift per pose at the end.
-#   bash risk_mvp/run_soft_sweep.sh            (forces 1.5 2 2.5)
-#   FORCES="2 3" bash risk_mvp/run_soft_sweep.sh
+#   bash risk_mvp/run_soft_sweep.sh                         touch-cue runs only (cap x1, x.5, x.3 at 20 deg)
+#   FORCES="1.5 2 2.5" bash risk_mvp/run_soft_sweep.sh       also the force x pose grid
+#   FACTORS=".3" DEGS="20 35" bash risk_mvp/run_soft_sweep.sh
 set -uo pipefail
 OUT=outputs/risk_mvp/soft_sweep
 PY=${PY:-.venv/bin/python}
 mkdir -p "$OUT"
-for F in ${FORCES:-1.5 2 2.5}; do
+for F in ${FORCES:-}; do
   D=$OUT/uni_F$F
   [ -f "$D/summary.json" ] && { echo "=== F $F done, skipped"; continue; }
   echo "=== uniform ball, force $F N, 9 poses"
   $PY risk_mvp/soft_grasp.py --force-N "$F" --grid 7.5 --weak-factor 1 --out "$D" > "$D.log" 2>&1 || echo "failed, see $D.log"
 done
-for W in 20 35; do
-  D=$OUT/weak03_deg$W
-  [ -f "$D/summary.json" ] && continue
-  echo "=== weak cap x0.3, ${W} deg"
-  $PY risk_mvp/soft_grasp.py --grid 0 --weak-factor .3 --weak-deg "$W" --out "$D" > "$D.log" 2>&1 || echo "failed, see $D.log"
+# touch cue at the default pose and force: cap stiffness factor x cap width (factor 1 = uniform reference)
+for W in ${DEGS:-20}; do
+  for K in ${FACTORS:-1 .5 .3}; do
+    D=$OUT/cue_k${K}_deg$W
+    [ -f "$D/summary.json" ] && continue
+    echo "=== touch cue: cap x$K, ${W} deg"
+    $PY risk_mvp/soft_grasp.py --grid 0 --weak-factor "$K" --weak-deg "$W" --out "$D" > "$D.log" 2>&1 || echo "failed, see $D.log"
+  done
 done
 $PY - "$OUT" <<'PY'
 import json, sys

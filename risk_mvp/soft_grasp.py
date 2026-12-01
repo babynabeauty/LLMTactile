@@ -47,7 +47,7 @@ FINGERS = ('thumb', 'index', 'middle')
 TEMPLATE = ROOT/'configs/v1/demos/cuboid_tripod.json'
 TEMPLATE_HALF_X = .045/2
 # best pregrasp_search offset for 056_tennis_ball (CPU run of the default grid), m
-TENNIS_OFFSET = (-.015, .005, 0.)   # from the 9-pose grid: dx -15 mm held at every dz tried
+TENNIS_OFFSET = (-.015, .005, -.0075)   # GPU sweep: held at force 1.5, 2 and 2.5 N
 
 
 def rigid_fit(P, Q):
@@ -453,7 +453,7 @@ def main():
     ap.add_argument('--weak-factor', type=float, default=1.)
     ap.add_argument('--weak-deg', type=float, default=35.)
     ap.add_argument('--touch-N', type=float, default=.2)
-    ap.add_argument('--force-N', type=float, default=1.5, help='index/middle target after the ramp (thumb 2x)')
+    ap.add_argument('--force-N', type=float, default=2.5, help='index/middle target after the ramp (thumb 2x)')
     ap.add_argument('--close-speed', type=float, default=.25, help='rad/s joint target speed before pad contact')
     ap.add_argument('--press-rad', type=float, default=.03, help='joint press depth past the first-touch pose')
     ap.add_argument('--press-gain', type=float, default=.02, help='press depth rate per N of force error, rad/s/N')
