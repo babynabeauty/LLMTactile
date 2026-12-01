@@ -4,6 +4,7 @@
 #   bash risk_mvp/run_soft_sweep.sh                         touch-cue runs only (cap x1, x.5, x.3 at 20 deg)
 #   FORCES="1.5 2 2.5" bash risk_mvp/run_soft_sweep.sh       also the force x pose grid
 #   FACTORS=".3" DEGS="20 35" bash risk_mvp/run_soft_sweep.sh
+#   SOFTVT="pastry002 pastry005 pastry010" bash risk_mvp/run_soft_sweep.sh   SoftVTBench materials
 set -uo pipefail
 OUT=outputs/risk_mvp/soft_sweep
 PY=${PY:-.venv/bin/python}
@@ -23,6 +24,13 @@ for W in ${DEGS:-20}; do
     $PY risk_mvp/soft_grasp.py --grid 0 --weak-factor "$K" --weak-deg "$W" --out "$D" > "$D.log" 2>&1 || echo "failed, see $D.log"
   done
 done
+# SoftVTBench pastry materials (configs/v1/softvtbench_materials.json) on our ball geometry
+for M in ${SOFTVT:-}; do
+  D=$OUT/softvt_$M
+  [ -f "$D/summary.json" ] && continue
+  echo "=== SoftVTBench material $M"
+  $PY risk_mvp/soft_grasp.py --grid 0 --softvt "$M" --out "$D" > "$D.log" 2>&1 || echo "failed, see $D.log"
+done
 $PY - "$OUT" <<'PY'
 import json, sys
 from pathlib import Path
@@ -33,5 +41,6 @@ for f in sorted(Path(sys.argv[1]).glob('*/summary.json')):
               f'{r.get("max_strain_weak_env0", 0):.3f}/{r.get("max_strain_rest_env0", 0):.3f})')
         for e in r.get('envs', []):
             print(f'  pose mm {e["offset_mm"]}  ok {int(e["success"])}  lift {e["lifted_mm"]:5.1f}  '
-                  f'hold N {e["hold_fn_N"]}  N/mm (thumb,index,middle) {e.get("hold_force_per_dent_N_per_mm")}')
+                  f'hold N {e["hold_fn_N"]}  N/mm (thumb,index,middle) {e.get("hold_force_per_dent_N_per_mm")}'
+                  + (f'  d_peak {e["d_peak_pct"]:.3f}%  R_max {e["R_max"]:.2f}  DSR {int(e["dsr"])}' if e.get('R_max') is not None else ''))
 PY

@@ -88,7 +88,7 @@ class SoftScene:
         # finger touched it): the bottom is cut flat by --flat-mm (a resting patch, like a fruit's)
         h = a.flat_mm/1000
         self.center0 = np.array([*OBJECT_XY, TABLE_TOP_Z+a.radius-h+.0003])
-        rho = a.mass_kg/(4/3*np.pi*a.radius**3)
+        rho = a.rho if a.rho else a.mass_kg/(4/3*np.pi*a.radius**3)
         if h > 0:
             import trimesh
             m = trimesh.creation.icosphere(subdivisions=3, radius=a.radius)
@@ -302,7 +302,7 @@ def run(a, E, offsets):
     q0 = {f: np.zeros((N, 2)) for f in FINGERS}
     u = {f: np.zeros((N, 2)) for f in FINGERS}
     delta = {f: np.zeros(N) for f in FINGERS}
-    log = {k: [] for k in ('fn', 'fn_imp', 'travel', 'dent', 'has', 'z', 'ramp', 'strain_weak', 'strain_rest')}
+    log = {k: [] for k in ('fn', 'fn_imp', 'travel', 'dent', 'd_pct', 'has', 'z', 'ramp', 'strain_weak', 'strain_rest')}
     first = [[None]*3 for _ in range(N)]
     frames, shots = [], {0, ticks['close']//2, ticks['close']-1, ticks['close']+ticks['lift']-1, T-1}
     q_arm0 = dq_lift = None
@@ -358,8 +358,13 @@ def run(a, E, offsets):
             softened = True
             print(f'  softened {int(sc.weak.sum())} elements x{a.weak_factor} around the index contact')
         dent = np.zeros((N, 3))
+        d_pct = np.zeros(N)
+        diag = float(np.linalg.norm(np.ptp(sc.rest, 0)))
         for e in range(N):
             R, tr = rigid_fit(sc.rest, V[e])
+            # SoftVTBench's deformation measure: 100 RMS(rigid-aligned node displacement) / rest bbox diagonal
+            dv = V[e]-(sc.rest@R.T+tr)
+            d_pct[e] = 100*np.sqrt(np.mean(dv*dv))/diag
             disp = V[e, sc.surf]-(sc.rest[sc.surf]@R.T+tr)               # non-rigid displacement of surface vertices
             for i, f in enumerate(FINGERS):
                 if c[f]['has'][e]:
@@ -367,6 +372,7 @@ def run(a, E, offsets):
                     if near.any():
                         dent[e, i] = max(0., float((disp[near]@c[f]['normal'][e]).max()))
         log['dent'].append(dent)
+        log['d_pct'].append(d_pct)
         trav = np.zeros((N, 3))
         for i, f in enumerate(FINGERS):
             lp = sc.link_pos(f)
@@ -427,6 +433,9 @@ def run(a, E, offsets):
                          hold_fn_N=out['fn'][hold, e].mean(0).round(3).tolist(),
                          hold_touch_frac=out['has'][hold, e].mean(0).round(2).tolist(),
                          stiffness_N_per_mm=stiff,
+                         d_peak_pct=float(out['d_pct'][:, e].max()),
+                         R_max=float(out['d_pct'][:, e].max()/a.tau_pct) if a.tau_pct else None,
+                         dsr=bool(ok and out['d_pct'][:, e].max() <= a.tau_pct) if a.tau_pct else None,
                          hold_dent_mm=(out['dent'][hold, e].mean(0)*1000).round(3).tolist(),
                          hold_force_per_dent_N_per_mm=[round(float(out['fn'][hold, e, i].mean()/(1000*out['dent'][hold, e, i].mean())), 3)
                                                        if out['dent'][hold, e, i].mean() > 1e-5 else None for i in range(3)]))
@@ -443,6 +452,10 @@ def main():
     ap.add_argument('--E', type=float, nargs='*', default=[5e5])
     ap.add_argument('--nu', type=float, default=.45)
     ap.add_argument('--mass-kg', type=float, default=.058, help='ball mass (tennis ball 58 g)')
+    ap.add_argument('--rho', type=float, default=None, help='density kg/m^3 (overrides --mass-kg)')
+    ap.add_argument('--softvt', default=None, help='SoftVTBench material from configs/v1/softvtbench_materials.json '
+                    '(e.g. pastry005): sets E, nu, rho and the deformation tolerance tau (%% of bbox diagonal)')
+    ap.add_argument('--tau-pct', type=float, default=None, help='deformation tolerance for R_max / DSR')
     ap.add_argument('--mu', type=float, default=.8, help='ball friction_mu')
     ap.add_argument('--hand-mu', type=float, default=.8, help='hand coup_friction (contact mu = sqrt(mu*hand_mu))')
     ap.add_argument('--radius', type=float, default=.0335)
@@ -476,6 +489,11 @@ def main():
     ap.add_argument('--no-render', action='store_true')
     ap.add_argument('--backend', default='gpu')
     a = ap.parse_args()
+    if a.softvt:
+        m = json.loads((Path(__file__).resolve().parents[1]/'configs/v1/softvtbench_materials.json').read_text())['materials'][a.softvt]
+        a.E, a.nu, a.rho = [m['E']], m['nu'], m['rho']
+        a.tau_pct = a.tau_pct or m['tau_pct']
+        print(f'SoftVTBench {a.softvt}: E {m["E"]:.0f} Pa, nu {m["nu"]}, rho {m["rho"]} kg/m^3, tau {a.tau_pct} %')
     a.out.mkdir(parents=True, exist_ok=True)
     g = a.grid/1000
     offsets = [np.asarray(a.offset)+np.array([dx, 0, dz]) for dx, dz in itertools.product((-g, 0, g), (-g, 0, g))] \
