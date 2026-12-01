@@ -5,6 +5,7 @@
 #   FORCES="1.5 2 2.5" bash risk_mvp/run_soft_sweep.sh       also the force x pose grid
 #   FACTORS=".3" DEGS="20 35" bash risk_mvp/run_soft_sweep.sh
 #   SOFTVT="pastry002 pastry005 pastry010" bash risk_mvp/run_soft_sweep.sh   SoftVTBench materials
+#   CALIB="pastry002 pastry005 pastry010" bash risk_mvp/run_soft_sweep.sh    tolerance calibration (force sweep)
 set -uo pipefail
 OUT=outputs/risk_mvp/soft_sweep
 PY=${PY:-.venv/bin/python}
@@ -31,6 +32,17 @@ for M in ${SOFTVT:-}; do
   echo "=== SoftVTBench material $M"
   $PY risk_mvp/soft_grasp.py --grid 0 --softvt "$M" --out "$D" > "$D.log" 2>&1 || echo "failed, see $D.log"
 done
+# tolerance calibration (SoftVTBench protocol): grip-force sweep, one env per force, then tau per material
+CAL=()
+for M in ${CALIB:-}; do
+  D=$OUT/calib_$M
+  CAL+=("$D")
+  [ -f "$D/summary.json" ] && continue
+  echo "=== tolerance calibration $M"
+  $PY risk_mvp/soft_grasp.py --softvt "$M" --force-sweep ${CAL_FORCES:-.5 1 1.5 2 2.5 3 3.5 4} --no-render --out "$D" > "$D.log" 2>&1 \
+    || echo "failed, see $D.log"
+done
+[ ${#CAL[@]} -gt 0 ] && $PY risk_mvp/calib_tolerance.py "${CAL[@]}"
 $PY - "$OUT" <<'PY'
 import json, sys
 from pathlib import Path

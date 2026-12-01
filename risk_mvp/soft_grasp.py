@@ -291,7 +291,8 @@ def run(a, E, offsets):
     flex = {c_ for f in FINGERS for c_ in sc.cols[f]}
     others = [k for k in range(6, 18) if k not in flex]
     sc.target[:, others] = sc.closed_h[[k-6 for k in others]]          # thumb rotation, abduction, ring, pinky
-    goal_N = {'thumb': 2*a.force_N, 'index': a.force_N, 'middle': a.force_N}
+    fN = np.asarray(a.force_sweep, float) if a.force_sweep else np.full(N, a.force_N)   # per-env grip force
+    goal_N = {'thumb': 2*fN, 'index': fN, 'middle': fN}
     ticks = dict(close=int(a.close_s*60), lift=int(a.lift_s*60), hold=int(a.hold_s*60))
     T = sum(ticks.values())
     names = sum([[p]*t for p, t in ticks.items()], [])
@@ -428,6 +429,7 @@ def run(a, E, offsets):
         lifted = float(out['z'][-1, e])
         ok = bool(out['has'][-1, e].all() and lifted > .7*a.lift_m and not pre_touch[e])
         envs.append(dict(env=e, offset_mm=(np.asarray(offsets[e])*1000).round(1).tolist(), success=ok,
+                         force_N=float(a.force_sweep[e]) if a.force_sweep else a.force_N,
                          lifted_mm=lifted*1000, pre_touch=bool(pre_touch[e]),
                          all_touch_s=float(all_touch[e]/60) if all_touch[e] >= 0 else None,
                          hold_fn_N=out['fn'][hold, e].mean(0).round(3).tolist(),
@@ -455,6 +457,8 @@ def main():
     ap.add_argument('--rho', type=float, default=None, help='density kg/m^3 (overrides --mass-kg)')
     ap.add_argument('--softvt', default=None, help='SoftVTBench material from configs/v1/softvtbench_materials.json '
                     '(e.g. pastry005): sets E, nu, rho and the deformation tolerance tau (%% of bbox diagonal)')
+    ap.add_argument('--force-sweep', type=float, nargs='*', default=None,
+                    help='one env per index/middle force (thumb 2x) at --offset: tolerance calibration sweep')
     ap.add_argument('--tau-pct', type=float, default=None, help='deformation tolerance for R_max / DSR')
     ap.add_argument('--mu', type=float, default=.8, help='ball friction_mu')
     ap.add_argument('--hand-mu', type=float, default=.8, help='hand coup_friction (contact mu = sqrt(mu*hand_mu))')
@@ -498,6 +502,8 @@ def main():
     g = a.grid/1000
     offsets = [np.asarray(a.offset)+np.array([dx, 0, dz]) for dx, dz in itertools.product((-g, 0, g), (-g, 0, g))] \
         if g > 0 else [np.asarray(a.offset)]
+    if a.force_sweep:                                      # one env per grip force, all at the same palm pose
+        offsets = [np.asarray(a.offset)]*len(a.force_sweep)
     import genesis as gs
     gs.init(backend=getattr(gs, a.backend), precision='64', logging_level='warning')
     runs, info = {}, []
