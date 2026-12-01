@@ -307,7 +307,7 @@ def run(a, E, offsets):
     q0 = {f: np.zeros((N, 2)) for f in FINGERS}
     u = {f: np.zeros((N, 2)) for f in FINGERS}
     delta = {f: np.zeros(N) for f in FINGERS}
-    log = {k: [] for k in ('fn', 'fn_imp', 'travel', 'dent', 'd_pct', 'has', 'z', 'ramp', 'strain_weak', 'strain_rest')}
+    log = {k: [] for k in ('fn', 'fn_imp', 'travel', 'dent', 'd_pct', 'smax', 'has', 'z', 'ramp', 'strain_weak', 'strain_rest')}
     first = [[None]*3 for _ in range(N)]
     frames, shots = [], {0, ticks['close']//2, ticks['close']-1, ticks['close']+ticks['lift']-1, T-1}
     q_arm0 = dq_lift = None
@@ -387,6 +387,8 @@ def run(a, E, offsets):
                     lp0, cb0, n0 = first[e][i]
                     trav[e, i] = ((lp[e]-lp0)-(cb[e]-cb0))@n0
         st = element_strain(sc.rest, V[0], sc.el)
+        # local damage per env: max compressive strain of the (non-bottom) elements relative to the settled ball
+        log['smax'].append(np.array([element_strain(ref[e], V[e], sc.el)[sc.judged].max() for e in range(N)]))
         log['fn'].append(np.stack([c[f]['fn'] for f in FINGERS], 1))
         log['has'].append(np.stack([c[f]['has'] for f in FINGERS], 1))
         log['fn_imp'].append(np.stack([c[f]['fn_imp'] for f in FINGERS], 1))
@@ -439,6 +441,9 @@ def run(a, E, offsets):
                          hold_touch_frac=out['has'][hold, e].mean(0).round(2).tolist(),
                          stiffness_N_per_mm=stiff,
                          d_peak_pct=float(out['d_pct'][:, e].max()),
+                         d_hold_pct=float(out['d_pct'][hold, e].mean()),
+                         strain_peak=float(out['smax'][:, e].max()),
+                         strain_hold=float(out['smax'][hold, e].mean()),
                          R_max=float(out['d_pct'][:, e].max()/a.tau_pct) if a.tau_pct else None,
                          dsr=bool(ok and out['d_pct'][:, e].max() <= a.tau_pct) if a.tau_pct else None,
                          hold_dent_mm=(out['dent'][hold, e].mean(0)*1000).round(3).tolist(),
