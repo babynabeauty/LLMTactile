@@ -285,6 +285,10 @@ def run(a, E, offsets):
         t[:, :6] = q_a+(i/10)*(q_fix-q_a)
         tau, vimp = sc.step(t)
     c = sc.finger_contacts(tau, vimp)
+    # reference for the deformation measures: the ball settled on the table (as SoftVTBench), so its own sag
+    # under gravity is not counted as squeezing
+    ref = sc.verts()
+    diag = np.linalg.norm(np.ptp(ref, 1), axis=1)
     pre_touch = np.any([c[f]['has'] for f in FINGERS], 0)
     sc.soften(sc.link_pos('index')[0]-sc.verts()[0].mean(0), a.weak_deg, 1.)   # masks only; softened at index touch
     softened = a.weak_factor == 1
@@ -360,13 +364,12 @@ def run(a, E, offsets):
             print(f'  softened {int(sc.weak.sum())} elements x{a.weak_factor} around the index contact')
         dent = np.zeros((N, 3))
         d_pct = np.zeros(N)
-        diag = float(np.linalg.norm(np.ptp(sc.rest, 0)))
         for e in range(N):
-            R, tr = rigid_fit(sc.rest, V[e])
+            R, tr = rigid_fit(ref[e], V[e])
             # SoftVTBench's deformation measure: 100 RMS(rigid-aligned node displacement) / rest bbox diagonal
-            dv = V[e]-(sc.rest@R.T+tr)
-            d_pct[e] = 100*np.sqrt(np.mean(dv*dv))/diag
-            disp = V[e, sc.surf]-(sc.rest[sc.surf]@R.T+tr)               # non-rigid displacement of surface vertices
+            dv = V[e]-(ref[e]@R.T+tr)
+            d_pct[e] = 100*np.sqrt(np.mean(dv*dv))/diag[e]
+            disp = V[e, sc.surf]-(ref[e, sc.surf]@R.T+tr)               # non-rigid displacement of surface vertices
             for i, f in enumerate(FINGERS):
                 if c[f]['has'][e]:
                     near = np.linalg.norm(V[e, sc.surf]-c[f]['point'][e], axis=1) < .008
