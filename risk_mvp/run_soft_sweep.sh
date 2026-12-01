@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Soft-ball grasp robustness sweep (GPU). For each grip force, a 3x3 palm-pose grid (9 envs in one batch) on the
+# uniform ball; then the weak-cap touch test with a narrower cap. Prints success / lift per pose at the end.
+#   bash risk_mvp/run_soft_sweep.sh            (forces 1.5 2 2.5)
+#   FORCES="2 3" bash risk_mvp/run_soft_sweep.sh
+set -uo pipefail
+OUT=outputs/risk_mvp/soft_sweep
+PY=${PY:-.venv/bin/python}
+mkdir -p "$OUT"
+for F in ${FORCES:-1.5 2 2.5}; do
+  D=$OUT/uni_F$F
+  [ -f "$D/summary.json" ] && { echo "=== F $F done, skipped"; continue; }
+  echo "=== uniform ball, force $F N, 9 poses"
+  $PY risk_mvp/soft_grasp.py --force-N "$F" --grid 7.5 --weak-factor 1 --out "$D" > "$D.log" 2>&1 || echo "failed, see $D.log"
+done
+for W in 20 35; do
+  D=$OUT/weak03_deg$W
+  [ -f "$D/summary.json" ] && continue
+  echo "=== weak cap x0.3, ${W} deg"
+  $PY risk_mvp/soft_grasp.py --grid 0 --weak-factor .3 --weak-deg "$W" --out "$D" > "$D.log" 2>&1 || echo "failed, see $D.log"
+done
+$PY - "$OUT" <<'PY'
+import json, sys
+from pathlib import Path
+for f in sorted(Path(sys.argv[1]).glob('*/summary.json')):
+    d = json.loads(f.read_text())
+    for r in d['runs']:
+        print(f'\n{f.parent.name}   ({r.get("s_per_tick", 0):.2f} s/tick, strain weak/rest '
+              f'{r.get("max_strain_weak_env0", 0):.3f}/{r.get("max_strain_rest_env0", 0):.3f})')
+        for e in r.get('envs', []):
+            print(f'  pose mm {e["offset_mm"]}  ok {int(e["success"])}  lift {e["lifted_mm"]:5.1f}  '
+                  f'hold N {e["hold_fn_N"]}  N/mm (thumb,index,middle) {e.get("hold_force_per_dent_N_per_mm")}')
+PY
