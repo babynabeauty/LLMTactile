@@ -307,7 +307,7 @@ def run(a, E, offsets):
     q0 = {f: np.zeros((N, 2)) for f in FINGERS}
     u = {f: np.zeros((N, 2)) for f in FINGERS}
     delta = {f: np.zeros(N) for f in FINGERS}
-    log = {k: [] for k in ('fn', 'fn_imp', 'travel', 'dent', 'd_pct', 'smax', 'has', 'z', 'ramp', 'strain_weak', 'strain_rest')}
+    log = {k: [] for k in ('fn', 'fn_imp', 'travel', 'dent', 'd_pct', 'smax', 's_weak', 's_rest', 'has', 'z', 'ramp', 'strain_weak', 'strain_rest')}
     first = [[None]*3 for _ in range(N)]
     frames, shots = [], {0, ticks['close']//2, ticks['close']-1, ticks['close']+ticks['lift']-1, T-1}
     q_arm0 = dq_lift = None
@@ -388,7 +388,11 @@ def run(a, E, offsets):
                     trav[e, i] = ((lp[e]-lp0)-(cb[e]-cb0))@n0
         st = element_strain(sc.rest, V[0], sc.el)
         # local damage per env: max compressive strain of the (non-bottom) elements relative to the settled ball
-        log['smax'].append(np.array([element_strain(ref[e], V[e], sc.el)[sc.judged].max() for e in range(N)]))
+        se = [element_strain(ref[e], V[e], sc.el) for e in range(N)]
+        log['smax'].append(np.array([x[sc.judged].max() for x in se]))
+        wj, rj = sc.weak & sc.judged, ~sc.weak & sc.judged          # region strains: the cap around the index / the rest
+        log['s_weak'].append(np.array([x[wj].max() if wj.any() else 0. for x in se]))
+        log['s_rest'].append(np.array([x[rj].max() for x in se]))
         log['fn'].append(np.stack([c[f]['fn'] for f in FINGERS], 1))
         log['has'].append(np.stack([c[f]['has'] for f in FINGERS], 1))
         log['fn_imp'].append(np.stack([c[f]['fn_imp'] for f in FINGERS], 1))
@@ -444,6 +448,10 @@ def run(a, E, offsets):
                          d_hold_pct=float(out['d_pct'][hold, e].mean()),
                          strain_peak=float(out['smax'][:, e].max()),
                          strain_hold=float(out['smax'][hold, e].mean()),
+                         strain_hold_weak=float(out['s_weak'][hold, e].mean()),
+                         strain_hold_rest=float(out['s_rest'][hold, e].mean()),
+                         strain_peak_weak=float(out['s_weak'][:, e].max()),
+                         strain_peak_rest=float(out['s_rest'][:, e].max()),
                          R_max=float(out['d_pct'][:, e].max()/a.tau_pct) if a.tau_pct else None,
                          dsr=bool(ok and out['d_pct'][:, e].max() <= a.tau_pct) if a.tau_pct else None,
                          hold_dent_mm=(out['dent'][hold, e].mean(0)*1000).round(3).tolist(),
@@ -467,6 +475,8 @@ def main():
                     '(e.g. pastry005): sets E, nu, rho and the deformation tolerance tau (%% of bbox diagonal)')
     ap.add_argument('--force-sweep', type=float, nargs='*', default=None,
                     help='one env per index/middle force (thumb 2x) at --offset: tolerance calibration sweep')
+    ap.add_argument('--jitter-mm', type=float, default=0., help='random palm offset per env (uniform +-), mm')
+    ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--tau-pct', type=float, default=None, help='deformation tolerance for R_max / DSR')
     ap.add_argument('--mu', type=float, default=.8, help='ball friction_mu')
     ap.add_argument('--hand-mu', type=float, default=.8, help='hand coup_friction (contact mu = sqrt(mu*hand_mu))')
@@ -512,6 +522,9 @@ def main():
         if g > 0 else [np.asarray(a.offset)]
     if a.force_sweep:                                      # one env per grip force, all at the same palm pose
         offsets = [np.asarray(a.offset)]*len(a.force_sweep)
+    if a.jitter_mm > 0:                                    # independent repeats: small random palm offsets per env
+        rng = np.random.default_rng(a.seed)
+        offsets = [o+rng.uniform(-1, 1, 3)*a.jitter_mm/1000 for o in offsets]
     import genesis as gs
     gs.init(backend=getattr(gs, a.backend), precision='64', logging_level='warning')
     runs, info = {}, []
