@@ -413,7 +413,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Lower cylindrical wall appears intact, without visible dents or creases."
+    "reason": "Lower metal sidewall appears intact, without obvious dents or creases."
    },
    "1": {
     "label": "normal",
@@ -421,8 +421,8 @@
     "stated_confidence": 0.77,
     "confidence": 0.513,
     "votes": {
-     "normal": 2,
-     "strong": 1
+     "strong": 1,
+     "normal": 2
     },
     "reason": "Metal lid has stamped contours but lacks the reinforced edge's stiffness."
    },
@@ -432,8 +432,8 @@
     "stated_confidence": 0.85,
     "confidence": 0.567,
     "votes": {
-     "strong": 2,
-     "normal": 1
+     "normal": 1,
+     "strong": 2
     },
     "reason": "Upper rolled rim reinforces the can edge against squeezing."
    },
@@ -445,7 +445,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Continuous curved metal sidewall shows no obvious structural damage."
+    "reason": "Smooth labeled sidewall shows no visible crushing or localized damage."
    },
    "4": {
     "label": "normal",
@@ -455,7 +455,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Labeled sidewall appears intact and structurally similar to surrounding body regions."
+    "reason": "Labeled metal sidewall has no clear dents, tears, or weakened areas."
    }
   },
   "object": {
@@ -3868,7 +3868,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Broad, continuous face with no visible localized damage."
+    "reason": "Broad glass face appears intact, with no visible cracks or dents."
    },
    "1": {
     "label": "fragile",
@@ -3878,7 +3878,7 @@
     "votes": {
      "fragile": 3
     },
-    "reason": "Dark jagged patch suggests localized cracking or chipping across adjoining faces."
+    "reason": "Dark jagged patch appears chipped or fractured, suggesting locally weakened glass."
    },
    "2": {
     "label": "normal",
@@ -3888,7 +3888,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Intact lower surface without visible cracks or chips."
+    "reason": "Lower glass surface appears intact and consistent with surrounding material."
    },
    "3": {
     "label": "normal",
@@ -3898,7 +3898,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform glass surface with no apparent localized damage."
+    "reason": "Surface appears uniform, without visible damage or thinning."
    },
    "4": {
     "label": "normal",
@@ -3908,7 +3908,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Continuous top surface appears intact outside the dark damaged patch."
+    "reason": "Top surface appears intact, with no localized damage visible."
    }
   },
   "object": {
@@ -3947,7 +3947,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth, continuous glass face without visible cracks or dents."
+    "reason": "Broad, even glass face without visible localized damage."
    },
    "1": {
     "label": "normal",
@@ -3957,7 +3957,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Glass near the upper edge appears intact and uniform."
+    "reason": "Uniform glass surface near upper edge; no obvious cracks or thinning."
    },
    "2": {
     "label": "fragile",
@@ -3967,7 +3967,7 @@
     "votes": {
      "fragile": 3
     },
-    "reason": "Dark, irregular lower-edge patch suggests a chip or localized defect."
+    "reason": "Dark, irregular patch near lower corner suggests localized damage."
    },
    "3": {
     "label": "normal",
@@ -3977,7 +3977,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Lower glass surface appears continuous, without visible damage."
+    "reason": "Smooth lower face with no visible chips or cracks."
    },
    "4": {
     "label": "normal",
@@ -3987,7 +3987,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Broad top surface appears smooth and intact."
+    "reason": "Even top surface with no apparent localized defects."
    }
   },
   "object": {
@@ -4002,7 +4002,7 @@
    ],
    "confidence": 0.593,
    "name": "glass cube",
-   "material": "glass"
+   "material": "translucent glass"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -4026,7 +4026,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Broad, smooth face with no visible damage."
+    "reason": "Broad glass face appears intact, without visible cracks or chips."
    },
    "1": {
     "label": "normal",
@@ -4036,7 +4036,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth glass surface without visible cracks or chips."
+    "reason": "Glass surface appears intact and similar in thickness to surrounding regions."
    },
    "2": {
     "label": "normal",
@@ -4046,7 +4046,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Intact lower surface with no obvious damage."
+    "reason": "Lower glass surface appears intact, with no clear damage."
    },
    "3": {
     "label": "fragile",
@@ -4056,7 +4056,7 @@
     "votes": {
      "fragile": 3
     },
-    "reason": "Dark, irregular chipped-looking area interrupts the lower edge."
+    "reason": "Dark irregular patch near the bottom edge suggests localized chipping or damage."
    },
    "4": {
     "label": "normal",
@@ -4066,7 +4066,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform top surface with no visible defects."
+    "reason": "Top surface appears continuous and intact, without visible defects."
    }
   },
   "object": {
@@ -4125,7 +4125,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Lower surface appears intact, with no chips or cracks."
+    "reason": "Surface appears intact and consistent with the surrounding glass."
    },
    "3": {
     "label": "normal",
@@ -4135,7 +4135,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Consistent glass appearance with no visible damage or thin sections."
+    "reason": "No visible chips, cracks, or thickness differences from other regions."
    },
    "4": {
     "label": "normal",
@@ -4145,7 +4145,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Top face appears uniform and intact, without cracks or defects."
+    "reason": "Uniform top surface without visible damage or thin sections."
    }
   },
   "object": {
@@ -4174,23 +4174,507 @@
   "cue_region": null,
   "category": "glass"
  },
- "iron_cube/cue_r0": {
+ "glass_cup/cue_r0": {
   "regions": {
    "0": {
-    "label": "normal",
+    "label": "fragile",
     "agreement": 1.0,
-    "stated_confidence": 0.643,
-    "confidence": 0.643,
+    "stated_confidence": 0.747,
+    "confidence": 0.747,
     "votes": {
-     "normal": 3
+     "fragile": 3
     },
-    "reason": "Dark irregular surface mark, but no clear cracks, thinning, or structural damage."
+    "reason": "Dark, rough patch interrupts the smooth upper wall and rim, suggesting localized damage."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.883,
-    "confidence": 0.883,
+    "stated_confidence": 0.847,
+    "confidence": 0.847,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Lower wall appears smooth and intact, without visible damage."
+   },
+   "2": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.82,
+    "confidence": 0.82,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Rounded rim and adjacent inner wall appear intact."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.86,
+    "confidence": 0.86,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Smooth wall shows no visible cracks, dents, or damaged patches."
+   },
+   "4": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.803,
+    "confidence": 0.803,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Side wall appears intact and similar in thickness to other undamaged regions."
+   }
+  },
+  "object": {
+   "strength": "fragile",
+   "agreement": 0.667,
+   "votes": {
+    "fragile": 2,
+    "strong": 1
+   },
+   "safe_force_N": [
+    0.5,
+    1.5
+   ],
+   "confidence": 0.49,
+   "name": "glass cup",
+   "material": "glass"
+  },
+  "n_answers": 3,
+  "n_asked": 3,
+  "regions_seen": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cue_region": 0,
+  "category": "glass"
+ },
+ "glass_cup/cue_r1": {
+  "regions": {
+   "0": {
+    "label": "normal",
+    "agreement": 0.667,
+    "stated_confidence": 0.83,
+    "confidence": 0.553,
+    "votes": {
+     "normal": 2,
+     "fragile": 1
+    },
+    "reason": "Smooth upper surface and rounded rim without visible damage."
+   },
+   "1": {
+    "label": "fragile",
+    "agreement": 1.0,
+    "stated_confidence": 0.92,
+    "confidence": 0.92,
+    "votes": {
+     "fragile": 3
+    },
+    "reason": "Dark jagged patch near base suggests substantial chipping or cracking."
+   },
+   "2": {
+    "label": "normal",
+    "agreement": 0.667,
+    "stated_confidence": 0.845,
+    "confidence": 0.563,
+    "votes": {
+     "normal": 2,
+     "strong": 1
+    },
+    "reason": "Rounded rim appears continuous, with no obvious cracks or chips."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.857,
+    "confidence": 0.857,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Smooth curved wall appears intact and uniformly thick."
+   },
+   "4": {
+    "label": "fragile",
+    "agreement": 1.0,
+    "stated_confidence": 0.82,
+    "confidence": 0.82,
+    "votes": {
+     "fragile": 3
+    },
+    "reason": "Localized rim discontinuity and descending mark suggest a chip or crack."
+   }
+  },
+  "object": {
+   "strength": "fragile",
+   "agreement": 1.0,
+   "votes": {
+    "fragile": 3
+   },
+   "safe_force_N": [
+    0.3,
+    1.5
+   ],
+   "confidence": 0.573,
+   "name": "glass cup",
+   "material": "glass"
+  },
+  "n_answers": 3,
+  "n_asked": 3,
+  "regions_seen": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cue_region": 1,
+  "category": "glass"
+ },
+ "glass_cup/cue_r2": {
+  "regions": {
+   "0": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.763,
+    "confidence": 0.763,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Rounded rim appears continuous, with no obvious cracks."
+   },
+   "1": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.803,
+    "confidence": 0.803,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Lower wall appears smooth and intact near the base."
+   },
+   "2": {
+    "label": "fragile",
+    "agreement": 1.0,
+    "stated_confidence": 0.627,
+    "confidence": 0.627,
+    "votes": {
+     "fragile": 3
+    },
+    "reason": "Dark, irregular textured patch suggests possible surface damage; depth is unclear."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.84,
+    "confidence": 0.84,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Sidewall appears uniform, with no visible dents or fractures."
+   },
+   "4": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.763,
+    "confidence": 0.763,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Wall near rim appears intact; shading alone does not establish damage."
+   }
+  },
+  "object": {
+   "strength": "strong",
+   "agreement": 0.667,
+   "votes": {
+    "strong": 2,
+    "fragile": 1
+   },
+   "safe_force_N": [
+    0.3,
+    8.0
+   ],
+   "confidence": 0.527,
+   "name": "glass cup",
+   "material": "glass"
+  },
+  "n_answers": 3,
+  "n_asked": 3,
+  "regions_seen": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cue_region": 2,
+  "category": "glass"
+ },
+ "glass_cup/cue_r3": {
+  "regions": {
+   "0": {
+    "label": "normal",
+    "agreement": 0.667,
+    "stated_confidence": 0.765,
+    "confidence": 0.51,
+    "votes": {
+     "fragile": 1,
+     "normal": 2
+    },
+    "reason": "Smooth upper glass surface without obvious damage."
+   },
+   "1": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.807,
+    "confidence": 0.807,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Lower wall appears smooth and intact."
+   },
+   "2": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.797,
+    "confidence": 0.797,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Rounded rim appears intact, without visible damage."
+   },
+   "3": {
+    "label": "fragile",
+    "agreement": 1.0,
+    "stated_confidence": 0.823,
+    "confidence": 0.823,
+    "votes": {
+     "fragile": 3
+    },
+    "reason": "Large jagged dark patch suggests damaged lower wall."
+   },
+   "4": {
+    "label": "fragile",
+    "agreement": 0.667,
+    "stated_confidence": 0.68,
+    "confidence": 0.453,
+    "votes": {
+     "normal": 1,
+     "fragile": 2
+    },
+    "reason": "Narrow dark discontinuity near the rim suggests a crack or notch."
+   }
+  },
+  "object": {
+   "strength": "fragile",
+   "agreement": 1.0,
+   "votes": {
+    "fragile": 3
+   },
+   "safe_force_N": [
+    0.3,
+    1.5
+   ],
+   "confidence": 0.52,
+   "name": "glass cup",
+   "material": "glass"
+  },
+  "n_answers": 3,
+  "n_asked": 3,
+  "regions_seen": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cue_region": 3,
+  "category": "glass"
+ },
+ "glass_cup/cue_r4": {
+  "regions": {
+   "0": {
+    "label": "normal",
+    "agreement": 0.667,
+    "stated_confidence": 0.78,
+    "confidence": 0.52,
+    "votes": {
+     "normal": 2,
+     "fragile": 1
+    },
+    "reason": "Smooth upper wall and rounded rim; no visible damage."
+   },
+   "1": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.817,
+    "confidence": 0.817,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Lower wall appears smooth and intact near the base."
+   },
+   "2": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.78,
+    "confidence": 0.78,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Rounded rim and adjacent wall appear intact."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.83,
+    "confidence": 0.83,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Smooth continuous sidewall without visible dents or cracks."
+   },
+   "4": {
+    "label": "fragile",
+    "agreement": 1.0,
+    "stated_confidence": 0.783,
+    "confidence": 0.783,
+    "votes": {
+     "fragile": 3
+    },
+    "reason": "Large dark, irregular rough patch suggests localized wall damage."
+   }
+  },
+  "object": {
+   "strength": "fragile",
+   "agreement": 1.0,
+   "votes": {
+    "fragile": 3
+   },
+   "safe_force_N": [
+    0.3,
+    1.5
+   ],
+   "confidence": 0.577,
+   "name": "glass cup",
+   "material": "glass"
+  },
+  "n_answers": 3,
+  "n_asked": 3,
+  "regions_seen": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cue_region": 4,
+  "category": "glass"
+ },
+ "glass_cup/plain": {
+  "regions": {
+   "0": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.753,
+    "confidence": 0.753,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Rounded upper edge appears intact, without clear chips or cracks."
+   },
+   "1": {
+    "label": "normal",
+    "agreement": 0.667,
+    "stated_confidence": 0.805,
+    "confidence": 0.537,
+    "votes": {
+     "strong": 1,
+     "normal": 2
+    },
+    "reason": "Lower wall appears smooth and intact, with no visible cracks."
+   },
+   "2": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.77,
+    "confidence": 0.77,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Upper rim appears uniformly thick and undamaged."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.82,
+    "confidence": 0.82,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Smooth continuous sidewall shows no visible damage or thinning."
+   },
+   "4": {
+    "label": "normal",
+    "agreement": 0.667,
+    "stated_confidence": 0.73,
+    "confidence": 0.487,
+    "votes": {
+     "normal": 2,
+     "fragile": 1
+    },
+    "reason": "Sidewall appears intact; dark patches do not clearly indicate cracks."
+   }
+  },
+  "object": {
+   "strength": "strong",
+   "agreement": 1.0,
+   "votes": {
+    "strong": 3
+   },
+   "safe_force_N": [
+    5.0,
+    10.0
+   ],
+   "confidence": 0.517,
+   "name": "glass cup",
+   "material": "glass"
+  },
+  "n_answers": 3,
+  "n_asked": 3,
+  "regions_seen": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cue_region": null,
+  "category": "glass"
+ },
+ "iron_cube/cue_r0": {
+  "regions": {
+   "0": {
+    "label": "normal",
+    "agreement": 0.667,
+    "stated_confidence": 0.67,
+    "confidence": 0.447,
+    "votes": {
+     "normal": 2,
+     "fragile": 1
+    },
+    "reason": "Dark surface marks, but no visible cracks, dents, or thinning."
+   },
+   "1": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.893,
+    "confidence": 0.893,
     "votes": {
      "normal": 3
     },
@@ -4199,12 +4683,12 @@
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.883,
-    "confidence": 0.883,
+    "stated_confidence": 0.893,
+    "confidence": 0.893,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform metal face without visible cracks or dents."
+    "reason": "Intact metal face with no visible deformation or weak features."
    },
    "3": {
     "label": "normal",
@@ -4214,17 +4698,17 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Intact flat upper surface with consistent metal texture."
+    "reason": "Uniform metal surface and intact edges; no visible structural weakness."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.883,
-    "confidence": 0.883,
+    "stated_confidence": 0.89,
+    "confidence": 0.89,
     "votes": {
      "normal": 3
     },
-    "reason": "Undamaged metal surface, consistent with the surrounding cube."
+    "reason": "Undeformed metal face with consistent texture and no visible damage."
    }
   },
   "object": {
@@ -4237,9 +4721,9 @@
     5.0,
     30.0
    ],
-   "confidence": 0.78,
+   "confidence": 0.787,
    "name": "metal cube",
-   "material": "iron or steel"
+   "material": "Brushed metal, likely iron or steel"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -4263,30 +4747,19 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform metal surface without visible cracks or deformation."
+    "reason": "Flat metal surface with uniform texture and no visible damage."
    },
    "1": {
     "label": "fragile",
-    "agreement": 0.667,
-    "stated_confidence": 0.775,
-    "confidence": 0.517,
+    "agreement": 1.0,
+    "stated_confidence": 0.76,
+    "confidence": 0.76,
     "votes": {
-     "normal": 1,
-     "fragile": 2
+     "fragile": 3
     },
-    "reason": "Dark, irregular indentation suggests localized damage and reduced support."
+    "reason": "Localized dark indentation suggests existing deformation and reduced resistance to further squeezing."
    },
    "2": {
-    "label": "normal",
-    "agreement": 1.0,
-    "stated_confidence": 0.897,
-    "confidence": 0.897,
-    "votes": {
-     "normal": 3
-    },
-    "reason": "Flat metal face with consistent texture and no visible damage."
-   },
-   "3": {
     "label": "normal",
     "agreement": 1.0,
     "stated_confidence": 0.9,
@@ -4294,17 +4767,27 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Intact surface and edges with no apparent structural weakness."
+    "reason": "Regular metal face without visible dents, cracks, or thinning."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.893,
+    "confidence": 0.893,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Intact surface and straight edges, consistent with surrounding metal."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.887,
-    "confidence": 0.887,
+    "stated_confidence": 0.877,
+    "confidence": 0.877,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform face near base without visible deformation or damage."
+    "reason": "Uniform metal surface with no visible deformation."
    }
   },
   "object": {
@@ -4317,9 +4800,9 @@
     5.0,
     20.0
    ],
-   "confidence": 0.767,
+   "confidence": 0.747,
    "name": "Metal cube",
-   "material": "apparently iron or steel"
+   "material": "brushed metal, likely iron or steel"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -4338,32 +4821,32 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.9,
-    "confidence": 0.9,
+    "stated_confidence": 0.903,
+    "confidence": 0.903,
     "votes": {
      "normal": 3
     },
-    "reason": "Flat metallic surface with no visible cracks, creases, or deformation."
+    "reason": "Flat metal surface without visible cracks or deformation."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.88,
-    "confidence": 0.88,
+    "stated_confidence": 0.887,
+    "confidence": 0.887,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform flat face; no visible structural damage."
+    "reason": "Uniform metal surface with no visible structural damage."
    },
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.7,
-    "confidence": 0.7,
+    "stated_confidence": 0.683,
+    "confidence": 0.683,
     "votes": {
      "normal": 3
     },
-    "reason": "Dark patch visible, but no clear dent, crack, or thinning."
+    "reason": "Dark surface patch, but no clear cracks, thinning, or dents."
    },
    "3": {
     "label": "normal",
@@ -4373,17 +4856,17 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Straight edges and intact brushed surface; no evident weakness."
+    "reason": "Intact metal surface with consistent shape and texture."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.89,
-    "confidence": 0.89,
+    "stated_confidence": 0.897,
+    "confidence": 0.897,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform metallic surface without visible deformation or damage."
+    "reason": "Flat, intact metal surface similar to surrounding regions."
    }
   },
   "object": {
@@ -4396,9 +4879,9 @@
     5.0,
     30.0
    ],
-   "confidence": 0.79,
-   "name": "Metal cube",
-   "material": "apparently brushed iron or steel"
+   "confidence": 0.783,
+   "name": "metal cube",
+   "material": "iron or steel"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -4417,14 +4900,44 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.903,
-    "confidence": 0.903,
+    "stated_confidence": 0.9,
+    "confidence": 0.9,
     "votes": {
      "normal": 3
     },
-    "reason": "Flat metal surface with uniform texture and no visible deformation."
+    "reason": "Flat metallic surface with uniform texture and no visible damage."
    },
    "1": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.88,
+    "confidence": 0.88,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Intact flat face with no visible cracks or deformation."
+   },
+   "2": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.9,
+    "confidence": 0.9,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Uniform metallic face without visible structural weakness."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.723,
+    "confidence": 0.723,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Dark surface marks show no clear cracks, dents, or thinning."
+   },
+   "4": {
     "label": "normal",
     "agreement": 1.0,
     "stated_confidence": 0.887,
@@ -4432,37 +4945,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Intact metal face without cracks, creases, or dents."
-   },
-   "2": {
-    "label": "normal",
-    "agreement": 1.0,
-    "stated_confidence": 0.897,
-    "confidence": 0.897,
-    "votes": {
-     "normal": 3
-    },
-    "reason": "Uniform metal surface; no visible structural weakness."
-   },
-   "3": {
-    "label": "normal",
-    "agreement": 1.0,
-    "stated_confidence": 0.67,
-    "confidence": 0.67,
-    "votes": {
-     "normal": 3
-    },
-    "reason": "Dark surface marks, but no clear cracks, thinning, or deformation."
-   },
-   "4": {
-    "label": "normal",
-    "agreement": 1.0,
-    "stated_confidence": 0.893,
-    "confidence": 0.893,
-    "votes": {
-     "normal": 3
-    },
-    "reason": "Intact flat metal surface, consistent with surrounding regions."
+    "reason": "Uniform intact surface with no visible damage or reinforcement."
    }
   },
   "object": {
@@ -4475,9 +4958,9 @@
     5.0,
     30.0
    ],
-   "confidence": 0.793,
+   "confidence": 0.787,
    "name": "Metal cube",
-   "material": "Brushed iron or steel"
+   "material": "Apparent iron or steel"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -4496,52 +4979,52 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.897,
-    "confidence": 0.897,
+    "stated_confidence": 0.9,
+    "confidence": 0.9,
     "votes": {
      "normal": 3
     },
-    "reason": "Flat metallic surface with uniform texture and no visible damage."
+    "reason": "Flat metal surface with uniform texture and no visible damage."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.873,
-    "confidence": 0.873,
+    "stated_confidence": 0.88,
+    "confidence": 0.88,
     "votes": {
      "normal": 3
     },
-    "reason": "Intact metallic surface without visible cracks or deformation."
+    "reason": "Regular metal face without visible cracks or deformation."
    },
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.897,
-    "confidence": 0.897,
+    "stated_confidence": 0.9,
+    "confidence": 0.9,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform metallic face with no visible weakening."
+    "reason": "Uniform metal surface with no visible structural weakness."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.893,
-    "confidence": 0.893,
+    "stated_confidence": 0.89,
+    "confidence": 0.89,
     "votes": {
      "normal": 3
     },
-    "reason": "Flat, intact upper surface with consistent metallic texture."
+    "reason": "Intact flat surface with consistent brushed texture."
    },
    "4": {
     "label": "fragile",
     "agreement": 1.0,
-    "stated_confidence": 0.647,
-    "confidence": 0.647,
+    "stated_confidence": 0.683,
+    "confidence": 0.683,
     "votes": {
      "fragile": 3
     },
-    "reason": "Dark irregular patch appears recessed or dented, suggesting localized damage."
+    "reason": "Dark irregular indentation suggests localized damage compared with surrounding flat surfaces."
    }
   },
   "object": {
@@ -4551,12 +5034,12 @@
     "strong": 3
    },
    "safe_force_N": [
-    5.0,
+    10.0,
     30.0
    ],
-   "confidence": 0.773,
-   "name": "Metal cube",
-   "material": "Iron-like metal"
+   "confidence": 0.78,
+   "name": "metal cube",
+   "material": "brushed iron or steel"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -4580,17 +5063,17 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform metal surface with no visible dents, cracks, or thinning."
+    "reason": "Uniform metal surface; no visible cracks, dents, or thinning."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.927,
-    "confidence": 0.927,
+    "stated_confidence": 0.93,
+    "confidence": 0.93,
     "votes": {
      "normal": 3
     },
-    "reason": "Intact flat surface, matching the rest of the cube."
+    "reason": "Intact surface with consistent texture and no visible damage."
    },
    "2": {
     "label": "normal",
@@ -4600,7 +5083,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Consistent metal texture with no visible damage or weak features."
+    "reason": "Flat metal face with no apparent weak spots."
    },
    "3": {
     "label": "normal",
@@ -4610,7 +5093,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Intact surface and edges with no apparent local weakness."
+    "reason": "Consistent metal appearance; no visible deformation or defects."
    },
    "4": {
     "label": "normal",
@@ -4620,7 +5103,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform surface near intact edges; no dents or cracks visible."
+    "reason": "Uniform surface near intact edge; no visible structural weakness."
    }
   },
   "object": {
@@ -4633,9 +5116,9 @@
     5.0,
     30.0
    ],
-   "confidence": 0.813,
-   "name": "Metal cube",
-   "material": "apparent brushed iron or steel"
+   "confidence": 0.803,
+   "name": "metal cube",
+   "material": "iron-like metal"
   },
   "n_answers": 3,
   "n_asked": 3,

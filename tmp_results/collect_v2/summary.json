@@ -1,0 +1,336 @@
+{
+ "n_episodes": 2100,
+ "objects": {
+  "paper_cup_a": {
+   "n": 300,
+   "broke": 0.5566666666666666,
+   "dropped": 0.06,
+   "by_policy": {
+    "equal": {
+     "n": 58,
+     "broke": 0.9482758620689655,
+     "dropped": 0.0
+    },
+    "oracle": {
+     "n": 69,
+     "broke": 0.42028985507246375,
+     "dropped": 0.0
+    },
+    "tactile": {
+     "n": 74,
+     "broke": 0.8513513513513513,
+     "dropped": 0.0
+    },
+    "vlm": {
+     "n": 99,
+     "broke": 0.20202020202020202,
+     "dropped": 0.18181818181818182
+    }
+   },
+   "by_condition": {
+    "plain": {
+     "n": 300,
+     "broke": 0.5566666666666666,
+     "dropped": 0.06
+    }
+   },
+   "archive_rows": 879,
+   "archive_broke": 167,
+   "median_max_rot_deg": 3.833382755606393,
+   "early_breaks": 10
+  },
+  "paper_cup_d": {
+   "n": 300,
+   "broke": 0.16666666666666666,
+   "dropped": 0.8333333333333334,
+   "by_policy": {
+    "equal": {
+     "n": 68,
+     "broke": 0.08823529411764706,
+     "dropped": 0.9117647058823529
+    },
+    "oracle": {
+     "n": 69,
+     "broke": 0.18840579710144928,
+     "dropped": 0.8115942028985508
+    },
+    "tactile": {
+     "n": 89,
+     "broke": 0.1348314606741573,
+     "dropped": 0.8651685393258427
+    },
+    "vlm": {
+     "n": 74,
+     "broke": 0.25675675675675674,
+     "dropped": 0.7432432432432432
+    }
+   },
+   "by_condition": {
+    "plain": {
+     "n": 300,
+     "broke": 0.16666666666666666,
+     "dropped": 0.8333333333333334
+    }
+   },
+   "archive_rows": 800,
+   "archive_broke": 50,
+   "median_max_rot_deg": 2.5452003421767344,
+   "early_breaks": 50
+  },
+  "glass_cup": {
+   "n": 300,
+   "broke": 0.17333333333333334,
+   "dropped": 0.0,
+   "by_policy": {
+    "equal": {
+     "n": 58,
+     "broke": 0.27586206896551724,
+     "dropped": 0.0
+    },
+    "oracle": {
+     "n": 55,
+     "broke": 0.14545454545454545,
+     "dropped": 0.0
+    },
+    "tactile": {
+     "n": 92,
+     "broke": 0.14130434782608695,
+     "dropped": 0.0
+    },
+    "vlm": {
+     "n": 95,
+     "broke": 0.15789473684210525,
+     "dropped": 0.0
+    }
+   },
+   "by_condition": {
+    "plain": {
+     "n": 300,
+     "broke": 0.17333333333333334,
+     "dropped": 0.0
+    }
+   },
+   "archive_rows": 900,
+   "archive_broke": 52,
+   "median_max_rot_deg": 5.1241782878157665,
+   "early_breaks": 0
+  },
+  "056_tennis_ball": {
+   "n": 300,
+   "broke": 0.5766666666666667,
+   "dropped": 0.18666666666666668,
+   "by_policy": {
+    "equal": {
+     "n": 49,
+     "broke": 0.7959183673469388,
+     "dropped": 0.0
+    },
+    "oracle": {
+     "n": 57,
+     "broke": 0.6140350877192983,
+     "dropped": 0.0
+    },
+    "tactile": {
+     "n": 94,
+     "broke": 0.8404255319148937,
+     "dropped": 0.0
+    },
+    "vlm": {
+     "n": 100,
+     "broke": 0.2,
+     "dropped": 0.56
+    }
+   },
+   "by_condition": {
+    "plain": {
+     "n": 300,
+     "broke": 0.5766666666666667,
+     "dropped": 0.18666666666666668
+    }
+   },
+   "archive_rows": 900,
+   "archive_broke": 173,
+   "median_max_rot_deg": 14.599407749515187,
+   "early_breaks": 0
+  },
+  "061_foam_brick": {
+   "n": 300,
+   "broke": 0.6166666666666667,
+   "dropped": 0.0,
+   "by_policy": {
+    "equal": {
+     "n": 60,
+     "broke": 0.9166666666666666,
+     "dropped": 0.0
+    },
+    "oracle": {
+     "n": 65,
+     "broke": 0.5538461538461539,
+     "dropped": 0.0
+    },
+    "tactile": {
+     "n": 80,
+     "broke": 0.875,
+     "dropped": 0.0
+    },
+    "vlm": {
+     "n": 95,
+     "broke": 0.25263157894736843,
+     "dropped": 0.0
+    }
+   },
+   "by_condition": {
+    "plain": {
+     "n": 300,
+     "broke": 0.6166666666666667,
+     "dropped": 0.0
+    }
+   },
+   "archive_rows": 900,
+   "archive_broke": 185,
+   "median_max_rot_deg": 31.580723141139117,
+   "early_breaks": 0
+  },
+  "egg": {
+   "n": 300,
+   "broke": 0.0,
+   "dropped": 0.0,
+   "by_policy": {
+    "equal": {
+     "n": 53,
+     "broke": 0.0,
+     "dropped": 0.0
+    },
+    "oracle": {
+     "n": 58,
+     "broke": 0.0,
+     "dropped": 0.0
+    },
+    "tactile": {
+     "n": 94,
+     "broke": 0.0,
+     "dropped": 0.0
+    },
+    "vlm": {
+     "n": 95,
+     "broke": 0.0,
+     "dropped": 0.0
+    }
+   },
+   "by_condition": {
+    "plain": {
+     "n": 300,
+     "broke": 0.0,
+     "dropped": 0.0
+    }
+   },
+   "archive_rows": 900,
+   "archive_broke": 0,
+   "median_max_rot_deg": 6.162351337140329,
+   "early_breaks": 0
+  },
+  "005_tomato_soup_can": {
+   "n": 300,
+   "broke": 0.0,
+   "dropped": 0.49,
+   "by_policy": {
+    "equal": {
+     "n": 73,
+     "broke": 0.0,
+     "dropped": 0.1643835616438356
+    },
+    "oracle": {
+     "n": 53,
+     "broke": 0.0,
+     "dropped": 0.6792452830188679
+    },
+    "tactile": {
+     "n": 92,
+     "broke": 0.0,
+     "dropped": 0.6195652173913043
+    },
+    "vlm": {
+     "n": 82,
+     "broke": 0.0,
+     "dropped": 0.5121951219512195
+    }
+   },
+   "by_condition": {
+    "plain": {
+     "n": 300,
+     "broke": 0.0,
+     "dropped": 0.49
+    }
+   },
+   "archive_rows": 600,
+   "archive_broke": 0,
+   "median_max_rot_deg": 9.407285231034546,
+   "early_breaks": 0
+  }
+ },
+ "scale1_condition_policy": {
+  "plain": {
+   "equal": {
+    "n": 202,
+    "broke": 0.33663366336633666
+   },
+   "tactile": {
+    "n": 316,
+    "broke": 0.31962025316455694
+   },
+   "vlm": {
+    "n": 331,
+    "broke": 0.021148036253776436
+   },
+   "oracle": {
+    "n": 223,
+    "broke": 0.053811659192825115
+   }
+  },
+  "visible": {},
+  "hidden": {},
+  "decoy": {}
+ },
+ "skipped": {
+  "iron_cube": "RuntimeError: snapshot does not touch with all three fingers: {'thumb': True, 'index': False, 'middle': True}"
+ },
+ "config": {
+  "snapshots": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/snapshots",
+  "appearance": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/appearance",
+  "vlm_labels": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/vlm_cues/labels.json",
+  "out": "outputs/risk_mvp/collect_v2",
+  "objects": [
+   "paper_cup_a",
+   "paper_cup_d",
+   "glass_cup",
+   "056_tennis_ball",
+   "061_foam_brick",
+   "egg",
+   "005_tomato_soup_can",
+   "iron_cube"
+  ],
+  "instances": 30,
+  "grasps": 10,
+  "batch_envs": 120,
+  "mass_frac": [
+   0.5,
+   0.9
+  ],
+  "p_touched": 0.8,
+  "mass_range": null,
+  "mu_range": [
+   0.5,
+   0.9
+  ],
+  "mu_hat": 0.5,
+  "safety": 2.0,
+  "min_safety": 1.0,
+  "sigma": 0.5,
+  "scale_range": [
+   1.0,
+   2.5
+  ],
+  "seed": 0,
+  "backend": "gpu"
+ }
+}
