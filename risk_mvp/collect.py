@@ -82,12 +82,14 @@ def plan_object(oid, part, labels, n_inst, grasps, rng, a, snap=None, m_hold=Non
     """Instances and their grasps for one object. Returns (instances, envs) or raises if labels are missing."""
     from risk_mvp import appearance as A
     from risk_mvp import prior as P
+    from risk_mvp import objects as O
     if P.label_for(labels, oid, 'plain') is None:
         raise KeyError(f'no Astra labels for {oid}/plain')
+    # objects that are weak or strong everywhere (groups fragile / hard) only get plain instances
+    cond_names = [c for c in A.DEFAULT_MIX if c in O.CATALOG[oid].get('conditions', A.DEFAULT_MIX)]
     labelled = [r for r in A.mark_regions(part) if P.label_for(labels, oid, f'cue_r{r}') is not None]
-    if not labelled:
+    if not labelled and set(cond_names) & {'visible', 'decoy'}:
         raise KeyError(f'no Astra labels for any marked variant of {oid}')
-    cond_names = list(A.DEFAULT_MIX)
     cond_p = np.array([A.DEFAULT_MIX[c] for c in cond_names])
     instances, envs = [], []
     fr = [snap['contacts'][f]['region'] for f in FINGERS]
@@ -108,7 +110,10 @@ def plan_object(oid, part, labels, n_inst, grasps, rng, a, snap=None, m_hold=Non
             kw['mark_region'] = pick(labelled)
         inst = A.sample_instance(oid, part, rng, condition=cond, **kw)
         lab = P.label_for(labels, oid, inst.variant)
-        if a.mass_range:
+        if O.CATALOG[oid].get('mass_mode') == 'catalog':       # real mass (heavy iron, glass, a full can)
+            m = O.CATALOG[oid]['mass_kg']*float(rng.uniform(.9, 1.1))
+            m_strength = None
+        elif a.mass_range:
             m = float(np.exp(rng.uniform(*np.log(a.mass_range))))
             m_strength = None
         else:

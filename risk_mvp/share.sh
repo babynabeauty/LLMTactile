@@ -6,17 +6,24 @@
 #   NPZ=1 bash risk_mvp/share.sh ...       also the per-run traces (*.npz, needed to train elsewhere)
 #   FRAMES=1 bash risk_mvp/share.sh ...    also the rendered frame sheets (frames_*.png)
 #   REMOTE=origin bash risk_mvp/share.sh ...   push remote (default: github)
+#   bash risk_mvp/share.sh dir/a.json dir/b.png     single files land in tmp_results/<their parent dir name>/
 # Kept per run dir: *.json, *.jsonl, *.txt, *.csv, *.png (not frames_*), and the last 200 lines of every *.log.
 # Files over 20 MB are skipped. Terminal output: run the command with `2>&1 | tee <result dir>/terminal.txt`.
 set -euo pipefail
 REMOTE=${REMOTE:-github}
 [ $# -gt 0 ] || { echo "usage: bash risk_mvp/share.sh <result dir> [...]"; exit 1; }
 cd "$(git rev-parse --show-toplevel)"
-for D in "$@"; do [ -d "$D" ] || { echo "no such dir: $D"; exit 1; }; done
+for D in "$@"; do [ -e "$D" ] || { echo "no such file or dir: $D"; exit 1; }; done
 rm -rf tmp_results                       # overwrite: drop whatever an earlier call shared
 for D in "$@"; do
   D=${D%/}
-  [ -d "$D" ] || { echo "no such dir: $D"; exit 1; }
+  if [ -f "$D" ]; then                   # a single file: tmp_results/<its parent dir name>/<file>
+    dst=tmp_results/$(basename "$(dirname "$D")")
+    mkdir -p "$dst"
+    case "$D" in *.log) tail -n 200 "$D" > "$dst/$(basename "$D")" ;; *) cp "$D" "$dst/" ;; esac
+    echo "$D -> $dst/"
+    continue
+  fi
   dst=tmp_results/$(basename "$D")
   rm -rf "$dst"
   mkdir -p "$dst"

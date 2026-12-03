@@ -34,18 +34,44 @@ CATEGORIES = {
     'soft_fruit': (.5, 2.),     # strawberry, plum, peach: bruise easily
     'firm_fruit': (2., 5.),     # lemon
     'thin_cup': (1., 4.),       # thin plastic cups: the wall buckles
-    'sturdy': (5., 10.),        # tennis ball, foam brick, can
+    'sturdy': (5., 10.),        # tennis ball, foam brick
+    'paper_cup': (.4, 1.5),     # paper cups: the wall folds under a light pinch
+    'glass': (1., 3.),          # thin glass block: chips / cracks under a point load
+    'egg': (1., 3.),            # egg shell under a fingertip
+    'heavy_rigid': (30., 80.),  # iron block, food can: never damaged by the hand; the risk is dropping them
 }
+# The four object groups of the evaluation (CensorFormer tested per group):
+#   local      objects with a local weak spot (bruise): plain / visible / hidden / decoy instances
+#   fragile    weak everywhere (uniform, plain instances only)
+#   hard       strong everywhere, some heavy (uniform, plain instances only)
+#   deformable SoftVTBench's soft objects (FEM, risk_mvp/soft_collect.py; not in this catalogue)
+# Optional catalogue fields: group, conditions (instance conditions allowed; default all four),
+# mass_mode 'catalog' (instance mass = mass_kg x U(0.9, 1.1) instead of the holdable fraction),
+# source (how the asset is made instead of a YCB download: 'retexture:<ycb id>', 'box', 'egg'), size_m, texture.
 # id -> category, mass (kg, YCB reference masses rounded), cue style for the visible weak spot
+UNIFORM = ('plain',)
 CATALOG = {
-    '012_strawberry': dict(category='soft_fruit', mass_kg=.018, cue='bruise'),
-    '018_plum': dict(category='soft_fruit', mass_kg=.025, cue='bruise'),
-    '015_peach': dict(category='soft_fruit', mass_kg=.033, cue='bruise'),
-    '014_lemon': dict(category='firm_fruit', mass_kg=.029, cue='bruise'),
-    '065-a_cups': dict(category='thin_cup', mass_kg=.013, cue='crease'),
-    '065-d_cups': dict(category='thin_cup', mass_kg=.015, cue='crease'),
-    '061_foam_brick': dict(category='sturdy', mass_kg=.028, cue='crease'),
-    '056_tennis_ball': dict(category='sturdy', mass_kg=.058, cue='crease'),
+    '012_strawberry': dict(category='soft_fruit', mass_kg=.018, cue='bruise', group='local'),
+    '018_plum': dict(category='soft_fruit', mass_kg=.025, cue='bruise', group='local'),
+    '015_peach': dict(category='soft_fruit', mass_kg=.033, cue='bruise', group='local'),
+    '014_lemon': dict(category='firm_fruit', mass_kg=.029, cue='bruise', group='local'),
+    # the plastic YCB cups do not look fragile; the fragile group uses paper re-textured copies of them
+    '065-a_cups': dict(category='thin_cup', mass_kg=.013, cue='crease', group='legacy'),
+    '065-d_cups': dict(category='thin_cup', mass_kg=.015, cue='crease', group='legacy'),
+    'paper_cup_a': dict(category='paper_cup', mass_kg=.008, cue='crease', group='fragile', conditions=UNIFORM,
+                        source='retexture:065-a_cups', texture='paper'),
+    'paper_cup_d': dict(category='paper_cup', mass_kg=.010, cue='crease', group='fragile', conditions=UNIFORM,
+                        source='retexture:065-d_cups', texture='paper_white'),
+    'glass_cube': dict(category='glass', mass_kg=.082, cue='crease', group='fragile', conditions=UNIFORM,
+                       mass_mode='catalog', source='box', size_m=(.032, .032, .032), texture='glass'),
+    'egg': dict(category='egg', mass_kg=.057, cue='crease', group='fragile', conditions=UNIFORM,
+                mass_mode='catalog', source='egg', size_m=(.044, .044, .057), texture='eggshell'),
+    '061_foam_brick': dict(category='sturdy', mass_kg=.028, cue='crease', group='hard', conditions=UNIFORM),
+    '056_tennis_ball': dict(category='sturdy', mass_kg=.058, cue='crease', group='hard', conditions=UNIFORM),
+    'iron_cube': dict(category='heavy_rigid', mass_kg=.33, cue='crease', group='hard', conditions=UNIFORM,
+                      mass_mode='catalog', source='box', size_m=(.035, .035, .035), texture='iron'),
+    '005_tomato_soup_can': dict(category='heavy_rigid', mass_kg=.349, cue='crease', group='hard', conditions=UNIFORM,
+                                mass_mode='catalog'),
 }
 
 
@@ -81,7 +107,14 @@ def fetch(url: str, dst: Path, tries: int = 8, chunk: int = 1 << 16):
 
 def download(ids=None, root: Path = ASSETS):
     root.mkdir(parents=True, exist_ok=True)
-    for oid in ids or CATALOG:
+    ids = list(ids or CATALOG)
+    for src in {CATALOG[o]['source'].split(':', 1)[1] for o in ids if CATALOG[o].get('source', '').startswith('retexture:')}:
+        if src not in ids:
+            ids.insert(0, src)                     # the YCB mesh a re-textured object is made from
+    for oid in ids:
+        if CATALOG.get(oid, {}).get('source'):
+            make(oid, root)
+            continue
         target = root/oid/'google_16k'/'textured.obj'
         if target.exists():
             continue
@@ -93,6 +126,106 @@ def download(ids=None, root: Path = ASSETS):
                        and '..' not in Path(m.name).parts and (m.isfile() or m.isdir())]
             t.extractall(root, members=members)
         tgz.unlink()
+
+
+# ---------------------------------------------------------------- generated objects
+def texture(kind: str, size=512, seed=0):
+    """Procedural material textures (PIL image) for the generated objects."""
+    from PIL import Image, ImageFilter
+    rng = np.random.default_rng(seed)
+    n = lambda s: np.asarray(Image.fromarray((rng.random((size, size))*255).astype(np.uint8)).filter(
+        ImageFilter.GaussianBlur(s)), np.float32)/255.
+    y, x = np.mgrid[:size, :size]/size
+    if kind in ('paper', 'paper_white'):              # kraft / white paper: fibres, a printed band
+        base = np.array([176., 132., 86.]) if kind == 'paper' else np.array([236., 232., 224.])
+        fib = (n(.6)-.5)*28+(n(3)-.5)*18
+        img = base+fib[..., None]
+        band = (np.abs(y-.62) < .06)
+        img[band] = img[band]*.35+np.array([150., 40., 35.])*.65 if kind == 'paper' else img[band]*.4+np.array([40., 90., 160.])*.6
+    elif kind == 'glass':                            # pale green-blue, bright streaks, darker rim
+        base = np.array([175., 215., 215.])
+        streak = np.clip(np.sin((x+y)*40+n(8)*6)*.5+.5, 0, 1)**8*90
+        rim = (np.minimum(np.minimum(x, 1-x), np.minimum(y, 1-y)) < .05)*-55
+        img = base+(streak+rim+(n(2)-.5)*10)[..., None]
+    elif kind == 'eggshell':                         # off-white with brown speckles
+        base = np.array([226., 205., 178.])
+        speck = (n(.7) > .78)*-55
+        img = base+((n(4)-.5)*16+speck)[..., None]
+    elif kind == 'iron':                             # dark brushed steel, scratches, rust spots
+        base = np.array([92., 94., 98.])
+        brush = (np.asarray(Image.fromarray((rng.random((size, 1))*255).astype(np.uint8).repeat(size, 1)), np.float32)/255.-.5)*30
+        rust = (n(6) > .7)*1.
+        img = base+(brush+(n(.8)-.5)*12)[..., None]
+        img = img*(1-.5*rust[..., None])+np.array([130., 70., 40.])*.5*rust[..., None]
+    else:
+        raise ValueError(kind)
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+
+
+def _box_mesh(size, n=8):
+    """Box whose six faces are n x n grids, each face on its own tile of a 3 x 2 UV atlas (a painted mark stays on
+    its face)."""
+    V, F, UV = [], [], []
+    h = np.asarray(size)/2
+    faces = [(0, 1, 2, 1), (0, 1, 2, -1), (1, 2, 0, 1), (1, 2, 0, -1), (2, 0, 1, 1), (2, 0, 1, -1)]
+    g = np.linspace(-1, 1, n+1)
+    for k, (a, b, c, sgn) in enumerate(faces):
+        base = len(V)
+        for i in g:
+            for j in g:
+                p = np.zeros(3)
+                p[a], p[b], p[c] = i*h[a], j*h[b]*sgn, sgn*h[c]
+                V.append(p)
+                tu, tv = k % 3, k//3
+                UV.append([(tu+.03+.94*(i+1)/2)/3, (tv+.03+.94*(j+1)/2)/2])
+        for i in range(n):
+            for j in range(n):
+                q = base+i*(n+1)+j
+                F += [[q, q+n+1, q+1], [q+1, q+n+1, q+n+2]]
+    import trimesh
+    m = trimesh.Trimesh(np.array(V), np.array(F), process=False)
+    m.fix_normals()
+    return m, np.array(UV)
+
+
+def _egg_mesh(size):
+    import trimesh
+    s = trimesh.creation.icosphere(subdivisions=4, radius=1.)
+    v = s.vertices.copy()
+    v[:, 2] = np.where(v[:, 2] > 0, v[:, 2]*1.12, v[:, 2]*.88)       # pointed top, blunt bottom
+    v *= np.asarray(size)/(v.max(0)-v.min(0))
+    v -= (v.max(0)+v.min(0))/2
+    r = v/np.linalg.norm(v, axis=1, keepdims=True)
+    uv = np.c_[np.arctan2(r[:, 1], r[:, 0])/(2*np.pi)+.5, 1-np.arccos(np.clip(r[:, 2], -1, 1))/np.pi]
+    return trimesh.Trimesh(v, s.faces, process=False), uv
+
+
+def make(oid: str, root: Path = ASSETS):
+    """Write a generated object in the YCB layout (<id>/google_16k/textured.obj + mtl + texture png)."""
+    import trimesh
+    from trimesh.visual import TextureVisuals
+    info = CATALOG[oid]
+    out = root/oid/'google_16k'
+    if (out/'textured.obj').exists():
+        return
+    src = info['source']
+    if src.startswith('retexture:'):
+        m = trimesh.load(mesh_path(src.split(':', 1)[1], root), force='mesh', process=False)
+        img = m.visual.material.image
+        m.visual = TextureVisuals(uv=m.visual.uv, image=texture(info['texture'], size=max(img.size)))
+    else:
+        m, uv = _box_mesh(info['size_m']) if src == 'box' else _egg_mesh(info['size_m'])
+        m.visual = TextureVisuals(uv=uv, image=texture(info['texture']))
+    out.mkdir(parents=True, exist_ok=True)
+    obj = trimesh.exchange.obj.export_obj(m, include_texture=True, mtl_name='textured.mtl', return_texture=True)
+    text, files = obj
+    (out/'textured.obj').write_text(text)
+    for name, data in files.items():
+        if name.endswith('.mtl'):                      # full-strength texture (trimesh writes Kd 0.4)
+            data = b'\n'.join(l for l in data.split(b'\n') if not l.startswith((b'Ka', b'Kd', b'Ks')))
+            data = data.replace(b'newmtl material_0', b'newmtl material_0\nKa 1 1 1\nKd 1 1 1\nKs 0 0 0')
+        (out/name).write_bytes(data)
+    print('made', oid, '->', out, flush=True)
 
 
 def mesh_path(oid: str, root: Path = ASSETS) -> Path:
