@@ -1,0 +1,896 @@
+{
+ "_runs": [
+  {
+   "commit": "7aeecb8",
+   "argv": [
+    "--dz",
+    "-5",
+    "0",
+    "5",
+    "10",
+    "15",
+    "--out",
+    "outputs/risk_mvp/pregrasp_v2"
+   ],
+   "objects": [
+    "012_strawberry",
+    "018_plum",
+    "015_peach",
+    "014_lemon",
+    "065-a_cups",
+    "065-d_cups",
+    "061_foam_brick",
+    "056_tennis_ball"
+   ],
+   "time": "2026-11-24 16:44:23"
+  },
+  {
+   "commit": "014c200",
+   "argv": [
+    "--objects",
+    "paper_cup_a",
+    "paper_cup_d",
+    "glass_cube",
+    "egg",
+    "--out",
+    "outputs/risk_mvp/pregrasp_v2"
+   ],
+   "objects": [
+    "paper_cup_a",
+    "paper_cup_d",
+    "glass_cube",
+    "egg"
+   ],
+   "time": "2026-12-03 23:16:57"
+  },
+  {
+   "commit": "014c200",
+   "argv": [
+    "--objects",
+    "iron_cube",
+    "005_tomato_soup_can",
+    "--target",
+    "8",
+    "4",
+    "4",
+    "--out",
+    "outputs/risk_mvp/pregrasp_v2"
+   ],
+   "objects": [
+    "iron_cube",
+    "005_tomato_soup_can"
+   ],
+   "time": "2026-12-03 23:20:06"
+  }
+ ],
+ "012_strawberry": {
+  "n_success": 1,
+  "of": 75,
+  "best": {
+   "env": 26,
+   "offset_m": [
+    -0.0075,
+    0.01,
+    0.0
+   ],
+   "success": true,
+   "pre_touch": false,
+   "lift_m": 0.04661262781316225,
+   "drift_mm": 1.8049005226039556,
+   "rot_deg": 2.4336503801230878,
+   "hold_normal_N": {
+    "thumb": 1.9837564198919873,
+    "index": 1.002854159239574,
+    "middle": 1.011851351076231
+   },
+   "hold_contact_frac": {
+    "thumb": 1.0,
+    "index": 1.0,
+    "middle": 1.0
+   },
+   "contact_obj_m": {
+    "thumb": [
+     0.0218,
+     0.0046,
+     0.0021
+    ],
+    "index": [
+     -0.0215,
+     -0.0048,
+     -0.0013
+    ],
+    "middle": [
+     -0.0125,
+     0.0168,
+     0.0005
+    ]
+   },
+   "table_robot_N": 0.0,
+   "palm_obj_N": 0.0,
+   "ik_err_pre": 3.3172073017340153e-06,
+   "ik_err_align": 0.00042209005914628506,
+   "sag_mm": [
+    -2.65,
+    0.13,
+    4.32
+   ],
+   "first_loss": [
+    "middle",
+    "never touched"
+   ],
+   "close_shift_mm": 2.7737398519910452,
+   "all_touch_s": 2.0
+  },
+  "wall_s": 23.957866191864014,
+  "failure_counts": {
+   "pre_touch": 0,
+   "lost_finger": 69,
+   "low_lift": 69,
+   "drift": 15
+  },
+  "first_loss": {
+   "thumb: never touched": 33,
+   "thumb: lost during close": 16,
+   "thumb: lost during lift": 8,
+   "index: lost during lift": 8,
+   "middle: lost during lift": 2,
+   "index: never touched": 1,
+   "middle: never touched": 1,
+   "index: lost during hold": 1,
+   "index: lost during close": 1
+  },
+  "close_shift_mm_median": 4.222893123263515
+ },
+ "018_plum": {
+  "n_success": 2,
+  "of": 75,
+  "best": {
+   "env": 37,
+   "offset_m": [
+    0.0,
+    0.0,
+    0.005
+   ],
+   "success": true,
+   "pre_touch": false,
+   "lift_m": 0.0441081097765221,
+   "drift_mm": 2.743114407828045,
+   "rot_deg": 1.1740610155691504,
+   "hold_normal_N": {
+    "thumb": 1.9488615786869738,
+    "index": 1.0208604551104898,
+    "middle": 1.0304918795728029
+   },
+   "hold_contact_frac": {
+    "thumb": 1.0,
+    "index": 1.0,
+    "middle": 1.0
+   },
+   "contact_obj_m": {
+    "thumb": [
+     0.0293,
+     -0.0003,
+     0.0018
+    ],
+    "index": [
+     -0.0202,
+     -0.0104,
+     0.0077
+    ],
+    "middle": [
+     -0.0185,
+     0.0079,
+     0.0114
+    ]
+   },
+   "table_robot_N": 0.0,
+   "palm_obj_N": 0.0,
+   "ik_err_pre": 2.219272801085026e-06,
+   "ik_err_align": 0.00044873388833366334,
+   "sag_mm": [
+    -2.59,
+    0.07,
+    4.18
+   ],
+   "first_loss": [
+    null,
+    null
+   ],
+   "close_shift_mm": 2.2667377702910176,
+   "all_touch_s": 1.55
+  },
+  "wall_s": 17.60181427001953,
+  "failure_counts": {
+   "pre_touch": 0,
+   "lost_finger": 58,
+   "low_lift": 58,
+   "drift": 25
+  },
+  "first_loss": {
+   "thumb: never touched": 31,
+   "middle: lost during lift": 8,
+   "thumb: lost during lift": 7,
+   "index: lost during lift": 6,
+   "thumb: lost during close": 4,
+   "thumb: lost during hold": 2,
+   "index: lost during hold": 1,
+   "middle: never touched": 1
+  },
+  "close_shift_mm_median": 2.1085336897601348
+ },
+ "015_peach": {
+  "n_success": 10,
+  "of": 75,
+  "best": {
+   "env": 50,
+   "offset_m": [
+    0.0075,
+    0.0,
+    -0.005
+   ],
+   "success": true,
+   "pre_touch": false,
+   "lift_m": 0.04685455413412773,
+   "drift_mm": 1.4045037761399053,
+   "rot_deg": 0.4585690655168652,
+   "hold_normal_N": {
+    "thumb": 1.9912170243161198,
+    "index": 1.0083018591384332,
+    "middle": 1.00925481865147
+   },
+   "hold_contact_frac": {
+    "thumb": 1.0,
+    "index": 1.0,
+    "middle": 1.0
+   },
+   "contact_obj_m": {
+    "thumb": [
+     0.0304,
+     0.0027,
+     -0.0025
+    ],
+    "index": [
+     -0.0289,
+     -0.0097,
+     0.0024
+    ],
+    "middle": [
+     -0.0297,
+     0.0085,
+     0.0035
+    ]
+   },
+   "table_robot_N": 0.0,
+   "palm_obj_N": 0.0,
+   "ik_err_pre": 2.935802967840573e-06,
+   "ik_err_align": 0.0004806104698218405,
+   "sag_mm": [
+    -2.64,
+    0.07,
+    4.0
+   ],
+   "first_loss": [
+    null,
+    null
+   ],
+   "close_shift_mm": 6.150664099390924,
+   "all_touch_s": 1.6833333333333333
+  },
+  "wall_s": 18.086793422698975,
+  "failure_counts": {
+   "pre_touch": 0,
+   "lost_finger": 51,
+   "low_lift": 51,
+   "drift": 25
+  },
+  "first_loss": {
+   "thumb: never touched": 21,
+   "thumb: lost during lift": 10,
+   "index: lost during lift": 9,
+   "middle: lost during lift": 4,
+   "thumb: lost during hold": 3,
+   "thumb: lost during close": 2,
+   "middle: lost during close": 1,
+   "middle: lost during hold": 1,
+   "index: lost during hold": 1
+  },
+  "close_shift_mm_median": 1.7713474673704646
+ },
+ "014_lemon": {
+  "n_success": 5,
+  "of": 75,
+  "best": {
+   "env": 10,
+   "offset_m": [
+    -0.015,
+    0.01,
+    -0.005
+   ],
+   "success": true,
+   "pre_touch": false,
+   "lift_m": 0.05008819976174303,
+   "drift_mm": 0.7626619149890794,
+   "rot_deg": 1.8799340082620253,
+   "hold_normal_N": {
+    "thumb": 2.003499882220502,
+    "index": 0.9994026559405029,
+    "middle": 0.9953459472014212
+   },
+   "hold_contact_frac": {
+    "thumb": 1.0,
+    "index": 1.0,
+    "middle": 1.0
+   },
+   "contact_obj_m": {
+    "thumb": [
+     0.0301,
+     0.0013,
+     -0.0034
+    ],
+    "index": [
+     -0.0296,
+     -0.0024,
+     0.0004
+    ],
+    "middle": [
+     -0.0178,
+     0.0182,
+     -0.0024
+    ]
+   },
+   "table_robot_N": 0.0,
+   "palm_obj_N": 0.0,
+   "ik_err_pre": 3.4397564832033822e-06,
+   "ik_err_align": 0.0004232321516610682,
+   "sag_mm": [
+    -2.66,
+    0.13,
+    4.31
+   ],
+   "first_loss": [
+    null,
+    null
+   ],
+   "close_shift_mm": 1.9818679946739686,
+   "all_touch_s": 1.8166666666666667
+  },
+  "wall_s": 18.710142135620117,
+  "failure_counts": {
+   "pre_touch": 0,
+   "lost_finger": 52,
+   "low_lift": 52,
+   "drift": 28
+  },
+  "first_loss": {
+   "thumb: never touched": 24,
+   "thumb: lost during lift": 11,
+   "index: lost during lift": 9,
+   "index: lost during close": 3,
+   "middle: lost during lift": 3,
+   "thumb: lost during hold": 2,
+   "index: lost during hold": 2,
+   "thumb: lost during close": 2
+  },
+  "close_shift_mm_median": 2.6935560742756213
+ },
+ "065-a_cups": {
+  "n_success": 12,
+  "of": 75,
+  "best": {
+   "env": 36,
+   "offset_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "success": true,
+   "pre_touch": false,
+   "lift_m": 0.04827977841742939,
+   "drift_mm": 0.42487013196053536,
+   "rot_deg": 0.5550309284290187,
+   "hold_normal_N": {
+    "thumb": 1.997158083617919,
+    "index": 1.0145530628499837,
+    "middle": 1.009153232433122
+   },
+   "hold_contact_frac": {
+    "thumb": 1.0,
+    "index": 1.0,
+    "middle": 1.0
+   },
+   "contact_obj_m": {
+    "thumb": [
+     0.0238,
+     0.0012,
+     0.0014
+    ],
+    "index": [
+     -0.0226,
+     -0.0088,
+     0.003
+    ],
+    "middle": [
+     -0.0227,
+     0.0088,
+     0.0048
+    ]
+   },
+   "table_robot_N": 0.0,
+   "palm_obj_N": 0.1416034996509552,
+   "ik_err_pre": 2.366846729273675e-06,
+   "ik_err_align": 0.0004488786216825247,
+   "sag_mm": [
+    -2.59,
+    0.07,
+    4.18
+   ],
+   "first_loss": [
+    null,
+    null
+   ],
+   "close_shift_mm": 3.920233252239362,
+   "all_touch_s": 1.55
+  },
+  "wall_s": 24.034499645233154,
+  "failure_counts": {
+   "pre_touch": 0,
+   "lost_finger": 30,
+   "low_lift": 22,
+   "drift": 54
+  },
+  "first_loss": {
+   "index: lost during close": 17,
+   "thumb: lost during close": 8,
+   "index: lost during lift": 7,
+   "middle: lost during close": 6,
+   "index: lost during hold": 1,
+   "thumb: never touched": 1
+  },
+  "close_shift_mm_median": 7.1042205111875365
+ },
+ "065-d_cups": {
+  "n_success": 17,
+  "of": 75,
+  "best": {
+   "env": 12,
+   "offset_m": [
+    -0.015,
+    0.01,
+    0.005
+   ],
+   "success": true,
+   "pre_touch": false,
+   "lift_m": 0.04958653061362314,
+   "drift_mm": 0.8379513922610535,
+   "rot_deg": 0.4664198729450384,
+   "hold_normal_N": {
+    "thumb": 1.987509703584021,
+    "index": 0.9942471474592345,
+    "middle": 1.0148413259717428
+   },
+   "hold_contact_frac": {
+    "thumb": 1.0,
+    "index": 1.0,
+    "middle": 1.0
+   },
+   "contact_obj_m": {
+    "thumb": [
+     0.0307,
+     0.0026,
+     0.004
+    ],
+    "index": [
+     -0.0311,
+     -0.0006,
+     0.0096
+    ],
+    "middle": [
+     -0.026,
+     0.0177,
+     0.0132
+    ]
+   },
+   "table_robot_N": 0.0,
+   "palm_obj_N": 0.1426285058259964,
+   "ik_err_pre": 1.8318279444429209e-06,
+   "ik_err_align": 0.0004299924476072192,
+   "sag_mm": [
+    -2.53,
+    0.12,
+    4.31
+   ],
+   "first_loss": [
+    null,
+    null
+   ],
+   "close_shift_mm": 3.125225727232554,
+   "all_touch_s": 1.4166666666666667
+  },
+  "wall_s": 26.730656623840332,
+  "failure_counts": {
+   "pre_touch": 0,
+   "lost_finger": 12,
+   "low_lift": 9,
+   "drift": 53
+  },
+  "first_loss": {
+   "index: lost during lift": 5,
+   "middle: lost during close": 3,
+   "thumb: lost during close": 3,
+   "index: lost during hold": 3,
+   "index: lost during close": 1,
+   "thumb: lost during lift": 1,
+   "thumb: never touched": 1
+  },
+  "close_shift_mm_median": 8.842806137046802
+ },
+ "061_foam_brick": {
+  "n_success": 0,
+  "of": 75,
+  "best": null,
+  "wall_s": 18.279863595962524,
+  "failure_counts": {
+   "pre_touch": 0,
+   "lost_finger": 6,
+   "low_lift": 14,
+   "drift": 69
+  },
+  "first_loss": {
+   "thumb: never touched": 15
+  },
+  "close_shift_mm_median": 2.997451139374867
+ },
+ "056_tennis_ball": {
+  "n_success": 6,
+  "of": 75,
+  "best": {
+   "env": 5,
+   "offset_m": [
+    -0.015,
+    0.0,
+    -0.005
+   ],
+   "success": true,
+   "pre_touch": false,
+   "lift_m": 0.04887545459793116,
+   "drift_mm": 1.0229580107573597,
+   "rot_deg": 7.518396386930991,
+   "hold_normal_N": {
+    "thumb": 1.9941376912730242,
+    "index": 1.0016864575780855,
+    "middle": 1.001933155330756
+   },
+   "hold_contact_frac": {
+    "thumb": 1.0,
+    "index": 1.0,
+    "middle": 1.0
+   },
+   "contact_obj_m": {
+    "thumb": [
+     0.0321,
+     -0.0057,
+     -0.0079
+    ],
+    "index": [
+     -0.0314,
+     -0.0087,
+     -0.0008
+    ],
+    "middle": [
+     -0.0317,
+     0.0091,
+     0.0028
+    ]
+   },
+   "table_robot_N": 0.0,
+   "palm_obj_N": 0.0,
+   "ik_err_pre": 2.526362095522927e-06,
+   "ik_err_align": 0.0004240995040163398,
+   "sag_mm": [
+    -2.62,
+    0.07,
+    4.33
+   ],
+   "first_loss": [
+    null,
+    null
+   ],
+   "close_shift_mm": 0.8868229491929598,
+   "all_touch_s": 1.2666666666666666
+  },
+  "wall_s": 15.779708623886108,
+  "failure_counts": {
+   "pre_touch": 0,
+   "lost_finger": 56,
+   "low_lift": 57,
+   "drift": 25
+  },
+  "first_loss": {
+   "thumb: never touched": 23,
+   "index: lost during lift": 10,
+   "middle: lost during lift": 9,
+   "thumb: lost during lift": 5,
+   "thumb: lost during close": 5,
+   "index: lost during hold": 4,
+   "thumb: lost during hold": 1,
+   "middle: lost during hold": 1
+  },
+  "close_shift_mm_median": 0.9836896746396168
+ },
+ "paper_cup_a": {
+  "n_success": 4,
+  "of": 45,
+  "best": {
+   "env": 19,
+   "offset_m": [
+    0.0,
+    -0.01,
+    0.0
+   ],
+   "success": true,
+   "pre_touch": false,
+   "lift_m": 0.05157435945321148,
+   "drift_mm": 0.7037563885537229,
+   "rot_deg": 0.8435174705836701,
+   "hold_normal_N": {
+    "thumb": 2.0094812460245866,
+    "index": 0.998973120998123,
+    "middle": 0.9882086672456917
+   },
+   "hold_contact_frac": {
+    "thumb": 1.0,
+    "index": 1.0,
+    "middle": 1.0
+   },
+   "contact_obj_m": {
+    "thumb": [
+     0.0213,
+     -0.0102,
+     -0.0014
+    ],
+    "index": [
+     -0.0162,
+     -0.0178,
+     0.0023
+    ],
+    "middle": [
+     -0.0241,
+     0.001,
+     0.003
+    ]
+   },
+   "table_robot_N": 0.0,
+   "palm_obj_N": 0.3359543979167938,
+   "ik_err_pre": 2.2914866804057965e-06,
+   "ik_err_align": 0.00044245022581890225,
+   "sag_mm": [
+    -2.6,
+    0.02,
+    4.22
+   ],
+   "first_loss": [
+    null,
+    null
+   ],
+   "close_shift_mm": 9.928741634725235,
+   "all_touch_s": 1.6666666666666667
+  },
+  "wall_s": 62.226975440979004,
+  "failure_counts": {
+   "pre_touch": 0,
+   "lost_finger": 26,
+   "low_lift": 25,
+   "drift": 31
+  },
+  "first_loss": {
+   "thumb: never touched": 15,
+   "index: lost during close": 7,
+   "thumb: lost during close": 4,
+   "index: lost during lift": 3,
+   "index: lost during hold": 1
+  },
+  "close_shift_mm_median": 9.590777829763244
+ },
+ "paper_cup_d": {
+  "n_success": 3,
+  "of": 45,
+  "best": {
+   "env": 7,
+   "offset_m": [
+    -0.015,
+    0.01,
+    0.0
+   ],
+   "success": true,
+   "pre_touch": false,
+   "lift_m": 0.04766642817108496,
+   "drift_mm": 1.4149548676083714,
+   "rot_deg": 2.873950430979071,
+   "hold_normal_N": {
+    "thumb": 1.9796685246914558,
+    "index": 1.0462231085152107,
+    "middle": 1.0359395615363138
+   },
+   "hold_contact_frac": {
+    "thumb": 1.0,
+    "index": 1.0,
+    "middle": 1.0
+   },
+   "contact_obj_m": {
+    "thumb": [
+     0.0306,
+     0.004,
+     0.0008
+    ],
+    "index": [
+     -0.0301,
+     -0.0022,
+     -0.0007
+    ],
+    "middle": [
+     -0.0248,
+     0.0173,
+     -0.0004
+    ]
+   },
+   "table_robot_N": 0.0,
+   "palm_obj_N": 0.0,
+   "ik_err_pre": 2.0183374545013066e-06,
+   "ik_err_align": 0.00043203969835303724,
+   "sag_mm": [
+    -2.56,
+    0.12,
+    4.29
+   ],
+   "first_loss": [
+    null,
+    null
+   ],
+   "close_shift_mm": 2.6022947600691486,
+   "all_touch_s": 1.4666666666666666
+  },
+  "wall_s": 24.611108541488647,
+  "failure_counts": {
+   "pre_touch": 6,
+   "lost_finger": 13,
+   "low_lift": 17,
+   "drift": 32
+  },
+  "first_loss": {
+   "thumb: never touched": 15,
+   "index: lost during lift": 2,
+   "middle: lost during close": 2,
+   "index: lost during hold": 2,
+   "index: lost during close": 1,
+   "middle: lost during lift": 1
+  },
+  "close_shift_mm_median": 8.445576708579539
+ },
+ "glass_cube": {
+  "n_success": 0,
+  "of": 45,
+  "best": null,
+  "wall_s": 10.887537240982056,
+  "failure_counts": {
+   "pre_touch": 0,
+   "lost_finger": 45,
+   "low_lift": 45,
+   "drift": 1
+  },
+  "first_loss": {
+   "thumb: never touched": 36,
+   "thumb: lost during close": 7,
+   "index: never touched": 2
+  },
+  "close_shift_mm_median": 0.2928082652519287
+ },
+ "egg": {
+  "n_success": 0,
+  "of": 45,
+  "best": null,
+  "wall_s": 9.580710411071777,
+  "failure_counts": {
+   "pre_touch": 0,
+   "lost_finger": 45,
+   "low_lift": 45,
+   "drift": 0
+  },
+  "first_loss": {
+   "thumb: never touched": 45
+  },
+  "close_shift_mm_median": 0.0
+ },
+ "iron_cube": {
+  "n_success": 0,
+  "of": 45,
+  "best": null,
+  "wall_s": 15.539001226425171,
+  "failure_counts": {
+   "pre_touch": 0,
+   "lost_finger": 45,
+   "low_lift": 45,
+   "drift": 3
+  },
+  "first_loss": {
+   "thumb: never touched": 33,
+   "thumb: lost during close": 4,
+   "index: never touched": 3,
+   "thumb: lost during lift": 3,
+   "index: lost during lift": 1,
+   "middle: lost during lift": 1
+  },
+  "close_shift_mm_median": 0.04342932884850905
+ },
+ "005_tomato_soup_can": {
+  "n_success": 1,
+  "of": 45,
+  "best": {
+   "env": 11,
+   "offset_m": [
+    -0.0075,
+    -0.01,
+    0.015
+   ],
+   "success": true,
+   "pre_touch": false,
+   "lift_m": 0.03916293148034666,
+   "drift_mm": 2.454719230492298,
+   "rot_deg": 1.425432565083647,
+   "hold_normal_N": {
+    "thumb": 7.979669210913877,
+    "index": 3.9942635975121914,
+    "middle": 4.02695784392901
+   },
+   "hold_contact_frac": {
+    "thumb": 1.0,
+    "index": 1.0,
+    "middle": 1.0
+   },
+   "contact_obj_m": {
+    "thumb": [
+     0.0317,
+     -0.0078,
+     0.0224
+    ],
+    "index": [
+     -0.0282,
+     -0.0199,
+     0.0196
+    ],
+    "middle": [
+     -0.0346,
+     -0.001,
+     0.0321
+    ]
+   },
+   "table_robot_N": 0.0,
+   "palm_obj_N": 0.0,
+   "ik_err_pre": 0.0004212467174511403,
+   "ik_err_align": 0.000412580935517326,
+   "sag_mm": [
+    -2.31,
+    0.02,
+    4.4
+   ],
+   "first_loss": [
+    "thumb",
+    "lost during lift"
+   ],
+   "close_shift_mm": 0.27340159167661104,
+   "all_touch_s": 1.3833333333333333
+  },
+  "wall_s": 16.141640424728394,
+  "failure_counts": {
+   "pre_touch": 21,
+   "lost_finger": 24,
+   "low_lift": 39,
+   "drift": 31
+  },
+  "first_loss": {
+   "thumb: lost during close": 24,
+   "thumb: never touched": 12,
+   "thumb: lost during lift": 2
+  },
+  "close_shift_mm_median": 0.21716483068360135
+ }
+}

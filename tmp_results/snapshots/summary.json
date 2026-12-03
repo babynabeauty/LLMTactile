@@ -1,0 +1,146 @@
+{
+ "paper_cup_a": {
+  "offset_m": [
+   -0.0075,
+   0.0,
+   0.015
+  ],
+  "source": "successful pose, equal split 2.14 N, oracle keeps weak index <= 0.46 N, weak middle <= 1.25 N (candidate 0)",
+  "regions": {
+   "thumb": 3,
+   "index": 1,
+   "middle": 4
+  },
+  "touching": {
+   "thumb": true,
+   "index": true,
+   "middle": true
+  },
+  "swap_window": {
+   "equal_N": 1.376,
+   "oracle_floor_index_N": 0.385,
+   "oracle_floor_middle_N": 0.756
+  },
+  "touch_N": {
+   "thumb": 1.038,
+   "index": 0.51,
+   "middle": 0.505
+  }
+ },
+ "paper_cup_d": {
+  "offset_m": [
+   0.015,
+   0.0,
+   0.0
+  ],
+  "source": "successful pose, equal split 3.30 N, oracle keeps weak index <= 0.35 N, weak middle <= 0.79 N (candidate 0)",
+  "regions": {
+   "thumb": 2,
+   "index": 4,
+   "middle": 3
+  },
+  "touching": {
+   "thumb": true,
+   "index": true,
+   "middle": true
+  },
+  "swap_window": {
+   "equal_N": Infinity,
+   "oracle_floor_index_N": Infinity,
+   "oracle_floor_middle_N": Infinity
+  },
+  "touch_N": {
+   "thumb": 0.926,
+   "index": 0.794,
+   "middle": 0.765
+  }
+ },
+ "glass_cube": {
+  "offset_m": [
+   0.0,
+   0.0,
+   0.015
+  ],
+  "source": "three-finger touch without a successful lift",
+  "regions": {
+   "thumb": 4,
+   "index": 3,
+   "middle": 2
+  },
+  "touching": {
+   "thumb": false,
+   "index": false,
+   "middle": true
+  },
+  "swap_window": {
+   "equal_N": 1.581,
+   "oracle_floor_index_N": 1.494,
+   "oracle_floor_middle_N": 0.713
+  },
+  "touch_N": {
+   "thumb": 0.0,
+   "index": 0.295,
+   "middle": 0.285
+  }
+ },
+ "egg": {
+  "error": "RuntimeError: no env of the search reached a three-finger touch",
+  "trace": "Traceback (most recent call last):\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/snapshot.py\", line 107, in main\n    for k, (offset, why) in enumerate(candidate_offsets(sj)[:a.max_tries]):\n                                      ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/snapshot.py\", line 82, in candidate_offsets\n    raise RuntimeError('no env of the search reached a three-finger touch')\nRuntimeError: no env of the search reached a three-finger touch\n"
+ },
+ "iron_cube": {
+  "offset_m": [
+   0.0075,
+   -0.01,
+   0.015
+  ],
+  "source": "three-finger touch without a successful lift",
+  "regions": {
+   "thumb": 3,
+   "index": 4,
+   "middle": 0
+  },
+  "touching": {
+   "thumb": false,
+   "index": true,
+   "middle": true
+  },
+  "swap_window": {
+   "equal_N": Infinity,
+   "oracle_floor_index_N": Infinity,
+   "oracle_floor_middle_N": Infinity
+  },
+  "touch_N": {
+   "thumb": 0.147,
+   "index": 0.209,
+   "middle": 0.214
+  }
+ },
+ "005_tomato_soup_can": {
+  "offset_m": [
+   0.0075,
+   -0.01,
+   0.015
+  ],
+  "source": "three-finger touch without a successful lift",
+  "regions": {
+   "thumb": 4,
+   "index": 2,
+   "middle": 1
+  },
+  "touching": {
+   "thumb": false,
+   "index": true,
+   "middle": true
+  },
+  "swap_window": {
+   "equal_N": Infinity,
+   "oracle_floor_index_N": Infinity,
+   "oracle_floor_middle_N": Infinity
+  },
+  "touch_N": {
+   "thumb": 0.0,
+   "index": 0.352,
+   "middle": 0.339
+  }
+ }
+}

@@ -1,0 +1,44 @@
+paper_cup_a partition snapshot seed 0 mark regions [0, 1, 2, 3, 4] contacts {'thumb': 3, 'index': 1, 'middle': 4}
+paper_cup_d partition snapshot seed 3 mark regions [0, 1, 2, 3, 4] contacts {'thumb': 2, 'index': 4, 'middle': 3}
+glass_cube partition snapshot seed 0 mark regions [0, 1, 2, 3, 4] contacts {'thumb': 4, 'index': 3, 'middle': 2}
+egg partition default (no snapshot) seed 0 mark regions [2, 3, 4] contacts None
+iron_cube partition snapshot seed 4 mark regions [0, 1, 2, 3, 4] contacts {'thumb': 3, 'index': 4, 'middle': 0}
+005_tomato_soup_can partition snapshot seed 1 mark regions [0, 1, 2, 3, 4] contacts {'thumb': 4, 'index': 2, 'middle': 1}
+/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/quadrants/lang/ast/ast_transformers/function_def_transformer.py:715: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+  return index == 0 and isinstance(stmt, ast.Expr) and isinstance(stmt.value, (ast.Constant, ast.Str))
+  paper_cup_a plain: regions seen [0, 1, 2, 3, 4]
+  paper_cup_a cue_r0: regions seen [0, 1, 2, 3, 4]
+  paper_cup_a cue_r1: regions seen [0, 1, 2, 3, 4]
+  paper_cup_a cue_r2: regions seen [0, 1, 2, 3, 4]
+  paper_cup_a cue_r3: regions seen [0, 1, 2, 3, 4]
+  paper_cup_a cue_r4: regions seen [0, 1, 2, 3, 4]
+[38;5;226m[Genesis] [23:24:52] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+  paper_cup_d plain: regions seen [0, 1, 2, 3, 4]
+  paper_cup_d cue_r0: regions seen [0, 1, 2, 3, 4]
+  paper_cup_d cue_r1: regions seen [0, 1, 2, 3, 4]
+  paper_cup_d cue_r2: regions seen [0, 1, 2, 3, 4]
+  paper_cup_d cue_r3: regions seen [0, 1, 2, 3, 4]
+  paper_cup_d cue_r4: regions seen [0, 1, 2, 3, 4]
+  glass_cube plain: regions seen [0, 1, 2, 3, 4]
+  glass_cube cue_r0: regions seen [0, 1, 2, 3, 4]
+  glass_cube cue_r1: regions seen [0, 1, 2, 3, 4]
+  glass_cube cue_r2: regions seen [0, 1, 2, 3, 4]
+  glass_cube cue_r3: regions seen [0, 1, 2, 3, 4]
+  glass_cube cue_r4: regions seen [0, 1, 2, 3, 4]
+  egg plain: regions seen [0, 1, 2, 3, 4]
+  egg cue_r2: regions seen [0, 1, 2, 3, 4]
+  egg cue_r3: regions seen [0, 1, 2, 3, 4]
+  egg cue_r4: regions seen [0, 1, 2, 3, 4]
+  iron_cube plain: regions seen [0, 1, 2, 3, 4]
+  iron_cube cue_r0: regions seen [0, 1, 2, 3, 4]
+  iron_cube cue_r1: regions seen [0, 1, 2, 3, 4]
+  iron_cube cue_r2: regions seen [0, 1, 2, 3, 4]
+  iron_cube cue_r3: regions seen [0, 1, 2, 3, 4]
+  iron_cube cue_r4: regions seen [0, 1, 2, 3, 4]
+  005_tomato_soup_can plain: regions seen [0, 1, 2, 3, 4]
+  005_tomato_soup_can cue_r0: regions seen [0, 1, 2, 3, 4]
+  005_tomato_soup_can cue_r1: regions seen [0, 1, 2, 3, 4]
+  005_tomato_soup_can cue_r2: regions seen [0, 1, 2, 3, 4]
+  005_tomato_soup_can cue_r3: regions seen [0, 1, 2, 3, 4]
+  005_tomato_soup_can cue_r4: regions seen [0, 1, 2, 3, 4]
+WROTE /home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/appearance

@@ -1,0 +1,2 @@
+84221 .venv/bin/python risk_mvp/soft_collect.py --n 30 --start 10 --out outputs/risk_mvp/soft_collect_d1
+90133 /bin/bash -lc set -o pipefail; ls outputs/risk_mvp/soft_collect_d1/inst*/instance.json 2>&1 | wc -l | tee outputs/risk_mvp/task_logs/A1_count.log; pgrep -af 'risk_mvp/soft_collect.py' | tee outputs/risk_mvp/task_logs/A1_process.log
