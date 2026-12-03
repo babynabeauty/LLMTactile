@@ -8,8 +8,11 @@ SoftVTBench's sizes, the cuboid and six pastries rebuilt from SoftVTBench's demo
   threshold  the force at which the object fails, on the hardest-pressing finger (the thumb): F_thr = 5.5 N x
              (E / 100 kPa)^0.4 x lognormal(0.25), clipped to [3, 9] N. Stiffer objects tend to take more force, so
              touch (felt stiffness) and the object's identity (what a VLM sees) are informative, not decisive.
-             It becomes a strain limit through the instance's own held-strain (max compressive element strain in the
-             hold, strain_hold) vs thumb-force line, plus its scatter: damage is judged on the simulated strain.
+  damage     as on the rigid objects (damage.DamageJudge): the thumb's normal force, sustained over 3 ticks, exceeds
+             F_thr at any time of the grasp. (A strain limit fitted per instance was tried first: its labels agreed
+             with 'thumb force > F_thr' in only 70 % of held grasps, so earlier grasps misled even an exact Bayes
+             update, 0.21 -> 0.31 median log error with 10 of them, against 0.21 -> 0.05 with force labels.) The
+             strain-limit outcome is still recorded as broke_strain, with the strains and SoftVTBench's d.
 One batch per instance: grip forces (index/middle; thumb 2x) x repeats, each with a random palm offset (+-3 mm).
 Held-out objects (never in training): stw_cylinder, pastry011.
 
@@ -70,6 +73,21 @@ def strain_limit(inst, envs):
     return dict(strain_limit=float(s.min()*.8) if len(s) else 1., strain_limit_from='fallback_low')
 
 
+POP_PRIOR = dict(median_N=5.5, sigma=.4)   # population prior of F_thr (what is known without seeing the object)
+
+
+def sustained_damage(f, F_thr, hold=3):
+    """DamageJudge on one force trace: s_t = min of the last `hold` samples; broke at the first s_t > F_thr.
+    Returns (broke, lower, upper, max_sustained): survived -> threshold >= lower; broke -> in (lower, upper]."""
+    f = np.asarray(f, float)
+    s = np.array([f[max(0, t-hold+1):t+1].min() for t in range(len(f))]) if len(f) else np.zeros(1)
+    hit = np.flatnonzero(s > F_thr)
+    if len(hit):
+        t = hit[0]
+        return True, float(s[:t].max()) if t else 0., float(s[t]), float(s.max())
+    return False, float(s.max()), float('inf'), float(s.max())
+
+
 def run_instance(inst, a, d: Path):
     forces = [f for f in a.forces for _ in range(a.repeats)]
     cmd = [sys.executable, str(Path(__file__).with_name('soft_grasp.py')), '--backend', a.backend, '--no-render',
@@ -82,12 +100,15 @@ def run_instance(inst, a, d: Path):
 
 def records(inst, d: Path):
     S = json.loads((d/'summary.json').read_text())
+    npz = sorted(d.glob('grasp_E*.npz'))
+    fn = np.load(npz[0])['fn'] if npz else None                  # (T, envs, 3) normal force per finger
     rows = []
     for r in S['runs']:
         for e in r.get('envs', []):
             k = [x for x in (e.get('hold_force_per_dent_N_per_mm') or []) if x]
             held = bool(e['success'])
-            broke = held and e['strain_hold'] > inst['strain_limit']
+            dmg, lo, up, fmax = sustained_damage(fn[:, e['env'], 0], inst['F_thr']) if fn is not None else (None,)*4
+            broke = bool(dmg)
             rows.append(dict(**{x: inst.get(x) for x in ('instance', 'object', 'split', 'E', 'nu', 'rho', 'F_thr',
                                                          'strain_limit', 'strain_limit_from')},
                              mass_g=r.get('mass_g'), env=e['env'], force_N=e['force_N'], offset_mm=e['offset_mm'],
@@ -95,6 +116,8 @@ def records(inst, d: Path):
                              felt_stiffness_N_per_mm=float(np.mean(k)) if k else None,
                              strain_hold=e['strain_hold'], strain_peak=e['strain_peak'],
                              d_hold_pct=e['d_hold_pct'], d_peak_pct=e['d_peak_pct'],
+                             max_sustained_thumb_N=fmax, damage_lower_N=lo, damage_upper_N=up,
+                             broke_strain=held and e['strain_hold'] > inst['strain_limit'],
                              broke=broke, dropped=not held, safe_success=held and not broke))
     return rows
 
@@ -151,12 +174,12 @@ def summarise(rows, out: Path, forces):
                title='touch cue (held grasps; triangles held out)')
     axs[1].legend(fontsize=6, ncol=2)
     for r in H:
-        axs[2].scatter(r['hold_fn_N'][0]/r['F_thr'], r['strain_hold']/r['strain_limit'], s=8,
+        axs[2].scatter(r['max_sustained_thumb_N']/r['F_thr'], r['strain_hold']/r['strain_limit'], s=8,
                        color='C3' if r['broke'] else 'C2')
     axs[2].axhline(1, color='gray', ls=':')
     axs[2].axvline(1, color='gray', ls=':')
-    axs[2].set(xlabel='thumb hold force / force threshold', ylabel='held strain / strain limit',
-               title='damage: red = broke (held grasps)')
+    axs[2].set(xlabel='max sustained thumb force / force threshold (damage: > 1)',
+               ylabel='held strain / fitted strain limit', title='damage by force (red) vs strain (held grasps)')
     fig.tight_layout()
     fig.savefig(out/'soft_collect.png', dpi=110)
     print('WROTE', out/'records.jsonl', out/'soft_collect.png')

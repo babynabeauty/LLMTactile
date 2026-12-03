@@ -2,10 +2,10 @@
 train_risk.py, the model and the censored loss are unchanged.
 
 Each instance is one object with one damage threshold: the force on the hardest-pressing finger (the thumb) at which it
-fails (F_thr, drawn by soft_collect.py; it is the true threshold here, used only for scoring). Damage is judged on the
-held strain against the instance's strain limit, so the archive rows are censored in the thumb's hold force:
-  held, strain <= limit  ->  survived at F        held, strain > limit  ->  broke in (0, F]
-Grasps that did not hold give no label.
+fails (F_thr, drawn by soft_collect.py; the true threshold, used only for scoring). Damage is judged as on the rigid
+objects (soft_collect.sustained_damage): the thumb force sustained over 3 ticks exceeds F_thr. Every grasp that touched
+gives an exactly censored row, held or not: survived -> threshold >= max sustained force; broke -> in (lower, upper].
+The handwritten prior is the population prior of F_thr (soft_collect.POP_PRIOR), as no VLM answer exists yet.
 
 One region card per grasp (k = 1, the object):
   VLM part    none yet (label normal, confidence 0)
@@ -85,7 +85,7 @@ def build(soft_dir: Path, appearance=None, cfg: RiskConfig = RiskConfig(), max_r
           val_frac: float = .2, seed: int = 0, n_archive=None, sigma: float = .5, val_objects=None,
           no_vlm: bool = True, keep_novlm: bool = False):
     """Same return as collect_data.build: (train samples, val samples, info)."""
-    from risk_mvp.soft_collect import HELD_OUT
+    from risk_mvp.soft_collect import HELD_OUT, POP_PRIOR, sustained_damage
     val_objs = set(val_objects or HELD_OUT)
     insts = load_instances(soft_dir)
     rng = np.random.default_rng(seed)
@@ -95,20 +95,20 @@ def build(soft_dir: Path, appearance=None, cfg: RiskConfig = RiskConfig(), max_r
     counts = dict(survived=0, broke=0, dropped=0)
     for inst, envs, npz, G in insts:
         obj = dict(thr=np.array([inst['F_thr']]), label=label, conf=conf, condition='deformable', oid=inst['object'],
-                   instance=inst['instance'], variant='plain', vlm={}, vlm_object={}, E=inst['E'])
+                   instance=inst['instance'], variant='plain', vlm={}, vlm_object={}, E=inst['E'],
+                   prior_median_N=POP_PRIOR['median_N'], prior_sigma=POP_PRIOR['sigma'])
         extra = prior_features(obj, K, sigma) if cfg.extra_dim else np.zeros((K, 0))
         rows_of, cards_of = [], []
         for e in envs:
             tact, hist = grasp_features(npz, e['env'])
             cards_of.append(np.concatenate([vlm_part, G, tact, extra], 1).astype(np.float32))
             rows = []
-            if e['success']:
-                broke = bool(e['strain_hold'] > inst['strain_limit'])
-                F = max(float(e['hold_fn_N'][0]), 1e-3)
-                rows.append(dict(region=0, broke=broke, lower=1e-3 if broke else F, upper=F if broke else np.inf,
-                                 max_force=F, hist=hist))
+            broke, lo, up, fmax = sustained_damage(npz['fn'][:, e['env'], 0], inst['F_thr'])
+            if fmax > .05:                                   # the thumb touched: an exactly censored row
+                rows.append(dict(region=0, broke=broke, lower=max(lo, 1e-3), upper=up if broke else np.inf,
+                                 max_force=fmax, hist=hist))
                 counts['broke' if broke else 'survived'] += 1
-            else:
+            if not e['success']:
                 counts['dropped'] += 1
             rows_of.append(rows)
         for g in range(len(envs)):

@@ -68,6 +68,10 @@ def prior_features(obj: dict, k: int, sigma: float = .5) -> np.ndarray:
     (without it the model had to recover the absolute strength from geometry alone and did worse than the
     prior)."""
     from risk_mvp import prior as P
+    if obj.get('prior_median_N'):                  # a fixed population prior (soft objects without a VLM answer)
+        m = float(obj['prior_median_N'])
+        return np.concatenate([np.tile(np.eye(N_LABELS)[1], (k, 1)), np.full((k, 1), np.log(m)),
+                               np.full((k, 1), np.log(m)), np.full((k, 1), obj['prior_sigma'])], 1)
     lab = dict(object=obj['vlm_object'], regions=obj['vlm'])
     med, conf = P.region_medians(lab, k)
     o = obj['vlm_object'] or {}
@@ -233,6 +237,8 @@ def archive_row(G, label, conf, row) -> np.ndarray:
 def prior_hazard(obj: dict, k: int, sigma: float = .5) -> np.ndarray:
     """The handwritten log-normal belief (prior.py) for this instance's variant, on the model's grid."""
     from risk_mvp import prior as P
+    if obj.get('prior_median_N'):                  # a fixed population prior (soft objects without a VLM answer)
+        return P.lognormal_hazard(np.full(k, float(obj['prior_median_N'])), np.full(k, float(obj['prior_sigma'])))
     lab = dict(object=obj['vlm_object'], regions=obj['vlm'])
     return P.hazard_from_label(lab, k, sigma=sigma)
 
