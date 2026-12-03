@@ -133,7 +133,7 @@ def label_sensitivity(model, samples, cfg):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--data', choices=['synthetic', 'collect', 'soft'], default='synthetic')
+    ap.add_argument('--data', choices=['synthetic', 'collect', 'soft', 'multi'], default='synthetic')
     ap.add_argument('--out', type=Path, default=Path('outputs/risk_mvp/risk_synth'))
     ap.add_argument('--train-instances', type=int, default=1500)
     ap.add_argument('--val-instances', type=int, default=200)
@@ -154,7 +154,7 @@ def main():
     ap.add_argument('--no-prior-features', action='store_true',
                     help='collect data: leave the handwritten prior out of the region cards (ablation)')
     a = ap.parse_args()
-    if a.data in ('collect', 'soft'):
+    if a.data in ('collect', 'soft', 'multi'):
         return main_collect(a)
     a.out.mkdir(parents=True, exist_ok=True)
     cfg = RiskConfig()
@@ -217,8 +217,8 @@ def compare(model, samples, cfg, sigma=.5):
             Hb = torch.zeros_like(H)
             for j, s in enumerate(ss):
                 k = s['cards'].shape[0]
-                Hb[j, :k] = torch.as_tensor(BP.hazard(s['obj']['vlm'], s['obj']['vlm_object'], k, s['arc_rows']),
-                                            dtype=H.dtype, device=H.device)
+                Hb[j, :k] = torch.as_tensor(BP.hazard(s['obj']['vlm'], s['obj']['vlm_object'], k, s['arc_rows'],
+                                                      **s['obj'].get('bayes_kw', {})), dtype=H.dtype, device=H.device)
             whos.append(('bayes', Hb))
         for name, HH in whos:
             med = median_threshold(HH)
@@ -228,6 +228,7 @@ def compare(model, samples, cfg, sigma=.5):
                     nll = censored_nll(HH[j:j+1, r:r+1], b['lower'][j:j+1, r:r+1], b['upper'][j:j+1, r:r+1],
                                        b['broke'][j:j+1, r:r+1], b['mask'][j:j+1, r:r+1]).item()
                     out.append(dict(who=name, nll=nll, err=float(err[j, r]), condition=s['obj']['condition'],
+                                    group=s['obj'].get('group', 'all'),
                                     archive=len(s['archive']), oid=s['obj']['oid'], grasp=s.get('grasp', -1),
                                     weak=s['obj']['thr'][r] < .7*np.median(s['obj']['thr'])))
     return out
@@ -246,13 +247,14 @@ def main_collect(a):
     from risk_mvp.collect_data import build, build_sequential, collect_config
     a.out.mkdir(parents=True, exist_ok=True)
     cfg = RiskConfig() if a.no_prior_features else collect_config(residual=a.residual)
+    if a.data == 'multi':                      # the four object groups (multi_data.py), group one-hot in the cards
+        from risk_mvp.multi_data import build, build_sequential, multi_config
+        cfg = multi_config(residual=a.residual)
     t0 = time.time()
     log = lambda m: print(f'[{time.time()-t0:6.0f}s] {m}', flush=True)
     split = dict(seed=a.seed, val_objects=a.val_objects, no_vlm=a.no_vlm)
     if a.data == 'soft':                       # soft_collect.py instances (soft_data.py builds the same samples)
-        from risk_mvp.soft_data import build
-        if a.residual:
-            raise SystemExit('--residual (sequential Bayes backbone) is not implemented for soft data yet')
+        from risk_mvp.soft_data import build, build_sequential
     builder = build_sequential if a.residual else build
     train_s, val_s, info = builder(a.collect, a.appearance, cfg, max_rot_deg=a.max_rot_deg,
                                    keep_novlm=a.vlm_dropout > 0, **split)
@@ -263,6 +265,7 @@ def main_collect(a):
     report['overall'] = summarise_rows(rows, ['who'])
     report['by_condition'] = summarise_rows(rows, ['who', 'condition'])
     report['by_object'] = summarise_rows(rows, ['who', 'oid'])
+    report['by_group'] = summarise_rows(rows, ['who', 'group'])
     curve = {}
     if a.residual:          # closed-loop order: error vs the number of earlier grasps of the instance
         for g in range(10):
@@ -270,6 +273,7 @@ def main_collect(a):
             if not rg:
                 continue
             curve[g] = {w: summarise_rows([x for x in rg if x['who'] == w], ['who'])[w] for w in ('model', 'prior', 'bayes')}
+            curve[g]['by_group'] = summarise_rows(rg, ['who', 'group'])
             curve[g]['model_by_condition'] = summarise_rows([x for x in rg if x['who'] == 'model'], ['condition'])
             log(f"grasp {g}: model err {curve[g]['model']['median_log_err']:.3f} | bayes err "
                 f"{curve[g]['bayes']['median_log_err']:.3f} | prior err {curve[g]['prior']['median_log_err']:.3f}")
@@ -293,6 +297,25 @@ def main_collect(a):
         if key('model') in src:
             print(f"{c or 'all':12s}" + ''.join(f"{src[key(w)]['median_log_err']:11.3f}" for w in whos)
                   + ''.join(f"{src[key(w)]['nll']:11.3f}" for w in whos) + f"    {src[key('model')]['n']}")
+    if a.data == 'multi':                      # per group: overall and after 0 / 1 / 3 / 9 earlier grasps
+        from risk_mvp.multi_data import GROUPS
+        print(f"\nper group (held-out objects): median |log(pred / true threshold)|, censored NLL")
+        print(f"{'group':12s}" + ''.join(f'{w+" err":>11s}' for w in whos) + ''.join(f'{w+" nll":>11s}' for w in whos) + '    n')
+        for g in GROUPS:
+            src = report['by_group']
+            if f'model/{g}' in src:
+                print(f"{g:12s}" + ''.join(f"{src[f'{w}/{g}']['median_log_err']:11.3f}" for w in whos)
+                      + ''.join(f"{src[f'{w}/{g}']['nll']:11.3f}" for w in whos) + f"    {src[f'model/{g}']['n']}")
+        if a.residual:
+            print('error after n earlier grasps of the same instance (model / bayes / prior):')
+            for g in GROUPS:
+                cells = []
+                for n in (0, 1, 3, 9):
+                    bg = curve.get(n, {}).get('by_group', {})
+                    if f'model/{g}' in bg:
+                        cells.append(f"{n}: {bg[f'model/{g}']['median_log_err']:.2f}/{bg[f'bayes/{g}']['median_log_err']:.2f}/"
+                                     f"{bg[f'prior/{g}']['median_log_err']:.2f}")
+                print(f'  {g:12s} ' + '   '.join(cells))
     plot_compare(report, a.out/'compare.png')
     log(f'WROTE {a.out}')
 

@@ -25,7 +25,7 @@ from pathlib import Path
 
 import numpy as np
 
-from risk_mvp.collect_data import archive_row, prior_features, resample, with_summary
+from risk_mvp.collect_data import _prefix, archive_row, prior_features, resample, with_summary
 from risk_mvp.risk_model import HIST_LEN, N_LABELS, TACT_DIM, RiskConfig
 
 K = 1
@@ -83,7 +83,7 @@ def load_instances(soft_dir: Path):
 
 def build(soft_dir: Path, appearance=None, cfg: RiskConfig = RiskConfig(), max_rot_deg: float = 20.,
           val_frac: float = .2, seed: int = 0, n_archive=None, sigma: float = .5, val_objects=None,
-          no_vlm: bool = True, keep_novlm: bool = False):
+          no_vlm: bool = True, keep_novlm: bool = False, objects=None, group_prefix=None):
     """Same return as collect_data.build: (train samples, val samples, info)."""
     from risk_mvp.soft_collect import HELD_OUT, POP_PRIOR, sustained_damage
     val_objs = set(val_objects or HELD_OUT)
@@ -98,6 +98,7 @@ def build(soft_dir: Path, appearance=None, cfg: RiskConfig = RiskConfig(), max_r
                    instance=inst['instance'], variant='plain', vlm={}, vlm_object={}, E=inst['E'],
                    prior_median_N=POP_PRIOR['median_N'], prior_sigma=POP_PRIOR['sigma'])
         extra = prior_features(obj, K, sigma) if cfg.extra_dim else np.zeros((K, 0))
+        extra = _prefix(extra, group_prefix)
         rows_of, cards_of = [], []
         for e in envs:
             tact, hist = grasp_features(npz, e['env'])
@@ -124,4 +125,60 @@ def build(soft_dir: Path, appearance=None, cfg: RiskConfig = RiskConfig(), max_r
             (val if inst['object'] in val_objs else train).append(s)
     info = dict(instances=len(insts), val_objects=sorted(val_objs), train_samples=len(train), val_samples=len(val),
                 grasps=counts)
+    return train, val, info
+
+
+
+
+def bayes_kw():
+    """Arguments that make bayes_prior's prior the soft population prior (one region, no VLM answer)."""
+    from risk_mvp.soft_collect import POP_PRIOR
+    return dict(vlm={}, vlm_object={'safe_force_N': [POP_PRIOR['median_N']]*2, 'confidence': 1.},
+                sigma_obj=POP_PRIOR['sigma'], sigma_region=.02)
+
+
+def build_sequential(soft_dir: Path, appearance=None, cfg: RiskConfig = RiskConfig(), max_rot_deg: float = 20.,
+                     val_frac: float = .2, seed: int = 0, sigma: float = .5, val_objects=None,
+                     no_vlm: bool = True, keep_novlm: bool = False, max_cards: int = 10, objects=None,
+                     group_prefix=None):
+    """Samples for the residual (Bayes-backbone) model, as collect_data.build_sequential: the grasps of an
+    instance in a random order, grasp g sees grasps 0..g-1 as its archive and their exact Bayes posterior under the
+    population prior (sample['base']); sample['arc_rows'] keeps them for the Bayes comparison."""
+    from risk_mvp import bayes_prior as B
+    from risk_mvp.soft_collect import HELD_OUT, POP_PRIOR, sustained_damage
+    val_objs = set(val_objects or HELD_OUT)
+    kw = bayes_kw()
+    rng = np.random.default_rng(seed)
+    label, conf = np.full(K, 1), np.zeros(K)
+    vlm_part = np.concatenate([np.eye(N_LABELS)[label], conf[:, None], np.zeros((K, cfg.text_dim))], 1)
+    train, val = [], []
+    counts = dict(survived=0, broke=0, dropped=0)
+    for inst, envs, npz, G in load_instances(soft_dir):
+        obj = dict(thr=np.array([inst['F_thr']]), label=label, conf=conf, condition='deformable', oid=inst['object'],
+                   instance=inst['instance'], variant='plain', vlm=kw['vlm'], vlm_object=kw['vlm_object'],
+                   bayes_kw=dict(sigma_obj=kw['sigma_obj'], sigma_region=kw['sigma_region']), E=inst['E'],
+                   prior_median_N=POP_PRIOR['median_N'], prior_sigma=POP_PRIOR['sigma'])
+        extra = prior_features(obj, K, sigma) if cfg.extra_dim else np.zeros((K, 0))
+        extra = _prefix(extra, group_prefix)
+        prev = []
+        for g, j in enumerate(rng.permutation(len(envs))):
+            e = envs[j]
+            tact, hist = grasp_features(npz, e['env'])
+            broke, lo, up, fmax = sustained_damage(npz['fn'][:, e['env'], 0], inst['F_thr'])
+            rows = []
+            if fmax > .05:
+                rows.append(dict(region=0, broke=broke, lower=max(lo, 1e-3), upper=up if broke else np.inf,
+                                 max_force=fmax, hist=hist))
+                counts['broke' if broke else 'survived'] += 1
+            counts['dropped'] += int(not e['success'])
+            arc = prev[-max_cards:]
+            base = B.posterior_stats(kw['vlm'], kw['vlm_object'], K, prev, sigma_obj=kw['sigma_obj'],
+                                     sigma_region=kw['sigma_region'])
+            cards = with_summary(np.concatenate([vlm_part, G, tact, extra], 1).astype(np.float32), arc, cfg)
+            if rows:
+                s = dict(obj=obj, rows=rows, cards=cards, base=base, archive=[archive_row(G, label, conf, r) for r in arc],
+                         policy='sweep', scale=float(e['force_N']), grasp=g, arc_rows=list(prev))
+                (val if inst['object'] in val_objs else train).append(s)
+            prev = prev+rows
+    info = dict(val_objects=sorted(val_objs), train_samples=len(train), val_samples=len(val), grasps=counts)
     return train, val, info

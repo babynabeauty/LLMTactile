@@ -167,12 +167,14 @@ def archive_rows_of(episode_archive: list, hist: dict) -> list:
 
 def build(collect_dir: Path, appearance: Path, cfg: RiskConfig = RiskConfig(), max_rot_deg: float = 20.,
           val_frac: float = .2, seed: int = 0, n_archive=None, sigma: float = .5, val_objects=None,
-          no_vlm: bool = False, keep_novlm: bool = False):
+          no_vlm: bool = False, keep_novlm: bool = False, objects=None, group_prefix=None):
     """Returns (train samples, val samples, info). n_archive None: random 0..10 per sample.
     val_objects: hold these objects out entirely (generalisation to unseen objects) instead of a random
     val_frac of the instances. no_vlm: Astra's answers withheld from every card (ablation). keep_novlm: also
     store the cards and archive pool with Astra withheld (sample['alt']) for VLM dropout in training."""
     eps, inst, traces = load_episodes(collect_dir, max_rot_deg)
+    if objects is not None:                       # only these objects (multi_data: one group of a collect dir)
+        eps = [e for e in eps if e['object'] in set(objects)]
     manifest = json.loads((Path(appearance)/'manifest.json').read_text())
     rng = np.random.default_rng(seed)
     by_inst = defaultdict(list)
@@ -194,6 +196,8 @@ def build(collect_dir: Path, appearance: Path, cfg: RiskConfig = RiskConfig(), m
         obj, vlm_part, extra = instance_obj(rec, oid, cfg, sigma, no_vlm)
         if keep_novlm:
             obj_n, vlm_part_n, extra_n = instance_obj(rec, oid, cfg, sigma, True)
+            extra_n = _prefix(extra_n, group_prefix)
+        extra = _prefix(extra, group_prefix)
         G = geom[oid]
         if G.shape[0] != k:
             raise ValueError(f'{oid}: manifest has {G.shape[0]} regions, instances {k}')
@@ -226,6 +230,13 @@ def build(collect_dir: Path, appearance: Path, cfg: RiskConfig = RiskConfig(), m
     return train, val, info
 
 
+def _prefix(extra, group_prefix):
+    """multi_data: the object group's one-hot in front of the extra features (prior, then archive summary)."""
+    if group_prefix is None:
+        return extra
+    return np.concatenate([np.tile(np.asarray(group_prefix, float), (extra.shape[0], 1)), extra], 1)
+
+
 def archive_row(G, label, conf, row) -> np.ndarray:
     r = row['region']
     up = row['upper'] if row['broke'] else 0.
@@ -248,13 +259,16 @@ assert GEOM_DIM == 8
 
 def build_sequential(collect_dir: Path, appearance: Path, cfg: RiskConfig, max_rot_deg: float = 20.,
                      val_frac: float = .2, seed: int = 0, sigma: float = .5, val_objects=None,
-                     no_vlm: bool = False, keep_novlm: bool = False, max_cards: int = 10):
+                     no_vlm: bool = False, keep_novlm: bool = False, max_cards: int = 10, objects=None,
+                     group_prefix=None):
     """Samples for the residual (Bayes-backbone) model, in closed-loop order: for grasp g of an instance the
     archive is the instance's earlier grasps 0..g-1 (as in eval_seq), the Bayes posterior of every region
     given those outcomes is precomputed (sample['base']), the archive cards are the last max_cards rows.
     sample['arc_rows'] keeps the rows for the Bayes comparison; sample['grasp'] = g."""
     from risk_mvp import bayes_prior as B
     eps, inst, traces = load_episodes(collect_dir, max_rot_deg)
+    if objects is not None:
+        eps = [e for e in eps if e['object'] in set(objects)]
     manifest = json.loads((Path(appearance)/'manifest.json').read_text())
     rng = np.random.default_rng(seed)
     by_inst = defaultdict(list)
@@ -277,7 +291,7 @@ def build_sequential(collect_dir: Path, appearance: Path, cfg: RiskConfig, max_r
         built = {}
         for (nv,) in variants:
             obj, vlm_part, extra = instance_obj(rec, oid, cfg, sigma, nv)
-            built[nv] = (obj, vlm_part, extra)
+            built[nv] = (obj, vlm_part, _prefix(extra, group_prefix))
         grasps = sorted(by_inst[key], key=lambda e: e['grasp'])
         prev_rows = []
         for g, e in enumerate(grasps):
