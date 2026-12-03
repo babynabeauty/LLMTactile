@@ -1,0 +1,200 @@
+  facet triangle: [230,786,795] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [6691]
+  facet triangle: [1438,1429,40] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [6486]
+  facet triangle: [391,1393,1384] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [6191]
+  facet triangle: [1308,35,1299] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [4983]
+  facet triangle: [993,286,995] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [3482]
+  facet triangle: [6,545,603] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [4282]
+  facet triangle: [14,753,811] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [5685]
+  facet triangle: [1176,1182,105] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [5483]
+  facet triangle: [1123,1125,321] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [5594]
+  facet triangle: [1153,329,1164] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [3592]
+  facet triangle: [189,632,634] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [4591]
+  facet triangle: [892,19,883] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [4491]
+  facet triangle: [866,857,18] tag(-1)
+Warning:  A vertex lies on a facetsis/risk_mvp/soft_grasp.py", line 603, in main
+    runs[E], inf = run(a, E, offsets)
+                   ^^^^^^^^^^^^^^^^^^
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/soft_grasp.py", line 320, in run
+    sc = SoftScene(a, E, offsets)
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/soft_grasp.py", line 147, in __init__
+    self.ball = scene.add_entity(morph,
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/utils/misc.py", line 136, in wrapper
+    return method(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/scene.py", line 451, in add_entity
+    entity = self._sim._add_entity(morph, material, surface, visualize_contact, name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/simulator.py", line 144, in _add_entity
+    entity = solver.add_entity(
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/solvers/fem_solver.py", line 409, in add_entity
+    entity = FEMEntity(
+             ^^^^^^^^^^
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/entities/fem_entity.py", line 178, in __init__
+    self.sample()
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/entities/fem_entity.py", line 531, in sample
+    verts, elems = eu.mesh_to_elements(surface_trimesh, tet_cfg=self.tet_cfg)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/utils/element.py", line 20, in mesh_to_elements
+    elements = mu.tetrahedralize_mesh(mesh, tet_cfg)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/utils/mesh.py", line 1450, in tetrahedralize_mesh
+    verts, elems, *_ = tet.tetrahedralize(switches=make_tetgen_switches(tet_cfg))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/tetgen/pytetgen.py", line 860, in tetrahedralize
+    self._tetgen.tetrahedralize(
+RuntimeError: Internal TetGen error within `recoversubfaces`.
+
+WROTE outputs/risk_mvp/softvt_shapes/stw_cylinder
+.
+  vertex : [7392]
+  facet triangle: [455,1620,1622] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [7092]
+  facet triangle: [434,1544,1542] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [6582]
+  facet triangle: [37,1409,1351] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [7715]
+  facet triangle: [1714,145,1720] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [3982]
+  facet triangle: [11,733,675] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [5185]
+  facet triangle: [1046,95,1052] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [5392]
+  facet triangle: [315,1100,1102] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [7183]
+  facet triangle: [1565,440,1567] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [3194]
+  facet triangle: [520,158,538] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [5882]
+  facet triangle: [30,1169,1227] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [4193]
+  facet triangle: [75,789,797] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [7083]
+  facet triangle: [1539,1541,433] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [3082]
+  facet triangle: [1,484,499] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [6682]
+  facet triangle: [38,1377,1435] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [6291]
+  facet triangle: [1334,1325,36] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [3692]
+  facet triangle: [196,660,658] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [6893]
+  facet triangle: [129,1499,1491] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [5583]
+  facet triangle: [1149,328,1151] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [4082]
+  facet triangle: [12,701,759] tag(-1)
+Warning:  A facet and a segment exactly intersect.
+  facet triangle: [1333,377,7935] tag(-1).
+  seg: [6283,377] tag(-1).
+Warning:  A facet and a segment exactly intersect.
+  facet triangle: [1331,1333,7935] tag(-1).
+  seg: [6283,377] tag(-1).
+Warning:  A vertex lies on a facet.
+  vertex : [3285]
+  facet triangle: [552,558,57] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [5482]
+  facet triangle: [26,1065,1123] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [4782]
+  facet triangle: [19,941,883] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [6882]
+  facet triangle: [40,1429,1487] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [5091]
+  facet triangle: [1022,1013,24] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [4682]
+  facet triangle: [18,857,915] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [5291]
+  facet triangle: [1074,1065,26] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [7482]
+  facet triangle: [1648,484,1] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [4683]
+  facet triangle: [915,917,265] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [6683]
+  facet triangle: [1435,1437,405] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [4092]
+  facet triangle: [224,764,762] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [3885]
+  facet triangle: [708,714,69] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [3291]
+  facet triangle: [554,545,6] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [3183]
+  facet triangle: [516,157,518] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [6083]
+  facet triangle: [1279,1281,363] tag(-1)
+Warning:  A facet and a segment exactly intersect.
+  facet triangle: [1204,1206,7952] tag(-1).
+  seg: [5792,343] tag(-1).
+Warning:  A vertex lies on a facet.
+  vertex : [3185]
+  facet triangle: [517,54,522] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [4291]
+  facet triangle: [814,805,16] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [4086]
+  facet triangle: [223,769,760] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [6491]
+  facet triangle: [1386,1377,38] tag(-1)
+Warning:  A vertex lies on a facet.
+  vertex : [4093]
+  facet triangle: [73,771,763] tag(-1)

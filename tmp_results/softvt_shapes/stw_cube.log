@@ -1,0 +1,73 @@
+[38;5;226m[Genesis] [19:20:55] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:20:55] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:20:55] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:20:55] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:20:55] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:20:55] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:20:55] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:20:55] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+parsing switches
+success
+Delaunizing vertices...
+Delaunay seconds:  0.013943
+Creating surface mesh ...
+Surface mesh seconds:  0.001061
+Recovering boundaries...
+Boundary recovery seconds:  0.028454
+Removing exterior tetrahedra ...
+Exterior tets removal seconds:  0.000126
+Suppressing Steiner points ...
+Steiner suppression seconds:  1.1e-05
+Recovering Delaunayness...
+Delaunay recovery seconds:  0.021851
+Refining mesh...
+Refinement seconds:  0.022812
+Smoothing vertices...
+Mesh smoothing seconds:  0.027428
+Improving mesh...
+Mesh improvement seconds:  0.000977
+
+Writing nodes.
+Writing elements.
+
+Writing faces.
+Writing edges.
+
+Output seconds:  0.000175
+Total running seconds:  0.117499
+Statistics:
+
+  Input points: 1538
+  Input facets: 3072
+  Input segments: 4608
+  Input holes: 0
+  Input regions: 0
+
+  Mesh points: 2677
+  Mesh tetrahedra: 11405
+  Mesh faces: 24346
+  Mesh faces on exterior boundary: 3072
+  Mesh faces on input facets: 3072
+  Mesh edges on input segments: 4608
+  Steiner points inside domain: 1139
+
+/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/quadrants/_test_tools/warnings_helper.py:11: UserWarning: cannot create weak reference to 'tuple' object. Template mapper caching disabled.
+  warnings.warn(message)
+  E 1e+05 close  t 0.00s  env0 fn [0. 0. 0.] (impulse [0. 0. 0.])  touch [0 0 0]  travel mm [0. 0. 0.]  ball dz mm  -0.4  xy shift mm  0.3  pad pairs [0 0 0]  | all envs dz mm [-0.4 -0.5 -0.4]  (0.9 s/tick)
+  E 1e+05 close  t 0.33s  env0 fn [0. 0. 0.] (impulse [0. 0. 0.])  touch [0 0 0]  travel mm [0. 0. 0.]  ball dz mm  -0.5  xy shift mm  0.4  pad pairs [0 0 0]  | all envs dz mm [-0.5 -0.5 -0.5]  (0.4 s/tick)
+  E 1e+05 close  t 0.67s  env0 fn [0. 0. 0.] (impulse [0. 0. 0.])  touch [0 0 0]  travel mm [0. 0. 0.]  ball dz mm  -0.5  xy shift mm  0.2  pad pairs [0 0 0]  | all envs dz mm [-0.5 -0.5 -0.5]  (0.4 s/tick)
+  E 1e+05 close  t 1.00s  env0 fn [0. 0. 0.] (impulse [0. 0. 0.])  touch [0 0 0]  travel mm [0. 0. 0.]  ball dz mm  -0.5  xy shift mm  0.2  pad pairs [0 0 0]  | all envs dz mm [-0.5 -0.5 -0.5]  (0.4 s/tick)
+  E 1e+05 close  t 1.33s  env0 fn [0.16 0.   0.  ] (impulse [0.16 0.   0.  ])  touch [1 0 0]  travel mm [0. 0. 0.]  ball dz mm  -0.5  xy shift mm  0.1  pad pairs [76  0  0]  | all envs dz mm [-0.5 -0.5 -0.4]  (0.4 s/tick)
+  E 1e+05 close  t 1.67s  env0 fn [0.11 0.   5.66] (impulse [0.11 0.   5.66])  touch [1 0 1]  travel mm [-0.36  0.    0.36]  ball dz mm  -0.5  xy shift mm  2.7  pad pairs [ 89   0 709]  | all envs dz mm [-0.5 -0.5 -0.5]  (0.4 s/tick)
+  E 1e+05 close  t 2.00s  env0 fn [1.24 6.32 0.  ] (impulse [1.24 6.32 0.  ])  touch [1 1 0]  travel mm [ 0.21  0.11 -0.16]  ball dz mm  -0.5  xy shift mm  2.6  pad pairs [ 293 1132    0]  | all envs dz mm [-0.5 -0.4 -0.4]  (0.4 s/tick)
+  E 1e+05 close  t 2.33s  env0 fn [ 1.95 11.63  1.56] (impulse [ 1.95 11.63  1.56])  touch [1 1 1]  travel mm [ 0.63  0.4  -0.27]  ball dz mm  -0.4  xy shift mm  2.7  pad pairs [ 595 1372  193]  | all envs dz mm [-0.4 -0.4 -0.4]  (0.4 s/tick)
+  E 1e+05 close  t 2.67s  env0 fn [ 2.11  0.   13.66] (impulse [ 2.11  0.   13.66])  touch [1 0 1]  travel mm [ 0.67 -0.55  0.82]  ball dz mm  -0.4  xy shift mm  2.5  pad pairs [ 544    7 1159]  | all envs dz mm [-0.4 -0.4 -0.4]  (0.4 s/tick)
+  E 1e+05 lift   t 3.00s  env0 fn [1.98 6.57 1.34] (impulse [1.98 6.57 1.34])  touch [1 1 1]  travel mm [ 0.32 -0.16  0.19]  ball dz mm  -0.4  xy shift mm  2.6  pad pairs [489 877 389]  | all envs dz mm [-0.4 -0.4 -0.4]  (0.4 s/tick)
+  E 1e+05 lift   t 3.33s  env0 fn [2.45 2.05 0.  ] (impulse [2.45 2.05 0.  ])  touch [1 1 0]  travel mm [ 2.24 -0.62 -1.04]  ball dz mm   2.7  xy shift mm  2.9  pad pairs [399 597   0]  | all envs dz mm [2.7 2.3 4.6]  (0.5 s/tick)
+  E 1e+05 lift   t 3.67s  env0 fn [3.57 0.44 1.76] (impulse [3.57 0.44 1.76])  touch [1 1 1]  travel mm [ 2.91 -1.87  0.84]  ball dz mm  19.0  xy shift mm  3.1  pad pairs [335 190 324]  | all envs dz mm [19.  23.7 27.6]  (0.5 s/tick)
+  E 1e+05 hold   t 4.00s  env0 fn [2.96 1.35 1.  ] (impulse [2.96 1.35 1.  ])  touch [1 1 1]  travel mm [ 2.49 -0.06  2.67]  ball dz mm  23.9  xy shift mm  3.2  pad pairs [661 266 481]  | all envs dz mm [23.9 40.5 44.1]  (0.5 s/tick)
+  E 1e+05 hold   t 4.33s  env0 fn [1.18 0.   0.  ] (impulse [1.18 0.   0.  ])  touch [1 0 0]  travel mm [ 4.33 -0.7   3.42]  ball dz mm  -0.4  xy shift mm  2.8  pad pairs [201   0   0]  | all envs dz mm [-0.4 42.2 46. ]  (0.5 s/tick)
+  E 1e+05 hold   t 4.67s  env0 fn [2.4 0.  0. ] (impulse [2.4 0.  0. ])  touch [1 0 0]  travel mm [4.61 4.99 9.04]  ball dz mm   0.2  xy shift mm  2.2  pad pairs [467   0   0]  | all envs dz mm [ 0.2 42.3 45.8]  (0.5 s/tick)
+  E 1e+05 hold   t 4.98s  env0 fn [1.46 0.   0.  ] (impulse [1.46 0.   0.  ])  touch [1 0 0]  travel mm [ 4.56  8.7  12.74]  ball dz mm   0.1  xy shift mm  2.2  pad pairs [411   0   0]  | all envs dz mm [ 0.1 42.1 45.8]  (0.5 s/tick)
+done {"E": 100000.0, "n_envs": 3, "mass_g": 92.6, "s_per_tick": 0.4595140639940898, "envs": [{"env": 0, "offset_mm": [-15.0, 5.0, -7.5], "success": false, "force_N": 1.5, "index_factor": 1.0, "lifted_mm": 0.1394337594271544, "pre_touch": false, "all_touch_s": 1.7333333333333334, "hold_fn_N": [1.784, 0.286, 0.233], "hold_touch_frac": [1.0, 0.3, 0.28], "stiffness_N_per_mm": {"thumb": 1.6632512735563705, "index": 9.443216207174949, "middle": 7.291626690604168}, "d_peak_pct": 0.22005377663544176, "d_hold_pct": 0.1368114451958776, "strain_peak": 0.4614663585429526, "strain_hold": 0.2354626217731433, "strain_hold_weak": 0.04937083179011301, "strain_hold_rest": 0.2354626217731433, "strain_peak_weak": 0.26577214949590644, "strain_peak_rest": 0.4614663585429526, "R_max": 0.019647658628164446, "dsr": false, "hold_dent_mm": [1.9, 0.389, 0.357], "hold_force_per_dent_N_per_mm": [0.939, 0.735, 0.651]}, {"env": 1, "offset_mm": [-15.0, 5.0, -7.5], "success": true, "force_N": 2.5, "index_factor": 1.0, "lifted_mm": 42.13880872419667, "pre_touch": false, "all_touch_s": 1.75, "hold_fn_N": [4.029, 6.252, 4.043], "hold_touch_frac": [1.0, 1.0, 1.0], "stiffness_N_per_mm": {"thumb": 2.3523934762711107, "index": 9.637357837400147, "middle": 6.768277672756019}, "d_peak_pct": 0.1664870119262415, "d_hold_pct": 0.14834105446107193, "strain_peak": 0.43310400243547176, "strain_hold": 0.42209895690665283, "strain_hold_weak": 0.1278860846941701, "strain_hold_rest": 0.42209895690665283, "strain_peak_weak": 0.2248118831651844, "strain_peak_rest": 0.43310400243547176, "R_max": 0.014864911779128706, "dsr": true, "hold_dent_mm": [2.523, 1.363, 0.511], "hold_force_per_dent_N_per_mm": [1.597, 4.586, 7.915]}, {"env": 2, "offset_mm": [-15.0, 5.0, -7.5], "success": true, "force_N": 3.5, "index_factor": 1.0, "lifted_mm": 45.75658946162431, "pre_touch": false, "all_touch_s": 1.75, "hold_fn_N": [6.612, 8.735, 5.867], "hold_touch_frac": [1.0, 1.0, 1.0], "stiffness_N_per_mm": {"thumb": 3.5885396541039403, "index": 10.467247528511919, "middle": 6.622788075727851}, "d_peak_pct": 0.1839032652959734, "d_hold_pct": 0.16892788752965343, "strain_peak": 0.4490947023872667, "strain_hold": 0.4188814449734553, "strain_hold_weak": 0.13975908866378928, "strain_hold_rest": 0.4188814449734553, "strain_peak_weak": 0.22444496271884917, "strain_peak_rest": 0.4490947023872667, "R_max": 0.0164199344014262, "dsr": true, "hold_dent_mm": [3.016, 1.581, 0.575], "hold_force_per_dent_N_per_mm": [2.192, 5.526, 10.206]}], "max_strain_weak_env0": 0.2653946873065447, "max_strain_rest_env0": 0.4617274630204068, "weak_elements": 1144, "n_elements": 12695, "n_vertices": 3107}
+WROTE outputs/risk_mvp/softvt_shapes/stw_cube

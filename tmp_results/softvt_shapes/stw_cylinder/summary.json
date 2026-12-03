@@ -1,0 +1,66 @@
+{
+ "config": {
+  "out": "outputs/risk_mvp/softvt_shapes/stw_cylinder",
+  "E": [
+   100000.0
+  ],
+  "nu": 0.35,
+  "mass_kg": 0.058,
+  "rho": 300.0,
+  "softvt": null,
+  "force_sweep": [
+   1.5,
+   2.5,
+   3.5
+  ],
+  "settle_s": 0.25,
+  "close_max_s": 4.0,
+  "index_factors": null,
+  "jitter_mm": 0.0,
+  "seed": 0,
+  "tau_pct": 9.8,
+  "mu": 0.8,
+  "hand_mu": 0.8,
+  "radius": 0.0345,
+  "shape": "cylinder",
+  "shape_scale": 1.0,
+  "flat_mm": 3.0,
+  "maxvolume": 2e-07,
+  "offset": [
+   -0.015,
+   0.005,
+   -0.0075
+  ],
+  "grid": 0.0,
+  "weak_factor": 1.0,
+  "weak_deg": 35.0,
+  "touch_N": 0.2,
+  "force_N": 2.5,
+  "close_speed": 0.25,
+  "press_rad": 0.03,
+  "press_gain": 0.02,
+  "press_min": 0.02,
+  "force_readout": "impulse",
+  "force_smooth": 0.5,
+  "finger_kv_scale": 3.0,
+  "fem_alpha": 0.0,
+  "fem_beta": 0.01,
+  "contact_min_N": 0.05,
+  "close_s": 2.5,
+  "ramp_s": 1.0,
+  "lift_s": 1.0,
+  "hold_s": 1.0,
+  "lift_m": 0.05,
+  "dt": 0.0033333333333333335,
+  "debug": false,
+  "no_render": false,
+  "backend": "gpu"
+ },
+ "runs": [
+  {
+   "E": 100000.0,
+   "error": "RuntimeError: Internal TetGen error within `recoversubfaces`.",
+   "trace": "sis/risk_mvp/soft_grasp.py\", line 603, in main\n    runs[E], inf = run(a, E, offsets)\n                   ^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/soft_grasp.py\", line 320, in run\n    sc = SoftScene(a, E, offsets)\n         ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/soft_grasp.py\", line 147, in __init__\n    self.ball = scene.add_entity(morph,\n                ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/utils/misc.py\", line 136, in wrapper\n    return method(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/scene.py\", line 451, in add_entity\n    entity = self._sim._add_entity(morph, material, surface, visualize_contact, name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/simulator.py\", line 144, in _add_entity\n    entity = solver.add_entity(\n             ^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/solvers/fem_solver.py\", line 409, in add_entity\n    entity = FEMEntity(\n             ^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/entities/fem_entity.py\", line 178, in __init__\n    self.sample()\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/entities/fem_entity.py\", line 531, in sample\n    verts, elems = eu.mesh_to_elements(surface_trimesh, tet_cfg=self.tet_cfg)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/utils/element.py\", line 20, in mesh_to_elements\n    elements = mu.tetrahedralize_mesh(mesh, tet_cfg)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/utils/mesh.py\", line 1450, in tetrahedralize_mesh\n    verts, elems, *_ = tet.tetrahedralize(switches=make_tetgen_switches(tet_cfg))\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/tetgen/pytetgen.py\", line 860, in tetrahedralize\n    self._tetgen.tetrahedralize(\nRuntimeError: Internal TetGen error within `recoversubfaces`.\n"
+  }
+ ]
+}
