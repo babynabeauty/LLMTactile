@@ -296,7 +296,8 @@ def run(a, E, offsets):
     others = [k for k in range(6, 18) if k not in flex]
     sc.target[:, others] = sc.closed_h[[k-6 for k in others]]          # thumb rotation, abduction, ring, pinky
     fN = np.asarray(a.force_sweep, float) if a.force_sweep else np.full(N, a.force_N)   # per-env grip force
-    goal_N = {'thumb': 2*fN, 'index': fN, 'middle': fN}
+    fI = fN*(np.asarray(a.index_factors, float) if a.index_factors else 1.)          # index may press less
+    goal_N = {'thumb': fN+fI, 'index': fI, 'middle': fN}                              # thumb balances both
     ticks = dict(close=int(a.close_s*60), lift=int(a.lift_s*60), hold=int(a.hold_s*60))
     T = sum(ticks.values())
     names = sum([[p]*t for p, t in ticks.items()], [])
@@ -439,6 +440,7 @@ def run(a, E, offsets):
         ok = bool(out['has'][-1, e].all() and lifted > .7*a.lift_m and not pre_touch[e])
         envs.append(dict(env=e, offset_mm=(np.asarray(offsets[e])*1000).round(1).tolist(), success=ok,
                          force_N=float(a.force_sweep[e]) if a.force_sweep else a.force_N,
+                         index_factor=float(a.index_factors[e]) if a.index_factors else 1.,
                          lifted_mm=lifted*1000, pre_touch=bool(pre_touch[e]),
                          all_touch_s=float(all_touch[e]/60) if all_touch[e] >= 0 else None,
                          hold_fn_N=out['fn'][hold, e].mean(0).round(3).tolist(),
@@ -475,6 +477,8 @@ def main():
                     '(e.g. pastry005): sets E, nu, rho and the deformation tolerance tau (%% of bbox diagonal)')
     ap.add_argument('--force-sweep', type=float, nargs='*', default=None,
                     help='one env per index/middle force (thumb 2x) at --offset: tolerance calibration sweep')
+    ap.add_argument('--index-factors', type=float, nargs='*', default=None,
+                    help='per env (with --force-sweep): index target = force x factor; thumb = middle + index')
     ap.add_argument('--jitter-mm', type=float, default=0., help='random palm offset per env (uniform +-), mm')
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--tau-pct', type=float, default=None, help='deformation tolerance for R_max / DSR')

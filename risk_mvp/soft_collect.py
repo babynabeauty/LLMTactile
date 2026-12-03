@@ -28,6 +28,12 @@ CONDITIONS = ('plain', 'felt', 'hidden', 'decoy')
 E_RANGE = (60e3, 220e3)                       # SoftVTBench pastry001..pastry010 (pastry002, 25 kPa, cannot be held safely)
 
 
+F_REST = (4., 7.5)        # thumb force (N) at which the rest of the ball fails
+F_CAP_FRAGILE = (.6, 1.8)  # index force (N) at which a fragile cap fails: only an index pressing less than the
+                           # others keeps it; the thumb and middle still have to hold the ball
+F_CAP_STURDY = (2.8, 5.)   # index force at which a non-fragile cap fails
+
+
 def rest_threshold_range(E):
     """strain_hold range that a held grasp spans at stiffness E (calibration points at 110 and 220 kPa)."""
     s = np.log(220e3/E)/np.log(2)               # 0 at 220 kPa, 1 at 110 kPa
@@ -44,16 +50,42 @@ def sample_instance(i, rng):
     thr_rest = float(rng.uniform(lo, hi))
     return dict(instance=i, condition=cond, E=E, nu=float(rng.uniform(.33, .38)), rho=float(rng.uniform(240, 380)),
                 weak_factor=float(rng.uniform(.3, .6)) if soft else 1., weak_deg=float(rng.uniform(15, 30)),
-                thr_rest=thr_rest, thr_weak=thr_rest*float(rng.uniform(.4, .75)) if fragile else thr_rest,
+                F_thr_rest=float(rng.uniform(*F_REST)),
+                F_thr_cap=float(rng.uniform(*(F_CAP_FRAGILE if fragile else F_CAP_STURDY))),
+                # fallback strain limits, used only when a region's strain-vs-force fit fails
+                thr_rest_fallback=thr_rest, thr_weak_fallback=thr_rest*float(rng.uniform(.4, .75)) if fragile else thr_rest,
                 thr_range_rest=[lo, hi])
+
+
+def strain_limits(inst, envs):
+    """The latent thresholds are drawn as forces (F_thr_rest on the thumb, F_thr_cap on the index); each becomes
+    the region's strain limit through this instance's own held-strain vs force line, so damage is still judged on
+    the simulated strain, and a region fails near (not exactly at) its force threshold."""
+    held = np.array([e['success'] for e in envs])
+    out = {}
+    for key, finger, F_thr, fb in (('thr_rest', 0, inst['F_thr_rest'], 'thr_rest_fallback'),
+                                   ('thr_weak', 1, inst['F_thr_cap'], 'thr_weak_fallback')):
+        F = np.array([e['hold_fn_N'][finger] for e in envs])[held]
+        s = np.array([e['strain_hold_rest' if finger == 0 else 'strain_hold_weak'] for e in envs])[held]
+        lim = None
+        if len(F) >= 3 and np.ptp(F) > .3:
+            b, a = np.polyfit(F, s, 1)
+            if b > 1e-4:
+                lim = float(a+b*F_thr)
+        out[key] = lim if lim is not None and lim > 0 else inst[fb]
+        out[key+'_from'] = 'force_fit' if lim is not None and lim > 0 else 'fallback'
+    return out
 
 
 def run_instance(inst, a, d: Path):
     forces = [f for f in a.forces for _ in range(a.repeats)]
+    # first repeat of every force with the index at the same force; the others with the index pressing less
+    rng = np.random.default_rng([a.seed, inst['instance'], 1])
+    factors = [1. if r == 0 else float(rng.uniform(.25, .75)) for f in a.forces for r in range(a.repeats)]
     cmd = [sys.executable, str(Path(__file__).with_name('soft_grasp.py')), '--backend', a.backend, '--no-render',
            '--E', str(inst['E']), '--nu', str(inst['nu']), '--rho', str(inst['rho']),
            '--weak-factor', str(inst['weak_factor']), '--weak-deg', str(inst['weak_deg']),
-           '--force-sweep', *map(str, forces), '--jitter-mm', str(a.jitter_mm), '--seed', str(inst['instance']),
+           '--force-sweep', *map(str, forces), '--index-factors', *map(str, factors), '--jitter-mm', str(a.jitter_mm), '--seed', str(inst['instance']),
            '--out', str(d), *a.grasp_args.split()]
     with open(d.with_suffix('.log'), 'w') as log:
         return subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT).returncode
@@ -68,9 +100,10 @@ def records(inst, d: Path):
             ratio = k[1]/k[2] if k[1] and k[2] else None
             held = bool(e['success'])
             bw, br = e['strain_hold_weak'] > inst['thr_weak'], e['strain_hold_rest'] > inst['thr_rest']
-            rows.append(dict(**{x: inst[x] for x in ('instance', 'condition', 'E', 'nu', 'rho', 'weak_factor', 'weak_deg',
-                                                     'thr_rest', 'thr_weak')},
-                             env=e['env'], force_N=e['force_N'], offset_mm=e['offset_mm'], held=held,
+            rows.append(dict(**{x: inst.get(x) for x in ('instance', 'condition', 'E', 'nu', 'rho', 'weak_factor', 'weak_deg',
+                                                     'F_thr_rest', 'F_thr_cap', 'thr_rest', 'thr_weak')},
+                             env=e['env'], force_N=e['force_N'], index_factor=e.get('index_factor', 1.),
+                             offset_mm=e['offset_mm'], held=held,
                              lifted_mm=e['lifted_mm'], hold_fn_N=e['hold_fn_N'],
                              stiffness_N_per_mm=k, cue_index_over_middle=ratio,
                              strain_hold_weak=e['strain_hold_weak'], strain_hold_rest=e['strain_hold_rest'],
@@ -98,6 +131,16 @@ def summarise(rows, out: Path, forces):
             cells.append(f"{sum(r['held'] for r in F)/n:.2f}/{sum(r['broke_weak'] or r['broke_rest'] for r in F)/n:.2f}/"
                          f"{sum(r['safe_success'] for r in F)/n:.2f}")
         print(f'{c:>8s} {len(R):4d} {np.median(cue) if cue else float("nan"):8.2f}  ' + ''.join(f'{x:>15s}' for x in cells))
+    print('\nindex at the same force as the middle (factor 1) vs pressing less (factor < 1):  held / cap broke / '
+          'rest broke / safe success')
+    for c in CONDITIONS:
+        cells = []
+        for lab, sel in (('index = middle', lambda r: r['index_factor'] >= .99), ('index lighter', lambda r: r['index_factor'] < .99)):
+            F = [r for r in rows if r['condition'] == c and sel(r)]
+            n = max(len(F), 1)
+            cells.append(f"{lab}: {sum(r['held'] for r in F)/n:.2f} / {sum(r['broke_weak'] for r in F)/n:.2f} / "
+                         f"{sum(r['broke_rest'] for r in F)/n:.2f} / {sum(r['safe_success'] for r in F)/n:.2f}  (n {len(F)})")
+        print(f'{c:>8s}   ' + '    '.join(cells))
     os.environ.setdefault('MPLCONFIGDIR', '/tmp/risk_mvp_mpl')
     import matplotlib
     matplotlib.use('Agg')
@@ -142,10 +185,13 @@ def main():
         d = a.out/f'inst{i:04d}'
         if not (d/'summary.json').exists():
             print(f"=== instance {i} {inst['condition']:>6s}  E {inst['E']/1e3:5.0f} kPa  cap x{inst['weak_factor']:.2f} "
-                  f"{inst['weak_deg']:.0f} deg  thr rest {inst['thr_rest']:.2f} cap {inst['thr_weak']:.2f}", flush=True)
+                  f"{inst['weak_deg']:.0f} deg  force thresholds: thumb {inst['F_thr_rest']:.1f} N, index {inst['F_thr_cap']:.1f} N",
+                  flush=True)
             if run_instance(inst, a, d) != 0 or not (d/'summary.json').exists():
                 print(f'    failed, see {d}.log', flush=True)
                 continue
+        S = json.loads((d/'summary.json').read_text())
+        inst.update(strain_limits(inst, [e for r in S['runs'] for e in r.get('envs', [])]))
         (d/'instance.json').write_text(json.dumps(inst, indent=1)+'\n')
         rows += records(inst, d)
     # all finished instances in the folder, including earlier calls with other --start
