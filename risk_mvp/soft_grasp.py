@@ -299,9 +299,12 @@ def run(a, E, offsets):
     fI = fN*(np.asarray(a.index_factors, float) if a.index_factors else 1.)          # index may press less
     goal_N = {'thumb': fN+fI, 'index': fI, 'middle': fN}                              # thumb balances both
     ticks = dict(close=int(a.close_s*60), lift=int(a.lift_s*60), hold=int(a.hold_s*60))
-    T = sum(ticks.values())
-    names = sum([[p]*t for p, t in ticks.items()], [])
     ramp_ticks = max(1, int(a.ramp_s*60))
+    # the lift waits until every env that touched has finished its force ramp and settled (soft balls are touched
+    # late, as the pads sink in; lifting mid-ramp dropped them), at most --close-max-s
+    settle_ticks, close_max = int(a.settle_s*60), int(max(a.close_max_s, a.close_s)*60)
+    T = close_max+ticks['lift']+ticks['hold']
+    names = []
     all_touch = np.full(N, -1)
     fsm = {f: np.zeros(N) for f in FINGERS}
     touched = {f: np.zeros(N, bool) for f in FINGERS}
@@ -313,7 +316,20 @@ def run(a, E, offsets):
     frames, shots = [], {0, ticks['close']//2, ticks['close']-1, ticks['close']+ticks['lift']-1, T-1}
     q_arm0 = dq_lift = None
     t0 = time.time()
-    for k in range(T):
+    k = -1
+    while True:
+        k += 1
+        if len(names) == k and k >= ticks['close'] and 'lift' not in names:
+            ready = (all_touch >= 0) & (k >= all_touch+ramp_ticks+settle_ticks)
+            if (ready | (all_touch < 0)).all() or k >= close_max:
+                ticks['close'] = k
+                names += ['lift']*ticks['lift']+['hold']*ticks['hold']
+                T = len(names)
+                shots |= {k-1, k+ticks['lift']-1, T-1}
+        if len(names) == k:
+            if 'lift' in names:
+                break
+            names.append('close')
         phase = names[k]
         J = {f: sc.jac(f) for f in FINGERS}
         c = sc.finger_contacts(tau, vimp, J)
@@ -477,6 +493,8 @@ def main():
                     '(e.g. pastry005): sets E, nu, rho and the deformation tolerance tau (%% of bbox diagonal)')
     ap.add_argument('--force-sweep', type=float, nargs='*', default=None,
                     help='one env per index/middle force (thumb 2x) at --offset: tolerance calibration sweep')
+    ap.add_argument('--settle-s', type=float, default=.25, help='hold the full force this long before the lift')
+    ap.add_argument('--close-max-s', type=float, default=4., help='lift at the latest after this, even mid-ramp')
     ap.add_argument('--index-factors', type=float, nargs='*', default=None,
                     help='per env (with --force-sweep): index target = force x factor; thumb = middle + index')
     ap.add_argument('--jitter-mm', type=float, default=0., help='random palm offset per env (uniform +-), mm')

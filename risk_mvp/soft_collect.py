@@ -71,7 +71,9 @@ def strain_limits(inst, envs):
         if len(F) >= 3 and np.ptp(F) > .3:
             b, a = np.polyfit(F, s, 1)
             if b > 1e-4:
-                lim = float(a+b*F_thr)
+                # plus the scatter about the line: a region whose strain hardly grows with force (a stiff cap) must
+                # not 'break' from contact noise alone at forces well below its threshold
+                lim = float(a+b*F_thr+np.std(s-(a+b*F)))
         out[key] = lim if lim is not None and lim > 0 else inst[fb]
         out[key+'_from'] = 'force_fit' if lim is not None and lim > 0 else 'fallback'
     return out
