@@ -1,0 +1,14 @@
+[     0s] data: {'val_objects': ['pastry011', 'stw_cylinder'], 'train_samples': 0, 'val_samples': 0, 'grasps': {'survived': 0, 'broke': 0, 'dropped': 0}}, device cuda
+Traceback (most recent call last):
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/train_risk.py", line 362, in <module>
+    main()
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/train_risk.py", line 158, in main
+    return main_collect(a)
+           ^^^^^^^^^^^^^^^
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/train_risk.py", line 262, in main_collect
+    model = train(train_s, cfg, a.epochs, log=log, steps=a.steps, seed=a.seed, vlm_dropout=a.vlm_dropout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/train_risk.py", line 77, in train
+    epochs = int(np.ceil(steps/per_epoch))
+                         ~~~~~^~~~~~~~~~
+ZeroDivisionError: division by zero

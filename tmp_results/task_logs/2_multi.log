@@ -1,0 +1,42 @@
+[     1s] data: {'local': {'train_samples': 371, 'val_samples': 175, 'heldout': ['018_plum']}, 'fragile': {'train_samples': 600, 'val_samples': 300, 'heldout': ['paper_cup_c']}, 'hard': {'train_samples': 509, 'val_samples': 300, 'heldout': ['061_foam_brick', 'egg']}, 'deformable': {'train_samples': 384, 'val_samples': 96, 'heldout': ['stw_cylinder', 'pastry011']}}, device cuda
+[     4s] censored epoch 13/267 loss 0.9485
+[     5s] censored epoch 26/267 loss 0.6540
+[     7s] censored epoch 39/267 loss 0.5170
+[     8s] censored epoch 52/267 loss 0.4397
+[    10s] censored epoch 65/267 loss 0.4045
+[    11s] censored epoch 78/267 loss 0.3882
+[    13s] censored epoch 91/267 loss 0.3740
+[    14s] censored epoch 104/267 loss 0.3593
+[    16s] censored epoch 117/267 loss 0.3500
+[    18s] censored epoch 130/267 loss 0.3423
+[    19s] censored epoch 143/267 loss 0.3281
+[    21s] censored epoch 156/267 loss 0.3241
+[    23s] censored epoch 169/267 loss 0.3249
+[    24s] censored epoch 182/267 loss 0.3216
+[    26s] censored epoch 195/267 loss 0.3104
+[    27s] censored epoch 208/267 loss 0.3128
+[    29s] censored epoch 221/267 loss 0.3086
+[    31s] censored epoch 234/267 loss 0.3124
+[    32s] censored epoch 247/267 loss 0.3097
+[    34s] censored epoch 260/267 loss 0.3083
+[    34s] censored epoch 267/267 loss 0.3065
+[    38s] archive  0: model err 1.106 nll 1.016 | prior err 0.720 nll 0.543
+[    40s] archive  1: model err 1.114 nll 0.694 | prior err 0.720 nll 0.543
+[    42s] archive  2: model err 1.093 nll 0.610 | prior err 0.720 nll 0.543
+[    44s] archive  4: model err 0.978 nll 0.529 | prior err 0.720 nll 0.543
+[    46s] archive  6: model err 0.921 nll 0.462 | prior err 0.720 nll 0.543
+[    49s] archive 10: model err 0.860 nll 0.424 | prior err 0.720 nll 0.543
+              model err  prior err  model nll  prior nll    n
+plain             1.153      0.975      0.484      0.370    1837
+visible           0.283      0.501      0.943      1.255    198
+hidden            0.247      0.147      0.444      0.865    71
+decoy             0.155      0.815      0.420      1.387    99
+all               0.987      0.720      0.570      0.543    2301
+
+per group (held-out objects): median |log(pred / true threshold)|, censored NLL
+group         model err  prior err  model nll  prior nll    n
+local             0.247      0.530      0.734      1.195    425
+fragile           0.863      0.273      0.928      0.691    880
+hard              1.349      1.455      0.023      0.014    900
+deformable        0.157      0.212      1.697      1.269    96
+[    49s] WROTE outputs/risk_mvp/risk_multi
