@@ -49,7 +49,7 @@ git fetch -q "$REMOTE" main || true
 if [ -n "$(git rev-list "$REMOTE/main..HEAD" 2>/dev/null)" ]; then
   if ! git push -q "$REMOTE" HEAD:main; then
     echo "push rejected, merging $REMOTE/main and retrying"
-    git pull -q --no-edit "$REMOTE" main && git push -q "$REMOTE" HEAD:main \
+    git pull -q --no-rebase --no-edit "$REMOTE" main && git push -q "$REMOTE" HEAD:main \
       || { echo "PUSH FAILED: run  git push $REMOTE HEAD:main  and check the error (credentials?)"; exit 1; }
   fi
   echo "pushed to $REMOTE main: $(git log --oneline -1)"
