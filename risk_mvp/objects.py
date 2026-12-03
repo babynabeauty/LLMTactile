@@ -65,7 +65,7 @@ CATALOG = {
     'glass_cube': dict(category='glass', mass_kg=.082, cue='crease', group='fragile', conditions=UNIFORM,
                        mass_mode='catalog', source='box', size_m=(.032, .032, .032), texture='glass'),
     'egg': dict(category='egg', mass_kg=.057, cue='crease', group='fragile', conditions=UNIFORM,
-                mass_mode='catalog', source='egg', size_m=(.044, .044, .057), texture='eggshell'),
+                mass_mode='catalog', source='egg', size_m=(.044, .057, .044), texture='eggshell'),
     '061_foam_brick': dict(category='sturdy', mass_kg=.028, cue='crease', group='hard', conditions=UNIFORM),
     '056_tennis_ball': dict(category='sturdy', mass_kg=.058, cue='crease', group='hard', conditions=UNIFORM),
     'iron_cube': dict(category='heavy_rigid', mass_kg=.33, cue='crease', group='hard', conditions=UNIFORM,
@@ -183,20 +183,27 @@ def _box_mesh(size, n=8):
                 q = base+i*(n+1)+j
                 F += [[q, q+n+1, q+1], [q+1, q+n+1, q+n+2]]
     import trimesh
-    m = trimesh.Trimesh(np.array(V), np.array(F), process=False)
-    m.fix_normals()
-    return m, np.array(UV)
+    V, F = np.array(V), np.array(F)
+    # outward winding on every face (the box is convex and centred: the normal must point away from the centre;
+    # fix_normals cannot orient faces that share no vertices, so half the box rendered and collided inside out)
+    t = V[F]
+    n = np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0])
+    flip = (n*t.mean(1)).sum(1) < 0
+    F[flip] = F[flip][:, ::-1]
+    return trimesh.Trimesh(V, F, process=False), np.array(UV)
 
 
 def _egg_mesh(size):
+    """Egg lying on its side (an upright egg falls over): long axis along y (the grasp closes along x), pointed end
+    towards +y. size = extents (x, y, z)."""
     import trimesh
     s = trimesh.creation.icosphere(subdivisions=4, radius=1.)
     v = s.vertices.copy()
-    v[:, 2] = np.where(v[:, 2] > 0, v[:, 2]*1.12, v[:, 2]*.88)       # pointed top, blunt bottom
+    r = v/np.linalg.norm(v, axis=1, keepdims=True)
+    uv = np.c_[np.arctan2(r[:, 2], r[:, 0])/(2*np.pi)+.5, 1-np.arccos(np.clip(r[:, 1], -1, 1))/np.pi]
+    v[:, 1] = np.where(v[:, 1] > 0, v[:, 1]*1.12, v[:, 1]*.88)       # pointed end, blunt end
     v *= np.asarray(size)/(v.max(0)-v.min(0))
     v -= (v.max(0)+v.min(0))/2
-    r = v/np.linalg.norm(v, axis=1, keepdims=True)
-    uv = np.c_[np.arctan2(r[:, 1], r[:, 0])/(2*np.pi)+.5, 1-np.arccos(np.clip(r[:, 2], -1, 1))/np.pi]
     return trimesh.Trimesh(v, s.faces, process=False), uv
 
 
