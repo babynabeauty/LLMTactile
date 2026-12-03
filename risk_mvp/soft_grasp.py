@@ -62,7 +62,12 @@ def object_mesh(a):
       bun       ellipsoid r x r x 0.65r, bottom cut flat (round bread)"""
     import trimesh
     r, h = a.radius, a.flat_mm/1000
-    if a.shape == 'sphere' or a.shape == 'bun':
+    if a.shape.startswith('softvt:'):                    # SoftVTBench object (risk_mvp/softvt_shapes.py)
+        m = trimesh.load(ROOT/'configs/v1/softvt_shapes'/f"{a.shape.split(':', 1)[1]}.obj", force='mesh')
+        m.apply_scale(a.shape_scale)
+        v, f = trimesh.remesh.subdivide_to_size(m.vertices, m.faces, max_edge=.007)
+        m = trimesh.Trimesh(v, f, process=True)
+    elif a.shape == 'sphere' or a.shape == 'bun':
         m = trimesh.creation.icosphere(subdivisions=3, radius=1.)
         v = m.vertices*np.array([r, r, r if a.shape == 'sphere' else .65*r])
         v[:, 2] = np.maximum(v[:, 2], v[:, 2].min()+h)       # flatten the cap below the cut (stays watertight)
@@ -71,7 +76,7 @@ def object_mesh(a):
         m = trimesh.creation.box(extents=(2*r, 2*r, 1.8*r))
     elif a.shape == 'cylinder':
         m = trimesh.creation.cylinder(radius=r, height=1.8*r, sections=40)
-    else:
+    elif not a.shape.startswith('softvt:'):
         raise ValueError(a.shape)
     if a.shape in ('cube', 'cylinder'):                    # fine surface for the contact patches
         v, f = trimesh.remesh.subdivide_to_size(m.vertices, m.faces, max_edge=.007)
@@ -125,6 +130,7 @@ class SoftScene:
         # A perfect FEM sphere on the floor has no rolling resistance and drifts away (34 mm in 0.7 s before any
         # finger touched it): the bottom is cut flat by --flat-mm (a resting patch, like a fruit's)
         m, hz = object_mesh(a)                                 # centred mesh; hz = centre height above its base
+        self.halfx = float(m.extents[0]/2)                     # half-width along the grasp
         self.center0 = np.array([*OBJECT_XY, TABLE_TOP_Z+hz+.0003])
         rho = a.rho if a.rho else a.mass_kg/m.volume
         self.mass_kg = rho*m.volume
@@ -170,7 +176,7 @@ class SoftScene:
         self.v0 = getattr(self.ball, 'v_start', 0)
         self.surf = boundary_vertices(self.el)                 # surface nodes of the tet mesh (any shape)
         # palm pose: template offset, x shifted by the half-width difference, plus the per-env offset
-        self.palm_offset = np.asarray(spec['palm_offset_m'])+np.array([a.radius-TEMPLATE_HALF_X, 0, 0])
+        self.palm_offset = np.asarray(spec['palm_offset_m'])+np.array([self.halfx-TEMPLATE_HALF_X, 0, 0])
         self.align = self.center0+self.palm_offset+np.asarray(offsets)
         self.quat = np.tile(np.asarray(spec['palm_quaternion_wxyz'], float), (N, 1))
         self.open_h, self.closed_h = np.asarray(spec['open_hand_rad']), np.asarray(spec['closed_hand_rad'])
@@ -536,7 +542,8 @@ def main():
     ap.add_argument('--mu', type=float, default=.8, help='ball friction_mu')
     ap.add_argument('--hand-mu', type=float, default=.8, help='hand coup_friction (contact mu = sqrt(mu*hand_mu))')
     ap.add_argument('--radius', type=float, default=.0335, help='half-width along the grasp, m')
-    ap.add_argument('--shape', choices=SHAPES, default='sphere')
+    ap.add_argument('--shape', default='sphere', help=f'{"|".join(SHAPES)} or softvt:<asset> (configs/v1/softvt_shapes)')
+    ap.add_argument('--shape-scale', type=float, default=1., help='scale of a softvt: shape')
     ap.add_argument('--flat-mm', type=float, default=3., help='flat resting patch cut off the ball bottom (0: sphere)')
     ap.add_argument('--maxvolume', type=float, default=2e-7, help='tet size; smaller = finer mesh, slower')
     ap.add_argument('--offset', type=float, nargs=3, default=list(TENNIS_OFFSET), help='palm offset from the template, m')

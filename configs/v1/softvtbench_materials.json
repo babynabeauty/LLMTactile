@@ -2,79 +2,91 @@
  "source": "SoftVTBench (arXiv 2608.18701), github.com/TuojingAI/SoftVTBench, Apache-2.0: tools/bake_eval_asset_materials.py (CALIB_MATERIALS), configs/safety_thresholds.json, configs/simulation_physics_v1.json",
  "their_sim": "Isaac Sim 4.5 / Isaac Lab 2.1.1, PhysX GPU FEM, corotational linear elasticity, hex resolution 6, 64 position iterations, vertex velocity damping 2.5, 60 Hz; finger friction 1.5 (static) / 1.2 (dynamic)",
  "deformation_metric": "d_t = 100 * RMS(KabschAlign(x_t, x_0) - x_0) / bbox_diagonal(x_0)  [percent], over all FEM nodes; R_max = max_t d_t / tau; DSR = task success and R_max <= 1",
- "tau_definition": "tau = kappa * max d_peak over stable grasps of a closure sweep, kappa 0.5 (released evaluator). NOTE: paper Table 9 instead lists tau/diag 7.1-11.2 % (90th percentile); the code values below are ~10x smaller.",
+ "tau_definition": "tau_pct: SoftVTBench paper Table 9 (90th percentile of peak d over stable scripted grasps, % of bbox diagonal). Their released demos peak at 2.2-6.7 %, below these, as the paper states. tau_code_pct: the repository's configs/safety_thresholds.json (0.5 x max stable), which every released demo exceeds; not used.",
  "materials": {
   "pastry001": {
    "E": 60000.0,
    "nu": 0.35,
    "rho": 240.0,
-   "tau_pct": 0.44692
+   "tau_code_pct": 0.44692,
+   "tau_pct": 7.6
   },
   "pastry002": {
    "E": 25000.0,
    "nu": 0.3,
    "rho": 180.0,
-   "tau_pct": 1.179545
+   "tau_code_pct": 1.179545,
+   "tau_pct": 9.3
   },
   "pastry003": {
    "E": 75000.0,
    "nu": 0.36,
    "rho": 280.0,
-   "tau_pct": 0.334214
+   "tau_code_pct": 0.334214,
+   "tau_pct": 8.6
   },
   "pastry004": {
    "E": 35000.0,
    "nu": 0.32,
    "rho": 200.0,
+   "tau_code_pct": null,
    "tau_pct": null
   },
   "pastry005": {
    "E": 110000.0,
    "nu": 0.38,
    "rho": 320.0,
-   "tau_pct": 0.813198
+   "tau_code_pct": 0.813198,
+   "tau_pct": 10.7
   },
   "pastry006": {
    "E": 45000.0,
    "nu": 0.34,
    "rho": 220.0,
+   "tau_code_pct": null,
    "tau_pct": null
   },
   "pastry007": {
    "E": 160000.0,
    "nu": 0.36,
    "rho": 260.0,
+   "tau_code_pct": null,
    "tau_pct": null
   },
   "pastry008": {
    "E": 130000.0,
    "nu": 0.38,
    "rho": 340.0,
-   "tau_pct": 0.433487
+   "tau_code_pct": 0.433487,
+   "tau_pct": null
   },
   "pastry009": {
    "E": 90000.0,
    "nu": 0.37,
    "rho": 300.0,
+   "tau_code_pct": null,
    "tau_pct": null
   },
   "pastry010": {
    "E": 220000.0,
    "nu": 0.36,
    "rho": 380.0,
-   "tau_pct": 0.611579
+   "tau_code_pct": 0.611579,
+   "tau_pct": 8.3
   },
   "pastry011": {
    "E": 180000.0,
    "nu": 0.37,
    "rho": 350.0,
-   "tau_pct": 0.846965
+   "tau_code_pct": 0.846965,
+   "tau_pct": 7.1
   }
  },
  "geometric_primitives_tau_pct": {
-  "stw_cube_hq": 1.787479,
-  "stw_cylinder_hq": 1.348635,
-  "stw_sphere_hq": 0.375804
+  "stw_cube_hq": 11.2,
+  "stw_cuboid_hq": 9.8,
+  "stw_cylinder_hq": 9.8,
+  "stw_sphere_hq": 9.7
  },
  "geometric_primitives_note": "E/nu/rho of stw_cube/cylinder/sphere are authored only in the eval-assets USD files on Hugging Face (not in the repo)"
 }

@@ -1,0 +1,165 @@
+{
+ "source": "SoftVTBench (arXiv 2608.18701), Hugging Face Arthur12137/SoftVTBench object-soft demos, initial FEM nodes; surface = convex hull of the nodes",
+ "objects": {
+  "soft_pastry001": {
+   "task": "white swirled pastry",
+   "extent_mm": [
+    55.1,
+    57.5,
+    34.1
+   ],
+   "volume_cm3": 99.0,
+   "n_nodes": 182,
+   "n_demos": 100,
+   "tau_paper_pct": 7.6,
+   "demo_finger_force_N_median": 58.8,
+   "demo_min_gripper_width_mm": 22.0,
+   "demo_d_peak_pct_median": 5.241,
+   "demo_d_peak_pct_p95": 6.411
+  },
+  "soft_pastry002": {
+   "task": "panda face pastry",
+   "extent_mm": [
+    69.4,
+    69.5,
+    45.6
+   ],
+   "volume_cm3": 216.7,
+   "n_nodes": 241,
+   "n_demos": 100,
+   "tau_paper_pct": 9.3,
+   "demo_finger_force_N_median": 55.1,
+   "demo_min_gripper_width_mm": 23.7,
+   "demo_d_peak_pct_median": 6.373,
+   "demo_d_peak_pct_p95": 6.716
+  },
+  "soft_pastry003": {
+   "task": "small chocolate rectangular pastry",
+   "extent_mm": [
+    36.9,
+    64.2,
+    42.8
+   ],
+   "volume_cm3": 99.9,
+   "n_nodes": 140,
+   "n_demos": 100,
+   "tau_paper_pct": 8.6,
+   "demo_finger_force_N_median": 47.3,
+   "demo_min_gripper_width_mm": 14.6,
+   "demo_d_peak_pct_median": 2.234,
+   "demo_d_peak_pct_p95": 2.946
+  },
+  "soft_stw_cube_hq": {
+   "task": "soft cream colored cube",
+   "extent_mm": [
+    69.6,
+    72.6,
+    60.4
+   ],
+   "volume_cm3": 202.6,
+   "n_nodes": 343,
+   "n_demos": 100,
+   "tau_paper_pct": 11.2,
+   "demo_finger_force_N_median": 47.3,
+   "demo_min_gripper_width_mm": 34.6,
+   "demo_d_peak_pct_median": 4.606,
+   "demo_d_peak_pct_p95": 5.57
+  },
+  "soft_pastry005": {
+   "task": "yellow square layered pastry",
+   "extent_mm": [
+    53.5,
+    99.2,
+    48.5
+   ],
+   "volume_cm3": 233.2,
+   "n_nodes": 115,
+   "n_demos": 100,
+   "tau_paper_pct": 10.7,
+   "demo_finger_force_N_median": 48.0,
+   "demo_min_gripper_width_mm": 25.3,
+   "demo_d_peak_pct_median": 4.248,
+   "demo_d_peak_pct_p95": 4.36
+  },
+  "soft_stw_cylinder_hq": {
+   "task": "soft tan cylinder",
+   "extent_mm": [
+    68.9,
+    68.9,
+    61.0
+   ],
+   "volume_cm3": 208.7,
+   "n_nodes": 343,
+   "n_demos": 100,
+   "tau_paper_pct": 9.8,
+   "demo_finger_force_N_median": 46.3,
+   "demo_min_gripper_width_mm": 31.2,
+   "demo_d_peak_pct_median": 4.21,
+   "demo_d_peak_pct_p95": 5.567
+  },
+  "soft_pastry011": {
+   "task": "golden pastry",
+   "extent_mm": [
+    64.5,
+    71.6,
+    32.4
+   ],
+   "volume_cm3": 146.8,
+   "n_nodes": 166,
+   "n_demos": 100,
+   "tau_paper_pct": 7.1,
+   "demo_finger_force_N_median": 59.6,
+   "demo_min_gripper_width_mm": 39.0,
+   "demo_d_peak_pct_median": 2.94,
+   "demo_d_peak_pct_p95": 3.616
+  },
+  "soft_stw_cuboid_hq": {
+   "task": "golden knotted pastry",
+   "extent_mm": [
+    48.0,
+    71.3,
+    42.4
+   ],
+   "volume_cm3": 141.8,
+   "n_nodes": 175,
+   "n_demos": 100,
+   "tau_paper_pct": 9.8,
+   "demo_finger_force_N_median": 59.3,
+   "demo_min_gripper_width_mm": 30.7,
+   "demo_d_peak_pct_median": 2.767,
+   "demo_d_peak_pct_p95": 4.026
+  },
+  "soft_stw_sphere_hq": {
+   "task": "soft red ball",
+   "extent_mm": [
+    70.5,
+    70.7,
+    72.8
+   ],
+   "volume_cm3": 240.9,
+   "n_nodes": 311,
+   "n_demos": 100,
+   "tau_paper_pct": 9.7,
+   "demo_finger_force_N_median": 47.2,
+   "demo_min_gripper_width_mm": 41.9,
+   "demo_d_peak_pct_median": 3.459,
+   "demo_d_peak_pct_p95": 5.573
+  },
+  "soft_pastry010": {
+   "task": "orange pumpkin shaped pastry",
+   "extent_mm": [
+    68.5,
+    70.7,
+    38.7
+   ],
+   "volume_cm3": 185.7,
+   "n_nodes": 193,
+   "n_demos": 100,
+   "tau_paper_pct": 8.3,
+   "demo_finger_force_N_median": 67.1,
+   "demo_min_gripper_width_mm": 38.9,
+   "demo_d_peak_pct_median": 3.33,
+   "demo_d_peak_pct_p95": 5.597
+  }
+ }
+}
