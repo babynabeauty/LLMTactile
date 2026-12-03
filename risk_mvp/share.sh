@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Copy the small result files of finished runs into tmp_results/<run name>/ and push them to GitHub, so they can
-# be read from the repository instead of pasted. Large files stay local.
+# be read from the repository instead of pasted. Large files stay local. tmp_results/ is REPLACED every time: it
+# only ever holds the runs of the latest call (pass several dirs to share them together).
 #   bash risk_mvp/share.sh outputs/risk_mvp/soft_collect_v2 [more result dirs ...]
 #   NPZ=1 bash risk_mvp/share.sh ...       also the per-run traces (*.npz, needed to train elsewhere)
 #   FRAMES=1 bash risk_mvp/share.sh ...    also the rendered frame sheets (frames_*.png)
@@ -11,6 +12,8 @@ set -euo pipefail
 REMOTE=${REMOTE:-github}
 [ $# -gt 0 ] || { echo "usage: bash risk_mvp/share.sh <result dir> [...]"; exit 1; }
 cd "$(git rev-parse --show-toplevel)"
+for D in "$@"; do [ -d "$D" ] || { echo "no such dir: $D"; exit 1; }; done
+rm -rf tmp_results                       # overwrite: drop whatever an earlier call shared
 for D in "$@"; do
   D=${D%/}
   [ -d "$D" ] || { echo "no such dir: $D"; exit 1; }
@@ -38,7 +41,7 @@ for D in "$@"; do
   [ -f "$D.log" ] && { tail -n 200 "$D.log" > "$dst/$(basename "$D").log"; n=$((n+1)); }
   echo "$D -> $dst ($n files, $(du -sh "$dst" | cut -f1))"
 done
-git add -f tmp_results
+git add -A -f tmp_results               # also stages the removal of earlier results
 if git diff --cached --quiet; then
   echo "no new files to commit"
 else
