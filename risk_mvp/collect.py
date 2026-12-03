@@ -323,7 +323,10 @@ def main():
     manifest = json.loads((a.appearance/'manifest.json').read_text())
     rng = np.random.default_rng(a.seed)
     objects = a.objects or list(O.CATALOG)
-    all_inst, done, skipped = {}, [], {}
+    # objects collected earlier into the same --out stay listed (collect a few objects at a time)
+    old = a.out/'instances.json'
+    all_inst = {k: v for k, v in json.loads(old.read_text()).items() if k not in objects} if old.exists() else {}
+    done, skipped = [], {}
     for oid in objects:
         try:
             all_inst[oid] = run_object(oid, a, labels, manifest, rng, a.out)

@@ -29,8 +29,9 @@ def test_break_pulls_every_region_down_and_survival_up():
 
 def test_hazard_is_allocator_ready():
     H = B.hazard(VLM, {'safe_force_N': [1, 4]}, 5, [dict(region=1, broke=False, lower=.5, upper=np.inf)])
-    d = np.diff(H, axis=1)
-    assert H.shape == (5, 101) and (H[:, 0] == 0).all() and (d >= -1e-12).all() and (np.diff(d, axis=1) >= -1e-9).all()
+    from risk_mvp.allocator import GRID_N
+    d = np.diff(H, axis=1)/np.diff(GRID_N)          # slope per newton: convex = non-decreasing
+    assert H.shape == (5, len(GRID_N)) and (H[:, 0] == 0).all() and (d >= -1e-12).all() and (np.diff(d, axis=1) >= -1e-9).all()
 
 
 def test_untrained_residual_model_is_the_bayes_posterior():

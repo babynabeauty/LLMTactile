@@ -23,7 +23,7 @@ import numpy as np
 from risk_mvp.allocator import GRID_N
 from risk_mvp.prior import CLASS_MEDIAN_N, REGION_FACTOR
 
-X = np.linspace(np.log(.02), np.log(60.), 260)          # log-threshold grid
+X = np.linspace(np.log(.02), np.log(150.), 300)         # log-threshold grid (hard objects reach 80 N)
 DX = X[1]-X[0]
 _erf = np.vectorize(erf)
 

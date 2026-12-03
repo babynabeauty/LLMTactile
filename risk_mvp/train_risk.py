@@ -230,7 +230,6 @@ def compare(model, samples, cfg, sigma=.5):
                     out.append(dict(who=name, nll=nll, err=float(err[j, r]), condition=s['obj']['condition'],
                                     archive=len(s['archive']), oid=s['obj']['oid'], grasp=s.get('grasp', -1),
                                     weak=s['obj']['thr'][r] < .7*np.median(s['obj']['thr'])))
-    assert len(GRID) == 101
     return out
 
 

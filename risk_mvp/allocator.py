@@ -35,7 +35,7 @@ from typing import Optional, Sequence
 import cvxpy as cp
 import numpy as np
 
-GRID_N = np.linspace(0., 10., 101)   # 100 bins over 0-10 N, matches the risk model output
+GRID_N = np.concatenate([[0.], np.logspace(-1., 2., 140)])   # matches risk_model.GRID (0, then 0.1-100 N log)
 
 
 def skew(p):

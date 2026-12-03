@@ -34,7 +34,8 @@ CATEGORIES = {
     'soft_fruit': (.5, 2.),     # strawberry, plum, peach: bruise easily
     'firm_fruit': (2., 5.),     # lemon
     'thin_cup': (1., 4.),       # thin plastic cups: the wall buckles
-    'sturdy': (5., 10.),        # tennis ball, foam brick
+    'sturdy': (15., 40.),       # tennis ball, foam brick: not damaged by a hand's squeeze (5-10 N broke them in
+                                # ~60 % of the collected grasps, so they did not behave as the hard group)
     'paper_cup': (.4, 1.5),     # paper cups: the wall folds under a light pinch
     'glass': (1.5, 4.),         # thin-walled glass cup: the wall cracks under a fingertip point load
     'egg': (20., 45.),          # hen egg: quasi-static breaking force roughly 30-45 N between plates (shell
@@ -61,8 +62,11 @@ CATALOG = {
     '065-d_cups': dict(category='thin_cup', mass_kg=.015, cue='crease', group='legacy'),
     'paper_cup_a': dict(category='paper_cup', mass_kg=.008, cue='crease', group='fragile', conditions=UNIFORM,
                         source='retexture:065-a_cups', texture='paper'),
-    'paper_cup_d': dict(category='paper_cup', mass_kg=.010, cue='crease', group='fragile', conditions=UNIFORM,
+    # paper_cup_d (71 mm, from 065-d) held poorly (3/45 search poses, 83 % dropped in collection): replaced by c
+    'paper_cup_d': dict(category='paper_cup', mass_kg=.010, cue='crease', group='legacy', conditions=UNIFORM,
                         source='retexture:065-d_cups', texture='paper_white'),
+    'paper_cup_c': dict(category='paper_cup', mass_kg=.009, cue='crease', group='fragile', conditions=UNIFORM,
+                        source='retexture:065-c_cups', texture='paper_white'),
     # a solid glass block is strong (Astra rightly called it strong); the fragile glass object is a thin-walled cup
     'glass_cube': dict(category='glass', mass_kg=.15, cue='crease', group='legacy', conditions=UNIFORM,
                        mass_mode='catalog', source='box', size_m=(.045, .045, .045), texture='glass'),
@@ -73,7 +77,8 @@ CATALOG = {
                 mass_mode='catalog', source='egg', size_m=(.044, .057, .044), texture='eggshell'),
     '061_foam_brick': dict(category='sturdy', mass_kg=.028, cue='crease', group='hard', conditions=UNIFORM),
     '056_tennis_ball': dict(category='sturdy', mass_kg=.058, cue='crease', group='hard', conditions=UNIFORM),
-    'iron_cube': dict(category='heavy_rigid', mass_kg=.33, cue='crease', group='hard', conditions=UNIFORM,
+    # 330 g slipped out at every searched pose, even with 12/6/6 N targets: 200 g (still the heaviest but the can)
+    'iron_cube': dict(category='heavy_rigid', mass_kg=.20, cue='crease', group='hard', conditions=UNIFORM,
                       mass_mode='catalog', source='box', size_m=(.045, .045, .045), texture='iron'),
     '005_tomato_soup_can': dict(category='heavy_rigid', mass_kg=.349, cue='crease', group='hard', conditions=UNIFORM,
                                 mass_mode='catalog'),

@@ -11,9 +11,10 @@ Tokens
 Attention (allowed): archive<->archive; trust->archive,trust; region->region,archive,trust.
 The archive never attends to regions or trust, so its states can be cached per instance.
 
-Output per region: a cumulative hazard H(f) on GRID (0-10 N, 101 points). Slopes are cumulative sums of
-softplus increments, so H is non-decreasing and convex (what allocator.pwl_from_hazard needs). Past 10 N
-the last slope is extended. Damage probability at force f is 1 - exp(-H(f)).
+Output per region: a cumulative hazard H(f) on GRID (0, then 0.1-100 N log-spaced, 141 points: thresholds span
+0.4 N paper cups to 80 N iron; the uniform 0-10 N grid could not hold the hard objects). Slopes per newton are
+cumulative sums of softplus increments, so H is non-decreasing and convex (what allocator.pwl_from_hazard needs).
+Past 100 N the last slope is extended. Damage probability at force f is 1 - exp(-H(f)).
 
 Loss (censored NLL, per labelled region):
   survived at L       -log S(L)          = H(L)
@@ -29,7 +30,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-GRID = torch.linspace(0., 10., 101)
+GRID = torch.cat([torch.zeros(1), torch.logspace(-1., 2., 140)])
 N_LABELS = 3                # fragile / normal / strong
 GEOM_DIM = 8                # regions.Partition.features
 TACT_DIM = 3                # tangential/normal ratio, contact count, slip indicator (MVP)
@@ -122,23 +123,22 @@ class RiskModel(nn.Module):
         # slope_0 = softplus(out[0]) (scale), increments softplus(out[1:]) -> non-decreasing slopes
         incr = F.softplus(out[..., 1:]-3.)
         slopes = .02*F.softplus(out[..., :1])+torch.cumsum(incr, -1)*.05
-        dx = GRID[1]-GRID[0]
+        dx = torch.diff(GRID).to(slopes.device)
         H = torch.cat([torch.zeros_like(slopes[..., :1]), torch.cumsum(slopes*dx, -1)], -1)
         return H
 
 
 def hazard_at(H: torch.Tensor, f: torch.Tensor):
-    """Linear interpolation of H (..., 101) at forces f (...), with the last slope past 10 N.
+    """Linear interpolation of H (..., len(GRID)) at forces f (...), with the last slope past the grid.
     Returns (H(f), h(f)) where h is the local slope."""
     g = GRID.to(H.device)
-    dx = g[1]-g[0]
-    pos = (f/dx).clamp(min=0)
-    i = pos.floor().long().clamp(max=len(g)-2)
-    w = pos-i
+    fc = f.clamp(min=0.)
+    i = (torch.searchsorted(g, fc.contiguous(), right=True)-1).clamp(0, len(g)-2)
+    g0, g1 = g[i], g[i+1]
     H0 = torch.gather(H, -1, i.unsqueeze(-1)).squeeze(-1)
     H1 = torch.gather(H, -1, (i+1).unsqueeze(-1)).squeeze(-1)
-    slope = (H1-H0)/dx
-    return H0+w*(H1-H0), slope
+    slope = (H1-H0)/(g1-g0)
+    return H0+(fc-g0)*slope, slope
 
 
 def censored_nll(H, lower, upper, broke, mask, exact=None):
@@ -156,7 +156,7 @@ def censored_nll(H, lower, upper, broke, mask, exact=None):
 
 
 def median_threshold(H: torch.Tensor) -> torch.Tensor:
-    """Force where damage probability reaches 1/2 (H = ln 2), extrapolating past 10 N."""
+    """Force where damage probability reaches 1/2 (H = ln 2), extrapolating past the grid."""
     g = GRID.to(H.device)
     target = math.log(2.)
     above = (H >= target)
@@ -164,5 +164,5 @@ def median_threshold(H: torch.Tensor) -> torch.Tensor:
     idx = idx.clamp(min=1)
     H1 = torch.gather(H, -1, idx.unsqueeze(-1)).squeeze(-1)
     H0 = torch.gather(H, -1, (idx-1).unsqueeze(-1)).squeeze(-1)
-    slope = ((H1-H0)/(g[1]-g[0])).clamp_min(1e-6)
+    slope = ((H1-H0)/(g[idx]-g[idx-1])).clamp_min(1e-6)
     return g[idx-1]+(target-H0)/slope

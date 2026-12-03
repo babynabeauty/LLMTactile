@@ -28,7 +28,7 @@ def test_hazard_monotone_convex_and_archive_independent_of_regions():
     model = RiskModel(cfg).eval()
     with torch.no_grad():
         H = model(b['region'], b['hist'], b['reg_valid'], b['archive'], b['arc_valid'])
-    d = torch.diff(H, dim=-1)
+    d = torch.diff(H, dim=-1)/torch.diff(GRID)       # slope per newton (the grid is log-spaced)
     assert (H[..., 0] == 0).all() and (d >= -1e-6).all() and (torch.diff(d, dim=-1) >= -1e-6).all()
     a, _ = pwl_from_hazard(H[0, 0].numpy())
     assert (np.diff(a) >= -1e-5).all()
@@ -49,5 +49,5 @@ def test_censored_loss_prefers_consistent_curves():
     brk = [censored_nll(H, one(1.5), one(1.8), one(True), one(1.)) for H in (H_lo, H_hi)]
     assert brk[0] < brk[1]
     assert abs(median_threshold(H_lo).item()-2*np.sqrt(np.log(2))) < .05
-    v, s = hazard_at(H_hi, torch.tensor([[12.]]))
+    v, s = hazard_at(H_hi, torch.tensor([[float(GRID[-1])*1.2]]))      # past the grid: last slope extended
     assert v.item() > H_hi[0, 0, -1].item() and s.item() > 0
