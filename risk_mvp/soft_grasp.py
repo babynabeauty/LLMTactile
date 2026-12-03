@@ -50,6 +50,44 @@ TEMPLATE_HALF_X = .045/2
 TENNIS_OFFSET = (-.015, .005, -.0075)   # GPU sweep: held at force 1.5, 2 and 2.5 N
 
 
+SHAPES = ('sphere', 'cube', 'cylinder', 'bun')
+
+
+def object_mesh(a):
+    """Watertight surface mesh of the soft object, centred at its bounding-box centre, and the height of that centre
+    above the base. --radius is the half-width along the grasp (x), so the palm offset logic holds for every shape.
+      sphere    ball of radius r, bottom cut flat by --flat-mm (a resting patch; a perfect FEM sphere rolls away)
+      cube      2r x 2r x 1.8r block (sponge, cake)
+      cylinder  upright, radius r, height 1.8r (bread roll on its end)
+      bun       ellipsoid r x r x 0.65r, bottom cut flat (round bread)"""
+    import trimesh
+    r, h = a.radius, a.flat_mm/1000
+    if a.shape == 'sphere' or a.shape == 'bun':
+        m = trimesh.creation.icosphere(subdivisions=3, radius=1.)
+        v = m.vertices*np.array([r, r, r if a.shape == 'sphere' else .65*r])
+        v[:, 2] = np.maximum(v[:, 2], v[:, 2].min()+h)       # flatten the cap below the cut (stays watertight)
+        m = trimesh.Trimesh(v, m.faces, process=True)
+    elif a.shape == 'cube':
+        m = trimesh.creation.box(extents=(2*r, 2*r, 1.8*r))
+    elif a.shape == 'cylinder':
+        m = trimesh.creation.cylinder(radius=r, height=1.8*r, sections=40)
+    else:
+        raise ValueError(a.shape)
+    if a.shape in ('cube', 'cylinder'):                    # fine surface for the contact patches
+        v, f = trimesh.remesh.subdivide_to_size(m.vertices, m.faces, max_edge=.007)
+        m = trimesh.Trimesh(v, f, process=True)
+    lo, hi = m.bounds
+    m.apply_translation(-(lo+hi)/2)
+    return m, float((hi-lo)[2]/2)
+
+
+def boundary_vertices(el):
+    """Vertices on faces that belong to exactly one tetrahedron."""
+    faces = np.sort(np.concatenate([el[:, [0, 1, 2]], el[:, [0, 1, 3]], el[:, [0, 2, 3]], el[:, [1, 2, 3]]]), 1)
+    u, cnt = np.unique(faces, axis=0, return_counts=True)
+    return np.unique(u[cnt == 1])
+
+
 def rigid_fit(P, Q):
     """Kabsch: R, t minimising |P R^T + t - Q|."""
     pc, qc = P.mean(0), Q.mean(0)
@@ -86,20 +124,13 @@ class SoftScene:
                                       material=gs.materials.Rigid(friction=BASE_FRICTION, coup_friction=a.hand_mu))
         # A perfect FEM sphere on the floor has no rolling resistance and drifts away (34 mm in 0.7 s before any
         # finger touched it): the bottom is cut flat by --flat-mm (a resting patch, like a fruit's)
-        h = a.flat_mm/1000
-        self.center0 = np.array([*OBJECT_XY, TABLE_TOP_Z+a.radius-h+.0003])
-        rho = a.rho if a.rho else a.mass_kg/(4/3*np.pi*a.radius**3)
-        if h > 0:
-            import trimesh
-            m = trimesh.creation.icosphere(subdivisions=3, radius=a.radius)
-            v = m.vertices.copy()
-            v[:, 2] = np.maximum(v[:, 2], -a.radius+h)       # flatten the cap below the cut (stays watertight)
-            m = trimesh.Trimesh(v, m.faces, process=True)
-            path = Path(a.out)/f'ball_r{a.radius*1000:.1f}_flat{a.flat_mm:.1f}.obj'
-            m.export(path)
-            morph = gs.morphs.Mesh(file=str(path), pos=tuple(self.center0), scale=1., maxvolume=a.maxvolume)
-        else:
-            morph = gs.morphs.Sphere(radius=a.radius, pos=tuple(self.center0), maxvolume=a.maxvolume)
+        m, hz = object_mesh(a)                                 # centred mesh; hz = centre height above its base
+        self.center0 = np.array([*OBJECT_XY, TABLE_TOP_Z+hz+.0003])
+        rho = a.rho if a.rho else a.mass_kg/m.volume
+        self.mass_kg = rho*m.volume
+        path = Path(a.out)/f'{a.shape}_r{a.radius*1000:.1f}_flat{a.flat_mm:.1f}.obj'
+        m.export(path)
+        morph = gs.morphs.Mesh(file=str(path), pos=tuple(self.center0), scale=1., maxvolume=a.maxvolume)
         self.ball = scene.add_entity(morph,
                                      material=gs.materials.FEM.Elastic(E=E, nu=a.nu, rho=rho, model='linear_corotated',
                                                                        friction_mu=a.mu))
@@ -137,7 +168,7 @@ class SoftScene:
         self.rest = self.verts()[0]
         self.el = to_np(self.ball.get_el2v()).astype(int).reshape(-1, 4)
         self.v0 = getattr(self.ball, 'v_start', 0)
-        self.surf = np.flatnonzero(np.linalg.norm(self.rest-self.rest.mean(0), axis=1) > .9*a.radius)
+        self.surf = boundary_vertices(self.el)                 # surface nodes of the tet mesh (any shape)
         # palm pose: template offset, x shifted by the half-width difference, plus the per-env offset
         self.palm_offset = np.asarray(spec['palm_offset_m'])+np.array([a.radius-TEMPLATE_HALF_X, 0, 0])
         self.align = self.center0+self.palm_offset+np.asarray(offsets)
@@ -156,7 +187,9 @@ class SoftScene:
         d = np.asarray(direction, float)/np.linalg.norm(direction)
         cosang = (cen@d)/np.maximum(np.linalg.norm(cen, axis=1), 1e-9)
         self.weak = (cosang > np.cos(np.radians(deg))) & (np.linalg.norm(cen, axis=1) > .4*self.a.radius)
-        self.judged = cen[:, 2] > -.5*self.a.radius          # bottom elements touch the table: not judged
+        z = self.rest[self.el].mean(1)[:, 2]
+        zlo, zhi = self.rest[:, 2].min(), self.rest[:, 2].max()
+        self.judged = z > zlo+.25*(zhi-zlo)                   # bottom elements touch the table: not judged
         if factor != 1:
             fem = self.scene.sim.fem_solver
             e0 = self.ball.el_start
@@ -502,7 +535,8 @@ def main():
     ap.add_argument('--tau-pct', type=float, default=None, help='deformation tolerance for R_max / DSR')
     ap.add_argument('--mu', type=float, default=.8, help='ball friction_mu')
     ap.add_argument('--hand-mu', type=float, default=.8, help='hand coup_friction (contact mu = sqrt(mu*hand_mu))')
-    ap.add_argument('--radius', type=float, default=.0335)
+    ap.add_argument('--radius', type=float, default=.0335, help='half-width along the grasp, m')
+    ap.add_argument('--shape', choices=SHAPES, default='sphere')
     ap.add_argument('--flat-mm', type=float, default=3., help='flat resting patch cut off the ball bottom (0: sphere)')
     ap.add_argument('--maxvolume', type=float, default=2e-7, help='tet size; smaller = finer mesh, slower')
     ap.add_argument('--offset', type=float, nargs=3, default=list(TENNIS_OFFSET), help='palm offset from the template, m')
