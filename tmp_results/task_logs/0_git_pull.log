@@ -1,8 +1,11 @@
 From https://github.com/babynabeauty/LLMTactile
  * branch            main       -> FETCH_HEAD
-   014c200..968df4b  main       -> github/main
-Updating 8113fdd..968df4b
+   52b2f21..3a912e9  main       -> github/main
+Updating 52b2f21..3a912e9
 Fast-forward
- risk_mvp/objects.py | 21 ++++++++----
- tasks_5090/TASK.md  | 92 ++++++++++++++++++++---------------------------------
- 2 files changed, 49 insertions(+), 64 deletions(-)
+ risk_mvp/collect_data.py |  6 ++++
+ risk_mvp/objects.py      | 17 +++++++----
+ risk_mvp/soft_collect.py | 35 +++++++++++++++++++----
+ risk_mvp/soft_data.py    | 24 ++++++++--------
+ tasks_5090/TASK.md       | 73 ++++++++++++++++++++++--------------------------
+ 5 files changed, 91 insertions(+), 64 deletions(-)

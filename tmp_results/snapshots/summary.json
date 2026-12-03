@@ -1,43 +1,71 @@
 {
  "glass_cube": {
   "offset_m": [
-   0.0,
-   0.0,
+   -0.0075,
+   0.01,
+   0.0
+  ],
+  "source": "three-finger touch without a successful lift",
+  "regions": {
+   "thumb": 2,
+   "index": 3,
+   "middle": 1
+  },
+  "touching": {
+   "thumb": false,
+   "index": true,
+   "middle": true
+  },
+  "swap_window": {
+   "equal_N": 2.646,
+   "oracle_floor_index_N": 2.281,
+   "oracle_floor_middle_N": 2.695
+  },
+  "touch_N": {
+   "thumb": 0.0,
+   "index": 0.472,
+   "middle": 0.453
+  }
+ },
+ "iron_cube": {
+  "offset_m": [
+   -0.015,
+   0.01,
    0.015
   ],
   "source": "three-finger touch without a successful lift",
   "regions": {
-   "thumb": 4,
+   "thumb": 0,
    "index": 3,
    "middle": 2
   },
   "touching": {
-   "thumb": false,
+   "thumb": true,
    "index": false,
    "middle": true
   },
   "swap_window": {
-   "equal_N": 1.581,
-   "oracle_floor_index_N": 1.494,
-   "oracle_floor_middle_N": 0.713
+   "equal_N": 1.374,
+   "oracle_floor_index_N": 1.307,
+   "oracle_floor_middle_N": 0.104
   },
   "touch_N": {
-   "thumb": 0.0,
-   "index": 0.321,
-   "middle": 0.28
+   "thumb": 0.568,
+   "index": 0.376,
+   "middle": 0.339
   }
  },
- "egg": {
+ "005_tomato_soup_can": {
   "offset_m": [
    -0.0075,
-   0.0,
-   0.0
+   0.01,
+   0.03
   ],
-  "source": "successful pose, equal split 1.81 N, oracle keeps weak index <= 0.20 N, weak middle <= 1.77 N (candidate 0)",
+  "source": "successful pose, equal split 2.06 N, oracle keeps weak index <= 1.32 N, weak middle <= 0.13 N (candidate 0)",
   "regions": {
    "thumb": 2,
-   "index": 0,
-   "middle": 4
+   "index": 1,
+   "middle": 2
   },
   "touching": {
    "thumb": true,
@@ -45,46 +73,14 @@
    "middle": true
   },
   "swap_window": {
-   "equal_N": 2.313,
-   "oracle_floor_index_N": 0.281,
-   "oracle_floor_middle_N": 1.416
+   "equal_N": 4.137,
+   "oracle_floor_index_N": 3.732,
+   "oracle_floor_middle_N": 0.75
   },
   "touch_N": {
-   "thumb": 0.648,
-   "index": 0.449,
-   "middle": 0.456
+   "thumb": 1.018,
+   "index": 0.451,
+   "middle": 0.44
   }
- },
- "iron_cube": {
-  "offset_m": [
-   0.0075,
-   -0.01,
-   0.015
-  ],
-  "source": "three-finger touch without a successful lift",
-  "regions": {
-   "thumb": 3,
-   "index": 4,
-   "middle": 0
-  },
-  "touching": {
-   "thumb": false,
-   "index": true,
-   "middle": true
-  },
-  "swap_window": {
-   "equal_N": Infinity,
-   "oracle_floor_index_N": Infinity,
-   "oracle_floor_middle_N": Infinity
-  },
-  "touch_N": {
-   "thumb": 0.146,
-   "index": 0.208,
-   "middle": 0.214
-  }
- },
- "005_tomato_soup_can": {
-  "error": "RuntimeError: no seed in 0..200 separates the given points into different regions",
-  "trace": "Traceback (most recent call last):\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/snapshot.py\", line 132, in main\n    part = partition(hull, K_REGIONS, seed=0, separate=[pts['index'], pts['middle']])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/regions.py\", line 130, in partition\n    raise RuntimeError(f'no seed in {seed}..{seed+max_tries} separates the given points into different regions')\nRuntimeError: no seed in 0..200 separates the given points into different regions\n"
  }
 }
