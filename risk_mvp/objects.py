@@ -36,8 +36,9 @@ CATEGORIES = {
     'thin_cup': (1., 4.),       # thin plastic cups: the wall buckles
     'sturdy': (5., 10.),        # tennis ball, foam brick
     'paper_cup': (.4, 1.5),     # paper cups: the wall folds under a light pinch
-    'glass': (1., 3.),          # thin glass block: chips / cracks under a point load
-    'egg': (1., 3.),            # egg shell under a fingertip
+    'glass': (1.5, 4.),         # thin-walled glass cup: the wall cracks under a fingertip point load
+    'egg': (20., 45.),          # hen egg: quasi-static breaking force roughly 30-45 N between plates (shell
+                                # strength literature); a fingertip point load cracks it somewhat earlier
     'heavy_rigid': (30., 80.),  # iron block, food can: never damaged by the hand; the risk is dropping them
 }
 # The four object groups of the evaluation (CensorFormer tested per group):
@@ -62,9 +63,13 @@ CATALOG = {
                         source='retexture:065-a_cups', texture='paper'),
     'paper_cup_d': dict(category='paper_cup', mass_kg=.010, cue='crease', group='fragile', conditions=UNIFORM,
                         source='retexture:065-d_cups', texture='paper_white'),
-    'glass_cube': dict(category='glass', mass_kg=.15, cue='crease', group='fragile', conditions=UNIFORM,
+    # a solid glass block is strong (Astra rightly called it strong); the fragile glass object is a thin-walled cup
+    'glass_cube': dict(category='glass', mass_kg=.15, cue='crease', group='legacy', conditions=UNIFORM,
                        mass_mode='catalog', source='box', size_m=(.045, .045, .045), texture='glass'),
-    'egg': dict(category='egg', mass_kg=.057, cue='crease', group='fragile', conditions=UNIFORM,
+    'glass_cup': dict(category='glass', mass_kg=.09, cue='crease', group='fragile', conditions=UNIFORM,
+                      mass_mode='catalog', source='retexture:065-b_cups', texture='glass'),
+    # an egg looks fragile but takes far more than the hand presses: it tests over-caution (group hard)
+    'egg': dict(category='egg', mass_kg=.057, cue='crease', group='hard', conditions=UNIFORM,
                 mass_mode='catalog', source='egg', size_m=(.044, .057, .044), texture='eggshell'),
     '061_foam_brick': dict(category='sturdy', mass_kg=.028, cue='crease', group='hard', conditions=UNIFORM),
     '056_tennis_ball': dict(category='sturdy', mass_kg=.058, cue='crease', group='hard', conditions=UNIFORM),
