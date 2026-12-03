@@ -133,7 +133,7 @@ def label_sensitivity(model, samples, cfg):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--data', choices=['synthetic', 'collect'], default='synthetic')
+    ap.add_argument('--data', choices=['synthetic', 'collect', 'soft'], default='synthetic')
     ap.add_argument('--out', type=Path, default=Path('outputs/risk_mvp/risk_synth'))
     ap.add_argument('--train-instances', type=int, default=1500)
     ap.add_argument('--val-instances', type=int, default=200)
@@ -154,7 +154,7 @@ def main():
     ap.add_argument('--no-prior-features', action='store_true',
                     help='collect data: leave the handwritten prior out of the region cards (ablation)')
     a = ap.parse_args()
-    if a.data == 'collect':
+    if a.data in ('collect', 'soft'):
         return main_collect(a)
     a.out.mkdir(parents=True, exist_ok=True)
     cfg = RiskConfig()
@@ -250,6 +250,10 @@ def main_collect(a):
     t0 = time.time()
     log = lambda m: print(f'[{time.time()-t0:6.0f}s] {m}', flush=True)
     split = dict(seed=a.seed, val_objects=a.val_objects, no_vlm=a.no_vlm)
+    if a.data == 'soft':                       # soft_collect.py instances (soft_data.py builds the same samples)
+        from risk_mvp.soft_data import build
+        if a.residual:
+            raise SystemExit('--residual (sequential Bayes backbone) is not implemented for soft data yet')
     builder = build_sequential if a.residual else build
     train_s, val_s, info = builder(a.collect, a.appearance, cfg, max_rot_deg=a.max_rot_deg,
                                    keep_novlm=a.vlm_dropout > 0, **split)
