@@ -4184,7 +4184,7 @@
     "votes": {
      "fragile": 3
     },
-    "reason": "Dark, rough patch interrupts the smooth upper wall and rim, suggesting localized damage."
+    "reason": "Dark, rough patch near rim suggests localized surface damage."
    },
    "1": {
     "label": "normal",
@@ -4194,7 +4194,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Lower wall appears smooth and intact, without visible damage."
+    "reason": "Smooth lower wall with no visible cracks or dents."
    },
    "2": {
     "label": "normal",
@@ -4204,7 +4204,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Rounded rim and adjacent inner wall appear intact."
+    "reason": "Rounded rim and upper wall appear intact."
    },
    "3": {
     "label": "normal",
@@ -4214,7 +4214,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth wall shows no visible cracks, dents, or damaged patches."
+    "reason": "Uniform smooth wall without visible damage."
    },
    "4": {
     "label": "normal",
@@ -4224,15 +4224,15 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Side wall appears intact and similar in thickness to other undamaged regions."
+    "reason": "Smooth upper sidewall appears intact beside the rim."
    }
   },
   "object": {
    "strength": "fragile",
    "agreement": 0.667,
    "votes": {
-    "fragile": 2,
-    "strong": 1
+    "strong": 1,
+    "fragile": 2
    },
    "safe_force_N": [
     0.5,
@@ -4661,20 +4661,19 @@
   "regions": {
    "0": {
     "label": "normal",
-    "agreement": 0.667,
-    "stated_confidence": 0.67,
-    "confidence": 0.447,
+    "agreement": 1.0,
+    "stated_confidence": 0.623,
+    "confidence": 0.623,
     "votes": {
-     "normal": 2,
-     "fragile": 1
+     "normal": 3
     },
-    "reason": "Dark surface marks, but no visible cracks, dents, or thinning."
+    "reason": "Dark irregular surface patch; no clear cracks, thinning, or structural deformation visible."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.893,
-    "confidence": 0.893,
+    "stated_confidence": 0.9,
+    "confidence": 0.9,
     "votes": {
      "normal": 3
     },
@@ -4683,32 +4682,32 @@
    "2": {
     "label": "normal",
     "agreement": 1.0,
+    "stated_confidence": 0.9,
+    "confidence": 0.9,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Uniform metal face without visible cracks or dents."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
     "stated_confidence": 0.893,
     "confidence": 0.893,
     "votes": {
      "normal": 3
     },
-    "reason": "Intact metal face with no visible deformation or weak features."
-   },
-   "3": {
-    "label": "normal",
-    "agreement": 1.0,
-    "stated_confidence": 0.88,
-    "confidence": 0.88,
-    "votes": {
-     "normal": 3
-    },
-    "reason": "Uniform metal surface and intact edges; no visible structural weakness."
+    "reason": "Flat, continuous metal surface with no apparent structural weakness."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.89,
-    "confidence": 0.89,
+    "stated_confidence": 0.9,
+    "confidence": 0.9,
     "votes": {
      "normal": 3
     },
-    "reason": "Undeformed metal face with consistent texture and no visible damage."
+    "reason": "Intact metal surface, consistent with the surrounding cube."
    }
   },
   "object": {
@@ -4719,11 +4718,11 @@
    },
    "safe_force_N": [
     5.0,
-    30.0
+    40.0
    ],
-   "confidence": 0.787,
-   "name": "metal cube",
-   "material": "Brushed metal, likely iron or steel"
+   "confidence": 0.81,
+   "name": "Metal cube",
+   "material": "Iron or steel"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -4742,18 +4741,18 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.9,
-    "confidence": 0.9,
+    "stated_confidence": 0.907,
+    "confidence": 0.907,
     "votes": {
      "normal": 3
     },
-    "reason": "Flat metal surface with uniform texture and no visible damage."
+    "reason": "Flat metal surface without visible damage or thinning."
    },
    "1": {
     "label": "fragile",
     "agreement": 1.0,
-    "stated_confidence": 0.76,
-    "confidence": 0.76,
+    "stated_confidence": 0.71,
+    "confidence": 0.71,
     "votes": {
      "fragile": 3
     },
@@ -4767,27 +4766,27 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Regular metal face without visible dents, cracks, or thinning."
+    "reason": "Uniform metal face without visible dents or cracks."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.893,
-    "confidence": 0.893,
+    "stated_confidence": 0.9,
+    "confidence": 0.9,
     "votes": {
      "normal": 3
     },
-    "reason": "Intact surface and straight edges, consistent with surrounding metal."
+    "reason": "Intact flat surface with consistent brushed texture."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.877,
-    "confidence": 0.877,
+    "stated_confidence": 0.88,
+    "confidence": 0.88,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform metal surface with no visible deformation."
+    "reason": "Surface appears intact, with no visible local weakening."
    }
   },
   "object": {
@@ -4800,9 +4799,9 @@
     5.0,
     20.0
    ],
-   "confidence": 0.747,
+   "confidence": 0.77,
    "name": "Metal cube",
-   "material": "brushed metal, likely iron or steel"
+   "material": "Brushed metal, apparently iron or steel"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -4821,52 +4820,52 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.903,
-    "confidence": 0.903,
+    "stated_confidence": 0.9,
+    "confidence": 0.9,
     "votes": {
      "normal": 3
     },
-    "reason": "Flat metal surface without visible cracks or deformation."
+    "reason": "Flat metal surface with uniform texture and no visible deformation."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.887,
-    "confidence": 0.887,
+    "stated_confidence": 0.883,
+    "confidence": 0.883,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform metal surface with no visible structural damage."
+    "reason": "Intact metal surface without visible cracks, creases, or dents."
    },
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.683,
-    "confidence": 0.683,
+    "stated_confidence": 0.687,
+    "confidence": 0.687,
     "votes": {
      "normal": 3
     },
-    "reason": "Dark surface patch, but no clear cracks, thinning, or dents."
+    "reason": "Dark patch appears superficial; no clear cracking or structural deformation."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.893,
-    "confidence": 0.893,
+    "stated_confidence": 0.9,
+    "confidence": 0.9,
     "votes": {
      "normal": 3
     },
-    "reason": "Intact metal surface with consistent shape and texture."
+    "reason": "Uniform metal surface with intact edges and no visible damage."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.897,
-    "confidence": 0.897,
+    "stated_confidence": 0.89,
+    "confidence": 0.89,
     "votes": {
      "normal": 3
     },
-    "reason": "Flat, intact metal surface similar to surrounding regions."
+    "reason": "Consistent metal texture with no visible thinning or damage."
    }
   },
   "object": {
@@ -4879,9 +4878,9 @@
     5.0,
     30.0
    ],
-   "confidence": 0.783,
-   "name": "metal cube",
-   "material": "iron or steel"
+   "confidence": 0.787,
+   "name": "Metal cube",
+   "material": "Brushed dark metal, likely iron or steel"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -4900,52 +4899,52 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.9,
-    "confidence": 0.9,
+    "stated_confidence": 0.893,
+    "confidence": 0.893,
     "votes": {
      "normal": 3
     },
-    "reason": "Flat metallic surface with uniform texture and no visible damage."
+    "reason": "Uniform metal surface with no visible cracks or deformation."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.88,
-    "confidence": 0.88,
+    "stated_confidence": 0.877,
+    "confidence": 0.877,
     "votes": {
      "normal": 3
     },
-    "reason": "Intact flat face with no visible cracks or deformation."
+    "reason": "Intact flat metal face with no visible damage."
    },
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.9,
-    "confidence": 0.9,
+    "stated_confidence": 0.893,
+    "confidence": 0.893,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform metallic face without visible structural weakness."
+    "reason": "Consistent metal texture without visible structural defects."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.723,
-    "confidence": 0.723,
+    "stated_confidence": 0.677,
+    "confidence": 0.677,
     "votes": {
      "normal": 3
     },
-    "reason": "Dark surface marks show no clear cracks, dents, or thinning."
+    "reason": "Dark surface marking; no clear crack, dent, or thinning."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.887,
-    "confidence": 0.887,
+    "stated_confidence": 0.883,
+    "confidence": 0.883,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform intact surface with no visible damage or reinforcement."
+    "reason": "Uniform intact metal surface, comparable to surrounding regions."
    }
   },
   "object": {
@@ -4958,9 +4957,9 @@
     5.0,
     30.0
    ],
-   "confidence": 0.787,
+   "confidence": 0.803,
    "name": "Metal cube",
-   "material": "Apparent iron or steel"
+   "material": "Iron or steel"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -4979,8 +4978,8 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.9,
-    "confidence": 0.9,
+    "stated_confidence": 0.903,
+    "confidence": 0.903,
     "votes": {
      "normal": 3
     },
@@ -4989,42 +4988,42 @@
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.88,
-    "confidence": 0.88,
+    "stated_confidence": 0.877,
+    "confidence": 0.877,
     "votes": {
      "normal": 3
     },
-    "reason": "Regular metal face without visible cracks or deformation."
+    "reason": "Intact lower surface without visible dents or cracks."
    },
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.9,
-    "confidence": 0.9,
+    "stated_confidence": 0.903,
+    "confidence": 0.903,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform metal surface with no visible structural weakness."
+    "reason": "Uniform metal face with no visible structural defects."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.89,
-    "confidence": 0.89,
+    "stated_confidence": 0.897,
+    "confidence": 0.897,
     "votes": {
      "normal": 3
     },
-    "reason": "Intact flat surface with consistent brushed texture."
+    "reason": "Intact flat surface and straight edges, consistent with surrounding metal."
    },
    "4": {
     "label": "fragile",
     "agreement": 1.0,
-    "stated_confidence": 0.683,
-    "confidence": 0.683,
+    "stated_confidence": 0.687,
+    "confidence": 0.687,
     "votes": {
      "fragile": 3
     },
-    "reason": "Dark irregular indentation suggests localized damage compared with surrounding flat surfaces."
+    "reason": "Dark recessed patch with irregular edges suggests local denting or material loss."
    }
   },
   "object": {
@@ -5034,12 +5033,12 @@
     "strong": 3
    },
    "safe_force_N": [
-    10.0,
+    5.0,
     30.0
    ],
-   "confidence": 0.78,
-   "name": "metal cube",
-   "material": "brushed iron or steel"
+   "confidence": 0.763,
+   "name": "Metal cube",
+   "material": "Brushed dark metal, likely iron or steel"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -5058,12 +5057,12 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.933,
-    "confidence": 0.933,
+    "stated_confidence": 0.943,
+    "confidence": 0.943,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform metal surface; no visible cracks, dents, or thinning."
+    "reason": "Uniform flat metal surface; no visible dents, cracks, or thinning."
    },
    "1": {
     "label": "normal",
@@ -5073,27 +5072,27 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Intact surface with consistent texture and no visible damage."
+    "reason": "Intact lower surface with no visible weakness or damage."
    },
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.933,
-    "confidence": 0.933,
+    "stated_confidence": 0.943,
+    "confidence": 0.943,
     "votes": {
      "normal": 3
     },
-    "reason": "Flat metal face with no apparent weak spots."
+    "reason": "Flat metal face with consistent texture and no visible damage."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.93,
-    "confidence": 0.93,
+    "stated_confidence": 0.94,
+    "confidence": 0.94,
     "votes": {
      "normal": 3
     },
-    "reason": "Consistent metal appearance; no visible deformation or defects."
+    "reason": "Intact surface and edges; no visible structural differences from other regions."
    },
    "4": {
     "label": "normal",
@@ -5103,7 +5102,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform surface near intact edge; no visible structural weakness."
+    "reason": "Uniform lower face without visible cracks, dents, or deformation."
    }
   },
   "object": {
@@ -5116,9 +5115,9 @@
     5.0,
     30.0
    ],
-   "confidence": 0.803,
-   "name": "metal cube",
-   "material": "iron-like metal"
+   "confidence": 0.843,
+   "name": "Metal cube",
+   "material": "apparently iron or steel"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -5598,6 +5597,402 @@
    "confidence": 0.683,
    "name": "paper cup",
    "material": "thin paperboard"
+  },
+  "n_answers": 3,
+  "n_asked": 3,
+  "regions_seen": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cue_region": null,
+  "category": "paper_cup"
+ },
+ "paper_cup_c/cue_r1": {
+  "regions": {
+   "0": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.827,
+    "confidence": 0.827,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Lower paperboard wall appears smooth and intact."
+   },
+   "1": {
+    "label": "fragile",
+    "agreement": 1.0,
+    "stated_confidence": 0.83,
+    "confidence": 0.83,
+    "votes": {
+     "fragile": 3
+    },
+    "reason": "Dark patch shows dense creases and an irregular edge near the rim."
+   },
+   "2": {
+    "label": "strong",
+    "agreement": 1.0,
+    "stated_confidence": 0.85,
+    "confidence": 0.85,
+    "votes": {
+     "strong": 3
+    },
+    "reason": "Rolled rim is thicker than the thin sidewalls."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.877,
+    "confidence": 0.877,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Smooth blue sidewall shows no visible dents or creases."
+   },
+   "4": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.857,
+    "confidence": 0.857,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Intact sidewall; color boundaries show no clear structural damage."
+   }
+  },
+  "object": {
+   "strength": "fragile",
+   "agreement": 1.0,
+   "votes": {
+    "fragile": 3
+   },
+   "safe_force_N": [
+    0.3,
+    1.5
+   ],
+   "confidence": 0.713,
+   "name": "paper cup",
+   "material": "thin coated paperboard"
+  },
+  "n_answers": 3,
+  "n_asked": 3,
+  "regions_seen": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cue_region": 1,
+  "category": "paper_cup"
+ },
+ "paper_cup_c/cue_r2": {
+  "regions": {
+   "0": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.817,
+    "confidence": 0.817,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Lower wall appears smooth and intact, without visible creasing."
+   },
+   "1": {
+    "label": "strong",
+    "agreement": 1.0,
+    "stated_confidence": 0.817,
+    "confidence": 0.817,
+    "votes": {
+     "strong": 3
+    },
+    "reason": "Rolled lip reinforces the thin wall around the opening."
+   },
+   "2": {
+    "label": "fragile",
+    "agreement": 1.0,
+    "stated_confidence": 0.79,
+    "confidence": 0.79,
+    "votes": {
+     "fragile": 3
+    },
+    "reason": "Dense creases and irregular deformation suggest locally weakened paperboard near the rim."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.853,
+    "confidence": 0.853,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Blue surface appears smooth; coloration alone does not indicate reinforcement."
+   },
+   "4": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.83,
+    "confidence": 0.83,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Intact sidewall shows no clear damage or additional reinforcement."
+   }
+  },
+  "object": {
+   "strength": "fragile",
+   "agreement": 1.0,
+   "votes": {
+    "fragile": 3
+   },
+   "safe_force_N": [
+    0.3,
+    1.5
+   ],
+   "confidence": 0.713,
+   "name": "paper cup",
+   "material": "thin coated paperboard"
+  },
+  "n_answers": 3,
+  "n_asked": 3,
+  "regions_seen": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cue_region": 2,
+  "category": "paper_cup"
+ },
+ "paper_cup_c/cue_r3": {
+  "regions": {
+   "0": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.777,
+    "confidence": 0.777,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Lower wall appears intact, without visible dents or creases."
+   },
+   "1": {
+    "label": "strong",
+    "agreement": 1.0,
+    "stated_confidence": 0.793,
+    "confidence": 0.793,
+    "votes": {
+     "strong": 3
+    },
+    "reason": "Rounded, rolled rim provides reinforcement compared with the thin sidewall."
+   },
+   "2": {
+    "label": "strong",
+    "agreement": 1.0,
+    "stated_confidence": 0.77,
+    "confidence": 0.77,
+    "votes": {
+     "strong": 3
+    },
+    "reason": "Blue rim retains the same reinforced, rolled shape as the white rim."
+   },
+   "3": {
+    "label": "fragile",
+    "agreement": 1.0,
+    "stated_confidence": 0.63,
+    "confidence": 0.63,
+    "votes": {
+     "fragile": 3
+    },
+    "reason": "Dark, densely scored patch appears abraded, suggesting weakened paperboard."
+   },
+   "4": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.84,
+    "confidence": 0.84,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Smooth, thin sidewall shows no visible structural damage; blue coloration alone suggests none."
+   }
+  },
+  "object": {
+   "strength": "fragile",
+   "agreement": 1.0,
+   "votes": {
+    "fragile": 3
+   },
+   "safe_force_N": [
+    0.3,
+    1.5
+   ],
+   "confidence": 0.723,
+   "name": "paper cup",
+   "material": "thin coated paperboard"
+  },
+  "n_answers": 3,
+  "n_asked": 3,
+  "regions_seen": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cue_region": 3,
+  "category": "paper_cup"
+ },
+ "paper_cup_c/cue_r4": {
+  "regions": {
+   "0": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.857,
+    "confidence": 0.857,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Lower paper wall appears intact, without visible creases or dents."
+   },
+   "1": {
+    "label": "strong",
+    "agreement": 1.0,
+    "stated_confidence": 0.783,
+    "confidence": 0.783,
+    "votes": {
+     "strong": 3
+    },
+    "reason": "Rounded rolled rim reinforces the thin cup wall."
+   },
+   "2": {
+    "label": "strong",
+    "agreement": 1.0,
+    "stated_confidence": 0.767,
+    "confidence": 0.767,
+    "votes": {
+     "strong": 3
+    },
+    "reason": "Blue rim segment has the same thickened, rolled structure."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.873,
+    "confidence": 0.873,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Blue sidewall appears smooth; coloration alone does not indicate reinforcement."
+   },
+   "4": {
+    "label": "fragile",
+    "agreement": 1.0,
+    "stated_confidence": 0.75,
+    "confidence": 0.75,
+    "votes": {
+     "fragile": 3
+    },
+    "reason": "Ragged dark patches suggest exposed fibers and damaged surface layers."
+   }
+  },
+  "object": {
+   "strength": "fragile",
+   "agreement": 1.0,
+   "votes": {
+    "fragile": 3
+   },
+   "safe_force_N": [
+    0.3,
+    1.5
+   ],
+   "confidence": 0.703,
+   "name": "paper cup",
+   "material": "coated paperboard"
+  },
+  "n_answers": 3,
+  "n_asked": 3,
+  "regions_seen": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cue_region": 4,
+  "category": "paper_cup"
+ },
+ "paper_cup_c/plain": {
+  "regions": {
+   "0": {
+    "label": "strong",
+    "agreement": 0.667,
+    "stated_confidence": 0.7,
+    "confidence": 0.467,
+    "votes": {
+     "strong": 2,
+     "normal": 1
+    },
+    "reason": "Lower wall adjoins the reinforced circular base, resisting deformation."
+   },
+   "1": {
+    "label": "strong",
+    "agreement": 1.0,
+    "stated_confidence": 0.763,
+    "confidence": 0.763,
+    "votes": {
+     "strong": 3
+    },
+    "reason": "Rolled upper rim visibly thickens and supports this region."
+   },
+   "2": {
+    "label": "strong",
+    "agreement": 1.0,
+    "stated_confidence": 0.753,
+    "confidence": 0.753,
+    "votes": {
+     "strong": 3
+    },
+    "reason": "Rolled rim provides reinforcement; no visible cracks or crushing."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.873,
+    "confidence": 0.873,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Thin, smooth sidewall; blue coloring shows no structural reinforcement or damage."
+   },
+   "4": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.87,
+    "confidence": 0.87,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Uniform thin sidewall without visible dents, creases, or tears."
+   }
+  },
+  "object": {
+   "strength": "fragile",
+   "agreement": 1.0,
+   "votes": {
+    "fragile": 3
+   },
+   "safe_force_N": [
+    0.3,
+    1.5
+   ],
+   "confidence": 0.707,
+   "name": "paper cup",
+   "material": "thin coated paperboard"
   },
   "n_answers": 3,
   "n_asked": 3,

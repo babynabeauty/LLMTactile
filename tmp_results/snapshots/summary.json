@@ -1,15 +1,15 @@
 {
- "glass_cup": {
+ "paper_cup_c": {
   "offset_m": [
    -0.0075,
-   0.0,
-   0.0
+   0.01,
+   0.015
   ],
-  "source": "successful pose, equal split 1.74 N, oracle keeps weak index <= 0.69 N, weak middle <= 1.05 N (candidate 0)",
+  "source": "successful pose, equal split 3.18 N, oracle keeps weak index <= 1.62 N, weak middle <= 0.13 N (candidate 0)",
   "regions": {
-   "thumb": 1,
-   "index": 0,
-   "middle": 3
+   "thumb": 3,
+   "index": 4,
+   "middle": 2
   },
   "touching": {
    "thumb": true,
@@ -17,21 +17,21 @@
    "middle": true
   },
   "swap_window": {
-   "equal_N": 1.421,
-   "oracle_floor_index_N": 0.408,
-   "oracle_floor_middle_N": 0.73
+   "equal_N": 3.034,
+   "oracle_floor_index_N": 2.166,
+   "oracle_floor_middle_N": 3.102
   },
   "touch_N": {
-   "thumb": 1.011,
-   "index": 0.645,
-   "middle": 0.642
+   "thumb": 1.014,
+   "index": 0.541,
+   "middle": 0.519
   }
  },
  "iron_cube": {
   "offset_m": [
    -0.015,
-   0.01,
-   0.015
+   0.0,
+   0.0
   ],
   "source": "three-finger touch without a successful lift",
   "regions": {
@@ -45,14 +45,14 @@
    "middle": true
   },
   "swap_window": {
-   "equal_N": 1.374,
-   "oracle_floor_index_N": 1.307,
-   "oracle_floor_middle_N": 0.104
+   "equal_N": 1.495,
+   "oracle_floor_index_N": 0.443,
+   "oracle_floor_middle_N": 1.107
   },
   "touch_N": {
-   "thumb": 0.568,
-   "index": 0.376,
-   "middle": 0.339
+   "thumb": 0.566,
+   "index": 0.379,
+   "middle": 0.338
   }
  }
 }

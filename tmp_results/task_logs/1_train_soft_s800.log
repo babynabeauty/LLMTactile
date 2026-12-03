@@ -1,31 +1,31 @@
 [     1s] data: {'instances': 40, 'val_objects': ['pastry011', 'stw_cylinder'], 'train_samples': 384, 'val_samples': 96, 'grasps': {'survived': 267, 'broke': 213, 'dropped': 38}}, device cuda
-[     2s] censored epoch 13/267 loss 1.4819
-[     2s] censored epoch 26/267 loss 1.4459
-[     3s] censored epoch 39/267 loss 1.3665
-[     3s] censored epoch 52/267 loss 1.0267
-[     3s] censored epoch 65/267 loss 0.8905
-[     3s] censored epoch 78/267 loss 0.7496
-[     4s] censored epoch 91/267 loss 0.7162
-[     4s] censored epoch 104/267 loss 0.6670
-[     4s] censored epoch 117/267 loss 0.6081
-[     4s] censored epoch 130/267 loss 0.6107
-[     5s] censored epoch 143/267 loss 0.5951
-[     5s] censored epoch 156/267 loss 0.5676
-[     5s] censored epoch 169/267 loss 0.5244
-[     6s] censored epoch 182/267 loss 0.6040
-[     6s] censored epoch 195/267 loss 0.5102
-[     6s] censored epoch 208/267 loss 0.4961
-[     6s] censored epoch 221/267 loss 0.4859
-[     7s] censored epoch 234/267 loss 0.4934
-[     7s] censored epoch 247/267 loss 0.4892
-[     7s] censored epoch 260/267 loss 0.5029
-[     7s] censored epoch 267/267 loss 0.4981
-[     8s] archive  0: model err 0.234 nll 2.158 | prior err 0.212 nll 1.269
-[     8s] archive  1: model err 0.181 nll 2.173 | prior err 0.212 nll 1.269
-[     9s] archive  2: model err 0.166 nll 1.743 | prior err 0.212 nll 1.269
-[     9s] archive  4: model err 0.100 nll 1.643 | prior err 0.212 nll 1.269
-[     9s] archive  6: model err 0.116 nll 1.502 | prior err 0.212 nll 1.269
-[    10s] archive 10: model err 0.113 nll 1.600 | prior err 0.212 nll 1.269
+[     2s] censored epoch 13/267 loss 1.7632
+[     2s] censored epoch 26/267 loss 1.6509
+[     3s] censored epoch 39/267 loss 1.5061
+[     3s] censored epoch 52/267 loss 1.3322
+[     3s] censored epoch 65/267 loss 1.0164
+[     3s] censored epoch 78/267 loss 0.8511
+[     4s] censored epoch 91/267 loss 0.7962
+[     4s] censored epoch 104/267 loss 0.7101
+[     4s] censored epoch 117/267 loss 0.6457
+[     5s] censored epoch 130/267 loss 0.6185
+[     5s] censored epoch 143/267 loss 0.6125
+[     5s] censored epoch 156/267 loss 0.6032
+[     6s] censored epoch 169/267 loss 0.5818
+[     6s] censored epoch 182/267 loss 0.5789
+[     6s] censored epoch 195/267 loss 0.5611
+[     6s] censored epoch 208/267 loss 0.5468
+[     7s] censored epoch 221/267 loss 0.5272
+[     7s] censored epoch 234/267 loss 0.5451
+[     7s] censored epoch 247/267 loss 0.5358
+[     7s] censored epoch 260/267 loss 0.5342
+[     8s] censored epoch 267/267 loss 0.5371
+[     8s] archive  0: model err 0.175 nll 1.667 | prior err 0.212 nll 1.269
+[     8s] archive  1: model err 0.178 nll 1.873 | prior err 0.212 nll 1.269
+[     9s] archive  2: model err 0.118 nll 1.642 | prior err 0.212 nll 1.269
+[     9s] archive  4: model err 0.108 nll 1.424 | prior err 0.212 nll 1.269
+[    10s] archive  6: model err 0.112 nll 1.473 | prior err 0.212 nll 1.269
+[    10s] archive 10: model err 0.120 nll 1.538 | prior err 0.212 nll 1.269
               model err  prior err  model nll  prior nll    n
-all               0.167      0.212      1.729      1.269    96
-[    10s] WROTE outputs/risk_mvp/risk_soft_s800
+all               0.152      0.212      1.587      1.269    96
+[    11s] WROTE outputs/risk_mvp/risk_soft_s800

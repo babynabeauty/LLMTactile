@@ -1,0 +1,94 @@
+pregrasp_search 0ef8d2f: 1 objects -> outputs/risk_mvp/pregrasp_v2
+[38;5;226m[Genesis] [01:13:27] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:13:27] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:13:27] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:13:27] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:13:27] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:13:27] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:13:27] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:13:27] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[2026-12-04 01:13:28.297] [CoACD] [info] threshold               0.1
+[2026-12-04 01:13:28.297] [CoACD] [info] max # convex hull       -1
+[2026-12-04 01:13:28.297] [CoACD] [info] preprocess mode         auto
+[2026-12-04 01:13:28.297] [CoACD] [info] preprocess resolution   30
+[2026-12-04 01:13:28.297] [CoACD] [info] pca                     false
+[2026-12-04 01:13:28.297] [CoACD] [info] mcts max depth          3
+[2026-12-04 01:13:28.297] [CoACD] [info] mcts nodes              20
+[2026-12-04 01:13:28.297] [CoACD] [info] mcts iterations         100
+[2026-12-04 01:13:28.297] [CoACD] [info] merge                   true
+[2026-12-04 01:13:28.297] [CoACD] [info] decimate                false
+[2026-12-04 01:13:28.297] [CoACD] [info] max_ch_vertex           256
+[2026-12-04 01:13:28.297] [CoACD] [info] extrude                 false
+[2026-12-04 01:13:28.297] [CoACD] [info] extrude margin          0.1
+[2026-12-04 01:13:28.297] [CoACD] [info] approximate mode        ch
+[2026-12-04 01:13:28.297] [CoACD] [info] seed                    0
+[2026-12-04 01:13:28.298] [CoACD] [info]  - Manifold Check
+[2026-12-04 01:13:28.303] [CoACD] [info] 	Unclosed mesh
+[2026-12-04 01:13:28.303] [CoACD] [info] Manifold Check Time: 0.004917s
+[2026-12-04 01:13:28.304] [CoACD] [info] Mesh Manifoldness: false
+[2026-12-04 01:13:28.304] [CoACD] [info]  - Preprocess
+[2026-12-04 01:13:28.304] [CoACD] [info] Preprocess resolution: 30
+[2026-12-04 01:13:28.361] [CoACD] [info] Preprocess Time: 1.44171s
+[2026-12-04 01:13:28.362] [CoACD] [info] # Points: 29940
+[2026-12-04 01:13:28.362] [CoACD] [info] # Triangles: 59876
+[2026-12-04 01:13:28.362] [CoACD] [info]  - Decomposition (MCTS)
+[2026-12-04 01:13:28.362] [CoACD] [info] iter 0 ---- waiting pool: 1
+[2026-12-04 01:13:28.365] [CoACD] [info] Processing [0.0%]
+[2026-12-04 01:13:31.538] [CoACD] [info] Processing [100.0%]
+[2026-12-04 01:13:31.538] [CoACD] [info] iter 1 ---- waiting pool: 2
+[2026-12-04 01:13:31.538] [CoACD] [info] Processing [0.0%]
+[2026-12-04 01:13:31.538] [CoACD] [info] Processing [50.0%]
+[2026-12-04 01:13:33.879] [CoACD] [info] Processing [100.0%]
+[2026-12-04 01:13:33.879] [CoACD] [info] iter 2 ---- waiting pool: 4
+[2026-12-04 01:13:33.879] [CoACD] [info] Processing [0.0%]
+[2026-12-04 01:13:33.879] [CoACD] [info] Processing [25.0%]
+[2026-12-04 01:13:33.879] [CoACD] [info] Processing [75.0%]
+[2026-12-04 01:13:33.879] [CoACD] [info] Processing [50.0%]
+[2026-12-04 01:13:35.223] [CoACD] [info] Processing [100.0%]
+[2026-12-04 01:13:35.223] [CoACD] [info] iter 3 ---- waiting pool: 8
+[2026-12-04 01:13:35.224] [CoACD] [info] Processing [0.0%]
+[2026-12-04 01:13:35.224] [CoACD] [info] Processing [25.0%]
+[2026-12-04 01:13:35.224] [CoACD] [info] Processing [12.5%]
+[2026-12-04 01:13:35.224] [CoACD] [info] Processing [37.5%]
+[2026-12-04 01:13:35.224] [CoACD] [info] Processing [62.5%]
+[2026-12-04 01:13:35.224] [CoACD] [info] Processing [87.5%]
+[2026-12-04 01:13:35.224] [CoACD] [info] Processing [50.0%]
+[2026-12-04 01:13:35.224] [CoACD] [info] Processing [75.0%]
+[2026-12-04 01:13:36.113] [CoACD] [info] Processing [100.0%]
+[2026-12-04 01:13:36.113] [CoACD] [info] iter 4 ---- waiting pool: 16
+[2026-12-04 01:13:36.113] [CoACD] [info] Processing [0.0%]
+[2026-12-04 01:13:36.113] [CoACD] [info] Processing [25.0%]
+[2026-12-04 01:13:36.113] [CoACD] [info] Processing [12.5%]
+[2026-12-04 01:13:36.113] [CoACD] [info] Processing [37.5%]
+[2026-12-04 01:13:36.114] [CoACD] [info] Processing [62.5%]
+[2026-12-04 01:13:36.114] [CoACD] [info] Processing [75.0%]
+[2026-12-04 01:13:36.114] [CoACD] [info] Processing [50.0%]
+[2026-12-04 01:13:36.114] [CoACD] [info] Processing [87.5%]
+[2026-12-04 01:13:36.864] [CoACD] [info] Processing [100.0%]
+[2026-12-04 01:13:36.864] [CoACD] [info] iter 5 ---- waiting pool: 32
+[2026-12-04 01:13:36.864] [CoACD] [info] Processing [0.0%]
+[2026-12-04 01:13:36.864] [CoACD] [info] Processing [62.5%]
+[2026-12-04 01:13:36.864] [CoACD] [info] Processing [25.0%]
+[2026-12-04 01:13:36.864] [CoACD] [info] Processing [50.0%]
+[2026-12-04 01:13:36.864] [CoACD] [info] Processing [12.5%]
+[2026-12-04 01:13:36.864] [CoACD] [info] Processing [37.5%]
+[2026-12-04 01:13:36.864] [CoACD] [info] Processing [75.0%]
+[2026-12-04 01:13:36.864] [CoACD] [info] Processing [87.5%]
+[2026-12-04 01:13:37.481] [CoACD] [info] Processing [100.0%]
+[2026-12-04 01:13:37.481] [CoACD] [info] iter 6 ---- waiting pool: 12
+[2026-12-04 01:13:37.481] [CoACD] [info] Processing [0.0%]
+[2026-12-04 01:13:37.481] [CoACD] [info] Processing [50.0%]
+[2026-12-04 01:13:37.481] [CoACD] [info] Processing [16.7%]
+[2026-12-04 01:13:37.481] [CoACD] [info] Processing [83.3%]
+[2026-12-04 01:13:37.481] [CoACD] [info] Processing [66.7%]
+[2026-12-04 01:13:37.481] [CoACD] [info] Processing [33.3%]
+[2026-12-04 01:13:38.009] [CoACD] [info] Processing [100.0%]
+[2026-12-04 01:13:38.009] [CoACD] [info] iter 7 ---- waiting pool: 2
+[2026-12-04 01:13:38.009] [CoACD] [info] Processing [0.0%]
+[2026-12-04 01:13:38.009] [CoACD] [info] Processing [50.0%]
+[2026-12-04 01:13:38.014] [CoACD] [info] Processing [100.0%]
+[2026-12-04 01:13:38.014] [CoACD] [info]  - Merge Convex Hulls
+[2026-12-04 01:13:39.771] [CoACD] [info] Compute Time: 11.409120425996662s
+[2026-12-04 01:13:39.771] [CoACD] [info] # Convex Hulls: 36
+paper_cup_c {"n_success": 8, "of": 45, "best": {"env": 26, "offset_m": [0.0, 0.01, 0.015], "success": true, "pre_touch": false, "lift_m": 0.05333450269401427, "drift_mm": 0.6681234814636658, "rot_deg": 1.7028763726185903, "hold_normal_N": {"thumb": 1.9759168803076288, "index": 1.027222015891149, "middle": 1.005258110897131}, "hold_contact_frac": {"thumb": 1.0, "index": 1.0, "middle": 1.0}, "contact_obj_m": {"thumb": [0.028, 0.0111, 0.0205], "index": [-0.0303, 0.0035, 0.0208], "middle": [-0.0241, 0.0213, 0.03]}, "table_robot_N": 0.0, "palm_obj_N": 0.12632682919502258, "ik_err_pre": 1.15279533474677e-06, "ik_err_align": 0.00045529831550084054, "sag_mm": [-2.46, 0.12, 4.16], "first_loss": [null, null], "close_shift_mm": 16.97198853352232, "all_touch_s": 1.4}, "wall_s": 46.475048780441284, "failure_counts": {"pre_touch": 3, "lost_finger": 17, "low_lift": 23, "drift": 30}, "first_loss": {"thumb: never touched": 15, "middle: lost during close": 4, "index: lost during lift": 3, "index: lost during close": 3, "index: lost during hold": 2, "middle: lost during hold": 2, "thumb: lost during close": 1}, "close_shift_mm_median": 6.1917299548740425}
+WROTE outputs/risk_mvp/pregrasp_v2/summary.json outputs/risk_mvp/pregrasp_v2/overview.png

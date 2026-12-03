@@ -1,56 +1,33 @@
-paper_cup_a: grasp holds up to 500 g at mu 0.5; instance masses 14-112 g (median 47)
-[38;5;226m[Genesis] [00:52:46] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [00:52:46] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [00:52:46] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [00:52:46] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [00:52:46] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [00:52:46] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [00:52:46] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [00:52:46] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-  paper_cup_a: 120/300 episodes, 34 s, this batch broke 57% dropped 4%
-  paper_cup_a: 240/300 episodes, 64 s, this batch broke 52% dropped 6%
-  paper_cup_a: 300/300 episodes, 93 s, this batch broke 60% dropped 10%
-paper_cup_d: grasp holds up to 0 g at mu 0.5; instance masses 5-5 g (median 5)
-[38;5;226m[Genesis] [00:54:32] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-  paper_cup_d: 120/300 episodes, 26 s, this batch broke 25% dropped 75%
-  paper_cup_d: 240/300 episodes, 52 s, this batch broke 8% dropped 92%
-  paper_cup_d: 300/300 episodes, 76 s, this batch broke 17% dropped 83%
-glass_cup: grasp holds up to 411 g at mu 0.5; instance masses 82-98 g (median 87)
-  glass_cup: 120/300 episodes, 29 s, this batch broke 16% dropped 0%
-  glass_cup: 240/300 episodes, 60 s, this batch broke 18% dropped 0%
-  glass_cup: 300/300 episodes, 88 s, this batch broke 20% dropped 0%
-056_tennis_ball: grasp holds up to 454 g at mu 0.5; instance masses 226-408 g (median 322)
-  056_tennis_ball: 120/300 episodes, 30 s, this batch broke 57% dropped 16%
-  056_tennis_ball: 240/300 episodes, 60 s, this batch broke 60% dropped 22%
-/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/allocator.py:161: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
-  prob.solve(solver=solver)
-  056_tennis_ball: 300/300 episodes, 87 s, this batch broke 53% dropped 18%
-061_foam_brick: grasp holds up to 279 g at mu 0.5; instance masses 71-250 g (median 187)
-  061_foam_brick: 120/300 episodes, 30 s, this batch broke 71% dropped 0%
-  061_foam_brick: 240/300 episodes, 62 s, this batch broke 57% dropped 0%
-  061_foam_brick: 300/300 episodes, 90 s, this batch broke 53% dropped 0%
-egg: grasp holds up to 449 g at mu 0.5; instance masses 52-62 g (median 57)
-  egg: 120/300 episodes, 30 s, this batch broke 0% dropped 0%
-  egg: 240/300 episodes, 59 s, this batch broke 0% dropped 0%
-  egg: 300/300 episodes, 92 s, this batch broke 0% dropped 0%
-005_tomato_soup_can: grasp holds up to 162 g at mu 0.5; instance masses 317-380 g (median 343)
-  005_tomato_soup_can: 120/300 episodes, 29 s, this batch broke 0% dropped 50%
-  005_tomato_soup_can: 240/300 episodes, 58 s, this batch broke 0% dropped 44%
-  005_tomato_soup_can: 300/300 episodes, 86 s, this batch broke 0% dropped 57%
+paper_cup_c: grasp holds up to 215 g at mu 0.5; instance masses 5-31 g (median 13)
+[38;5;226m[Genesis] [01:20:05] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:20:05] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:20:05] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:20:05] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:20:05] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:20:05] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:20:05] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:20:05] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+  paper_cup_c: 120/300 episodes, 29 s, this batch broke 42% dropped 46%
+  paper_cup_c: 240/300 episodes, 58 s, this batch broke 33% dropped 53%
+  paper_cup_c: 300/300 episodes, 85 s, this batch broke 38% dropped 42%
+056_tennis_ball: grasp holds up to 454 g at mu 0.5; instance masses 232-401 g (median 330)
+  056_tennis_ball: 120/300 episodes, 27 s, this batch broke 0% dropped 13%
+  056_tennis_ball: 240/300 episodes, 53 s, this batch broke 0% dropped 18%
+  056_tennis_ball: 300/300 episodes, 76 s, this batch broke 0% dropped 10%
+061_foam_brick: grasp holds up to 279 g at mu 0.5; instance masses 143-243 g (median 169)
+  061_foam_brick: 120/300 episodes, 27 s, this batch broke 0% dropped 0%
+  061_foam_brick: 240/300 episodes, 56 s, this batch broke 0% dropped 0%
+  061_foam_brick: 300/300 episodes, 80 s, this batch broke 2% dropped 0%
 iron_cube skipped: RuntimeError: snapshot does not touch with all three fingers: {'thumb': True, 'index': False, 'middle': True}
 object             n     broke  dropped  archive rows (broke)
-paper_cup_a        300    0.56    0.06   879 (167)
-paper_cup_d        300    0.17    0.83   800 (50)
-glass_cup          300    0.17    0.00   900 (52)
-056_tennis_ball    300    0.58    0.19   900 (173)
-061_foam_brick     300    0.62    0.00   900 (185)
-egg                300    0.00    0.00   900 (0)
-005_tomato_soup_can 300    0.00    0.49   600 (0)
+paper_cup_c        300    0.38    0.48   880 (113)
+056_tennis_ball    300    0.00    0.15   900 (0)
+061_foam_brick     300    0.00    0.00   900 (1)
 iron_cube          skipped: RuntimeError: snapshot does not touch with all three fingers: {'thumb': True, 'index': False, 'middle': True}
-early breaks (first 0.1 s after settle): {'paper_cup_a': 10, 'paper_cup_d': 50, 'glass_cup': 0, '056_tennis_ball': 0, '061_foam_brick': 0, 'egg': 0, '005_tomato_soup_can': 0}
+early breaks (first 0.1 s after settle): {'paper_cup_c': 10, '056_tennis_ball': 0, '061_foam_brick': 0}
 broke, scale 1 only (policy comparison), all objects:
   condition           equal         tactile             vlm          oracle
-  plain        0.34 (n=202)    0.32 (n=316)    0.02 (n=331)    0.05 (n=223)
+  plain         0.01 (n=88)    0.05 (n=136)    0.00 (n=145)    0.01 (n=111)
   visible                 -               -               -               -
   hidden                  -               -               -               -
   decoy                   -               -               -               -

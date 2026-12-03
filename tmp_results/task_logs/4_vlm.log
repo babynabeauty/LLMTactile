@@ -1,79 +1,73 @@
 codex /usr/local/bin/codex uses ['--image', '--model', '--output-last-message', '--output-schema', '--sandbox', '--skip-git-repo-check', '-c', '-i']
-231 calls planned, 195 answered earlier (reused), 36 to ask
+246 calls planned, 213 answered earlier (reused), 33 to ask
 codex preflight ok
-36 codex calls, 4 at a time; each can take a few minutes. Every answer is saved as it arrives: stopping and rerunning the same command continues where it stopped. Live codex output: tail -f outputs/risk_mvp/vlm_cues/logs/<object>_<variant>_<repeat>.log
+33 codex calls, 4 at a time; each can take a few minutes. Every answer is saved as it arrives: stopping and rerunning the same command continues where it stopped. Live codex output: tail -f outputs/risk_mvp/vlm_cues/logs/<object>_<variant>_<repeat>.log
 [     0 s] asking iron_cube/plain repeat 0  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_plain_0.log)
 [     0 s] asking iron_cube/plain repeat 1  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_plain_1.log)
 [     0 s] asking iron_cube/plain repeat 2  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_plain_2.log)
 [     0 s] asking iron_cube/cue_r0 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r0_0.log)
 [    10 s] asking iron_cube/cue_r0 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r0_1.log)
-[    10 s] iron_cube/plain repeat 0: ok
+[    10 s] iron_cube/plain repeat 2: ok
 [    11 s] asking iron_cube/cue_r0 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r0_2.log)
-[    11 s] iron_cube/plain repeat 2: ok
+[    11 s] iron_cube/plain repeat 0: ok
 [    12 s] asking iron_cube/cue_r1 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r1_0.log)
 [    12 s] iron_cube/plain repeat 1: ok
-[    12 s] asking iron_cube/cue_r1 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r1_1.log)
-[    12 s] iron_cube/cue_r0 repeat 0: ok
-[    25 s] asking iron_cube/cue_r1 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r1_2.log)
-[    25 s] iron_cube/cue_r1 repeat 1: ok
-[    25 s] asking iron_cube/cue_r2 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r2_0.log)
-[    25 s] iron_cube/cue_r0 repeat 1: ok
-[    26 s] asking iron_cube/cue_r2 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r2_1.log)
-[    26 s] iron_cube/cue_r0 repeat 2: ok
-[    26 s] asking iron_cube/cue_r2 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r2_2.log)
-[    26 s] iron_cube/cue_r1 repeat 0: ok
-[    37 s] asking iron_cube/cue_r3 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r3_0.log)
-[    37 s] iron_cube/cue_r2 repeat 0: ok
-[    38 s] asking iron_cube/cue_r3 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r3_1.log)
-[    38 s] iron_cube/cue_r2 repeat 2: ok
-[    38 s] asking iron_cube/cue_r3 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r3_2.log)
-[    38 s] iron_cube/cue_r2 repeat 1: ok
-[    39 s] asking iron_cube/cue_r4 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r4_0.log)
-[    39 s] iron_cube/cue_r1 repeat 2: ok
-[    49 s] asking iron_cube/cue_r4 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r4_1.log)
-[    49 s] iron_cube/cue_r3 repeat 1: ok
-[    49 s] asking iron_cube/cue_r4 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r4_2.log)
-[    49 s] iron_cube/cue_r3 repeat 2: ok
-[    50 s] asking glass_cup/plain repeat 0  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_plain_0.log)
-[    50 s] iron_cube/cue_r3 repeat 0: ok
-[    53 s] asking glass_cup/plain repeat 1  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_plain_1.log)
-[    53 s] iron_cube/cue_r4 repeat 0: ok
-[    62 s] asking glass_cup/plain repeat 2  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_plain_2.log)
-[    62 s] iron_cube/cue_r4 repeat 1: ok
-[    63 s] asking glass_cup/cue_r0 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_cue_r0_0.log)
-[    63 s] iron_cube/cue_r4 repeat 2: ok
-[    64 s] asking glass_cup/cue_r0 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_cue_r0_1.log)
-[    64 s] glass_cup/plain repeat 0: ok
-[    76 s] asking glass_cup/cue_r0 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_cue_r0_2.log)
-[    76 s] glass_cup/plain repeat 1: ok
-[    79 s] asking glass_cup/cue_r1 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_cue_r1_0.log)
-[    79 s] glass_cup/plain repeat 2: ok
-[    82 s] asking glass_cup/cue_r1 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_cue_r1_1.log)
-[    82 s] glass_cup/cue_r0 repeat 1: ok
-[    84 s] asking glass_cup/cue_r1 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_cue_r1_2.log)
-[    84 s] glass_cup/cue_r0 repeat 0: ok
-[    92 s] asking glass_cup/cue_r2 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_cue_r2_0.log)
-[    92 s] glass_cup/cue_r0 repeat 2: ok
-[    94 s] asking glass_cup/cue_r2 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_cue_r2_1.log)
-[    94 s] glass_cup/cue_r1 repeat 0: ok
-[    96 s] asking glass_cup/cue_r2 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_cue_r2_2.log)
-[    96 s] glass_cup/cue_r1 repeat 1: ok
-[   101 s] asking glass_cup/cue_r3 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_cue_r3_0.log)
-[   101 s] glass_cup/cue_r1 repeat 2: ok
-[   111 s] asking glass_cup/cue_r3 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_cue_r3_1.log)
-[   111 s] glass_cup/cue_r2 repeat 0: ok
-[   112 s] asking glass_cup/cue_r3 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_cue_r3_2.log)
-[   112 s] glass_cup/cue_r2 repeat 1: ok
-[   114 s] asking glass_cup/cue_r4 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_cue_r4_0.log)
-[   114 s] glass_cup/cue_r2 repeat 2: ok
-[   118 s] asking glass_cup/cue_r4 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_cue_r4_1.log)
-[   118 s] glass_cup/cue_r3 repeat 0: ok
-[   123 s] asking glass_cup/cue_r4 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/glass_cup_cue_r4_2.log)
-[   123 s] glass_cup/cue_r3 repeat 1: ok
-[   129 s] glass_cup/cue_r4 repeat 0: ok
-[   131 s] glass_cup/cue_r3 repeat 2: ok
-[   135 s] glass_cup/cue_r4 repeat 1: ok
-[   139 s] glass_cup/cue_r4 repeat 2: ok
+[    14 s] asking iron_cube/cue_r1 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r1_1.log)
+[    14 s] iron_cube/cue_r0 repeat 0: ok
+[    22 s] asking iron_cube/cue_r1 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r1_2.log)
+[    22 s] iron_cube/cue_r0 repeat 2: ok
+[    23 s] asking iron_cube/cue_r2 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r2_0.log)
+[    23 s] iron_cube/cue_r0 repeat 1: ok
+[    25 s] asking iron_cube/cue_r2 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r2_1.log)
+[    25 s] iron_cube/cue_r1 repeat 0: ok
+[    31 s] asking iron_cube/cue_r2 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r2_2.log)
+[    31 s] iron_cube/cue_r1 repeat 1: ok
+[    34 s] asking iron_cube/cue_r3 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r3_0.log)
+[    34 s] iron_cube/cue_r2 repeat 0: ok
+[    34 s] asking iron_cube/cue_r3 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r3_1.log)
+[    34 s] iron_cube/cue_r1 repeat 2: ok
+[    37 s] asking iron_cube/cue_r3 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r3_2.log)
+[    37 s] iron_cube/cue_r2 repeat 1: ok
+[    46 s] asking iron_cube/cue_r4 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r4_0.log)
+[    46 s] iron_cube/cue_r3 repeat 1: ok
+[    47 s] asking iron_cube/cue_r4 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r4_1.log)
+[    47 s] iron_cube/cue_r2 repeat 2: ok
+[    47 s] asking iron_cube/cue_r4 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/iron_cube_cue_r4_2.log)
+[    47 s] iron_cube/cue_r3 repeat 0: ok
+[    47 s] asking paper_cup_c/plain repeat 0  (log outputs/risk_mvp/vlm_cues/logs/paper_cup_c_plain_0.log)
+[    47 s] iron_cube/cue_r3 repeat 2: ok
+[    59 s] asking paper_cup_c/plain repeat 1  (log outputs/risk_mvp/vlm_cues/logs/paper_cup_c_plain_1.log)
+[    59 s] iron_cube/cue_r4 repeat 0: ok
+[    60 s] asking paper_cup_c/plain repeat 2  (log outputs/risk_mvp/vlm_cues/logs/paper_cup_c_plain_2.log)
+[    60 s] iron_cube/cue_r4 repeat 2: ok
+[    60 s] asking paper_cup_c/cue_r1 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/paper_cup_c_cue_r1_0.log)
+[    60 s] iron_cube/cue_r4 repeat 1: ok
+[    67 s] asking paper_cup_c/cue_r1 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/paper_cup_c_cue_r1_1.log)
+[    67 s] paper_cup_c/plain repeat 0: ok
+[    72 s] asking paper_cup_c/cue_r1 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/paper_cup_c_cue_r1_2.log)
+[    72 s] paper_cup_c/cue_r1 repeat 0: ok
+[    77 s] asking paper_cup_c/cue_r2 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/paper_cup_c_cue_r2_0.log)
+[    77 s] paper_cup_c/plain repeat 1: ok
+[    78 s] asking paper_cup_c/cue_r2 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/paper_cup_c_cue_r2_1.log)
+[    78 s] paper_cup_c/plain repeat 2: ok
+[    84 s] asking paper_cup_c/cue_r2 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/paper_cup_c_cue_r2_2.log)
+[    84 s] paper_cup_c/cue_r1 repeat 1: ok
+[    84 s] asking paper_cup_c/cue_r3 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/paper_cup_c_cue_r3_0.log)
+[    84 s] paper_cup_c/cue_r1 repeat 2: ok
+[    92 s] asking paper_cup_c/cue_r3 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/paper_cup_c_cue_r3_1.log)
+[    92 s] paper_cup_c/cue_r2 repeat 0: ok
+[    93 s] asking paper_cup_c/cue_r3 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/paper_cup_c_cue_r3_2.log)
+[    93 s] paper_cup_c/cue_r2 repeat 1: ok
+[    99 s] asking paper_cup_c/cue_r4 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/paper_cup_c_cue_r4_0.log)
+[    99 s] paper_cup_c/cue_r2 repeat 2: ok
+[   102 s] asking paper_cup_c/cue_r4 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/paper_cup_c_cue_r4_1.log)
+[   102 s] paper_cup_c/cue_r3 repeat 0: ok
+[   109 s] asking paper_cup_c/cue_r4 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/paper_cup_c_cue_r4_2.log)
+[   109 s] paper_cup_c/cue_r3 repeat 2: ok
+[   110 s] paper_cup_c/cue_r3 repeat 1: ok
+[   116 s] paper_cup_c/cue_r4 repeat 0: ok
+[   118 s] paper_cup_c/cue_r4 repeat 1: ok
+[   125 s] paper_cup_c/cue_r4 repeat 2: ok
 object/variant           answers  object(expected)          cue region label
 005_tomato_soup_can/cue_r0 3/3     strong (None)             normal (100%)
 005_tomato_soup_can/cue_r1 3/3     strong (None)             fragile (67%)
@@ -134,7 +128,7 @@ glass_cup/cue_r2         3/3     strong (None)             fragile (100%)
 glass_cup/cue_r3         3/3     fragile (None)            fragile (100%)
 glass_cup/cue_r4         3/3     fragile (None)            fragile (100%)
 glass_cup/plain          3/3     strong (None)             -
-iron_cube/cue_r0         3/3     strong (None)             normal (67%)
+iron_cube/cue_r0         3/3     strong (None)             normal (100%)
 iron_cube/cue_r1         3/3     strong (None)             fragile (100%)
 iron_cube/cue_r2         3/3     strong (None)             normal (100%)
 iron_cube/cue_r3         3/3     strong (None)             normal (100%)
@@ -146,6 +140,11 @@ paper_cup_a/cue_r2       3/3     fragile (None)            fragile (100%)
 paper_cup_a/cue_r3       3/3     fragile (None)            fragile (100%)
 paper_cup_a/cue_r4       3/3     fragile (None)            fragile (100%)
 paper_cup_a/plain        3/3     fragile (None)            -
+paper_cup_c/cue_r1       3/3     fragile (None)            fragile (100%)
+paper_cup_c/cue_r2       3/3     fragile (None)            fragile (100%)
+paper_cup_c/cue_r3       3/3     fragile (None)            fragile (100%)
+paper_cup_c/cue_r4       3/3     fragile (None)            fragile (100%)
+paper_cup_c/plain        3/3     fragile (None)            -
 paper_cup_d/cue_r0       3/3     fragile (None)            fragile (100%)
 paper_cup_d/cue_r1       3/3     fragile (None)            fragile (100%)
 paper_cup_d/cue_r2       3/3     fragile (None)            fragile (100%)
