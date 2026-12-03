@@ -1,14 +1,14 @@
 {
  "config": {
   "data": "soft",
-  "out": "outputs/risk_mvp/risk_soft",
+  "out": "outputs/risk_mvp/risk_soft_s300",
   "train_instances": "1500",
   "val_instances": "200",
   "epochs": "8",
   "collect": "outputs/risk_mvp/soft_collect_d1",
   "appearance": "outputs/risk_mvp/appearance",
   "max_rot_deg": "20.0",
-  "steps": "4000",
+  "steps": "300",
   "seed": "0",
   "residual": "False",
   "vlm_dropout": "0.0",
@@ -33,8 +33,8 @@
  "overall": {
   "model": {
    "n": 89,
-   "nll": 1.1587593118739543,
-   "median_log_err": 0.5085611939430237
+   "nll": 0.3580863705386272,
+   "median_log_err": 0.5322930812835693
   },
   "prior": {
    "n": 89,
@@ -45,8 +45,8 @@
  "by_condition": {
   "model/deformable": {
    "n": 89,
-   "nll": 1.1587593118739543,
-   "median_log_err": 0.5085611939430237
+   "nll": 0.3580863705386272,
+   "median_log_err": 0.5322930812835693
   },
   "prior/deformable": {
    "n": 89,
@@ -57,13 +57,13 @@
  "by_object": {
   "model/pastry011": {
    "n": 48,
-   "nll": 0.5759805921990638,
-   "median_log_err": 0.4074261337518692
+   "nll": 0.3040602592518553,
+   "median_log_err": 0.36601173877716064
   },
   "model/stw_cylinder": {
    "n": 41,
-   "nll": 1.841036837346997,
-   "median_log_err": 0.5632615685462952
+   "nll": 0.4213364520450918,
+   "median_log_err": 0.6724517345428467
   },
   "prior/pastry011": {
    "n": 48,
@@ -80,14 +80,14 @@
   "0": {
    "model": {
     "n": 89,
-    "nll": 1.1463044026485556,
-    "median_log_err": 0.500849723815918
+    "nll": 0.380146786570549,
+    "median_log_err": 0.4268014430999756
    },
    "model_by_condition": {
     "deformable": {
      "n": 89,
-     "nll": 1.1463044026485556,
-     "median_log_err": 0.500849723815918
+     "nll": 0.380146786570549,
+     "median_log_err": 0.4268014430999756
     }
    },
    "prior": {
@@ -99,14 +99,14 @@
   "1": {
    "model": {
     "n": 89,
-    "nll": 1.0867262628240915,
-    "median_log_err": 0.4798435568809509
+    "nll": 0.3484097993147842,
+    "median_log_err": 0.5313377976417542
    },
    "model_by_condition": {
     "deformable": {
      "n": 89,
-     "nll": 1.0867262628240915,
-     "median_log_err": 0.4798435568809509
+     "nll": 0.3484097993147842,
+     "median_log_err": 0.5313377976417542
     }
    },
    "prior": {
@@ -118,14 +118,14 @@
   "2": {
    "model": {
     "n": 89,
-    "nll": 1.2349986316197639,
-    "median_log_err": 0.47938448190689087
+    "nll": 0.3863802519156022,
+    "median_log_err": 0.5424380898475647
    },
    "model_by_condition": {
     "deformable": {
      "n": 89,
-     "nll": 1.2349986316197639,
-     "median_log_err": 0.47938448190689087
+     "nll": 0.3863802519156022,
+     "median_log_err": 0.5424380898475647
     }
    },
    "prior": {
@@ -137,14 +137,14 @@
   "4": {
    "model": {
     "n": 89,
-    "nll": 1.1984797701072132,
-    "median_log_err": 0.5145717263221741
+    "nll": 0.3569056023163407,
+    "median_log_err": 0.5401867032051086
    },
    "model_by_condition": {
     "deformable": {
      "n": 89,
-     "nll": 1.1984797701072132,
-     "median_log_err": 0.5145717263221741
+     "nll": 0.3569056023163407,
+     "median_log_err": 0.5401867032051086
     }
    },
    "prior": {
@@ -156,14 +156,14 @@
   "6": {
    "model": {
     "n": 89,
-    "nll": 1.2205424088215207,
-    "median_log_err": 0.4959547519683838
+    "nll": 0.35711325169279334,
+    "median_log_err": 0.5934078097343445
    },
    "model_by_condition": {
     "deformable": {
      "n": 89,
-     "nll": 1.2205424088215207,
-     "median_log_err": 0.4959547519683838
+     "nll": 0.35711325169279334,
+     "median_log_err": 0.5934078097343445
     }
    },
    "prior": {
@@ -175,14 +175,14 @@
   "10": {
    "model": {
     "n": 89,
-    "nll": 1.1954551480727653,
-    "median_log_err": 0.5132929682731628
+    "nll": 0.3540216702967882,
+    "median_log_err": 0.5941888093948364
    },
    "model_by_condition": {
     "deformable": {
      "n": 89,
-     "nll": 1.1954551480727653,
-     "median_log_err": 0.5132929682731628
+     "nll": 0.3540216702967882,
+     "median_log_err": 0.5941888093948364
     }
    },
    "prior": {

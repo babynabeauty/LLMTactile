@@ -3,35 +3,33 @@
   "regions": {
    "0": {
     "label": "normal",
-    "agreement": 0.667,
-    "stated_confidence": 0.815,
-    "confidence": 0.543,
+    "agreement": 1.0,
+    "stated_confidence": 0.807,
+    "confidence": 0.807,
     "votes": {
-     "fragile": 1,
-     "normal": 2
+     "normal": 3
     },
-    "reason": "Lower cylindrical wall appears intact, without clear dents or creases."
+    "reason": "Lower cylindrical sidewall appears intact, without clear dents or creases."
    },
    "1": {
     "label": "strong",
     "agreement": 1.0,
-    "stated_confidence": 0.803,
-    "confidence": 0.803,
+    "stated_confidence": 0.847,
+    "confidence": 0.847,
     "votes": {
      "strong": 3
     },
-    "reason": "Raised metal top rim reinforces the can against squeezing."
+    "reason": "Rolled metal top rim reinforces the edge against squeezing."
    },
    "2": {
     "label": "strong",
-    "agreement": 0.667,
-    "stated_confidence": 0.775,
-    "confidence": 0.517,
+    "agreement": 1.0,
+    "stated_confidence": 0.827,
+    "confidence": 0.827,
     "votes": {
-     "normal": 1,
-     "strong": 2
+     "strong": 3
     },
-    "reason": "Upper rim forms a reinforced metal ring resistant to squeezing."
+    "reason": "Upper edge has a reinforced metal seam supporting the adjacent wall."
    },
    "3": {
     "label": "normal",
@@ -41,17 +39,17 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth lower sidewall retains its cylindrical shape."
+    "reason": "Smooth cylindrical sidewall shows no visible structural damage."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.87,
-    "confidence": 0.87,
+    "stated_confidence": 0.867,
+    "confidence": 0.867,
     "votes": {
      "normal": 3
     },
-    "reason": "Middle sidewall appears smooth and intact, without obvious dents or creases."
+    "reason": "Intact midsection has uniform curvature and no obvious dents."
    }
   },
   "object": {
@@ -64,9 +62,9 @@
     5.0,
     15.0
    ],
-   "confidence": 0.757,
-   "name": "Tomato soup can",
-   "material": "Thin steel with printed paper label"
+   "confidence": 0.783,
+   "name": "tomato soup can",
+   "material": "thin steel with paper label"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -84,54 +82,53 @@
   "regions": {
    "0": {
     "label": "normal",
-    "agreement": 0.667,
-    "stated_confidence": 0.825,
-    "confidence": 0.55,
+    "agreement": 1.0,
+    "stated_confidence": 0.837,
+    "confidence": 0.837,
     "votes": {
-     "normal": 2,
-     "strong": 1
+     "normal": 3
     },
-    "reason": "Lower cylindrical wall appears intact, without obvious dents."
+    "reason": "Lower cylindrical wall appears intact, without obvious dents or creases."
    },
    "1": {
     "label": "fragile",
     "agreement": 1.0,
-    "stated_confidence": 0.71,
-    "confidence": 0.71,
+    "stated_confidence": 0.697,
+    "confidence": 0.697,
     "votes": {
      "fragile": 3
     },
-    "reason": "Top panel shows pronounced creasing and deformation, suggesting reduced resistance to further damage."
+    "reason": "Top panel appears creased and depressed, suggesting reduced resistance to further deformation."
    },
    "2": {
     "label": "strong",
     "agreement": 1.0,
-    "stated_confidence": 0.843,
-    "confidence": 0.843,
+    "stated_confidence": 0.853,
+    "confidence": 0.853,
     "votes": {
      "strong": 3
     },
-    "reason": "Rolled upper rim reinforces the edge against squeezing."
+    "reason": "Rolled metal rim reinforces the upper edge against squeezing."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.857,
-    "confidence": 0.857,
+    "stated_confidence": 0.86,
+    "confidence": 0.86,
     "votes": {
      "normal": 3
     },
-    "reason": "Curved lower sidewall appears smooth and undamaged."
+    "reason": "Continuous curved sidewall shows no obvious localized damage."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.857,
-    "confidence": 0.857,
+    "stated_confidence": 0.86,
+    "confidence": 0.86,
     "votes": {
      "normal": 3
     },
-    "reason": "Cylindrical middle wall appears intact, with no visible creases or dents."
+    "reason": "Upper sidewall appears smooth and intact, with uniform cylindrical curvature."
    }
   },
   "object": {
@@ -144,9 +141,9 @@
     5.0,
     15.0
    ],
-   "confidence": 0.737,
-   "name": "Tomato soup can",
-   "material": "Thin steel with paper label"
+   "confidence": 0.757,
+   "name": "tomato soup can",
+   "material": "thin steel with paper label"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -165,53 +162,52 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.853,
-    "confidence": 0.853,
+    "stated_confidence": 0.84,
+    "confidence": 0.84,
     "votes": {
      "normal": 3
     },
-    "reason": "Lower cylindrical wall appears intact, without visible dents or creases."
+    "reason": "Lower cylindrical wall appears intact, without obvious dents or creases."
    },
    "1": {
     "label": "strong",
     "agreement": 1.0,
-    "stated_confidence": 0.813,
-    "confidence": 0.813,
+    "stated_confidence": 0.817,
+    "confidence": 0.817,
     "votes": {
      "strong": 3
     },
-    "reason": "Rolled upper rim reinforces the metal against squeezing."
+    "reason": "Rolled metal top rim reinforces the edge against squeezing."
    },
    "2": {
-    "label": "strong",
-    "agreement": 0.667,
-    "stated_confidence": 0.76,
-    "confidence": 0.507,
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.743,
+    "confidence": 0.743,
     "votes": {
-     "strong": 2,
-     "normal": 1
+     "normal": 3
     },
-    "reason": "Upper edge lies near the reinforcing rim and lid seam."
+    "reason": "Upper wall appears intact; surface markings show no clear structural damage."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.877,
-    "confidence": 0.877,
+    "stated_confidence": 0.857,
+    "confidence": 0.857,
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth cylindrical body shows no visible damage or local reinforcement."
+    "reason": "Smooth lower sidewall has no visible buckling or damage."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.877,
-    "confidence": 0.877,
+    "stated_confidence": 0.867,
+    "confidence": 0.867,
     "votes": {
      "normal": 3
     },
-    "reason": "Intact sidewall appears uniform, without visible creases or dents."
+    "reason": "Continuous cylindrical sidewall appears undented and uniform."
    }
   },
   "object": {
@@ -224,8 +220,8 @@
     5.0,
     15.0
    ],
-   "confidence": 0.777,
-   "name": "Tomato soup can",
+   "confidence": 0.76,
+   "name": "tomato soup can",
    "material": "thin steel with paper label"
   },
   "n_answers": 3,
@@ -245,52 +241,53 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.853,
-    "confidence": 0.853,
+    "stated_confidence": 0.84,
+    "confidence": 0.84,
     "votes": {
      "normal": 3
     },
-    "reason": "Lower cylindrical sidewall appears intact, without obvious dents or creases."
+    "reason": "Lower cylindrical wall appears intact, without obvious dents or creases."
    },
    "1": {
     "label": "strong",
-    "agreement": 1.0,
-    "stated_confidence": 0.81,
-    "confidence": 0.81,
+    "agreement": 0.667,
+    "stated_confidence": 0.8,
+    "confidence": 0.533,
     "votes": {
-     "strong": 3
+     "strong": 2,
+     "normal": 1
     },
-    "reason": "Top edge has a rolled metal rim reinforcing the can."
+    "reason": "Rolled metal top rim reinforces the edge against squeezing."
    },
    "2": {
     "label": "strong",
     "agreement": 1.0,
-    "stated_confidence": 0.803,
-    "confidence": 0.803,
+    "stated_confidence": 0.763,
+    "confidence": 0.763,
     "votes": {
      "strong": 3
     },
-    "reason": "Rolled upper rim provides more reinforcement than the thin sidewalls."
+    "reason": "Upper edge near the rolled rim appears reinforced and undamaged."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.83,
-    "confidence": 0.83,
+    "stated_confidence": 0.85,
+    "confidence": 0.85,
     "votes": {
      "normal": 3
     },
-    "reason": "Lower sidewall retains cylindrical shape; dark markings show no clear structural damage."
+    "reason": "Smooth cylindrical sidewall shows no clear structural damage."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.87,
-    "confidence": 0.87,
+    "stated_confidence": 0.857,
+    "confidence": 0.857,
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth cylindrical sidewall shows no visible dents, creases, or weakened areas."
+    "reason": "Uniform metal sidewall beneath the label, with no visible dents."
    }
   },
   "object": {
@@ -301,11 +298,11 @@
    },
    "safe_force_N": [
     5.0,
-    20.0
+    15.0
    ],
-   "confidence": 0.76,
+   "confidence": 0.78,
    "name": "Tomato soup can",
-   "material": "Thin steel can with paper label"
+   "material": "Thin steel with paper label"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -324,53 +321,53 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.847,
-    "confidence": 0.847,
+    "stated_confidence": 0.82,
+    "confidence": 0.82,
     "votes": {
      "normal": 3
     },
-    "reason": "Lower cylindrical wall appears intact, without obvious dents or creases."
+    "reason": "Lower cylindrical wall appears intact, without clear dents or buckling."
    },
    "1": {
-    "label": "normal",
+    "label": "strong",
     "agreement": 0.667,
-    "stated_confidence": 0.725,
-    "confidence": 0.483,
+    "stated_confidence": 0.83,
+    "confidence": 0.553,
     "votes": {
-     "strong": 1,
-     "normal": 2
+     "normal": 1,
+     "strong": 2
     },
-    "reason": "Metal lid appears intact; broad panel is less reinforced than rolled edges."
+    "reason": "Top metal rim reinforces the can against squeezing."
    },
    "2": {
     "label": "strong",
     "agreement": 1.0,
-    "stated_confidence": 0.783,
-    "confidence": 0.783,
+    "stated_confidence": 0.833,
+    "confidence": 0.833,
     "votes": {
      "strong": 3
     },
-    "reason": "Upper edge lies near the reinforced rolled metal seam."
+    "reason": "Rolled upper rim reinforces the edge against deformation."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.867,
-    "confidence": 0.867,
+    "stated_confidence": 0.863,
+    "confidence": 0.863,
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth lower sidewall shows no visible structural damage."
+    "reason": "Curved sidewall appears uniform and undented."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.857,
-    "confidence": 0.857,
+    "stated_confidence": 0.843,
+    "confidence": 0.843,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform curved sidewall appears intact; label wear does not indicate structural weakness."
+    "reason": "Upper sidewall shows no clear creases, dents, or structural damage."
    }
   },
   "object": {
@@ -383,9 +380,9 @@
     5.0,
     15.0
    ],
-   "confidence": 0.757,
+   "confidence": 0.767,
    "name": "Tomato soup can",
-   "material": "Thin steel with a paper label"
+   "material": "thin steel with paper label"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -404,53 +401,53 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.857,
-    "confidence": 0.857,
+    "stated_confidence": 0.827,
+    "confidence": 0.827,
     "votes": {
      "normal": 3
     },
-    "reason": "Lower cylindrical wall appears intact, with no obvious dents or creases."
+    "reason": "Lower cylindrical wall appears intact, without visible dents or creases."
    },
    "1": {
-    "label": "strong",
+    "label": "normal",
     "agreement": 0.667,
-    "stated_confidence": 0.81,
-    "confidence": 0.54,
+    "stated_confidence": 0.73,
+    "confidence": 0.487,
     "votes": {
-     "strong": 2,
-     "normal": 1
+     "strong": 1,
+     "normal": 2
     },
-    "reason": "Top perimeter has a rolled metal rim reinforcing the thin wall."
+    "reason": "Metal lid appears intact; broad panel lacks the rolled rim's reinforcement."
    },
    "2": {
     "label": "strong",
     "agreement": 1.0,
-    "stated_confidence": 0.813,
-    "confidence": 0.813,
+    "stated_confidence": 0.84,
+    "confidence": 0.84,
     "votes": {
      "strong": 3
     },
-    "reason": "Upper edge appears reinforced by the rolled metal seam."
+    "reason": "Upper edge has a reinforced metal seam supporting the thin wall."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.88,
-    "confidence": 0.88,
+    "stated_confidence": 0.867,
+    "confidence": 0.867,
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth cylindrical sidewall shows no visible damage or local reinforcement."
+    "reason": "Smooth cylindrical sidewall shows no visible damage or localized reinforcement."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.88,
-    "confidence": 0.88,
+    "stated_confidence": 0.867,
+    "confidence": 0.867,
     "votes": {
      "normal": 3
     },
-    "reason": "Intact cylindrical sidewall appears uniform beneath the paper label."
+    "reason": "Intact labeled sidewall appears uniform, without visible dents or weakened areas."
    }
   },
   "object": {
@@ -463,9 +460,9 @@
     5.0,
     15.0
    ],
-   "confidence": 0.807,
+   "confidence": 0.767,
    "name": "Tomato soup can",
-   "material": "thin steel with paper label"
+   "material": "Thin steel with paper label"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -3378,74 +3375,230 @@
   "cue_region": null,
   "category": "thin_cup"
  },
+ "egg/cue_r0": {
+  "regions": {
+   "0": {
+    "label": "fragile",
+    "agreement": 1.0,
+    "stated_confidence": 0.837,
+    "confidence": 0.837,
+    "votes": {
+     "fragile": 3
+    },
+    "reason": "Dark, deeply wrinkled surface suggests compromised shell or exposed membrane."
+   },
+   "1": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.88,
+    "confidence": 0.88,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Smooth shell with no visible cracks or dents."
+   },
+   "2": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.68,
+    "confidence": 0.68,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Small pale shell patch appears intact, although bordering the damaged area."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.887,
+    "confidence": 0.887,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Smooth, continuous shell without visible damage."
+   },
+   "4": {
+    "label": "fragile",
+    "agreement": 1.0,
+    "stated_confidence": 0.81,
+    "confidence": 0.81,
+    "votes": {
+     "fragile": 3
+    },
+    "reason": "Visible jagged crack near the dark damaged area weakens shell continuity."
+   }
+  },
+  "object": {
+   "strength": "fragile",
+   "agreement": 1.0,
+   "votes": {
+    "fragile": 3
+   },
+   "safe_force_N": [
+    0.3,
+    1.5
+   ],
+   "confidence": 0.713,
+   "name": "egg",
+   "material": "calcium carbonate shell with exposed membrane-like areas"
+  },
+  "n_answers": 3,
+  "n_asked": 3,
+  "regions_seen": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cue_region": 0,
+  "category": "egg"
+ },
+ "egg/cue_r1": {
+  "regions": {
+   "0": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.893,
+    "confidence": 0.893,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Smooth, intact shell with no visible cracks or dents."
+   },
+   "1": {
+    "label": "fragile",
+    "agreement": 1.0,
+    "stated_confidence": 0.96,
+    "confidence": 0.96,
+    "votes": {
+     "fragile": 3
+    },
+    "reason": "Dark, deeply creased patch with jagged cracks indicates damaged shell."
+   },
+   "2": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.877,
+    "confidence": 0.877,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Intact curved shell without visible damage."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.9,
+    "confidence": 0.9,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Uniform shell surface with no visible cracks or deformation."
+   },
+   "4": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.83,
+    "confidence": 0.83,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Visible shell appears intact, without cracks or dents."
+   }
+  },
+  "object": {
+   "strength": "fragile",
+   "agreement": 1.0,
+   "votes": {
+    "fragile": 3
+   },
+   "safe_force_N": [
+    0.2,
+    1.5
+   ],
+   "confidence": 0.72,
+   "name": "egg with damaged shell",
+   "material": "thin calcium carbonate eggshell"
+  },
+  "n_answers": 3,
+  "n_asked": 3,
+  "regions_seen": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cue_region": 1,
+  "category": "egg"
+ },
  "egg/cue_r2": {
   "regions": {
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.727,
-    "confidence": 0.727,
+    "stated_confidence": 0.9,
+    "confidence": 0.9,
     "votes": {
      "normal": 3
     },
-    "reason": "Shell appears intact; dark stripes do not establish greater thickness or strength."
+    "reason": "Smooth shell with no visible cracks or dents."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.807,
-    "confidence": 0.807,
+    "stated_confidence": 0.9,
+    "confidence": 0.9,
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth, intact shell without visible cracks or dents."
+    "reason": "Intact curved shell without visible damage."
    },
    "2": {
-    "label": "normal",
+    "label": "fragile",
     "agreement": 1.0,
-    "stated_confidence": 0.713,
-    "confidence": 0.713,
+    "stated_confidence": 0.803,
+    "confidence": 0.803,
     "votes": {
-     "normal": 3
+     "fragile": 3
     },
-    "reason": "Striped surface shows no clear cracks, dents, or structural reinforcement."
+    "reason": "Dark irregular patch appears chipped and locally damaged."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.717,
-    "confidence": 0.717,
+    "stated_confidence": 0.91,
+    "confidence": 0.91,
     "votes": {
      "normal": 3
     },
-    "reason": "Visible shell appears intact, without localized damage."
+    "reason": "Uniform shell surface with no visible structural damage."
    },
    "4": {
-    "label": "normal",
+    "label": "fragile",
     "agreement": 1.0,
-    "stated_confidence": 0.743,
-    "confidence": 0.743,
+    "stated_confidence": 0.977,
+    "confidence": 0.977,
     "votes": {
-     "normal": 3
+     "fragile": 3
     },
-    "reason": "Colour boundary shows no clear cracking or change in shell thickness."
+    "reason": "Visible jagged crack crosses the shell."
    }
   },
   "object": {
    "strength": "fragile",
-   "agreement": 0.333,
+   "agreement": 1.0,
    "votes": {
-    "fragile": 1,
-    "normal": 1,
-    "strong": 1
+    "fragile": 3
    },
    "safe_force_N": [
-    1.0,
-    3.0
+    0.2,
+    1.0
    ],
-   "confidence": 0.567,
-   "name": "egg",
-   "material": "thin, brittle eggshell"
+   "confidence": 0.74,
+   "name": "cracked egg",
+   "material": "thin calcium carbonate shell"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -3459,136 +3612,57 @@
   "cue_region": 2,
   "category": "egg"
  },
- "egg/cue_r3": {
-  "regions": {
-   "0": {
-    "label": "normal",
-    "agreement": 1.0,
-    "stated_confidence": 0.87,
-    "confidence": 0.87,
-    "votes": {
-     "normal": 3
-    },
-    "reason": "Smooth shell with no visible cracks or dents."
-   },
-   "1": {
-    "label": "normal",
-    "agreement": 1.0,
-    "stated_confidence": 0.863,
-    "confidence": 0.863,
-    "votes": {
-     "normal": 3
-    },
-    "reason": "Intact curved shell with uniform coloration."
-   },
-   "2": {
-    "label": "normal",
-    "agreement": 1.0,
-    "stated_confidence": 0.863,
-    "confidence": 0.863,
-    "votes": {
-     "normal": 3
-    },
-    "reason": "Shell appears intact without localized damage."
-   },
-   "3": {
-    "label": "fragile",
-    "agreement": 1.0,
-    "stated_confidence": 0.92,
-    "confidence": 0.92,
-    "votes": {
-     "fragile": 3
-    },
-    "reason": "Dark jagged crack and chipped-looking shell near the bottom."
-   },
-   "4": {
-    "label": "normal",
-    "agreement": 1.0,
-    "stated_confidence": 0.877,
-    "confidence": 0.877,
-    "votes": {
-     "normal": 3
-    },
-    "reason": "Uniform shell surface without visible cracks or deformation."
-   }
-  },
-  "object": {
-   "strength": "fragile",
-   "agreement": 1.0,
-   "votes": {
-    "fragile": 3
-   },
-   "safe_force_N": [
-    0.2,
-    1.0
-   ],
-   "confidence": 0.673,
-   "name": "egg",
-   "material": "thin calcium carbonate shell"
-  },
-  "n_answers": 3,
-  "n_asked": 3,
-  "regions_seen": [
-   0,
-   1,
-   2,
-   3,
-   4
-  ],
-  "cue_region": 3,
-  "category": "egg"
- },
  "egg/cue_r4": {
   "regions": {
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.853,
-    "confidence": 0.853,
+    "stated_confidence": 0.893,
+    "confidence": 0.893,
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth shell with no visible cracks or dents."
+    "reason": "Smooth, intact shell without visible cracks or dents."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.867,
-    "confidence": 0.867,
+    "stated_confidence": 0.893,
+    "confidence": 0.893,
     "votes": {
      "normal": 3
     },
-    "reason": "Intact curved shell with uniform coloration."
+    "reason": "Intact curved shell with no visible damage."
    },
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.867,
-    "confidence": 0.867,
+    "stated_confidence": 0.85,
+    "confidence": 0.85,
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth, continuous shell without visible damage."
+    "reason": "Shell appears intact, with no obvious structural weakening."
    },
    "3": {
-    "label": "normal",
+    "label": "strong",
     "agreement": 1.0,
-    "stated_confidence": 0.817,
-    "confidence": 0.817,
+    "stated_confidence": 0.647,
+    "confidence": 0.647,
     "votes": {
-     "normal": 3
+     "strong": 3
     },
-    "reason": "Visible lower shell appears intact and smooth."
+    "reason": "Raised ribbed band appears to reinforce the shell."
    },
    "4": {
     "label": "fragile",
     "agreement": 1.0,
-    "stated_confidence": 0.753,
-    "confidence": 0.753,
+    "stated_confidence": 0.943,
+    "confidence": 0.943,
     "votes": {
      "fragile": 3
     },
-    "reason": "Dark, deeply ridged patch suggests localized shell damage or deformation."
+    "reason": "Visible jagged cracks and crushed indentation indicate locally damaged shell."
    }
   },
   "object": {
@@ -3601,9 +3675,9 @@
     0.3,
     1.5
    ],
-   "confidence": 0.633,
+   "confidence": 0.67,
    "name": "egg",
-   "material": "thin calcium carbonate shell"
+   "material": "thin eggshell with a dark ribbed band"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -3622,65 +3696,66 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.87,
-    "confidence": 0.87,
+    "stated_confidence": 0.887,
+    "confidence": 0.887,
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth, intact shell with no visible cracks or dents."
+    "reason": "Smooth, intact shell; no visible cracks or dents."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.87,
-    "confidence": 0.87,
+    "stated_confidence": 0.887,
+    "confidence": 0.887,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform shell surface without visible damage or thinning."
+    "reason": "Uniform shell appearance with no visible local damage."
    },
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.87,
-    "confidence": 0.87,
+    "stated_confidence": 0.863,
+    "confidence": 0.863,
     "votes": {
      "normal": 3
     },
-    "reason": "Intact curved shell; no visible defects indicating relative weakness."
+    "reason": "Intact curved shell; no visible thinning or defects."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.81,
-    "confidence": 0.81,
+    "stated_confidence": 0.887,
+    "confidence": 0.887,
     "votes": {
      "normal": 3
     },
-    "reason": "Visible shell appears intact, without cracks or deformation."
+    "reason": "Even shell surface; fine speckles show no obvious damage."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.87,
-    "confidence": 0.87,
+    "stated_confidence": 0.817,
+    "confidence": 0.817,
     "votes": {
      "normal": 3
     },
-    "reason": "Even shell appearance with natural speckling and no visible damage."
+    "reason": "Visible shell appears intact and consistent with surrounding regions."
    }
   },
   "object": {
    "strength": "strong",
-   "agreement": 1.0,
+   "agreement": 0.667,
    "votes": {
-    "strong": 3
+    "fragile": 1,
+    "strong": 2
    },
    "safe_force_N": [
-    2.0,
-    8.0
+    0.0,
+    5.0
    ],
-   "confidence": 0.583,
+   "confidence": 0.6,
    "name": "egg",
    "material": "thin calcium carbonate shell"
   },
@@ -3701,52 +3776,52 @@
    "0": {
     "label": "fragile",
     "agreement": 1.0,
-    "stated_confidence": 0.613,
-    "confidence": 0.613,
+    "stated_confidence": 0.673,
+    "confidence": 0.673,
     "votes": {
      "fragile": 3
     },
-    "reason": "Dark irregular marks suggest localized damage in the otherwise transparent glass."
+    "reason": "Dark irregular marks suggest localized cracking or chipping."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.75,
-    "confidence": 0.75,
+    "stated_confidence": 0.763,
+    "confidence": 0.763,
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth transparent surface without visible cracks or chips."
+    "reason": "Smooth glass surface with no visible damage."
    },
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.617,
-    "confidence": 0.617,
+    "stated_confidence": 0.587,
+    "confidence": 0.587,
     "votes": {
      "normal": 3
     },
-    "reason": "No clear localized damage or structural reinforcement visible."
+    "reason": "No visible localized damage or thinning."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.757,
-    "confidence": 0.757,
+    "stated_confidence": 0.777,
+    "confidence": 0.777,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform transparent surface with smooth edges and no apparent damage."
+    "reason": "Uniform glass with smooth edges and no obvious cracks."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.647,
-    "confidence": 0.647,
+    "stated_confidence": 0.73,
+    "confidence": 0.73,
     "votes": {
      "normal": 3
     },
-    "reason": "Visible glass appears intact, with no clear weakening relative to other undamaged regions."
+    "reason": "Glass appears intact, with thickness similar to surrounding regions."
    }
   },
   "object": {
@@ -3757,11 +3832,11 @@
    },
    "safe_force_N": [
     5.0,
-    10.0
+    12.0
    ],
-   "confidence": 0.493,
-   "name": "Glass cube",
-   "material": "Glass"
+   "confidence": 0.537,
+   "name": "Glass block",
+   "material": "Transparent glass"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -3785,62 +3860,63 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Flat transparent surface; no visible cracks or chips."
+    "reason": "Smooth transparent surface; no visible cracks or localized thinning."
    },
    "1": {
-    "label": "fragile",
+    "label": "normal",
     "agreement": 0.667,
-    "stated_confidence": 0.605,
-    "confidence": 0.403,
+    "stated_confidence": 0.53,
+    "confidence": 0.353,
     "votes": {
-     "normal": 1,
-     "fragile": 2
+     "normal": 2,
+     "fragile": 1
     },
-    "reason": "Localized dark, irregular bands suggest fractures or surface damage."
+    "reason": "Dark reflections visible, but no clear cracks, chips, or deformation."
    },
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.603,
-    "confidence": 0.603,
+    "stated_confidence": 0.64,
+    "confidence": 0.64,
     "votes": {
      "normal": 3
     },
-    "reason": "Transparent face shows no clear localized damage."
+    "reason": "Uniform surface without visible damage or distinct reinforcement."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.71,
-    "confidence": 0.71,
+    "stated_confidence": 0.69,
+    "confidence": 0.69,
     "votes": {
      "normal": 3
     },
-    "reason": "Even glass surface with bright reflections and no visible fractures."
+    "reason": "Reflective glass surface appears intact, with no visible weak spots."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.68,
-    "confidence": 0.68,
+    "stated_confidence": 0.667,
+    "confidence": 0.667,
     "votes": {
      "normal": 3
     },
-    "reason": "Glass edge appears intact, without obvious chips or cracks."
+    "reason": "Intact glass edge; no visible chips or cracks indicating reduced strength."
    }
   },
   "object": {
    "strength": "strong",
-   "agreement": 1.0,
+   "agreement": 0.667,
    "votes": {
-    "strong": 3
+    "strong": 2,
+    "fragile": 1
    },
    "safe_force_N": [
     5.0,
-    15.0
+    10.0
    ],
-   "confidence": 0.523,
-   "name": "Glass cube",
+   "confidence": 0.527,
+   "name": "Transparent glass cube",
    "material": "Glass"
   },
   "n_answers": 3,
@@ -3860,52 +3936,52 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.67,
-    "confidence": 0.67,
+    "stated_confidence": 0.663,
+    "confidence": 0.663,
     "votes": {
      "normal": 3
     },
-    "reason": "Broad transparent surface; no visible cracks or localized thinning."
+    "reason": "Transparent surface with no visible cracks or local thinning."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.577,
-    "confidence": 0.577,
+    "stated_confidence": 0.57,
+    "confidence": 0.57,
     "votes": {
      "normal": 3
     },
-    "reason": "Dark reflections obscure detail; no clear chips or cracks visible."
+    "reason": "Dark reflections visible, but no clear fracture or weakened area."
    },
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.607,
-    "confidence": 0.607,
+    "stated_confidence": 0.597,
+    "confidence": 0.597,
     "votes": {
      "normal": 3
     },
-    "reason": "Surface appears continuous, without visible localized damage."
+    "reason": "No visible damage or thickness difference indicating relative weakness."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.687,
-    "confidence": 0.687,
+    "stated_confidence": 0.68,
+    "confidence": 0.68,
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth reflective glass surface with no visible cracks or chips."
+    "reason": "Smooth reflective surface without visible chips or cracks."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.66,
-    "confidence": 0.66,
+    "stated_confidence": 0.64,
+    "confidence": 0.64,
     "votes": {
      "normal": 3
     },
-    "reason": "Reflective surface appears intact, with no obvious structural weakness."
+    "reason": "Similar glass appearance to other regions; no clear damage."
    }
   },
   "object": {
@@ -3918,8 +3994,8 @@
     5.0,
     15.0
    ],
-   "confidence": 0.507,
-   "name": "Glass cube",
+   "confidence": 0.56,
+   "name": "Transparent glass cube",
    "material": "Glass"
   },
   "n_answers": 3,
@@ -3939,52 +4015,52 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.65,
-    "confidence": 0.65,
+    "stated_confidence": 0.647,
+    "confidence": 0.647,
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth transparent surface; no visible cracks or localized thinning."
+    "reason": "Flat glass surface; no visible cracks or localized thinning."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.65,
-    "confidence": 0.65,
+    "stated_confidence": 0.627,
+    "confidence": 0.627,
     "votes": {
      "normal": 3
     },
-    "reason": "Reflective lower surface appears intact, without chips or fractures."
+    "reason": "Lower glass surface appears intact, without visible chips."
    },
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.567,
-    "confidence": 0.567,
+    "stated_confidence": 0.593,
+    "confidence": 0.593,
     "votes": {
      "normal": 3
     },
-    "reason": "Surface is difficult to distinguish; no visible evidence of localized weakness."
+    "reason": "Transparent face shows no clear damage or structural weakness."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.617,
-    "confidence": 0.617,
+    "stated_confidence": 0.563,
+    "confidence": 0.563,
     "votes": {
      "normal": 3
     },
-    "reason": "Dark patches appear reflective; no clear cracks or structural damage."
+    "reason": "Dark bands appear reflective; no clear cracks or dents."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.65,
-    "confidence": 0.65,
+    "stated_confidence": 0.637,
+    "confidence": 0.637,
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth glass region with no visible damage or thickness difference."
+    "reason": "Glass surface appears uniform and intact, without visible localized weakness."
    }
   },
   "object": {
@@ -3995,9 +4071,9 @@
    },
    "safe_force_N": [
     5.0,
-    12.0
+    10.0
    ],
-   "confidence": 0.533,
+   "confidence": 0.527,
    "name": "Transparent glass cube",
    "material": "Glass"
   },
@@ -4018,66 +4094,66 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.683,
-    "confidence": 0.683,
+    "stated_confidence": 0.657,
+    "confidence": 0.657,
     "votes": {
      "normal": 3
     },
-    "reason": "Visible surface appears uniform, without localized damage."
+    "reason": "Transparent surface with no visible localized damage."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.68,
-    "confidence": 0.68,
+    "stated_confidence": 0.673,
+    "confidence": 0.673,
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth reflective surface with no obvious cracks."
+    "reason": "Smooth lower band with consistent thickness and no obvious defects."
    },
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.587,
-    "confidence": 0.587,
+    "stated_confidence": 0.583,
+    "confidence": 0.583,
     "votes": {
      "normal": 3
     },
-    "reason": "No visible localized damage; transparent surface limits assessment."
+    "reason": "Faint transparent face without visible cracks or dents."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.697,
-    "confidence": 0.697,
+    "stated_confidence": 0.69,
+    "confidence": 0.69,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform reflective surface without obvious defects."
+    "reason": "Smooth upper band with continuous edges and uniform appearance."
    },
    "4": {
     "label": "fragile",
     "agreement": 1.0,
-    "stated_confidence": 0.767,
-    "confidence": 0.767,
+    "stated_confidence": 0.78,
+    "confidence": 0.78,
     "votes": {
      "fragile": 3
     },
-    "reason": "Dark jagged bands suggest localized cracking or chipping."
+    "reason": "Dark jagged discontinuities suggest localized cracking or chipping in the lower band."
    }
   },
   "object": {
-   "strength": "strong",
+   "strength": "fragile",
    "agreement": 0.667,
    "votes": {
-    "fragile": 1,
-    "strong": 2
+    "fragile": 2,
+    "strong": 1
    },
    "safe_force_N": [
-    5.0,
-    10.0
+    0.5,
+    1.5
    ],
-   "confidence": 0.477,
+   "confidence": 0.513,
    "name": "Glass cube",
    "material": "Glass"
   },
@@ -4098,44 +4174,34 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.75,
-    "confidence": 0.75,
+    "stated_confidence": 0.737,
+    "confidence": 0.737,
     "votes": {
      "normal": 3
     },
-    "reason": "Transparent surface with no visible cracks or local thinning."
+    "reason": "Transparent face appears uniform, with no visible cracks or damage."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.743,
-    "confidence": 0.743,
+    "stated_confidence": 0.73,
+    "confidence": 0.73,
     "votes": {
      "normal": 3
     },
-    "reason": "Lower glass region appears intact, without chips or fractures."
+    "reason": "Lower glass region shows no visible chips or localized thinning."
    },
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.68,
-    "confidence": 0.68,
+    "stated_confidence": 0.687,
+    "confidence": 0.687,
     "votes": {
      "normal": 3
     },
-    "reason": "Transparent side shows no visible damage or distinct reinforcement."
+    "reason": "Transparent side shows no visible defect distinguishing its strength."
    },
    "3": {
-    "label": "normal",
-    "agreement": 1.0,
-    "stated_confidence": 0.753,
-    "confidence": 0.753,
-    "votes": {
-     "normal": 3
-    },
-    "reason": "Upper glass region appears uniform and uncracked."
-   },
-   "4": {
     "label": "normal",
     "agreement": 1.0,
     "stated_confidence": 0.743,
@@ -4143,7 +4209,17 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Glass edge appears intact, with no visibly weakened section."
+    "reason": "Upper glass region appears intact and uniform across views."
+   },
+   "4": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.73,
+    "confidence": 0.73,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Lower edge appears intact, without visible cracks or chips."
    }
   },
   "object": {
@@ -4156,8 +4232,8 @@
     5.0,
     15.0
    ],
-   "confidence": 0.54,
-   "name": "Transparent glass block",
+   "confidence": 0.553,
+   "name": "Glass cube",
    "material": "Glass"
   },
   "n_answers": 3,
@@ -4176,25 +4252,16 @@
   "regions": {
    "0": {
     "label": "fragile",
-    "agreement": 1.0,
-    "stated_confidence": 0.653,
-    "confidence": 0.653,
+    "agreement": 0.667,
+    "stated_confidence": 0.63,
+    "confidence": 0.42,
     "votes": {
-     "fragile": 3
+     "normal": 1,
+     "fragile": 2
     },
-    "reason": "Dark, irregular recessed-looking patch suggests localized surface damage."
+    "reason": "Dark, irregular indentation suggests localized surface damage."
    },
    "1": {
-    "label": "normal",
-    "agreement": 1.0,
-    "stated_confidence": 0.897,
-    "confidence": 0.897,
-    "votes": {
-     "normal": 3
-    },
-    "reason": "Uniform metal surface without visible cracks or dents."
-   },
-   "2": {
     "label": "normal",
     "agreement": 1.0,
     "stated_confidence": 0.88,
@@ -4202,27 +4269,37 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Intact metal face with consistent texture."
+    "reason": "Uniform flat metal surface with no visible damage."
+   },
+   "2": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.873,
+    "confidence": 0.873,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Intact brushed metal face without visible dents or cracks."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.87,
-    "confidence": 0.87,
+    "stated_confidence": 0.85,
+    "confidence": 0.85,
     "votes": {
      "normal": 3
     },
-    "reason": "Regular metal surface without clear weakening."
+    "reason": "Flat metal surface appears consistent with other undamaged regions."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.893,
-    "confidence": 0.893,
+    "stated_confidence": 0.877,
+    "confidence": 0.877,
     "votes": {
      "normal": 3
     },
-    "reason": "Flat, uniformly textured metal face without visible damage."
+    "reason": "Uniform metal face without visible structural weakness or reinforcement."
    }
   },
   "object": {
@@ -4235,9 +4312,9 @@
     5.0,
     20.0
    ],
-   "confidence": 0.75,
-   "name": "metal cube",
-   "material": "Iron-like metal"
+   "confidence": 0.76,
+   "name": "Metal cube",
+   "material": "iron-like brushed metal"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -4256,52 +4333,53 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.803,
-    "confidence": 0.803,
+    "stated_confidence": 0.863,
+    "confidence": 0.863,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform metallic surface without visible damage or thinning."
+    "reason": "Uniform brushed metal surface without visible cracks or deformation."
    },
    "1": {
     "label": "fragile",
-    "agreement": 1.0,
-    "stated_confidence": 0.617,
-    "confidence": 0.617,
+    "agreement": 0.667,
+    "stated_confidence": 0.635,
+    "confidence": 0.423,
     "votes": {
-     "fragile": 3
+     "fragile": 2,
+     "normal": 1
     },
-    "reason": "Dark recessed patch suggests a dent or local deformation."
+    "reason": "Localized dark, distorted patch suggests a dent or surface damage."
    },
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.86,
-    "confidence": 0.86,
+    "stated_confidence": 0.883,
+    "confidence": 0.883,
     "votes": {
      "normal": 3
     },
-    "reason": "Flat metal face with consistent texture and no visible defects."
+    "reason": "Even metal surface with no visible damage or thinning."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.85,
-    "confidence": 0.85,
+    "stated_confidence": 0.863,
+    "confidence": 0.863,
     "votes": {
      "normal": 3
     },
-    "reason": "Even metallic surface without visible cracks or dents."
+    "reason": "Consistent metal texture with no visible structural damage."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.853,
-    "confidence": 0.853,
+    "stated_confidence": 0.88,
+    "confidence": 0.88,
     "votes": {
      "normal": 3
     },
-    "reason": "Broad intact metal face with uniform texture."
+    "reason": "Broad metal face appears intact and uniformly textured."
    }
   },
   "object": {
@@ -4312,11 +4390,11 @@
    },
    "safe_force_N": [
     5.0,
-    30.0
+    20.0
    ],
-   "confidence": 0.743,
-   "name": "Metal cube",
-   "material": "Iron or steel, inferred from appearance"
+   "confidence": 0.78,
+   "name": "metal cube",
+   "material": "brushed metal, likely iron or steel"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -4335,53 +4413,52 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.85,
-    "confidence": 0.85,
+    "stated_confidence": 0.837,
+    "confidence": 0.837,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform flat surface with no visible cracks or deformation."
+    "reason": "Uniform metallic surface without visible cracks or deformation."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.873,
-    "confidence": 0.873,
+    "stated_confidence": 0.87,
+    "confidence": 0.87,
     "votes": {
      "normal": 3
     },
-    "reason": "Regular brushed metal surface without visible damage or thinning."
+    "reason": "Flat brushed metal surface appears intact."
    },
    "2": {
     "label": "fragile",
-    "agreement": 0.667,
-    "stated_confidence": 0.66,
-    "confidence": 0.44,
+    "agreement": 1.0,
+    "stated_confidence": 0.613,
+    "confidence": 0.613,
     "votes": {
-     "normal": 1,
-     "fragile": 2
+     "fragile": 3
     },
-    "reason": "Dark irregular indentation suggests localized damage and reduced resistance to squeezing."
+    "reason": "Large jagged dark indentation suggests local damage; depth and remaining thickness unclear."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.853,
-    "confidence": 0.853,
+    "stated_confidence": 0.847,
+    "confidence": 0.847,
     "votes": {
      "normal": 3
     },
-    "reason": "Consistent metal appearance with no visible structural weakness."
+    "reason": "Even metallic texture with no apparent damage."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.873,
-    "confidence": 0.873,
+    "stated_confidence": 0.863,
+    "confidence": 0.863,
     "votes": {
      "normal": 3
     },
-    "reason": "Flat brushed metal face appears intact and consistent with surrounding regions."
+    "reason": "Flat metal faces show no visible dents or cracks."
    }
   },
   "object": {
@@ -4392,9 +4469,9 @@
    },
    "safe_force_N": [
     5.0,
-    30.0
+    20.0
    ],
-   "confidence": 0.77,
+   "confidence": 0.76,
    "name": "Metal cube",
    "material": "Brushed iron or steel"
   },
@@ -4415,52 +4492,53 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.807,
-    "confidence": 0.807,
+    "stated_confidence": 0.797,
+    "confidence": 0.797,
     "votes": {
      "normal": 3
     },
-    "reason": "Flat metallic surface with uniform texture and no obvious damage."
+    "reason": "Flat metallic surface with no visible cracks or thinning."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.87,
-    "confidence": 0.87,
+    "stated_confidence": 0.853,
+    "confidence": 0.853,
     "votes": {
      "normal": 3
     },
-    "reason": "Broad metal face appears intact, without cracks or creases."
+    "reason": "Uniform brushed metal face without visible damage."
    },
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.87,
-    "confidence": 0.87,
+    "stated_confidence": 0.853,
+    "confidence": 0.853,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform metal face shows no visible local weakening."
+    "reason": "Intact metal face with consistent texture and shape."
    },
    "3": {
-    "label": "fragile",
-    "agreement": 1.0,
-    "stated_confidence": 0.623,
-    "confidence": 0.623,
+    "label": "normal",
+    "agreement": 0.667,
+    "stated_confidence": 0.65,
+    "confidence": 0.433,
     "votes": {
-     "fragile": 3
+     "normal": 2,
+     "fragile": 1
     },
-    "reason": "Dark irregular recess appears dented or gouged, suggesting local weakening."
+    "reason": "Dark surface marks, but no clear cracks, creases, or structural weakening."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.867,
-    "confidence": 0.867,
+    "stated_confidence": 0.84,
+    "confidence": 0.84,
     "votes": {
      "normal": 3
     },
-    "reason": "Flat metal surface appears intact and comparable to other unmarked regions."
+    "reason": "Flat metal surface with no obvious dents or weakened sections."
    }
   },
   "object": {
@@ -4471,11 +4549,11 @@
    },
    "safe_force_N": [
     5.0,
-    20.0
+    30.0
    ],
-   "confidence": 0.787,
+   "confidence": 0.753,
    "name": "Metal cube",
-   "material": "Iron or steel"
+   "material": "Brushed metal, apparently iron or steel"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -4494,52 +4572,52 @@
    "0": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.86,
-    "confidence": 0.86,
+    "stated_confidence": 0.757,
+    "confidence": 0.757,
     "votes": {
      "normal": 3
     },
-    "reason": "Flat brushed surface with no visible cracks or deformation."
+    "reason": "Uniform metallic surface without visible cracks or deformation."
    },
    "1": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.853,
-    "confidence": 0.853,
+    "stated_confidence": 0.833,
+    "confidence": 0.833,
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform metal surface away from the dark irregular patch."
+    "reason": "Regular brushed texture; no visible damage."
    },
    "2": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.863,
-    "confidence": 0.863,
+    "stated_confidence": 0.833,
+    "confidence": 0.833,
     "votes": {
      "normal": 3
     },
-    "reason": "Even brushed surface with straight edges and no visible damage."
+    "reason": "Even metallic face with no obvious dents or thinning."
    },
    "3": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.85,
-    "confidence": 0.85,
+    "stated_confidence": 0.8,
+    "confidence": 0.8,
     "votes": {
      "normal": 3
     },
-    "reason": "Flat metal surface with consistent texture and no visible damage."
+    "reason": "Consistent surface appearance without visible structural damage."
    },
    "4": {
     "label": "fragile",
     "agreement": 1.0,
-    "stated_confidence": 0.647,
-    "confidence": 0.647,
+    "stated_confidence": 0.633,
+    "confidence": 0.633,
     "votes": {
      "fragile": 3
     },
-    "reason": "Dark irregular indentation suggests localized deformation and potentially reduced support."
+    "reason": "Localized dark, irregular depression suggests denting and possible structural weakness."
    }
   },
   "object": {
@@ -4552,8 +4630,8 @@
     5.0,
     20.0
    ],
-   "confidence": 0.747,
-   "name": "Metal cube",
+   "confidence": 0.72,
+   "name": "metal cube",
    "material": "Brushed metal, likely iron or steel"
   },
   "n_answers": 3,
@@ -4578,29 +4656,9 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Uniform metal surface with no visible dents, cracks, or thinning."
+    "reason": "Uniform metallic surface with no visible dents, cracks, or thinning."
    },
    "1": {
-    "label": "normal",
-    "agreement": 1.0,
-    "stated_confidence": 0.903,
-    "confidence": 0.903,
-    "votes": {
-     "normal": 3
-    },
-    "reason": "Flat metal face with consistent texture and no visible damage."
-   },
-   "2": {
-    "label": "normal",
-    "agreement": 1.0,
-    "stated_confidence": 0.903,
-    "confidence": 0.903,
-    "votes": {
-     "normal": 3
-    },
-    "reason": "Uniform metal face without visible cracks or deformation."
-   },
-   "3": {
     "label": "normal",
     "agreement": 1.0,
     "stated_confidence": 0.89,
@@ -4608,17 +4666,37 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Consistent metal surface with no visible weakness relative to other regions."
+    "reason": "Flat metallic face appears intact and consistent with other regions."
+   },
+   "2": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.89,
+    "confidence": 0.89,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Even metallic texture with no visible structural weakness."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.88,
+    "confidence": 0.88,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Surface appears undamaged, with material and thickness consistent across visible faces."
    },
    "4": {
     "label": "normal",
     "agreement": 1.0,
-    "stated_confidence": 0.903,
-    "confidence": 0.903,
+    "stated_confidence": 0.89,
+    "confidence": 0.89,
     "votes": {
      "normal": 3
     },
-    "reason": "Flat, intact metal face with no dents or weakened areas."
+    "reason": "Intact metallic face without creases, dents, or obvious weak spots."
    }
   },
   "object": {
@@ -4631,9 +4709,9 @@
     5.0,
     30.0
    ],
-   "confidence": 0.823,
-   "name": "Metal cube",
-   "material": "Dark brushed metal, likely iron or steel"
+   "confidence": 0.793,
+   "name": "metal cube",
+   "material": "iron-like metal"
   },
   "n_answers": 3,
   "n_asked": 3,
@@ -4668,7 +4746,7 @@
      "strong": 1,
      "normal": 2
     },
-    "reason": "Red surface appears continuous; coloration alone does not indicate structural weakness."
+    "reason": "Red upper section appears continuous, without clear tears or crushing."
    },
    "2": {
     "label": "normal",
@@ -5055,7 +5133,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Smooth thin sidewall with no visible dents or creases."
+    "reason": "Smooth thin sidewall; no visible creases or dents."
    },
    "1": {
     "label": "normal",
@@ -5065,7 +5143,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Red coloration, but no visible tearing, creasing, or thinning."
+    "reason": "Red upper section shows no clear tears, creases, or thinning."
    },
    "2": {
     "label": "normal",
@@ -5075,7 +5153,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Lower sidewall appears intact and similar in thickness to surrounding walls."
+    "reason": "Intact lower sidewall with uniform shape and no visible damage."
    },
    "3": {
     "label": "normal",
@@ -5086,7 +5164,7 @@
      "normal": 2,
      "strong": 1
     },
-    "reason": "Upper wall appears intact, without visible damage or distinct reinforcement."
+    "reason": "Upper wall and lip appear intact, with no distinct local weakness."
    },
    "4": {
     "label": "normal",
@@ -5097,7 +5175,7 @@
      "normal": 2,
      "strong": 1
     },
-    "reason": "Upper cup surface appears intact, with no clear localized weakness."
+    "reason": "Upper section appears similarly constructed to adjacent regions, without visible damage."
    }
   },
   "object": {
