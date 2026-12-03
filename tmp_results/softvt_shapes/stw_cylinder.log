@@ -1,200 +1,73 @@
-  facet triangle: [230,786,795] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [6691]
-  facet triangle: [1438,1429,40] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [6486]
-  facet triangle: [391,1393,1384] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [6191]
-  facet triangle: [1308,35,1299] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [4983]
-  facet triangle: [993,286,995] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [3482]
-  facet triangle: [6,545,603] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [4282]
-  facet triangle: [14,753,811] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [5685]
-  facet triangle: [1176,1182,105] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [5483]
-  facet triangle: [1123,1125,321] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [5594]
-  facet triangle: [1153,329,1164] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [3592]
-  facet triangle: [189,632,634] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [4591]
-  facet triangle: [892,19,883] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [4491]
-  facet triangle: [866,857,18] tag(-1)
-Warning:  A vertex lies on a facetsis/risk_mvp/soft_grasp.py", line 603, in main
-    runs[E], inf = run(a, E, offsets)
-                   ^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/soft_grasp.py", line 320, in run
-    sc = SoftScene(a, E, offsets)
-         ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/soft_grasp.py", line 147, in __init__
-    self.ball = scene.add_entity(morph,
-                ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/utils/misc.py", line 136, in wrapper
-    return method(self, *args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/scene.py", line 451, in add_entity
-    entity = self._sim._add_entity(morph, material, surface, visualize_contact, name)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/simulator.py", line 144, in _add_entity
-    entity = solver.add_entity(
-             ^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/solvers/fem_solver.py", line 409, in add_entity
-    entity = FEMEntity(
-             ^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/entities/fem_entity.py", line 178, in __init__
-    self.sample()
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/entities/fem_entity.py", line 531, in sample
-    verts, elems = eu.mesh_to_elements(surface_trimesh, tet_cfg=self.tet_cfg)
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/utils/element.py", line 20, in mesh_to_elements
-    elements = mu.tetrahedralize_mesh(mesh, tet_cfg)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/utils/mesh.py", line 1450, in tetrahedralize_mesh
-    verts, elems, *_ = tet.tetrahedralize(switches=make_tetgen_switches(tet_cfg))
-                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/tetgen/pytetgen.py", line 860, in tetrahedralize
-    self._tetgen.tetrahedralize(
-RuntimeError: Internal TetGen error within `recoversubfaces`.
+[38;5;226m[Genesis] [19:44:36] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:44:36] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:44:36] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:44:36] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:44:36] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:44:36] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:44:36] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:44:36] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+parsing switches
+success
+Delaunizing vertices...
+Delaunay seconds:  0.00192
+Creating surface mesh ...
+Surface mesh seconds:  0.000743
+Recovering boundaries...
+Boundary recovery seconds:  0.001239
+Removing exterior tetrahedra ...
+Exterior tets removal seconds:  0.00047
+Recovering Delaunayness...
+Delaunay recovery seconds:  0.000422
+Refining mesh...
+  1511 insertions, added 809 points, 856 tetrahedra in queue.
+Refinement seconds:  0.009367
+Smoothing vertices...
+Mesh smoothing seconds:  0.010745
+Improving mesh...
+Mesh improvement seconds:  0.000718
 
+Writing nodes.
+Writing elements.
+
+Writing faces.
+Writing edges.
+
+Output seconds:  0.000106
+Total running seconds:  0.025834
+Statistics:
+
+  Input points: 1134
+  Input facets: 2264
+  Input segments: 3396
+  Input holes: 0
+  Input regions: 0
+
+  Mesh points: 1945
+  Mesh tetrahedra: 8249
+  Mesh faces: 17630
+  Mesh faces on exterior boundary: 2264
+  Mesh faces on input facets: 2264
+  Mesh edges on input segments: 3396
+  Steiner points inside domain: 811
+
+/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/quadrants/_test_tools/warnings_helper.py:11: UserWarning: cannot create weak reference to 'tuple' object. Template mapper caching disabled.
+  warnings.warn(message)
+  E 1e+05 close  t 0.00s  env0 fn [0. 0. 0.] (impulse [0. 0. 0.])  touch [0 0 0]  travel mm [0. 0. 0.]  ball dz mm  -0.4  xy shift mm  0.3  pad pairs [0 0 0]  | all envs dz mm [-0.4 -0.4 -0.3]  (0.5 s/tick)
+  E 1e+05 close  t 0.33s  env0 fn [0. 0. 0.] (impulse [0. 0. 0.])  touch [0 0 0]  travel mm [0. 0. 0.]  ball dz mm  -0.4  xy shift mm  0.2  pad pairs [0 0 0]  | all envs dz mm [-0.4 -0.3 -0.3]  (0.4 s/tick)
+  E 1e+05 close  t 0.67s  env0 fn [0. 0. 0.] (impulse [0. 0. 0.])  touch [0 0 0]  travel mm [0. 0. 0.]  ball dz mm  -0.4  xy shift mm  0.3  pad pairs [0 0 0]  | all envs dz mm [-0.4 -0.4 -0.3]  (0.4 s/tick)
+  E 1e+05 close  t 1.00s  env0 fn [0. 0. 0.] (impulse [0. 0. 0.])  touch [0 0 0]  travel mm [0. 0. 0.]  ball dz mm  -0.4  xy shift mm  0.3  pad pairs [0 0 0]  | all envs dz mm [-0.4 -0.3 -0.4]  (0.4 s/tick)
+  E 1e+05 close  t 1.33s  env0 fn [0. 0. 0.] (impulse [0. 0. 0.])  touch [0 0 0]  travel mm [0. 0. 0.]  ball dz mm  -0.3  xy shift mm  0.2  pad pairs [15  0  0]  | all envs dz mm [-0.3 -0.3 -0.3]  (0.4 s/tick)
+  E 1e+05 close  t 1.67s  env0 fn [0.48 0.   0.  ] (impulse [0.48 0.   0.  ])  touch [1 0 0]  travel mm [-0.38  0.    0.  ]  ball dz mm  -0.3  xy shift mm  6.1  pad pairs [102   0   0]  | all envs dz mm [-0.3 -0.3 -0.3]  (0.4 s/tick)
+  E 1e+05 close  t 2.00s  env0 fn [5.3  4.05 3.1 ] (impulse [5.3  4.05 3.1 ])  touch [1 1 1]  travel mm [ 1.12  0.12 -0.25]  ball dz mm  -0.2  xy shift mm  3.9  pad pairs [933 772 862]  | all envs dz mm [-0.2 -0.2 -0.2]  (0.4 s/tick)
+  E 1e+05 close  t 2.33s  env0 fn [3.9  2.03 0.  ] (impulse [3.9  2.03 0.  ])  touch [1 1 0]  travel mm [-0.01  0.22 -0.62]  ball dz mm  -0.3  xy shift mm  3.8  pad pairs [733 531   0]  | all envs dz mm [-0.3 -0.3 -0.3]  (0.4 s/tick)
+  E 1e+05 close  t 2.67s  env0 fn [1.22 1.16 2.72] (impulse [1.22 1.16 2.72])  touch [1 1 1]  travel mm [ 0.07 -0.23 -0.6 ]  ball dz mm  -0.3  xy shift mm  3.8  pad pairs [541 396 738]  | all envs dz mm [-0.3 -0.3 -0.3]  (0.4 s/tick)
+  E 1e+05 close  t 3.00s  env0 fn [3.63 0.29 4.32] (impulse [3.63 0.29 4.32])  touch [1 1 1]  travel mm [ 0.1  -0.18 -0.22]  ball dz mm  -0.3  xy shift mm  3.8  pad pairs [767 165 846]  | all envs dz mm [-0.3 -0.3 -0.3]  (0.4 s/tick)
+  E 1e+05 lift   t 3.33s  env0 fn [1.74 0.51 0.31] (impulse [1.74 0.51 0.31])  touch [1 1 1]  travel mm [ 0.32 -0.12 -0.7 ]  ball dz mm   0.4  xy shift mm  4.4  pad pairs [275 171  96]  | all envs dz mm [0.4 3.6 4. ]  (0.4 s/tick)
+  E 1e+05 lift   t 3.67s  env0 fn [1.51 0.26 1.  ] (impulse [1.51 0.26 1.  ])  touch [1 1 1]  travel mm [-0.5   2.17  1.37]  ball dz mm   4.2  xy shift mm  5.6  pad pairs [146 176 163]  | all envs dz mm [ 4.2 24.4 24.8]  (0.4 s/tick)
+  E 1e+05 lift   t 4.00s  env0 fn [2.39 0.69 1.35] (impulse [2.39 0.69 1.35])  touch [1 1 1]  travel mm [-0.31  2.87  1.35]  ball dz mm  21.2  xy shift mm  4.9  pad pairs [647 263 391]  | all envs dz mm [21.2 44.7 45.1]  (0.4 s/tick)
+  E 1e+05 hold   t 4.33s  env0 fn [2.78 1.31 2.19] (impulse [2.78 1.31 2.19])  touch [1 1 1]  travel mm [-0.15  3.01  1.37]  ball dz mm  25.1  xy shift mm  4.8  pad pairs [696 410 440]  | all envs dz mm [25.1 48.7 49.1]  (0.4 s/tick)
+  E 1e+05 hold   t 4.67s  env0 fn [2.64 1.32 1.54] (impulse [2.64 1.32 1.54])  touch [1 1 1]  travel mm [-0.13  2.99  1.47]  ball dz mm  25.2  xy shift mm  5.0  pad pairs [707 386 444]  | all envs dz mm [25.2 48.9 49.2]  (0.4 s/tick)
+  E 1e+05 hold   t 5.00s  env0 fn [2.31 1.08 1.27] (impulse [2.31 1.08 1.27])  touch [1 1 1]  travel mm [-0.11  3.11  1.49]  ball dz mm  25.3  xy shift mm  5.0  pad pairs [732 440 453]  | all envs dz mm [25.3 49.  49.4]  (0.4 s/tick)
+  E 1e+05 hold   t 5.07s  env0 fn [2.51 1.97 1.81] (impulse [2.51 1.97 1.81])  touch [1 1 1]  travel mm [-0.12  3.15  1.53]  ball dz mm  25.4  xy shift mm  5.0  pad pairs [730 455 466]  | all envs dz mm [25.4 49.  49.3]  (0.4 s/tick)
+done {"E": 100000.0, "n_envs": 3, "mass_g": 66.2, "s_per_tick": 0.4075247100142182, "envs": [{"env": 0, "offset_mm": [-15.0, 5.0, -7.5], "success": false, "force_N": 1.5, "index_factor": 1.0, "lifted_mm": 25.359732211832963, "pre_touch": false, "all_touch_s": 1.8333333333333333, "hold_fn_N": [2.425, 1.227, 1.546], "hold_touch_frac": [1.0, 1.0, 1.0], "stiffness_N_per_mm": {"thumb": 1.9069749497789144, "index": 5.491107123457556, "middle": 4.758029869027626}, "d_peak_pct": 0.2090115271581401, "d_hold_pct": 0.19460279123810748, "strain_peak": 0.6763249220922256, "strain_hold": 0.29085058925197316, "strain_hold_weak": 0.2839169938800584, "strain_hold_rest": 0.26613047599077133, "strain_peak_weak": 0.3754895115874979, "strain_peak_rest": 0.6763249220922256, "R_max": 0.021327706852871435, "dsr": false, "hold_dent_mm": [1.887, 1.168, 1.485], "hold_force_per_dent_N_per_mm": [1.285, 1.051, 1.041]}, {"env": 1, "offset_mm": [-15.0, 5.0, -7.5], "success": true, "force_N": 2.5, "index_factor": 1.0, "lifted_mm": 48.95667967190725, "pre_touch": false, "all_touch_s": 1.8166666666666667, "hold_fn_N": [4.257, 3.144, 2.98], "hold_touch_frac": [1.0, 1.0, 1.0], "stiffness_N_per_mm": {"thumb": 1.2784003385901683, "index": 4.882701828956143, "middle": 6.002451305057175}, "d_peak_pct": 0.2022074949370336, "d_hold_pct": 0.19452278922299762, "strain_peak": 0.41599489356336017, "strain_hold": 0.3606322649763351, "strain_hold_weak": 0.1182920455610866, "strain_hold_rest": 0.3606322649763351, "strain_peak_weak": 0.15053518408597188, "strain_peak_rest": 0.41599489356336017, "R_max": 0.020633417850717713, "dsr": true, "hold_dent_mm": [2.453, 1.071, 1.389], "hold_force_per_dent_N_per_mm": [1.736, 2.936, 2.145]}, {"env": 2, "offset_mm": [-15.0, 5.0, -7.5], "success": true, "force_N": 3.5, "index_factor": 1.0, "lifted_mm": 49.29531101377571, "pre_touch": false, "all_touch_s": 1.8166666666666667, "hold_fn_N": [6.194, 4.988, 4.575], "hold_touch_frac": [1.0, 1.0, 1.0], "stiffness_N_per_mm": {"thumb": 1.4734965593448617, "index": 4.4149174197010295, "middle": 4.071627070966986}, "d_peak_pct": 0.2427966238832878, "d_hold_pct": 0.22111134448763342, "strain_peak": 0.5392643376237932, "strain_hold": 0.50483308057296, "strain_hold_weak": 0.16172017398575217, "strain_hold_rest": 0.50483308057296, "strain_peak_weak": 0.2073298725047693, "strain_peak_rest": 0.5392643376237932, "R_max": 0.024775165702376305, "dsr": true, "hold_dent_mm": [3.009, 1.388, 1.367], "hold_force_per_dent_N_per_mm": [2.058, 3.593, 3.347]}], "max_strain_weak_env0": 0.37640118514053655, "max_strain_rest_env0": 0.676420011316506, "weak_elements": 781, "n_elements": 8378, "n_vertices": 1988}
 WROTE outputs/risk_mvp/softvt_shapes/stw_cylinder
-.
-  vertex : [7392]
-  facet triangle: [455,1620,1622] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [7092]
-  facet triangle: [434,1544,1542] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [6582]
-  facet triangle: [37,1409,1351] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [7715]
-  facet triangle: [1714,145,1720] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [3982]
-  facet triangle: [11,733,675] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [5185]
-  facet triangle: [1046,95,1052] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [5392]
-  facet triangle: [315,1100,1102] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [7183]
-  facet triangle: [1565,440,1567] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [3194]
-  facet triangle: [520,158,538] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [5882]
-  facet triangle: [30,1169,1227] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [4193]
-  facet triangle: [75,789,797] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [7083]
-  facet triangle: [1539,1541,433] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [3082]
-  facet triangle: [1,484,499] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [6682]
-  facet triangle: [38,1377,1435] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [6291]
-  facet triangle: [1334,1325,36] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [3692]
-  facet triangle: [196,660,658] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [6893]
-  facet triangle: [129,1499,1491] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [5583]
-  facet triangle: [1149,328,1151] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [4082]
-  facet triangle: [12,701,759] tag(-1)
-Warning:  A facet and a segment exactly intersect.
-  facet triangle: [1333,377,7935] tag(-1).
-  seg: [6283,377] tag(-1).
-Warning:  A facet and a segment exactly intersect.
-  facet triangle: [1331,1333,7935] tag(-1).
-  seg: [6283,377] tag(-1).
-Warning:  A vertex lies on a facet.
-  vertex : [3285]
-  facet triangle: [552,558,57] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [5482]
-  facet triangle: [26,1065,1123] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [4782]
-  facet triangle: [19,941,883] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [6882]
-  facet triangle: [40,1429,1487] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [5091]
-  facet triangle: [1022,1013,24] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [4682]
-  facet triangle: [18,857,915] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [5291]
-  facet triangle: [1074,1065,26] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [7482]
-  facet triangle: [1648,484,1] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [4683]
-  facet triangle: [915,917,265] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [6683]
-  facet triangle: [1435,1437,405] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [4092]
-  facet triangle: [224,764,762] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [3885]
-  facet triangle: [708,714,69] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [3291]
-  facet triangle: [554,545,6] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [3183]
-  facet triangle: [516,157,518] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [6083]
-  facet triangle: [1279,1281,363] tag(-1)
-Warning:  A facet and a segment exactly intersect.
-  facet triangle: [1204,1206,7952] tag(-1).
-  seg: [5792,343] tag(-1).
-Warning:  A vertex lies on a facet.
-  vertex : [3185]
-  facet triangle: [517,54,522] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [4291]
-  facet triangle: [814,805,16] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [4086]
-  facet triangle: [223,769,760] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [6491]
-  facet triangle: [1386,1377,38] tag(-1)
-Warning:  A vertex lies on a facet.
-  vertex : [4093]
-  facet triangle: [73,771,763] tag(-1)

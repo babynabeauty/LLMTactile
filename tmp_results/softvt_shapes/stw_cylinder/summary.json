@@ -59,8 +59,163 @@
  "runs": [
   {
    "E": 100000.0,
-   "error": "RuntimeError: Internal TetGen error within `recoversubfaces`.",
-   "trace": "sis/risk_mvp/soft_grasp.py\", line 603, in main\n    runs[E], inf = run(a, E, offsets)\n                   ^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/soft_grasp.py\", line 320, in run\n    sc = SoftScene(a, E, offsets)\n         ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/soft_grasp.py\", line 147, in __init__\n    self.ball = scene.add_entity(morph,\n                ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/utils/misc.py\", line 136, in wrapper\n    return method(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/scene.py\", line 451, in add_entity\n    entity = self._sim._add_entity(morph, material, surface, visualize_contact, name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/simulator.py\", line 144, in _add_entity\n    entity = solver.add_entity(\n             ^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/solvers/fem_solver.py\", line 409, in add_entity\n    entity = FEMEntity(\n             ^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/entities/fem_entity.py\", line 178, in __init__\n    self.sample()\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/engine/entities/fem_entity.py\", line 531, in sample\n    verts, elems = eu.mesh_to_elements(surface_trimesh, tet_cfg=self.tet_cfg)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/utils/element.py\", line 20, in mesh_to_elements\n    elements = mu.tetrahedralize_mesh(mesh, tet_cfg)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/Genesis/genesis/utils/mesh.py\", line 1450, in tetrahedralize_mesh\n    verts, elems, *_ = tet.tetrahedralize(switches=make_tetgen_switches(tet_cfg))\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/tetgen/pytetgen.py\", line 860, in tetrahedralize\n    self._tetgen.tetrahedralize(\nRuntimeError: Internal TetGen error within `recoversubfaces`.\n"
+   "n_envs": 3,
+   "mass_g": 66.2,
+   "s_per_tick": 0.4075247100142182,
+   "envs": [
+    {
+     "env": 0,
+     "offset_mm": [
+      -15.0,
+      5.0,
+      -7.5
+     ],
+     "success": false,
+     "force_N": 1.5,
+     "index_factor": 1.0,
+     "lifted_mm": 25.359732211832963,
+     "pre_touch": false,
+     "all_touch_s": 1.8333333333333333,
+     "hold_fn_N": [
+      2.425,
+      1.227,
+      1.546
+     ],
+     "hold_touch_frac": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "stiffness_N_per_mm": {
+      "thumb": 1.9069749497789144,
+      "index": 5.491107123457556,
+      "middle": 4.758029869027626
+     },
+     "d_peak_pct": 0.2090115271581401,
+     "d_hold_pct": 0.19460279123810748,
+     "strain_peak": 0.6763249220922256,
+     "strain_hold": 0.29085058925197316,
+     "strain_hold_weak": 0.2839169938800584,
+     "strain_hold_rest": 0.26613047599077133,
+     "strain_peak_weak": 0.3754895115874979,
+     "strain_peak_rest": 0.6763249220922256,
+     "R_max": 0.021327706852871435,
+     "dsr": false,
+     "hold_dent_mm": [
+      1.887,
+      1.168,
+      1.485
+     ],
+     "hold_force_per_dent_N_per_mm": [
+      1.285,
+      1.051,
+      1.041
+     ]
+    },
+    {
+     "env": 1,
+     "offset_mm": [
+      -15.0,
+      5.0,
+      -7.5
+     ],
+     "success": true,
+     "force_N": 2.5,
+     "index_factor": 1.0,
+     "lifted_mm": 48.95667967190725,
+     "pre_touch": false,
+     "all_touch_s": 1.8166666666666667,
+     "hold_fn_N": [
+      4.257,
+      3.144,
+      2.98
+     ],
+     "hold_touch_frac": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "stiffness_N_per_mm": {
+      "thumb": 1.2784003385901683,
+      "index": 4.882701828956143,
+      "middle": 6.002451305057175
+     },
+     "d_peak_pct": 0.2022074949370336,
+     "d_hold_pct": 0.19452278922299762,
+     "strain_peak": 0.41599489356336017,
+     "strain_hold": 0.3606322649763351,
+     "strain_hold_weak": 0.1182920455610866,
+     "strain_hold_rest": 0.3606322649763351,
+     "strain_peak_weak": 0.15053518408597188,
+     "strain_peak_rest": 0.41599489356336017,
+     "R_max": 0.020633417850717713,
+     "dsr": true,
+     "hold_dent_mm": [
+      2.453,
+      1.071,
+      1.389
+     ],
+     "hold_force_per_dent_N_per_mm": [
+      1.736,
+      2.936,
+      2.145
+     ]
+    },
+    {
+     "env": 2,
+     "offset_mm": [
+      -15.0,
+      5.0,
+      -7.5
+     ],
+     "success": true,
+     "force_N": 3.5,
+     "index_factor": 1.0,
+     "lifted_mm": 49.29531101377571,
+     "pre_touch": false,
+     "all_touch_s": 1.8166666666666667,
+     "hold_fn_N": [
+      6.194,
+      4.988,
+      4.575
+     ],
+     "hold_touch_frac": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "stiffness_N_per_mm": {
+      "thumb": 1.4734965593448617,
+      "index": 4.4149174197010295,
+      "middle": 4.071627070966986
+     },
+     "d_peak_pct": 0.2427966238832878,
+     "d_hold_pct": 0.22111134448763342,
+     "strain_peak": 0.5392643376237932,
+     "strain_hold": 0.50483308057296,
+     "strain_hold_weak": 0.16172017398575217,
+     "strain_hold_rest": 0.50483308057296,
+     "strain_peak_weak": 0.2073298725047693,
+     "strain_peak_rest": 0.5392643376237932,
+     "R_max": 0.024775165702376305,
+     "dsr": true,
+     "hold_dent_mm": [
+      3.009,
+      1.388,
+      1.367
+     ],
+     "hold_force_per_dent_N_per_mm": [
+      2.058,
+      3.593,
+      3.347
+     ]
+    }
+   ],
+   "max_strain_weak_env0": 0.37640118514053655,
+   "max_strain_rest_env0": 0.676420011316506,
+   "weak_elements": 781,
+   "n_elements": 8378,
+   "n_vertices": 1988
   }
  ]
 }
