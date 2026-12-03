@@ -65,8 +65,15 @@ def object_mesh(a):
     if a.shape.startswith('softvt:'):                    # SoftVTBench object (risk_mvp/softvt_shapes.py)
         m = trimesh.load(ROOT/'configs/v1/softvt_shapes'/f"{a.shape.split(':', 1)[1]}.obj", force='mesh')
         m.apply_scale(a.shape_scale)
-        v, f = trimesh.remesh.subdivide_to_size(m.vertices, m.faces, max_edge=.007)
-        m = trimesh.Trimesh(v, f, process=True)
+        # the hull's long thin facets make TetGen fail (with or without subdividing them): re-surface it with marching
+        # cubes on a 5 mm voxel grid, smooth, and scale back to the hull's size per axis (volume within ~10 %)
+        ext = m.extents
+        vox = m.voxelized(pitch=.005*a.shape_scale).fill()
+        m = vox.marching_cubes
+        m.apply_transform(vox.transform)
+        trimesh.smoothing.filter_taubin(m, iterations=30)
+        m.apply_translation(-(m.bounds[0]+m.bounds[1])/2)
+        m.apply_scale(ext/m.extents)
     elif a.shape == 'sphere' or a.shape == 'bun':
         m = trimesh.creation.icosphere(subdivisions=3, radius=1.)
         v = m.vertices*np.array([r, r, r if a.shape == 'sphere' else .65*r])
@@ -75,7 +82,7 @@ def object_mesh(a):
     elif a.shape == 'cube':
         m = trimesh.creation.box(extents=(2*r, 2*r, 1.8*r))
     elif a.shape == 'cylinder':
-        m = trimesh.creation.cylinder(radius=r, height=1.8*r, sections=40)
+        m = trimesh.creation.cylinder(radius=r, height=1.8*r, sections=24)
     elif not a.shape.startswith('softvt:'):
         raise ValueError(a.shape)
     if a.shape in ('cube', 'cylinder'):                    # fine surface for the contact patches
@@ -514,7 +521,7 @@ def run(a, E, offsets):
                          hold_dent_mm=(out['dent'][hold, e].mean(0)*1000).round(3).tolist(),
                          hold_force_per_dent_N_per_mm=[round(float(out['fn'][hold, e, i].mean()/(1000*out['dent'][hold, e, i].mean())), 3)
                                                        if out['dent'][hold, e, i].mean() > 1e-5 else None for i in range(3)]))
-    info = dict(E=E, n_envs=N, s_per_tick=(time.time()-t0)/T, envs=envs,
+    info = dict(E=E, n_envs=N, mass_g=round(sc.mass_kg*1000, 1), s_per_tick=(time.time()-t0)/T, envs=envs,
                 max_strain_weak_env0=float(out['strain_weak'].max()), max_strain_rest_env0=float(out['strain_rest'].max()),
                 weak_elements=int(sc.weak.sum()), n_elements=len(sc.el), n_vertices=len(sc.rest))
     np.savez(a.out/f'grasp_E{E:.0e}.npz', **out)
