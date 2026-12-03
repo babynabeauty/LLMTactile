@@ -5,8 +5,8 @@ Objects (risk_mvp/run_softvt_shapes.sh, all lift at 2.5 N): sphere / cube / cyli
 SoftVTBench's sizes, the cuboid and six pastries rebuilt from SoftVTBench's demos. Each *instance* is one object with
   material   pastries: SoftVTBench's published E, nu, rho; primitives: E 100 kPa (estimate), nu 0.35, rho 300;
              E scaled by a log-uniform factor in [0.7, 1.4] and rho by [0.9, 1.1] per instance
-  threshold  the force at which the object fails, on the hardest-pressing finger (the thumb): F_thr = 5.5 N x
-             (E / 100 kPa)^0.4 x lognormal(0.25), clipped to [3, 9] N. Stiffer objects tend to take more force, so
+  threshold  the force at which the object fails, on the hardest-pressing finger (the thumb): F_thr = 7 N x
+             (E / 100 kPa)^0.4 x lognormal(0.25), clipped to [3.5, 11] N. Stiffer objects tend to take more force, so
              touch (felt stiffness) and the object's identity (what a VLM sees) are informative, not decisive.
   damage     as on the rigid objects (damage.DamageJudge): the thumb's normal force, sustained over 3 ticks, exceeds
              F_thr at any time of the grasp. (A strain limit fitted per instance was tried first: its labels agreed
@@ -37,7 +37,9 @@ OBJECTS = {     # name: (soft_grasp.py shape arguments, nominal material)
     **{f'pastry{p}': (['--shape', f'softvt:soft_pastry{p}'], None) for p in ('001', '002', '003', '005', '010', '011')},
 }
 HELD_OUT = ('stw_cylinder', 'pastry011')
-F_THR_MED, F_THR_EXP, F_THR_SIG, F_THR_CLIP = 5.5, .4, .25, (3., 9.)
+# median 7 N (5.5 N before): the thumb's sustained peak overshoots its target by 1.26x (median, 1.75x at p90),
+# so 5.5 N left only 29 % of grasps safe and 60 % of instances with a force safe in every repeat
+F_THR_MED, F_THR_EXP, F_THR_SIG, F_THR_CLIP = 7., .4, .25, (3.5, 11.)
 
 
 def material(name):
@@ -73,7 +75,7 @@ def strain_limit(inst, envs):
     return dict(strain_limit=float(s.min()*.8) if len(s) else 1., strain_limit_from='fallback_low')
 
 
-POP_PRIOR = dict(median_N=5.5, sigma=.4)   # population prior of F_thr (what is known without seeing the object)
+POP_PRIOR = dict(median_N=F_THR_MED, sigma=.4)   # population prior of F_thr (what is known without seeing the object)
 
 
 def sustained_damage(f, F_thr, hold=3):
