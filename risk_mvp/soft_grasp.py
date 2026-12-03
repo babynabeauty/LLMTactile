@@ -65,15 +65,7 @@ def object_mesh(a):
     if a.shape.startswith('softvt:'):                    # SoftVTBench object (risk_mvp/softvt_shapes.py)
         m = trimesh.load(ROOT/'configs/v1/softvt_shapes'/f"{a.shape.split(':', 1)[1]}.obj", force='mesh')
         m.apply_scale(a.shape_scale)
-        # the hull's long thin facets make TetGen fail (with or without subdividing them): re-surface it with marching
-        # cubes on a 5 mm voxel grid, smooth, and scale back to the hull's size per axis (volume within ~10 %)
-        ext = m.extents
-        vox = m.voxelized(pitch=.005*a.shape_scale).fill()
-        m = vox.marching_cubes
-        m.apply_transform(vox.transform)
-        trimesh.smoothing.filter_taubin(m, iterations=30)
-        m.apply_translation(-(m.bounds[0]+m.bounds[1])/2)
-        m.apply_scale(ext/m.extents)
+        m = voxel_resurface(m, .005*a.shape_scale)
     elif a.shape == 'sphere' or a.shape == 'bun':
         m = trimesh.creation.icosphere(subdivisions=3, radius=1.)
         v = m.vertices*np.array([r, r, r if a.shape == 'sphere' else .65*r])
@@ -82,15 +74,30 @@ def object_mesh(a):
     elif a.shape == 'cube':
         m = trimesh.creation.box(extents=(2*r, 2*r, 1.8*r))
     elif a.shape == 'cylinder':
-        m = trimesh.creation.cylinder(radius=r, height=1.8*r, sections=24)
+        m = voxel_resurface(trimesh.creation.cylinder(radius=r, height=1.8*r, sections=64), .005)
     elif not a.shape.startswith('softvt:'):
         raise ValueError(a.shape)
-    if a.shape in ('cube', 'cylinder'):                    # fine surface for the contact patches
+    if a.shape == 'cube':                                  # fine surface for the contact patches
         v, f = trimesh.remesh.subdivide_to_size(m.vertices, m.faces, max_edge=.007)
         m = trimesh.Trimesh(v, f, process=True)
     lo, hi = m.bounds
     m.apply_translation(-(lo+hi)/2)
     return m, float((hi-lo)[2]/2)
+
+
+def voxel_resurface(m, pitch):
+    """Even, well-shaped surface triangles for TetGen: long thin facets (convex hulls, a cylinder's caps and sides)
+    make it fail in recoversubfaces, subdivided or not. Marching cubes on a voxel grid, Taubin smoothing, then scaled
+    back to the original size per axis (volume within ~10 %, edges slightly rounded)."""
+    import trimesh
+    ext = m.extents
+    vox = m.voxelized(pitch=pitch).fill()
+    m = vox.marching_cubes
+    m.apply_transform(vox.transform)
+    trimesh.smoothing.filter_taubin(m, iterations=30)
+    m.apply_translation(-(m.bounds[0]+m.bounds[1])/2)
+    m.apply_scale(ext/m.extents)
+    return m
 
 
 def boundary_vertices(el):
@@ -366,8 +373,9 @@ def run(a, E, offsets):
     while True:
         k += 1
         if len(names) == k and k >= ticks['close'] and 'lift' not in names:
+            # an env whose fingers have not all touched yet is not ready either (it waits up to close_max)
             ready = (all_touch >= 0) & (k >= all_touch+ramp_ticks+settle_ticks)
-            if (ready | (all_touch < 0)).all() or k >= close_max:
+            if ready.all() or k >= close_max:
                 ticks['close'] = k
                 names += ['lift']*ticks['lift']+['hold']*ticks['hold']
                 T = len(names)
