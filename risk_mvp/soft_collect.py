@@ -202,7 +202,13 @@ def main():
         for r in rows:
             f.write(json.dumps(r)+'\n')
     if rows:
-        summarise(rows, a.out, a.forces)
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            summarise(rows, a.out, a.forces)
+        print(buf.getvalue(), end='')
+        (a.out/'summary.txt').write_text(buf.getvalue())       # the printed tables, for risk_mvp/share.sh
 
 
 if __name__ == '__main__':
