@@ -145,6 +145,8 @@ def main():
     ap.add_argument('--seed', type=int, default=0, help='collect data: split and training seed')
     ap.add_argument('--residual', action='store_true',
                     help='collect data: Bayes backbone - the model corrects the censored-Bayes posterior (bayes_prior.py)')
+    ap.add_argument('--res-l2', type=float, default=.01,
+                    help='--residual: L2 weight on the correction (larger = closer to the Bayes posterior)')
     ap.add_argument('--vlm-dropout', type=float, default=0.,
                     help='collect data: probability of training a sample with Astra withheld (e.g. 0.3)')
     ap.add_argument('--no-vlm', action='store_true',
@@ -259,7 +261,8 @@ def main_collect(a):
     train_s, val_s, info = builder(a.collect, a.appearance, cfg, max_rot_deg=a.max_rot_deg,
                                    keep_novlm=a.vlm_dropout > 0, **split)
     log(f'data: {info}, device {DEVICE}')
-    model = train(train_s, cfg, a.epochs, log=log, steps=a.steps, seed=a.seed, vlm_dropout=a.vlm_dropout)
+    model = train(train_s, cfg, a.epochs, log=log, steps=a.steps, seed=a.seed, vlm_dropout=a.vlm_dropout,
+                  res_l2=a.res_l2)
     report = dict(config={k: str(v) for k, v in vars(a).items()}, data=info)
     rows = compare(model, val_s, cfg)
     report['overall'] = summarise_rows(rows, ['who'])
