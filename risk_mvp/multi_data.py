@@ -40,14 +40,14 @@ def multi_config(**kw) -> RiskConfig:
     return RiskConfig(extra_dim=EXTRA_DIM+len(GROUPS), **kw)
 
 
-def _build(sequential, appearance, cfg, dirs=None, seed=0, **kw):
+def _build(sequential, appearance, cfg, dirs=None, seed=0, no_group=False, **kw):
     from risk_mvp import collect_data as CD
     from risk_mvp import soft_data as SD
     dirs = {**DIRS, **(dirs or {})}
     train, val, info = [], [], {}
     for gi, g in enumerate(GROUPS):
         sp = SPLIT[g]
-        onehot = np.eye(len(GROUPS))[gi]
+        onehot = np.zeros(len(GROUPS)) if no_group else np.eye(len(GROUPS))[gi]   # no_group: ablation
         if not Path(dirs[sp['source']]).exists():
             info[g] = f"missing {dirs[sp['source']]}"
             continue
@@ -69,13 +69,13 @@ def _build(sequential, appearance, cfg, dirs=None, seed=0, **kw):
 
 def build(collect_dir=None, appearance=ROOT/'outputs/risk_mvp/appearance', cfg: RiskConfig = None, seed: int = 0,
           dirs=None, max_rot_deg: float = 20., n_archive=None, val_objects=None, no_vlm: bool = False,
-          keep_novlm: bool = False, **_):
-    return _build(False, appearance, cfg or multi_config(), dirs, seed, max_rot_deg=max_rot_deg, n_archive=n_archive,
+          keep_novlm: bool = False, no_group: bool = False, **_):
+    return _build(False, appearance, cfg or multi_config(), dirs, seed, no_group, max_rot_deg=max_rot_deg, n_archive=n_archive,
                   no_vlm=no_vlm, keep_novlm=keep_novlm)
 
 
 def build_sequential(collect_dir=None, appearance=ROOT/'outputs/risk_mvp/appearance', cfg: RiskConfig = None,
                      seed: int = 0, dirs=None, max_rot_deg: float = 20., val_objects=None, no_vlm: bool = False,
-                     keep_novlm: bool = False, **_):
-    return _build(True, appearance, cfg or multi_config(residual=True), dirs, seed, max_rot_deg=max_rot_deg,
+                     keep_novlm: bool = False, no_group: bool = False, **_):
+    return _build(True, appearance, cfg or multi_config(residual=True), dirs, seed, no_group, max_rot_deg=max_rot_deg,
                   no_vlm=no_vlm, keep_novlm=keep_novlm)

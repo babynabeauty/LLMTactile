@@ -155,6 +155,7 @@ def main():
                     help="collect data: withhold Astra's answers from the cards (the without-VLM model)")
     ap.add_argument('--val-objects', nargs='*', default=None,
                     help='collect data: hold these objects out (unseen-object test) instead of random instances')
+    ap.add_argument('--no-group', action='store_true', help='multi data: zero the group one-hot (ablation)')
     ap.add_argument('--no-prior-features', action='store_true',
                     help='collect data: leave the handwritten prior out of the region cards (ablation)')
     a = ap.parse_args()
@@ -201,9 +202,31 @@ def main():
 
 
 @torch.no_grad()
-def compare(model, samples, cfg, sigma=.5):
+def group_priors(samples):
+    """Per object group, the thresholds of its TRAINING instances as a log-normal prior for Bayes ('bayes_grp': the
+    fair baseline when the model is told the group): median, the spread of the instance medians (sigma_obj) and the
+    spread of the regions about their instance median (sigma_region; bayes_prior doubles it for unlabelled regions)."""
+    seen, by = set(), {}
+    for s in samples:
+        o = s['obj']
+        key = (o['oid'], o.get('instance'), o.get('variant'))
+        if key in seen:
+            continue
+        seen.add(key)
+        by.setdefault(o.get('group', 'all'), []).append(np.log(np.asarray(o['thr'], float)))
+    out = {}
+    for g, ts in by.items():
+        meds = np.array([np.median(t) for t in ts])
+        dev = np.concatenate([t-np.median(t) for t in ts])
+        out[g] = dict(median_N=float(np.exp(np.median(meds))), sigma_obj=float(max(meds.std(), .1)),
+                      sigma_region=float(max(dev.std()/2, .02)), n_instances=len(ts))
+    return out
+
+
+def compare(model, samples, cfg, sigma=.5, group_prior=None):
     """Per labelled region of every sample: model and prior NLL and |log median error|, with the sample's
-    condition and archive size. Returns a list of dicts."""
+    condition and archive size. Returns a list of dicts. group_prior (group_priors()): also 'bayes_grp', Bayes from
+    the group's training-threshold distribution instead of Astra's answer."""
     from risk_mvp.collect_data import prior_hazard
     from risk_mvp.risk_model import GRID
     out = []
@@ -224,6 +247,17 @@ def compare(model, samples, cfg, sigma=.5):
                 Hb[j, :k] = torch.as_tensor(BP.hazard(s['obj']['vlm'], s['obj']['vlm_object'], k, s['arc_rows'],
                                                       **s['obj'].get('bayes_kw', {})), dtype=H.dtype, device=H.device)
             whos.append(('bayes', Hb))
+            if group_prior:
+                Hg = torch.zeros_like(H)
+                for j, s in enumerate(ss):
+                    k = s['cards'].shape[0]
+                    gp = group_prior.get(s['obj'].get('group', 'all'))
+                    if gp is None:
+                        continue
+                    Hg[j, :k] = torch.as_tensor(BP.hazard({}, {'safe_force_N': [gp['median_N']]*2, 'confidence': 1.},
+                                                          k, s['arc_rows'], sigma_obj=gp['sigma_obj'],
+                                                          sigma_region=gp['sigma_region']), dtype=H.dtype, device=H.device)
+                whos.append(('bayes_grp', Hg))
         for name, HH in whos:
             med = median_threshold(HH)
             err = torch.abs(torch.log(med.clamp_min(1e-3)/b['thr']))
@@ -274,6 +308,8 @@ def main_collect(a):
     t0 = time.time()
     log = lambda m: print(f'[{time.time()-t0:6.0f}s] {m}', flush=True)
     split = dict(seed=a.seed, val_objects=a.val_objects, no_vlm=a.no_vlm)
+    if a.data == 'multi' and a.no_group:       # ablation: the group one-hot zeroed in every card
+        split['no_group'] = True
     if a.data == 'soft':                       # soft_collect.py instances (soft_data.py builds the same samples)
         from risk_mvp.soft_data import build, build_sequential
     builder = build_sequential if a.residual else build
@@ -286,7 +322,9 @@ def main_collect(a):
     model = train(train_s, cfg, a.epochs, log=log, steps=a.steps, seed=a.seed, vlm_dropout=a.vlm_dropout,
                   res_l2=a.res_l2)
     report = dict(config={k: str(v) for k, v in vars(a).items()}, data=info)
-    rows = compare(model, val_s, cfg)
+    gp = group_priors(train_s) if a.data == 'multi' else None
+    report['group_priors'] = gp
+    rows = compare(model, val_s, cfg, group_prior=gp)
     report['overall'] = summarise_rows(rows, ['who'])
     report['by_condition'] = summarise_rows(rows, ['who', 'condition'])
     report['by_object'] = summarise_rows(rows, ['who', 'oid'])
@@ -306,7 +344,7 @@ def main_collect(a):
         _, vs, _ = build(a.collect, a.appearance, cfg, max_rot_deg=a.max_rot_deg, n_archive=n, **split)
         if a.no_geometry:                      # the curve's samples must be built like the training samples
             drop_geometry(vs, cfg)
-        r = compare(model, vs, cfg)
+        r = compare(model, vs, cfg, group_prior=gp)
         curve[n] = dict(model=summarise_rows([x for x in r if x['who'] == 'model'], ['who'])['model'],
                         model_by_condition=summarise_rows([x for x in r if x['who'] == 'model'], ['condition']),
                         prior=summarise_rows([x for x in r if x['who'] == 'prior'], ['who'])['prior'],
@@ -319,7 +357,7 @@ def main_collect(a):
     torch.save(dict(state={k: v.cpu() for k, v in model.state_dict().items()}, cfg=cfg.__dict__, no_vlm=a.no_vlm),
                a.out/'risk_collect.pt')
     (a.out/'report.json').write_text(json.dumps(report, indent=1)+'\n')
-    whos = ['model', 'prior'] + (['bayes'] if 'bayes' in report['overall'] else [])
+    whos = ['model', 'prior'] + [w for w in ('bayes', 'bayes_grp') if w in report['overall']]
     print(f"{'':12s}" + ''.join(f'{w+" err":>11s}' for w in whos) + ''.join(f'{w+" nll":>11s}' for w in whos) + '    n')
     for c in ('plain', 'visible', 'hidden', 'decoy', None):
         key = (lambda w: f'{w}/{c}') if c else (lambda w: w)
@@ -337,15 +375,16 @@ def main_collect(a):
                 print(f"{g:12s}" + ''.join(f"{src[f'{w}/{g}']['median_log_err']:11.3f}" for w in whos)
                       + ''.join(f"{src[f'{w}/{g}']['nll']:11.3f}" for w in whos) + f"    {src[f'model/{g}']['n']}")
         print(('error after n earlier grasps of the same instance' if a.residual else
-               'error with n archive cards (earlier grasps of the instance)') + ' (model / bayes / prior):')
+               'error with n archive cards (earlier grasps of the instance)') + ' (model / bayes / bayes_grp / prior):')
         if True:
             for g in GROUPS:
                 cells = []
                 for n in ((0, 1, 3, 9) if a.residual else (0, 1, 4, 10)):
                     bg = curve.get(n, {}).get('by_group', {})
                     if f'model/{g}' in bg:
+                        bgp = bg.get(f'bayes_grp/{g}', {}).get('median_log_err', float('nan'))
                         cells.append(f"{n}: {bg[f'model/{g}']['median_log_err']:.2f}/{bg[f'bayes/{g}']['median_log_err']:.2f}/"
-                                     f"{bg[f'prior/{g}']['median_log_err']:.2f}")
+                                     f"{bgp:.2f}/{bg[f'prior/{g}']['median_log_err']:.2f}")
                 print(f'  {g:12s} ' + '   '.join(cells))
     plot_compare(report, a.out/'compare.png')
     log(f'WROTE {a.out}')
