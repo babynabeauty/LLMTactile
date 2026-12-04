@@ -1,0 +1,35 @@
+[     1s] data: {'val_objects': ['pastry011', 'stw_cylinder'], 'train_samples': 384, 'val_samples': 96, 'grasps': {'survived': 267, 'broke': 213, 'dropped': 38}}, device cuda
+[     3s] censored epoch 33/667 loss 0.4621
+[     3s] censored epoch 66/667 loss 0.4167
+[     4s] censored epoch 99/667 loss 0.3843
+[     4s] censored epoch 132/667 loss 0.3676
+[     5s] censored epoch 165/667 loss 0.3810
+[     5s] censored epoch 198/667 loss 0.3569
+[     6s] censored epoch 231/667 loss 0.3555
+[     7s] censored epoch 264/667 loss 0.3588
+[     7s] censored epoch 297/667 loss 0.3364
+[     8s] censored epoch 330/667 loss 0.3317
+[     8s] censored epoch 363/667 loss 0.2676
+[     9s] censored epoch 396/667 loss 0.2520
+[     9s] censored epoch 429/667 loss 0.2357
+[    10s] censored epoch 462/667 loss 0.2029
+[    11s] censored epoch 495/667 loss 0.2080
+[    11s] censored epoch 528/667 loss 0.1827
+[    12s] censored epoch 561/667 loss 0.1802
+[    13s] censored epoch 594/667 loss 0.1770
+[    13s] censored epoch 627/667 loss 0.1659
+[    14s] censored epoch 660/667 loss 0.1601
+[    14s] censored epoch 667/667 loss 0.1746
+[    14s] grasp 0: model err 0.181 | bayes err 0.212 | prior err 0.212
+[    14s] grasp 1: model err 0.123 | bayes err 0.108 | prior err 0.212
+[    14s] grasp 2: model err 0.117 | bayes err 0.047 | prior err 0.212
+[    14s] grasp 3: model err 0.066 | bayes err 0.037 | prior err 0.212
+[    14s] grasp 4: model err 0.051 | bayes err 0.037 | prior err 0.212
+[    14s] grasp 5: model err 0.023 | bayes err 0.047 | prior err 0.212
+[    14s] grasp 6: model err 0.019 | bayes err 0.030 | prior err 0.212
+[    14s] grasp 7: model err 0.030 | bayes err 0.026 | prior err 0.212
+[    14s] grasp 8: model err 0.025 | bayes err 0.026 | prior err 0.212
+[    14s] grasp 9: model err 0.028 | bayes err 0.022 | prior err 0.212
+              model err  prior err  bayes err  model nll  prior nll  bayes nll    n
+all               0.037      0.212      0.032      1.071      1.269      0.405    96
+[    15s] WROTE outputs/risk_mvp/risk_soft_res
