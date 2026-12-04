@@ -280,8 +280,11 @@ def make(oid: str, root: Path = ASSETS):
     src = info['source']
     if src.startswith('repo:'):                    # converted model kept in the repository (configs/v1/...)
         import shutil
+        src_dir = Path(__file__).resolve().parents[1]/'configs/v1'/src.split(':', 1)[1]
+        if not (src_dir/'textured.obj').exists():
+            raise FileNotFoundError(f'{src_dir}/textured.obj missing (git pull; *.obj is git-ignored, add with -f)')
         out.mkdir(parents=True, exist_ok=True)
-        for f in (Path(__file__).resolve().parents[1]/'configs/v1'/src.split(':', 1)[1]).iterdir():
+        for f in src_dir.iterdir():
             shutil.copy(f, out/f.name)
         print('installed', oid, '->', out, flush=True)
         return
