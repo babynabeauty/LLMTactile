@@ -74,14 +74,13 @@ class GraspScene:
                                       material=gs.materials.Rigid(friction=BASE_FRICTION))
         self.mass_kg = float(mass_kg or self.info['mass_kg'])
         rho = self.mass_kg/self.info['mesh'].convex_hull.volume
-        stand = self.info.get('stand_m')            # four fixed posts under the object (objects.CATALOG), or None
-        lift = stand[0] if stand else 0.
+        stand = self.info.get('stand')              # fixed posts under / around the object (objects.CATALOG), or None
+        lift = stand['lift'] if stand else 0.
         if stand:
-            h, sx, sy, r = stand
             self.stand = [scene.add_entity(gs.morphs.Cylinder(height=h, radius=r, fixed=True,
                                                               pos=(OBJECT_XY[0]+dx, OBJECT_XY[1]+dy, TABLE_TOP_Z+h/2)),
                                            material=gs.materials.Rigid(friction=BASE_FRICTION))
-                          for dx in (-sx, sx) for dy in (-sy, sy)]
+                          for dx, dy, h, r in stand['posts']]
         self.center0 = np.array([*OBJECT_XY, TABLE_TOP_Z+lift+self.info['extent_m'][2]/2+.001])
         self.offset = np.asarray(self.info['offset'])
         self.obj = scene.add_entity(gs.morphs.Mesh(file=mesh_path or self.info['path'],

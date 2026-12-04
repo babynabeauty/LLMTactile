@@ -170,14 +170,11 @@ def render_variants(items: list, out: Path, backend='gpu', res=(640, 480), fov=3
         scene.add_entity(gs.morphs.Plane(), surface=gs.surfaces.Default(color=(.55, .55, .58, 1)))
         ents = []
         for j, (v, path) in enumerate(variants.items()):
-            stand = info.get('stand_m')                          # the egg's post, as in scene.GraspScene
-            center = np.array([j*.6, 0., info['extent_m'][2]/2+.003+(stand[0] if stand else 0.)])
-            if stand:
-                h, sx, sy, r = stand
-                for dx in (-sx, sx):
-                    for dy in (-sy, sy):
-                        scene.add_entity(gs.morphs.Cylinder(height=h, radius=r, fixed=True, pos=(j*.6+dx, dy, h/2)),
-                                         surface=gs.surfaces.Default(color=(.75, .72, .66, 1)))
+            stand = info.get('stand')                            # the egg's holder, as in scene.GraspScene
+            center = np.array([j*.6, 0., info['extent_m'][2]/2+.003+(stand['lift'] if stand else 0.)])
+            for dx, dy, h, r in (stand['posts'] if stand else []):
+                scene.add_entity(gs.morphs.Cylinder(height=h, radius=r, fixed=True, pos=(j*.6+dx, dy, h/2)),
+                                 surface=gs.surfaces.Default(color=(.75, .72, .66, 1)))
             op = O.CATALOG[oid].get('render_opacity')           # see-through objects (the glass cup)
             glb = Path(O.mesh_path(oid)).parent/'render.glb'      # Objaverse models: per-part materials (glass, metal)
             if v == 'plain' and glb.exists():
