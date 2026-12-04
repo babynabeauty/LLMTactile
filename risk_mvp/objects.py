@@ -120,6 +120,10 @@ CATALOG = {
                       # (sitting on a ring's tops, or a looser ring, let it tip over)
                       stand=dict(lift=.025, posts=[(0., 0., .025, .006)]+[
                           (.031*np.cos(t), .031*np.sin(t), .055, .003) for t in np.arange(8)*np.pi/4])),
+    # the goose egg lying on the table (long axis along y, 56 mm across the grasp like a tennis ball): in its egg cup
+    # the cup's posts sat at fingertip height and no pose was found
+    'goose_egg_lying': dict(category='goose_egg', mass_kg=.15, cue='crease', group='hard', conditions=UNIFORM,
+                            mass_mode='catalog', source='repo:objaverse_assets/goose_egg_lying'),
     'egg_procedural': dict(category='egg', mass_kg=.057, cue='crease', group='legacy', conditions=UNIFORM,
                            mass_mode='catalog', source='egg', size_m=(.044, .057, .044), texture='eggshell'),
     '061_foam_brick': dict(category='sturdy', mass_kg=.028, cue='crease', group='hard', conditions=UNIFORM),
