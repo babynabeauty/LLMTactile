@@ -87,7 +87,11 @@ def textured_mesh(name, out_dir: Path):
     r = c/np.maximum(np.linalg.norm(c, axis=1, keepdims=True), 1e-9)
     uv = np.c_[np.arctan2(r[:, 1], r[:, 0])/(2*np.pi)+.5, (r[:, 2]+1)/2]
     base, pattern = LOOK[name]
-    m.visual = TextureVisuals(uv=uv, image=texture(base, pattern))
+    tex_file = ROOT/'configs/v1/softvt_textures'/f'{name}.png'
+    from PIL import Image
+    # SoftVTBench's own look (cropped from their demo videos) when available, else the procedural texture
+    image = Image.open(tex_file).convert('RGB') if tex_file.exists() else texture(base, pattern)
+    m.visual = TextureVisuals(uv=uv, image=image)
     d = out_dir/'meshes'/name
     d.mkdir(parents=True, exist_ok=True)
     text, files = trimesh.exchange.obj.export_obj(m, include_texture=True, mtl_name='textured.mtl', return_texture=True)

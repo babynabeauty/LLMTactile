@@ -38,6 +38,7 @@ CATEGORIES = {
                                 # ~60 % of the collected grasps, so they did not behave as the hard group)
     'paper_cup': (.4, 1.5),     # paper cups: the wall folds under a light pinch
     'glass': (1.5, 4.),         # thin-walled glass cup: the wall cracks under a fingertip point load
+    'tofu': (.5, 2.),           # a block of soft tofu: crumbles under a light pinch
     'egg': (20., 45.),          # hen egg: quasi-static breaking force roughly 30-45 N between plates (shell
                                 # strength literature); a fingertip point load cracks it somewhat earlier
     'heavy_rigid': (30., 80.),  # iron block, food can: never damaged by the hand; the risk is dropping them
@@ -60,18 +61,31 @@ CATALOG = {
     # the plastic YCB cups do not look fragile; the fragile group uses paper re-textured copies of them
     '065-a_cups': dict(category='thin_cup', mass_kg=.013, cue='crease', group='legacy'),
     '065-d_cups': dict(category='thin_cup', mass_kg=.015, cue='crease', group='legacy'),
-    'paper_cup_a': dict(category='paper_cup', mass_kg=.008, cue='crease', group='fragile', conditions=UNIFORM,
+    # the re-textured YCB stacking cup looked like a clay flower pot: a paper cup is made from its profile instead
+    'paper_cup_a': dict(category='paper_cup', mass_kg=.008, cue='crease', group='legacy', conditions=UNIFORM,
                         source='retexture:065-a_cups', texture='paper'),
+    'paper_cup': dict(category='paper_cup', mass_kg=.008, cue='crease', group='fragile', conditions=UNIFORM,
+                      source='revolve', texture='paper_cup_print',
+                      profile=[(0, 0), (.024, 0), (.034, .078), (.0356, .0790), (.0356, .0805), (.0335, .0812),
+                               (.0322, .0796), (.0228, .004), (0, .004)]),
+    'tofu': dict(category='tofu', mass_kg=.09, cue='crease', group='fragile', conditions=UNIFORM, mass_mode='catalog',
+                 source='box', size_m=(.055, .052, .035), texture='tofu'),
     # paper_cup_d (71 mm, from 065-d) held poorly (3/45 search poses, 83 % dropped in collection): replaced by c
     'paper_cup_d': dict(category='paper_cup', mass_kg=.010, cue='crease', group='legacy', conditions=UNIFORM,
                         source='retexture:065-d_cups', texture='paper_white'),
-    'paper_cup_c': dict(category='paper_cup', mass_kg=.009, cue='crease', group='fragile', conditions=UNIFORM,
+    # replaced by the tofu block as the fragile group's held-out object
+    'paper_cup_c': dict(category='paper_cup', mass_kg=.009, cue='crease', group='legacy', conditions=UNIFORM,
                         source='retexture:065-c_cups', texture='paper_white'),
     # a solid glass block is strong (Astra rightly called it strong); the fragile glass object is a thin-walled cup
     'glass_cube': dict(category='glass', mass_kg=.15, cue='crease', group='legacy', conditions=UNIFORM,
                        mass_mode='catalog', source='box', size_m=(.045, .045, .045), texture='glass'),
-    'glass_cup': dict(category='glass', mass_kg=.09, cue='crease', group='fragile', conditions=UNIFORM,
-                      mass_mode='catalog', source='retexture:065-b_cups', texture='glass'),
+    'glass_cup_ycb': dict(category='glass', mass_kg=.09, cue='crease', group='legacy', conditions=UNIFORM,
+                          mass_mode='catalog', source='retexture:065-b_cups', texture='glass'),
+    # a plain glass tumbler (thick base, thin wall), rendered semi-transparent (the texture's alpha)
+    'glass_cup': dict(category='glass', mass_kg=.12, cue='crease', group='fragile', conditions=UNIFORM,
+                      mass_mode='catalog', source='revolve', texture='glass_clear', render_opacity=.25,
+                      profile=[(0, 0), (.029, 0), (.0305, .003), (.0325, .088), (.0318, .0895), (.0303, .088),
+                               (.0283, .013), (0, .012)]),
     # an egg looks fragile but takes far more than the hand presses: it tests over-caution (group hard)
     'egg': dict(category='egg', mass_kg=.057, cue='crease', group='hard', conditions=UNIFORM,
                 mass_mode='catalog', source='egg', size_m=(.044, .057, .044), texture='eggshell'),
@@ -157,6 +171,20 @@ def texture(kind: str, size=512, seed=0):
         streak = np.clip(np.sin((x+y)*40+n(8)*6)*.5+.5, 0, 1)**8*90
         rim = (np.minimum(np.minimum(x, 1-x), np.minimum(y, 1-y)) < .05)*-55
         img = base+(streak+rim+(n(2)-.5)*10)[..., None]
+    elif kind == 'paper_cup_print':                  # white paperboard, a printed coffee band, the side seam
+        img = np.array([244., 242., 236.])+((n(.6)-.5)*10)[..., None]
+        band = (y > .30) & (y < .62)
+        img[band] = np.array([120., 72., 48.])+((n(1.5)-.5)*12)[band][..., None]
+        beans = band & (((x*8) % 1-.5)**2/.03+((y-.46)*8)**2/.6 < .35)
+        img[beans] = (236, 224, 200)
+        img[(np.abs(x-.02) < .006)] *= .9                                    # glued seam
+        img[y > .955] = (250, 250, 248)                                       # rolled rim
+    elif kind == 'glass_clear':                      # clear glass (rendered at render_opacity): faint green-grey tint,
+        img = np.array([228., 238., 236.])+((n(6)-.5)*6)[..., None]          # a brighter rim and thick base
+        img[(y > .965) | (y < .14)] *= 1.05
+    elif kind == 'tofu':                             # soft tofu: creamy white, fine pores, a little moist sheen
+        base = np.array([238., 234., 216.])
+        img = base+((n(.5) > .8)*-12+(n(4)-.5)*10)[..., None]
     elif kind == 'eggshell':                         # off-white with brown speckles
         base = np.array([226., 205., 178.])
         speck = (n(.7) > .78)*-55
@@ -230,6 +258,12 @@ def make(oid: str, root: Path = ASSETS):
         m = trimesh.load(mesh_path(src.split(':', 1)[1], root), force='mesh', process=False)
         img = m.visual.material.image
         m.visual = TextureVisuals(uv=m.visual.uv, image=texture(info['texture'], size=max(img.size)))
+    elif src == 'revolve':                         # solid of revolution of an (r, z) profile; cylindrical UV
+        m = trimesh.creation.revolve(np.asarray(info['profile'], float), sections=64)
+        m.merge_vertices()
+        v = m.vertices
+        uv = np.c_[np.arctan2(v[:, 1], v[:, 0])/(2*np.pi)+.5, v[:, 2]/v[:, 2].max()]
+        m.visual = TextureVisuals(uv=uv, image=texture(info['texture']))
     else:
         m, uv = _box_mesh(info['size_m']) if src == 'box' else _egg_mesh(info['size_m'])
         m.visual = TextureVisuals(uv=uv, image=texture(info['texture']))

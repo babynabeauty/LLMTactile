@@ -171,8 +171,10 @@ def render_variants(items: list, out: Path, backend='gpu', res=(640, 480), fov=3
         ents = []
         for j, (v, path) in enumerate(variants.items()):
             center = np.array([j*.6, 0., info['extent_m'][2]/2+.003])
+            op = O.CATALOG[oid].get('render_opacity')           # see-through objects (the glass cup)
             ent = scene.add_entity(gs.morphs.Mesh(file=path, pos=tuple(center+np.asarray(info['offset'])), convexify=True),
-                                   material=gs.materials.Rigid(rho=rho, friction=.8))
+                                   material=gs.materials.Rigid(rho=rho, friction=.8),
+                                   **({'surface': gs.surfaces.Default(opacity=op)} if op else {}))
             cams = [(scene.add_camera(res=res, pos=tuple(p), lookat=tuple(center), fov=fov, GUI=False), p)
                     for p in RD.orbit(center, dist=RD.fit_distance(info['extent_m'], fov))]
             ents.append((v, ent, cams, center))
