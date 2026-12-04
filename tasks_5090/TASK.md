@@ -1,6 +1,6 @@
 # 5090 当前任务（每次覆盖，只保留最新一份）
 
-- 任务编号：2026-12-04-S
+- 任务编号：2026-12-04-T
 - 发布者：云端 Claude 会话（读取 `tmp_results/` 的结果）
 - 执行者：5090 上的 agent（或你本人）
 
@@ -10,12 +10,14 @@
 2. 每一步的输出都用 `tee` 写进日志。某一步失败时，**不要修改代码**：记下失败的步骤，跳过依赖它的步骤，继续执行其他步骤，最后照常上传。
 3. 不要删除 `outputs/risk_mvp` 下已有的数据目录。
 4. 最后只运行一次"上传"那一步的命令。
-5. 上传成功后告诉用户"任务 2026-12-04-S 已完成"。
+5. 上传成功后告诉用户"任务 2026-12-04-T 已完成"。
 
 ## 目的（约 1 小时）
 
-1. **直立鸡蛋放在蛋杯里**（物体 id 为 `egg_upright`）：中间一根短柱托住蛋底，周围一圈 8 根细柱。本地测试中鸡蛋能稳稳立住。先搜索位姿，能抓起的话再做快照、渲染、Astra 标注和采集。它取代横放的鸡蛋，作为坚硬类的测试物体。
-2. **四类模型训练**：任务 R 的训练因为一个 bug 崩溃了，现在已修复。原因是 `collect_v2` 里还留着旧鸡蛋的抓取记录，但没有对应的实例信息。现在这类记录会被跳过，并在日志里列出名字。
+上一轮（S）直立鸡蛋的模型文件被 `.gitignore` 挡住，没有提交，所以安装失败。这一次文件已经补上，安装程序在缺文件时也会直接报错，不会再假装安装成功。这轮重跑鸡蛋和训练：
+
+1. **直立鸡蛋放在蛋杯里**（`egg_upright`）：先搜索位姿，能抓起的话再做快照、渲染、Astra 标注和采集。它是坚硬类的测试物体。
+2. **四类模型训练**（3 个种子）：这一次坚硬类应该有测试结果了。
 
 ## 步骤
 
@@ -28,6 +30,8 @@ mkdir -p outputs/risk_mvp/task_logs && rm -f outputs/risk_mvp/task_logs/*
 ### 1. 直立鸡蛋：安装资产，然后搜索位姿（约 5 分钟）
 
 ```bash
+.venv/bin/python -c "import shutil; shutil.rmtree('risk_mvp/assets/ycb/egg_upright', ignore_errors=True)"
+ls configs/v1/objaverse_assets/egg_upright/ | tee outputs/risk_mvp/task_logs/1_egg_files.log
 .venv/bin/python risk_mvp/objects.py download 2>&1 | grep -i egg | tee outputs/risk_mvp/task_logs/1_egg_install.log
 .venv/bin/python risk_mvp/pregrasp_search.py --objects egg_upright --dx -30 -22.5 -15 -7.5 0 7.5 --dy -15 -5 5 15 --dz -20 -10 0 10 20 --out outputs/risk_mvp/pregrasp_egg_upright 2>&1 | tee outputs/risk_mvp/task_logs/1_egg_search.log
 grep -E '^egg_upright \{' outputs/risk_mvp/task_logs/1_egg_search.log | cut -c1-300
@@ -58,7 +62,7 @@ for SEED in 0 1 2; do .venv/bin/python risk_mvp/train_risk.py --data multi --no-
 P=outputs/risk_mvp
 bash risk_mvp/share.sh $P/task_logs $P/risk_multi_nogeo_seed0 $P/risk_multi_nogeo_seed1 $P/risk_multi_nogeo_seed2 \
   $(ls $P/pregrasp_egg_upright/summary.json $P/pregrasp_egg_upright/overview.png $P/appearance/egg_upright_plain.png \
-  $P/vlm_cues/labels.json $P/collect_v2/summary.json 2>/dev/null)
+  $P/vlm_cues/labels.json $P/collect_v2/summary.json $P/snapshots/egg_upright*.png 2>/dev/null)
 ```
 
 ## 我会看什么
