@@ -98,8 +98,11 @@ CATALOG = {
                       profile=[(0, 0), (.029, 0), (.0305, .003), (.0325, .088), (.0318, .0895), (.0303, .088),
                                (.0283, .013), (0, .012)]),
     # an egg looks fragile but takes far more than the hand presses: it tests over-caution (group hard)
+    # stand_m (height, half spacing x, half spacing y, post radius): the egg lies on four thin fixed posts (an egg
+    # holder), so the XHand's fingers can reach below its equator (on the bare table no pose was found: the 41 mm high
+    # egg is below the fingertips' reach; on one post it rolled off)
     'egg': dict(category='egg', mass_kg=.057, cue='crease', group='hard', conditions=UNIFORM,
-                mass_mode='catalog', source='repo:objaverse_assets/egg'),
+                mass_mode='catalog', source='repo:objaverse_assets/egg', stand_m=(.025, .012, .008, .003)),
     'egg_procedural': dict(category='egg', mass_kg=.057, cue='crease', group='legacy', conditions=UNIFORM,
                            mass_mode='catalog', source='egg', size_m=(.044, .057, .044), texture='eggshell'),
     '061_foam_brick': dict(category='sturdy', mass_kg=.028, cue='crease', group='hard', conditions=UNIFORM),

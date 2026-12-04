@@ -416,8 +416,13 @@ def run(a, E, offsets):
                 delta[f][new_touch] = a.press_rad
                 touched[f] |= new_touch
             fsm[f] = np.where(has, a.force_smooth*fsm[f]+(1-a.force_smooth)*c[f]['fn'], fsm[f])
-            d_dot = np.where(has, a.press_gain*(goal-fsm[f]), a.close_speed)
-            delta[f] = np.clip(delta[f]+d_dot/60, a.press_min, .6)
+            # --yield-gain: until all three pads touch, a pad that touches yields to its force error with this gain
+            # and may back off to --yield-min (the first pad no longer holds still while the others push the light
+            # object into it: that pinch overshot the thumb force 1.5-2.5x on the breads)
+            pre = (all_touch < 0) if a.yield_gain else np.zeros(N, bool)
+            gain = np.where(pre, a.yield_gain or 0., a.press_gain)
+            d_dot = np.where(has, gain*(goal-fsm[f]), a.close_speed)
+            delta[f] = np.clip(delta[f]+d_dot/60, np.where(pre, a.yield_min, a.press_min), .6)
             closing = np.minimum(new[:, cols]+a.close_speed/60, sc.upper[cols])
             pressing = q0[f]+delta[f][:, None]*u[f]
             new[:, cols] = np.clip(np.where(touched[f][:, None], pressing, closing), sc.lower[cols], sc.upper[cols])
@@ -577,6 +582,9 @@ def main():
     ap.add_argument('--press-rad', type=float, default=.03, help='joint press depth past the first-touch pose')
     ap.add_argument('--press-gain', type=float, default=.02, help='press depth rate per N of force error, rad/s/N')
     ap.add_argument('--press-min', type=float, default=.02, help='press depth floor, rad (~1 N): the controller cannot let go')
+    ap.add_argument('--yield-gain', type=float, default=None, help='press gain before all three pads touch (rad/s/N); '
+                    'default: --press-gain, no yielding')
+    ap.add_argument('--yield-min', type=float, default=-.05, help='press depth floor before all three pads touch, rad')
     ap.add_argument('--force-readout', choices=('servo', 'impulse'), default='impulse',
                     help='impulse: SAP contact impulse on the finger joints (only while the pad has contact); servo: '
                          'kp*(target-q), which here also carries the finger weight (palm down) and is biased')
