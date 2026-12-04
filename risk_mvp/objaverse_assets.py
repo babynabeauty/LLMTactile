@@ -34,6 +34,8 @@ SPECS = {
     'teacup': ('566ecb1412f44137ba6dd7a3c8f5a34e', .065, 0),
     'lightbulb': ('9ef4c782e9074e79b433ae55458bc2af', .110, 0),
     'egg': ('29e7d63b8b0d4e31836ece7090c9b1f6', .057, 90, 'length'),   # upright in the file; lying, 57 mm long
+    # NB the committed egg was then turned 90 deg about z (long axis along x, across the grasp: 41 mm was too narrow
+    # for the thumb to reach); re-converting must repeat that turn
     # deformable group (FEM, soft_collect.py): breads standing in for SoftVTBench's pastries
     'bread_cinnamon_roll': ('5dcf9300148243b1b95f3d1c3769f307', .070, 0, 'width'),   # 'PB142 Roll Low' ~ white swirl
     'bread_braid': ('5211e2f509a747e9a2a3acda5780b544', .090, 0, 'length'),          # 'Mohnzopf' ~ knotted pastry

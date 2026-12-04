@@ -1,6 +1,6 @@
 # 5090 当前任务（每次覆盖，只保留最新一份）
 
-- 任务编号：2026-12-04-P（补完 O 中没跑成的部分，并收集面包诊断数据）
+- 任务编号：2026-12-04-Q
 - 发布者：云端 Claude 会话（读取 `tmp_results/` 的结果）
 - 执行者：5090 上的 agent（或你本人）
 
@@ -8,15 +8,16 @@
 
 1. 先 `git pull`，然后严格按顺序执行下面的步骤。
 2. 每一步的输出都用 `tee` 写进日志。某一步失败时，**不要修改代码**：记下失败的步骤，跳过依赖它的步骤，继续执行其他步骤，最后照常上传。
-3. **不要删除** `outputs/risk_mvp/vlm_cues`、`vlm_soft`、`soft_collect_b1`：已经得到的 Astra 回答会自动复用，重新运行同一条命令会从中断的地方继续。
+3. 不要删除 `outputs/risk_mvp` 下已有的数据目录（第 2 步里明确要删的已安装鸡蛋资产除外）。
 4. 最后只运行一次"上传"那一步的命令。
-5. 上传成功后告诉用户"任务 2026-12-04-P 已完成"。
+5. 上传成功后告诉用户"任务 2026-12-04-Q 已完成"。
 
-## 背景（任务 O 的结果）
+## 目的（约 40 分钟）
 
-- 面包采集已完成（48 个实例），这次不用重跑。但即使握力很小，面包也常被判定压坏，需要拿到力曲线来诊断，所以这次要上传几份原始轨迹。
-- Astra 遇到 429（限流）和 600 s 超时，刚体标注没有完成，所以刚体采集和训练都被跳过了。
-- 姿态搜索中，茶杯和鸡蛋 45 个候选位姿全部失败：茶杯多为拇指提前碰到，鸡蛋多为拇指没碰到。这次扩大搜索范围再试一次。
+1. **面包控制器对比**：任务 P 的力曲线显示，手指闭合的过程中拇指力会冲到目标的 2–3 倍，而且三根手指与面包反复接触又脱开（抖动），所以握力很小时面包也被判压坏。
+   - 这次比较 4 种闭合设置：默认、慢速闭合、慢速闭合加更浅的初始按压、在此基础上再加大手指阻尼。
+   - 只在肉桂卷和芝麻圈上测试，看哪种设置能把超调压下来，同时还能把面包抓起。
+2. **鸡蛋重新试抓**：鸡蛋横放时，抓取方向上只有 41 mm 宽，拇指够不到。现在把它绕竖直轴转了 90°，抓取方向变成 57 mm 的长轴，重新安装后再搜索位姿。如果能抓起，就接着做快照、渲染、Astra 标注和采集。
 
 ## 步骤
 
@@ -24,66 +25,45 @@
 cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
 git pull --no-rebase --no-edit github main
 mkdir -p outputs/risk_mvp/task_logs && rm -f outputs/risk_mvp/task_logs/*
-codex exec --skip-git-repo-check "Reply with the single word: ok" 2>&1 | tail -3 | tee outputs/risk_mvp/task_logs/0_codex_check.log
 ```
 
-### 1. 茶杯、鸡蛋：扩大位姿搜索（约 5 分钟）
-
-这一步写到单独的目录，不覆盖 `pregrasp_v2`。
+### 1. 面包控制器对比（8 次运行，约 25 分钟）
 
 ```bash
-.venv/bin/python risk_mvp/pregrasp_search.py --objects teacup egg --dx -30 -22.5 -15 -7.5 0 7.5 --dy -15 -5 5 15 --dz -20 -10 0 10 20 --out outputs/risk_mvp/pregrasp_wide 2>&1 | tee outputs/risk_mvp/task_logs/1_search_wide.log
-grep -E '^(teacup|egg) \{' outputs/risk_mvp/task_logs/1_search_wide.log | cut -c1-200
+bash risk_mvp/run_bread_ctrl.sh 2>&1 | tee outputs/risk_mvp/task_logs/1_bread_ctrl.log
 ```
 
-**只有当**茶杯或鸡蛋的 `n_success` > 0 时，才对成功的那个物体执行下面两条（把 `<成功的物体>` 换成 teacup 和/或 egg）。否则跳过这两条，并在日志里写明：
+### 2. 鸡蛋：重新安装转过的模型，然后搜索位姿（约 5 分钟）
 
 ```bash
-.venv/bin/python risk_mvp/snapshot.py --search outputs/risk_mvp/pregrasp_wide --out outputs/risk_mvp/snapshots --objects <成功的物体> 2>&1 | tee outputs/risk_mvp/task_logs/1_snapshot.log
-.venv/bin/python risk_mvp/appearance.py --objects <成功的物体> 2>&1 | tee outputs/risk_mvp/task_logs/1_appearance.log
+.venv/bin/python -c "import shutil; shutil.rmtree('risk_mvp/assets/ycb/egg', ignore_errors=True)"
+.venv/bin/python risk_mvp/objects.py download 2>&1 | grep -i egg | tee outputs/risk_mvp/task_logs/2_egg_install.log
+.venv/bin/python risk_mvp/pregrasp_search.py --objects egg --dx -30 -22.5 -15 -7.5 0 7.5 --dy -15 -5 5 15 --dz -20 -10 0 10 20 --out outputs/risk_mvp/pregrasp_egg 2>&1 | tee outputs/risk_mvp/task_logs/2_egg_search.log
+grep -E '^egg \{' outputs/risk_mvp/task_logs/2_egg_search.log | cut -c1-300
 ```
 
-### 2. Astra 刚体标注（续跑，降低并发）
+### 3. 鸡蛋的快照、渲染、Astra 标注、采集（只有第 2 步 `n_success` > 0 才跑；约 15 分钟）
 
-- 用 2 路并发、900 s 超时，会复用已有的回答。
-- 如果连续 30 分钟一个 `ok` 都没有（全是 429 或超时），就停止这一步，记录下来，直接进入第 4 步。不要一直等。
-- 如果中途停了，可以等限额恢复后再运行同一条命令，它会接着跑。
+否则跳过这一步，并在日志里写明。
 
 ```bash
-.venv/bin/python risk_mvp/vlm_query.py --images outputs/risk_mvp/appearance --out outputs/risk_mvp/vlm_cues --jobs 2 --timeout 900 2>&1 | tee outputs/risk_mvp/task_logs/2_vlm.log
+.venv/bin/python risk_mvp/snapshot.py --search outputs/risk_mvp/pregrasp_egg --out outputs/risk_mvp/snapshots --objects egg 2>&1 | tee outputs/risk_mvp/task_logs/3_egg_snapshot.log
+.venv/bin/python risk_mvp/appearance.py --objects egg 2>&1 | tee outputs/risk_mvp/task_logs/3_egg_appearance.log
+.venv/bin/python risk_mvp/vlm_query.py --images outputs/risk_mvp/appearance --out outputs/risk_mvp/vlm_cues --jobs 2 --timeout 900 2>&1 | tee outputs/risk_mvp/task_logs/3_egg_vlm.log
+.venv/bin/python risk_mvp/collect.py --objects egg --instances 30 --out outputs/risk_mvp/collect_v2 2>&1 | tee outputs/risk_mvp/task_logs/3_egg_collect.log
 ```
 
-### 3. Astra 面包标注（4 个面包，带软物体提示）
-
-```bash
-.venv/bin/python risk_mvp/vlm_query.py --images outputs/risk_mvp/soft_appearance --out outputs/risk_mvp/vlm_soft --hints configs/v1/softvt_vlm_hints.json --jobs 2 --timeout 900 2>&1 | tee outputs/risk_mvp/task_logs/3_vlm_soft.log
-```
-
-### 4. 刚体采集（约 20–30 分钟；只有第 2 步全部完成才跑）
-
-```bash
-.venv/bin/python risk_mvp/collect.py --objects paper_cup glass_cup teacup lightbulb egg --instances 30 --out outputs/risk_mvp/collect_v2 2>&1 | tee outputs/risk_mvp/task_logs/4_collect.log
-```
-
-这次**不训练**。先确认面包的损坏判定是否合理，再训练。
+`vlm_query` 会复用其他物体已有的回答，只重新询问鸡蛋，因为它的图是新渲染的。`collect.py` 会把鸡蛋并入 `collect_v2`，不会覆盖其他物体。
 
 ## 上传（最后只运行这一次）
 
-除了日志，还要上传：
-- 面包试抓的力曲线图（`soft_grasp.png`）和 `summary.json`；
-- 4 个面包实例的原始轨迹（npz，每个几 MB）：肉桂卷 inst0000、编织面包 inst0001、凯撒面包 inst0002、芝麻圈 inst0003。
-
 ```bash
 P=outputs/risk_mvp
-bash risk_mvp/share.sh $P/task_logs $(ls $P/pregrasp_wide/summary.json $P/pregrasp_wide/overview.png \
-  $P/vlm_cues/labels.json $P/vlm_soft/labels.json $P/collect_v2/summary.json \
-  $P/bread_grasp/*/soft_grasp.png $P/bread_grasp/*/summary.json \
-  $P/soft_collect_b1/inst000[0-3]/grasp_*.npz $P/soft_collect_b1/inst000[0-3]/summary.json \
-  $P/appearance/teacup_plain.png $P/appearance/egg_plain.png 2>/dev/null)
+bash risk_mvp/share.sh $P/task_logs $(ls $P/bread_ctrl/*/summary.json $P/bread_ctrl/*/grasp_*.npz $P/bread_ctrl/*/soft_grasp.png \
+  $P/pregrasp_egg/summary.json $P/pregrasp_egg/overview.png $P/appearance/egg_plain.png $P/vlm_cues/labels.json $P/collect_v2/summary.json 2>/dev/null)
 ```
 
 ## 我会看什么
 
-- 面包：拇指力曲线在哪个阶段（闭合、提起、保持）冲过阈值，是控制器超调还是接触力读数有尖峰。据此修改判定或控制，再决定面包数据要不要重采。
-- 茶杯、鸡蛋能否抓起。抓不起来就要调整物体尺寸或换物体。
-- Astra 标注是否完成。
+- 每种设置下，闭合阶段拇指的最大持续力 ÷ 目标力（超调倍数），以及抓起成功率。选出最好的设置后，再决定是否用它重采面包。
+- 鸡蛋转过来以后能否抓起；能的话，看它的采集结果。
