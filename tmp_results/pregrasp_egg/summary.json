@@ -30,27 +30,62 @@
     "egg"
    ],
    "time": "2026-12-04 22:34:23"
+  },
+  {
+   "commit": "d0deaa0",
+   "argv": [
+    "--objects",
+    "egg",
+    "--dx",
+    "-30",
+    "-22.5",
+    "-15",
+    "-7.5",
+    "0",
+    "7.5",
+    "--dy",
+    "-15",
+    "-5",
+    "5",
+    "15",
+    "--dz",
+    "-20",
+    "-10",
+    "0",
+    "10",
+    "20",
+    "--out",
+    "outputs/risk_mvp/pregrasp_egg"
+   ],
+   "objects": [
+    "egg"
+   ],
+   "time": "2026-12-04 23:12:25"
   }
  ],
  "egg": {
   "n_success": 0,
   "of": 120,
   "best": null,
-  "wall_s": 22.344605207443237,
+  "wall_s": 27.11001420021057,
   "failure_counts": {
    "pre_touch": 0,
-   "lost_finger": 118,
-   "low_lift": 118,
-   "drift": 7
+   "lost_finger": 106,
+   "low_lift": 104,
+   "drift": 43
   },
   "first_loss": {
-   "thumb: never touched": 82,
-   "index: never touched": 20,
-   "thumb: lost during close": 9,
-   "middle: never touched": 5,
-   "thumb: lost during lift": 3,
-   "index: lost during lift": 1
+   "thumb: lost during close": 41,
+   "thumb: never touched": 34,
+   "index: never touched": 15,
+   "middle: never touched": 10,
+   "thumb: lost during lift": 6,
+   "index: lost during hold": 3,
+   "index: lost during lift": 2,
+   "middle: lost during close": 1,
+   "index: lost during close": 1,
+   "middle: lost during hold": 1
   },
-  "close_shift_mm_median": 0.3014429723196399
+  "close_shift_mm_median": 0.06795305083640146
  }
 }

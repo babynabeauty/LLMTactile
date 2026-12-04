@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/train_risk.py", line 393, in <module>
+    main()
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/train_risk.py", line 162, in main
+    return main_collect(a)
+           ^^^^^^^^^^^^^^^
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/train_risk.py", line 280, in main_collect
+    train_s, val_s, info = builder(a.collect, a.appearance, cfg, max_rot_deg=a.max_rot_deg,
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/multi_data.py", line 72, in build
+    return _build(False, appearance, cfg or multi_config(), dirs, seed, max_rot_deg=max_rot_deg, n_archive=n_archive,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/multi_data.py", line 59, in _build
+    tr, va, inf = fn(dirs[sp['source']], appearance, cfg, seed=seed, val_objects=sp['heldout'],
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/collect_data.py", line 194, in build
+    rec = inst[oid][i]
+          ~~~~^^^^^
+KeyError: 'egg'
+seed=2 exit=1
