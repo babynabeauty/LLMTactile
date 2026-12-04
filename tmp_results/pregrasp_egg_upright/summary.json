@@ -30,10 +30,61 @@
     "egg_upright"
    ],
    "time": "2026-12-05 00:20:14"
+  },
+  {
+   "commit": "6d19fbd",
+   "argv": [
+    "--objects",
+    "egg_upright",
+    "--dx",
+    "-30",
+    "-22.5",
+    "-15",
+    "-7.5",
+    "0",
+    "7.5",
+    "--dy",
+    "-15",
+    "-5",
+    "5",
+    "15",
+    "--dz",
+    "-20",
+    "-10",
+    "0",
+    "10",
+    "20",
+    "--out",
+    "outputs/risk_mvp/pregrasp_egg_upright"
+   ],
+   "objects": [
+    "egg_upright"
+   ],
+   "time": "2026-12-05 00:31:42"
   }
  ],
  "egg_upright": {
-  "error": "ValueError: string is not a file: `/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/ycb/egg_upright/google_16k/textured.obj`",
-  "trace": "Traceback (most recent call last):\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/pregrasp_search.py\", line 317, in main\n    r = run_object(oid, a.out, a.backend, offsets=offs, targets=tg)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/pregrasp_search.py\", line 238, in run_object\n    sc = GraspScene(oid, len(offsets), backend=backend)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/scene.py\", line 60, in __init__\n    self.info = O.load(oid)\n                ^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/objects.py\", line 322, in load\n    m = trimesh.load(path, force='mesh', process=False)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/trimesh/exchange/load.py\", line 111, in load\n    loaded = load_scene(\n             ^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/trimesh/exchange/load.py\", line 193, in load_scene\n    arg = _parse_file_args(\n          ^^^^^^^^^^^^^^^^^\n  File \"/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/trimesh/exchange/load.py\", line 624, in _parse_file_args\n    raise ValueError(f\"string is not a file: `{file_obj}`\")\nValueError: string is not a file: `/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/ycb/egg_upright/google_16k/textured.obj`\n"
+  "n_success": 0,
+  "of": 120,
+  "best": null,
+  "wall_s": 26.16675877571106,
+  "failure_counts": {
+   "pre_touch": 0,
+   "lost_finger": 117,
+   "low_lift": 117,
+   "drift": 5
+  },
+  "first_loss": {
+   "thumb: never touched": 78,
+   "index: never touched": 18,
+   "thumb: lost during close": 11,
+   "middle: never touched": 4,
+   "index: lost during lift": 2,
+   "middle: lost during lift": 2,
+   "middle: lost during close": 1,
+   "index: lost during close": 1,
+   "thumb: lost during hold": 1
+  },
+  "close_shift_mm_median": 0.20794948850409337
  }
 }
