@@ -49,8 +49,8 @@ def material(name):
     return dict(E=m['E'], nu=m['nu'], rho=m['rho'])
 
 
-def sample_instance(i, rng):
-    names = list(OBJECTS)
+def sample_instance(i, rng, names=None):
+    names = list(names or OBJECTS)
     name = names[i % len(names)]
     m = material(name)
     E = m['E']*float(np.exp(rng.uniform(np.log(.7), np.log(1.4))))
@@ -192,6 +192,9 @@ def main():
     ap.add_argument('--out', type=Path, default=Path('outputs/risk_mvp/soft_collect'))
     ap.add_argument('--n', type=int, default=40, help='instances (objects cycle through the ten)')
     ap.add_argument('--start', type=int, default=0)
+    ap.add_argument('--objects', nargs='*', default=None,
+                    help='cycle only through these objects (e.g. the four pastries); use a --start past the earlier '
+                         'instances of the folder so the instance numbers do not repeat')
     ap.add_argument('--forces', type=float, nargs='+', default=[1.5, 2, 2.5, 3, 3.5, 4])
     ap.add_argument('--repeats', type=int, default=2)
     ap.add_argument('--jitter-mm', type=float, default=3.)
@@ -201,7 +204,7 @@ def main():
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     for i in range(a.start, a.start+a.n):
-        inst = sample_instance(i, np.random.default_rng([a.seed, i]))
+        inst = sample_instance(i, np.random.default_rng([a.seed, i]), a.objects)
         d = a.out/f'inst{i:04d}'
         if not (d/'summary.json').exists():
             print(f"=== instance {i}  {inst['object']:12s} E {inst['E']/1e3:5.0f} kPa  rho {inst['rho']:4.0f}  "

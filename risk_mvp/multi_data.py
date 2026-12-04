@@ -2,9 +2,9 @@
 
   group       objects (train | held out)                                  data
   local       strawberry, peach, lemon | plum                             collect.py   (outputs/risk_mvp/collect)
-  fragile     paper cup, glass tumbler | tofu                            collect.py   (outputs/risk_mvp/collect_v2)
+  fragile     paper cup, glass tumbler, teacup | light bulb              collect.py   (outputs/risk_mvp/collect_v2)
   hard        tennis ball, tomato soup can | foam brick, egg              collect.py   (outputs/risk_mvp/collect_v2)
-  deformable  SoftVTBench's 8 soft objects | cylinder, pastry011          soft_collect (outputs/risk_mvp/soft_collect_d1)
+  deformable  SoftVTBench pastries 001, 005, 010 | pastry011            soft_collect (outputs/risk_mvp/soft_collect_d1)
 
 Every sample's region cards carry the group's one-hot in front of the extra features: the touch features and the
 geometry mean different things in the rigid and the soft data (tangential/normal ratio vs felt stiffness; region
@@ -26,9 +26,9 @@ ROOT = Path(__file__).resolve().parents[1]
 GROUPS = ('local', 'fragile', 'hard', 'deformable')
 SPLIT = {
     'local': dict(train=['012_strawberry', '015_peach', '014_lemon'], heldout=['018_plum'], source='collect'),
-    'fragile': dict(train=['paper_cup', 'glass_cup'], heldout=['tofu'], source='collect2'),
+    'fragile': dict(train=['paper_cup', 'glass_cup', 'teacup'], heldout=['lightbulb'], source='collect2'),
     'hard': dict(train=['056_tennis_ball', '005_tomato_soup_can'], heldout=['061_foam_brick', 'egg'], source='collect2'),
-    'deformable': dict(train=None, heldout=['stw_cylinder', 'pastry011'], source='soft'),
+    'deformable': dict(train=['pastry001', 'pastry005', 'pastry010'], heldout=['pastry011'], source='soft'),
 }
 DIRS = dict(collect=ROOT/'outputs/risk_mvp/collect', collect2=ROOT/'outputs/risk_mvp/collect_v2',
             soft=ROOT/'outputs/risk_mvp/soft_collect_d1')
@@ -51,7 +51,8 @@ def _build(sequential, appearance, cfg, dirs=None, seed=0, **kw):
             continue
         if sp['source'] == 'soft':
             fn = SD.build_sequential if sequential else SD.build
-            tr, va, inf = fn(dirs['soft'], None, cfg, seed=seed, val_objects=sp['heldout'], group_prefix=onehot, **kw)
+            tr, va, inf = fn(dirs['soft'], None, cfg, seed=seed, val_objects=sp['heldout'],
+                             objects=sp['train']+sp['heldout'], group_prefix=onehot, **kw)
         else:
             fn = CD.build_sequential if sequential else CD.build
             tr, va, inf = fn(dirs[sp['source']], appearance, cfg, seed=seed, val_objects=sp['heldout'],

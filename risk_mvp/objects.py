@@ -39,6 +39,8 @@ CATEGORIES = {
     'paper_cup': (.4, 1.5),     # paper cups: the wall folds under a light pinch
     'glass': (1.5, 4.),         # thin-walled glass cup: the wall cracks under a fingertip point load
     'tofu': (.5, 2.),           # a block of soft tofu: crumbles under a light pinch
+    'porcelain': (2., 5.),      # thin porcelain cup wall chipping under a fingertip point load
+    'bulb': (1., 3.),           # thin glass bulb
     'egg': (20., 45.),          # hen egg: quasi-static breaking force roughly 30-45 N between plates (shell
                                 # strength literature); a fingertip point load cracks it somewhat earlier
     'heavy_rigid': (30., 80.),  # iron block, food can: never damaged by the hand; the risk is dropping them
@@ -64,11 +66,18 @@ CATALOG = {
     # the re-textured YCB stacking cup looked like a clay flower pot: a paper cup is made from its profile instead
     'paper_cup_a': dict(category='paper_cup', mass_kg=.008, cue='crease', group='legacy', conditions=UNIFORM,
                         source='retexture:065-a_cups', texture='paper'),
-    'paper_cup': dict(category='paper_cup', mass_kg=.008, cue='crease', group='fragile', conditions=UNIFORM,
-                      source='revolve', texture='paper_cup_print',
+    # Objaverse models (risk_mvp/objaverse_assets.py; CC-BY, configs/v1/objaverse_assets/credits.json)
+    'paper_cup': dict(category='paper_cup', mass_kg=.010, cue='crease', group='fragile', conditions=UNIFORM,
+                      mass_mode='catalog', source='repo:objaverse_assets/paper_cup'),
+    'teacup': dict(category='porcelain', mass_kg=.12, cue='crease', group='fragile', conditions=UNIFORM,
+                   mass_mode='catalog', source='repo:objaverse_assets/teacup'),
+    'lightbulb': dict(category='bulb', mass_kg=.03, cue='crease', group='fragile', conditions=UNIFORM,
+                      mass_mode='catalog', source='repo:objaverse_assets/lightbulb'),
+    'paper_cup_revolve': dict(category='paper_cup', mass_kg=.008, cue='crease', group='legacy', conditions=UNIFORM,
+                              source='revolve', texture='paper_cup_print',
                       profile=[(0, 0), (.024, 0), (.034, .078), (.0356, .0790), (.0356, .0805), (.0335, .0812),
                                (.0322, .0796), (.0228, .004), (0, .004)]),
-    'tofu': dict(category='tofu', mass_kg=.09, cue='crease', group='fragile', conditions=UNIFORM, mass_mode='catalog',
+    'tofu': dict(category='tofu', mass_kg=.09, cue='crease', group='legacy', conditions=UNIFORM, mass_mode='catalog',
                  source='box', size_m=(.055, .052, .035), texture='tofu'),
     # paper_cup_d (71 mm, from 065-d) held poorly (3/45 search poses, 83 % dropped in collection): replaced by c
     'paper_cup_d': dict(category='paper_cup', mass_kg=.010, cue='crease', group='legacy', conditions=UNIFORM,
@@ -82,17 +91,21 @@ CATALOG = {
     'glass_cup_ycb': dict(category='glass', mass_kg=.09, cue='crease', group='legacy', conditions=UNIFORM,
                           mass_mode='catalog', source='retexture:065-b_cups', texture='glass'),
     # a plain glass tumbler (thick base, thin wall), rendered semi-transparent (the texture's alpha)
-    'glass_cup': dict(category='glass', mass_kg=.12, cue='crease', group='fragile', conditions=UNIFORM,
-                      mass_mode='catalog', source='revolve', texture='glass_clear', render_opacity=.25,
+    'glass_cup': dict(category='glass', mass_kg=.15, cue='crease', group='fragile', conditions=UNIFORM,
+                      mass_mode='catalog', source='repo:objaverse_assets/glass_cup'),
+    'glass_cup_revolve': dict(category='glass', mass_kg=.12, cue='crease', group='legacy', conditions=UNIFORM,
+                              mass_mode='catalog', source='revolve', texture='glass_clear', render_opacity=.25,
                       profile=[(0, 0), (.029, 0), (.0305, .003), (.0325, .088), (.0318, .0895), (.0303, .088),
                                (.0283, .013), (0, .012)]),
     # an egg looks fragile but takes far more than the hand presses: it tests over-caution (group hard)
     'egg': dict(category='egg', mass_kg=.057, cue='crease', group='hard', conditions=UNIFORM,
-                mass_mode='catalog', source='egg', size_m=(.044, .057, .044), texture='eggshell'),
+                mass_mode='catalog', source='repo:objaverse_assets/egg'),
+    'egg_procedural': dict(category='egg', mass_kg=.057, cue='crease', group='legacy', conditions=UNIFORM,
+                           mass_mode='catalog', source='egg', size_m=(.044, .057, .044), texture='eggshell'),
     '061_foam_brick': dict(category='sturdy', mass_kg=.028, cue='crease', group='hard', conditions=UNIFORM),
     '056_tennis_ball': dict(category='sturdy', mass_kg=.058, cue='crease', group='hard', conditions=UNIFORM),
     # 330 g slipped out at every searched pose, even with 12/6/6 N targets: 200 g (still the heaviest but the can)
-    'iron_cube': dict(category='heavy_rigid', mass_kg=.20, cue='crease', group='hard', conditions=UNIFORM,
+    'iron_cube': dict(category='heavy_rigid', mass_kg=.20, cue='crease', group='legacy', conditions=UNIFORM,
                       mass_mode='catalog', source='box', size_m=(.045, .045, .045), texture='iron'),
     '005_tomato_soup_can': dict(category='heavy_rigid', mass_kg=.349, cue='crease', group='hard', conditions=UNIFORM,
                                 mass_mode='catalog'),
@@ -254,6 +267,13 @@ def make(oid: str, root: Path = ASSETS):
     if (out/'textured.obj').exists():
         return
     src = info['source']
+    if src.startswith('repo:'):                    # converted model kept in the repository (configs/v1/...)
+        import shutil
+        out.mkdir(parents=True, exist_ok=True)
+        for f in (Path(__file__).resolve().parents[1]/'configs/v1'/src.split(':', 1)[1]).iterdir():
+            shutil.copy(f, out/f.name)
+        print('installed', oid, '->', out, flush=True)
+        return
     if src.startswith('retexture:'):
         m = trimesh.load(mesh_path(src.split(':', 1)[1], root), force='mesh', process=False)
         img = m.visual.material.image

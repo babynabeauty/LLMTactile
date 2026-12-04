@@ -92,6 +92,8 @@ def build(soft_dir: Path, appearance=None, cfg: RiskConfig = RiskConfig(), max_r
     train, val = [], []
     counts = dict(survived=0, broke=0, dropped=0)
     for inst, envs, npz, G in insts:
+        if objects is not None and inst['object'] not in objects:
+            continue
         obj, vlm_part = soft_object(inst, cfg, no_vlm)
         label, conf = obj['label'], obj['conf']
         extra = prior_features(obj, K, sigma) if cfg.extra_dim else np.zeros((K, 0))
@@ -177,6 +179,8 @@ def build_sequential(soft_dir: Path, appearance=None, cfg: RiskConfig = RiskConf
     train, val = [], []
     counts = dict(survived=0, broke=0, dropped=0)
     for inst, envs, npz, G in load_instances(soft_dir):
+        if objects is not None and inst['object'] not in objects:
+            continue
         obj, vlm_part = soft_object(inst, cfg, no_vlm)
         label, conf = obj['label'], obj['conf']
         extra = prior_features(obj, K, sigma) if cfg.extra_dim else np.zeros((K, 0))
