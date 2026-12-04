@@ -26,17 +26,24 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT/'configs/v1/objaverse_assets'
-# id: (Objaverse uid, height in m after conversion (z extent), extra rotation about x in degrees)
+# id: (Objaverse uid, size in m after conversion, extra rotation about x in degrees[, 'height' | 'width' | 'length'])
+# size is the z extent ('height', default), the larger horizontal extent ('width') or the largest extent ('length')
 SPECS = {
     'paper_cup': ('2bd6b3c75bd7460896c0accb02300b93', .082, 0),   # ~68 mm wide (75 mm at 90 mm tall)
     'glass_cup': ('f03145e303cf4f2b9c0a585564b44292', .100, 0),
     'teacup': ('566ecb1412f44137ba6dd7a3c8f5a34e', .065, 0),
     'lightbulb': ('9ef4c782e9074e79b433ae55458bc2af', .110, 0),
-    'egg': ('29e7d63b8b0d4e31836ece7090c9b1f6', .057, 90),     # upright in the file; a lying egg is 44 mm tall
+    'egg': ('29e7d63b8b0d4e31836ece7090c9b1f6', .057, 90, 'length'),   # upright in the file; lying, 57 mm long
+    # deformable group (FEM, soft_collect.py): breads standing in for SoftVTBench's pastries
+    'bread_cinnamon_roll': ('5dcf9300148243b1b95f3d1c3769f307', .070, 0, 'width'),   # 'PB142 Roll Low' ~ white swirl
+    'bread_braid': ('5211e2f509a747e9a2a3acda5780b544', .090, 0, 'length'),          # 'Mohnzopf' ~ knotted pastry
+    'bread_kaiser': ('ddfbadbed0db451c84185fa37c1d5e97', .070, 0, 'width'),          # 'Kaiserbroodje' ~ golden pastry
+    'bread_semmel': ('3f2814ac08c348b3bfe15262c8ec6b05', .070, 0, 'width'),          # 'Semmel', crusty roll
+    'bread_sesame_ring': ('80eddf91ba0e490099a56a7da413d034', .075, 0, 'width'),     # 'Sweet Bread Roll' ~ sesame bun
 }
 
 
-def convert(oid, glb, height, rot_x_deg, out: Path):
+def convert(oid, glb, height, rot_x_deg, out: Path, by='height'):
     import trimesh
     from PIL import Image
     from trimesh.visual import TextureVisuals
@@ -49,7 +56,8 @@ def convert(oid, glb, height, rot_x_deg, out: Path):
     lo, hi = m.bounds
     C = trimesh.transformations.translation_matrix(-(lo+hi)/2)
     ext = m.extents
-    S = trimesh.transformations.scale_matrix(height/(ext[2] if not rot_x_deg else ext.max()))  # egg: by its length
+    ref = dict(height=ext[2], width=ext[:2].max(), length=ext.max())[by]
+    S = trimesh.transformations.scale_matrix(height/ref)
     m.apply_transform(S@C)
     # the images for Astra load this GLB (every part keeps its own material: glass alpha, metal), the physics the OBJ
     sc = trimesh.load(glb)
@@ -85,8 +93,9 @@ def main():
     ann = objaverse.load_annotations(uids)
     paths = objaverse.load_objects(uids, download_processes=1)
     credits = {}
-    for oid, (uid, h, rx) in SPECS.items():
-        ext = convert(oid, paths[uid], h, rx, OUT/oid)
+    for oid, spec in SPECS.items():
+        uid, h, rx = spec[:3]
+        ext = convert(oid, paths[uid], h, rx, OUT/oid, *spec[3:])
         a = ann[uid]
         credits[oid] = dict(name=a.get('name'), uid=uid, license=a.get('license'), url=a.get('viewerUrl'),
                             author=(a.get('user') or {}).get('displayName') or (a.get('user') or {}).get('username'),

@@ -35,17 +35,25 @@ OBJECTS = {     # name: (soft_grasp.py shape arguments, nominal material)
     'stw_cylinder': (['--shape', 'cylinder', '--radius', '.0345'], PRIM),
     'stw_cuboid': (['--shape', 'softvt:soft_stw_cuboid_hq'], PRIM),
     **{f'pastry{p}': (['--shape', f'softvt:soft_pastry{p}'], None) for p in ('001', '002', '003', '005', '010', '011')},
+    # real bread shapes (Objaverse, risk_mvp/objaverse_assets.py), each with the material of a SoftVTBench pastry
+    'bread_cinnamon_roll': (['--shape', 'objaverse:bread_cinnamon_roll'], 'pastry001'),
+    'bread_braid': (['--shape', 'objaverse:bread_braid'], 'pastry003'),
+    'bread_kaiser': (['--shape', 'objaverse:bread_kaiser'], 'pastry011'),
+    'bread_semmel': (['--shape', 'objaverse:bread_semmel'], 'pastry010'),
+    'bread_sesame_ring': (['--shape', 'objaverse:bread_sesame_ring'], 'pastry005'),
 }
-HELD_OUT = ('stw_cylinder', 'pastry011')
+BREADS = ('bread_cinnamon_roll', 'bread_braid', 'bread_kaiser', 'bread_semmel', 'bread_sesame_ring')
+HELD_OUT = ('stw_cylinder', 'pastry011', 'bread_sesame_ring')
 # median 7 N (5.5 N before): the thumb's sustained peak overshoots its target by 1.26x (median, 1.75x at p90),
 # so 5.5 N left only 29 % of grasps safe and 60 % of instances with a force safe in every repeat
 F_THR_MED, F_THR_EXP, F_THR_SIG, F_THR_CLIP = 7., .4, .25, (3.5, 11.)
 
 
 def material(name):
-    if OBJECTS[name][1] is not None:
-        return dict(OBJECTS[name][1])
-    m = json.loads((ROOT/'configs/v1/softvtbench_materials.json').read_text())['materials'][name]
+    src = OBJECTS[name][1]
+    if isinstance(src, dict):
+        return dict(src)
+    m = json.loads((ROOT/'configs/v1/softvtbench_materials.json').read_text())['materials'][src or name]
     return dict(E=m['E'], nu=m['nu'], rho=m['rho'])
 
 

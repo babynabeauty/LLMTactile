@@ -72,8 +72,14 @@ def texture(base, pattern, size=512, seed=0):
 
 
 def textured_mesh(name, out_dir: Path):
-    """The simulation's surface mesh of `name` with a spherical UV map and its texture; returns the OBJ path."""
+    """The simulation's surface mesh of `name` with a spherical UV map and its texture; returns the OBJ path.
+    Objaverse breads: their own model with its textures (render.glb, risk_mvp/objaverse_assets.py)."""
     import trimesh
+    from risk_mvp.soft_collect import OBJECTS as _OBJ
+    shape = _OBJ[name][0][1]
+    if shape.startswith('objaverse:'):
+        d = ROOT/'configs/v1/objaverse_assets'/shape.split(':', 1)[1]
+        return d/'render.glb', trimesh.load(d/'textured.obj', force='mesh').extents
     from trimesh.visual import TextureVisuals
     from risk_mvp.soft_collect import OBJECTS
     from risk_mvp.soft_grasp import object_mesh
@@ -126,7 +132,8 @@ def main():
                                                                                     ambient_light=(.5, .5, .5)))
             scene.add_entity(gs.morphs.Plane(), surface=gs.surfaces.Default(color=(.55, .55, .58, 1)))
             center = np.array([0., 0., ext[2]/2+.002])
-            scene.add_entity(gs.morphs.Mesh(file=str(path), pos=tuple(center), fixed=True))
+            scene.add_entity(gs.morphs.Mesh(file=str(path), pos=tuple(center), fixed=True,
+                                            **({'file_meshes_are_zup': True} if str(path).endswith('.glb') else {})))
             cams = [scene.add_camera(res=res, pos=tuple(p), lookat=tuple(center), fov=fov, GUI=False)
                     for p in RD.orbit(center, dist=RD.fit_distance(list(ext), fov))]
             scene.build()

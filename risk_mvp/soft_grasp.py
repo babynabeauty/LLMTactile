@@ -62,7 +62,13 @@ def object_mesh(a):
       bun       ellipsoid r x r x 0.65r, bottom cut flat (round bread)"""
     import trimesh
     r, h = a.radius, a.flat_mm/1000
-    if a.shape.startswith('softvt:'):                    # SoftVTBench object (risk_mvp/softvt_shapes.py)
+    if a.shape.startswith('objaverse:'):                 # an Objaverse bread (risk_mvp/objaverse_assets.py)
+        m = trimesh.load(ROOT/'configs/v1/objaverse_assets'/a.shape.split(':', 1)[1]/'textured.obj', force='mesh')
+        if m.extents[0] > m.extents[1]:                  # narrow horizontal side along the grasp (x)
+            m.apply_transform(trimesh.transformations.rotation_matrix(np.pi/2, [0, 0, 1]))
+        m.apply_scale(a.shape_scale)
+        m = voxel_resurface(m, .004*a.shape_scale)
+    elif a.shape.startswith('softvt:'):                  # SoftVTBench object (risk_mvp/softvt_shapes.py)
         m = trimesh.load(ROOT/'configs/v1/softvt_shapes'/f"{a.shape.split(':', 1)[1]}.obj", force='mesh')
         m.apply_scale(a.shape_scale)
         m = voxel_resurface(m, .005*a.shape_scale)
@@ -75,7 +81,7 @@ def object_mesh(a):
         m = trimesh.creation.box(extents=(2*r, 2*r, 1.8*r))
     elif a.shape == 'cylinder':
         m = voxel_resurface(trimesh.creation.cylinder(radius=r, height=1.8*r, sections=64), .005)
-    elif not a.shape.startswith('softvt:'):
+    elif not a.shape.startswith(('softvt:', 'objaverse:')):
         raise ValueError(a.shape)
     if a.shape == 'cube':                                  # fine surface for the contact patches
         v, f = trimesh.remesh.subdivide_to_size(m.vertices, m.faces, max_edge=.007)
