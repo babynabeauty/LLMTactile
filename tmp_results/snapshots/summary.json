@@ -1,0 +1,142 @@
+{
+ "paper_cup": {
+  "offset_m": [
+   -0.015,
+   0.01,
+   0.0
+  ],
+  "source": "successful pose, equal split 2.43 N, oracle keeps weak index <= 1.42 N, weak middle <= 0.12 N (candidate 0)",
+  "regions": {
+   "thumb": 1,
+   "index": 0,
+   "middle": 3
+  },
+  "touching": {
+   "thumb": true,
+   "index": true,
+   "middle": true
+  },
+  "swap_window": {
+   "equal_N": 1.635,
+   "oracle_floor_index_N": 1.158,
+   "oracle_floor_middle_N": 0.105
+  },
+  "touch_N": {
+   "thumb": 0.819,
+   "index": 0.54,
+   "middle": 0.512
+  }
+ },
+ "glass_cup": {
+  "offset_m": [
+   -0.015,
+   0.0,
+   0.015
+  ],
+  "source": "successful pose, equal split 1.97 N, oracle keeps weak index <= 0.48 N, weak middle <= 1.19 N (candidate 1)",
+  "regions": {
+   "thumb": 3,
+   "index": 2,
+   "middle": 0
+  },
+  "touching": {
+   "thumb": true,
+   "index": true,
+   "middle": true
+  },
+  "swap_window": {
+   "equal_N": 1.209,
+   "oracle_floor_index_N": 0.357,
+   "oracle_floor_middle_N": 0.916
+  },
+  "touch_N": {
+   "thumb": 0.993,
+   "index": 0.554,
+   "middle": 0.562
+  }
+ },
+ "teacup": {
+  "offset_m": [
+   -0.015,
+   0.0,
+   0.015
+  ],
+  "source": "three-finger touch without a successful lift (candidate 0)",
+  "regions": {
+   "thumb": 1,
+   "index": 3,
+   "middle": 2
+  },
+  "touching": {
+   "thumb": true,
+   "index": true,
+   "middle": true
+  },
+  "swap_window": {
+   "equal_N": 2.985,
+   "oracle_floor_index_N": 3.006,
+   "oracle_floor_middle_N": 3.059
+  },
+  "touch_N": {
+   "thumb": 1.0,
+   "index": 0.505,
+   "middle": 0.505
+  }
+ },
+ "lightbulb": {
+  "offset_m": [
+   -0.0075,
+   0.0,
+   0.015
+  ],
+  "source": "successful pose, equal split 1.67 N, oracle keeps weak index <= 0.31 N, weak middle <= 1.14 N (candidate 0)",
+  "regions": {
+   "thumb": 2,
+   "index": 3,
+   "middle": 0
+  },
+  "touching": {
+   "thumb": true,
+   "index": true,
+   "middle": true
+  },
+  "swap_window": {
+   "equal_N": 1.102,
+   "oracle_floor_index_N": 0.334,
+   "oracle_floor_middle_N": 1.201
+  },
+  "touch_N": {
+   "thumb": 1.001,
+   "index": 0.564,
+   "middle": 0.55
+  }
+ },
+ "egg": {
+  "offset_m": [
+   -0.0075,
+   0.01,
+   0.015
+  ],
+  "source": "three-finger touch without a successful lift",
+  "regions": {
+   "thumb": 4,
+   "index": 3,
+   "middle": 4
+  },
+  "touching": {
+   "thumb": false,
+   "index": true,
+   "middle": false
+  },
+  "swap_window": {
+   "equal_N": Infinity,
+   "oracle_floor_index_N": Infinity,
+   "oracle_floor_middle_N": Infinity
+  },
+  "touch_N": {
+   "thumb": 0.0,
+   "index": 0.217,
+   "middle": 0.0
+  }
+ }
+}
