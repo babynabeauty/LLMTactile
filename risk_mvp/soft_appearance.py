@@ -135,7 +135,7 @@ def main():
             scene.add_entity(gs.morphs.Mesh(file=str(path), pos=tuple(center), fixed=True,
                                             **({'file_meshes_are_zup': True} if str(path).endswith('.glb') else {})))
             cams = [scene.add_camera(res=res, pos=tuple(p), lookat=tuple(center), fov=fov, GUI=False)
-                    for p in RD.orbit(center, dist=RD.fit_distance(list(ext), fov))]
+                    for p in RD.orbit(center, dist=RD.fit_distance(list(ext), fov, fill=.85))]
             scene.build()
             ims = []
             for cam in cams:
