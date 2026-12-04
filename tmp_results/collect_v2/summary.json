@@ -1,196 +1,76 @@
 {
- "n_episodes": 1200,
+ "n_episodes": 300,
  "objects": {
-  "paper_cup": {
+  "goose_egg_lying": {
    "n": 300,
-   "broke": 0.03666666666666667,
-   "dropped": 0.05,
+   "broke": 0.0,
+   "dropped": 0.5233333333333333,
    "by_policy": {
     "equal": {
      "n": 58,
-     "broke": 0.06896551724137931,
-     "dropped": 0.0
+     "broke": 0.0,
+     "dropped": 0.41379310344827586
     },
     "oracle": {
      "n": 69,
-     "broke": 0.028985507246376812,
-     "dropped": 0.11594202898550725
+     "broke": 0.0,
+     "dropped": 0.5507246376811594
     },
     "tactile": {
      "n": 74,
-     "broke": 0.06756756756756757,
-     "dropped": 0.05405405405405406
+     "broke": 0.0,
+     "dropped": 0.5540540540540541
     },
     "vlm": {
      "n": 99,
      "broke": 0.0,
-     "dropped": 0.030303030303030304
+     "dropped": 0.5454545454545454
     }
    },
    "by_condition": {
     "plain": {
      "n": 300,
-     "broke": 0.03666666666666667,
-     "dropped": 0.05
-    }
-   },
-   "archive_rows": 880,
-   "archive_broke": 11,
-   "median_max_rot_deg": 4.805687065266441,
-   "early_breaks": 10
-  },
-  "glass_cup": {
-   "n": 300,
-   "broke": 0.55,
-   "dropped": 0.0,
-   "by_policy": {
-    "equal": {
-     "n": 68,
-     "broke": 0.6470588235294118,
-     "dropped": 0.0
-    },
-    "oracle": {
-     "n": 69,
-     "broke": 0.5217391304347826,
-     "dropped": 0.0
-    },
-    "tactile": {
-     "n": 89,
-     "broke": 0.5056179775280899,
-     "dropped": 0.0
-    },
-    "vlm": {
-     "n": 74,
-     "broke": 0.5405405405405406,
-     "dropped": 0.0
-    }
-   },
-   "by_condition": {
-    "plain": {
-     "n": 300,
-     "broke": 0.55,
-     "dropped": 0.0
+     "broke": 0.0,
+     "dropped": 0.5233333333333333
     }
    },
    "archive_rows": 900,
-   "archive_broke": 165,
-   "median_max_rot_deg": 4.724180497230618,
-   "early_breaks": 0
-  },
-  "teacup": {
-   "n": 300,
-   "broke": 0.23666666666666666,
-   "dropped": 0.0,
-   "by_policy": {
-    "equal": {
-     "n": 58,
-     "broke": 0.27586206896551724,
-     "dropped": 0.0
-    },
-    "oracle": {
-     "n": 55,
-     "broke": 0.2,
-     "dropped": 0.0
-    },
-    "tactile": {
-     "n": 92,
-     "broke": 0.31521739130434784,
-     "dropped": 0.0
-    },
-    "vlm": {
-     "n": 95,
-     "broke": 0.15789473684210525,
-     "dropped": 0.0
-    }
-   },
-   "by_condition": {
-    "plain": {
-     "n": 300,
-     "broke": 0.23666666666666666,
-     "dropped": 0.0
-    }
-   },
-   "archive_rows": 900,
-   "archive_broke": 71,
-   "median_max_rot_deg": 6.84344429005608,
-   "early_breaks": 0
-  },
-  "lightbulb": {
-   "n": 300,
-   "broke": 0.006666666666666667,
-   "dropped": 0.0,
-   "by_policy": {
-    "equal": {
-     "n": 49,
-     "broke": 0.0,
-     "dropped": 0.0
-    },
-    "oracle": {
-     "n": 57,
-     "broke": 0.03508771929824561,
-     "dropped": 0.0
-    },
-    "tactile": {
-     "n": 94,
-     "broke": 0.0,
-     "dropped": 0.0
-    },
-    "vlm": {
-     "n": 100,
-     "broke": 0.0,
-     "dropped": 0.0
-    }
-   },
-   "by_condition": {
-    "plain": {
-     "n": 300,
-     "broke": 0.006666666666666667,
-     "dropped": 0.0
-    }
-   },
-   "archive_rows": 900,
-   "archive_broke": 2,
-   "median_max_rot_deg": 4.541811846437586,
+   "archive_broke": 0,
+   "median_max_rot_deg": 86.03419872212062,
    "early_breaks": 0
   }
  },
  "scale1_condition_policy": {
   "plain": {
    "equal": {
-    "n": 122,
-    "broke": 0.14754098360655737
+    "n": 23,
+    "broke": 0.0
    },
    "tactile": {
-    "n": 184,
-    "broke": 0.10326086956521739
+    "n": 41,
+    "broke": 0.0
    },
    "vlm": {
-    "n": 200,
-    "broke": 0.07
+    "n": 54,
+    "broke": 0.0
    },
    "oracle": {
-    "n": 136,
-    "broke": 0.11764705882352941
+    "n": 37,
+    "broke": 0.0
    }
   },
   "visible": {},
   "hidden": {},
   "decoy": {}
  },
- "skipped": {
-  "egg": "RuntimeError: snapshot does not touch with all three fingers: {'thumb': False, 'index': True, 'middle': False}"
- },
+ "skipped": {},
  "config": {
   "snapshots": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/snapshots",
   "appearance": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/appearance",
   "vlm_labels": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/vlm_cues/labels.json",
   "out": "outputs/risk_mvp/collect_v2",
   "objects": [
-   "paper_cup",
-   "glass_cup",
-   "teacup",
-   "lightbulb",
-   "egg"
+   "goose_egg_lying"
   ],
   "instances": 30,
   "grasps": 10,

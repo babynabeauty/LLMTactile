@@ -4497,6 +4497,323 @@
   "cue_region": null,
   "category": "glass"
  },
+ "goose_egg_lying/cue_r1": {
+  "regions": {
+   "0": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.857,
+    "confidence": 0.857,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Smooth, curved shell with no visible damage."
+   },
+   "1": {
+    "label": "fragile",
+    "agreement": 1.0,
+    "stated_confidence": 0.923,
+    "confidence": 0.923,
+    "votes": {
+     "fragile": 3
+    },
+    "reason": "Dark, recessed patch appears broken or deeply dented, interrupting the shell."
+   },
+   "2": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.867,
+    "confidence": 0.867,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Continuous shell surface without visible cracks or dents."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.867,
+    "confidence": 0.867,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Rounded, intact shell with uniform appearance."
+   },
+   "4": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.777,
+    "confidence": 0.777,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Visible lower shell edge appears intact without obvious damage."
+   }
+  },
+  "object": {
+   "strength": "fragile",
+   "agreement": 1.0,
+   "votes": {
+    "fragile": 3
+   },
+   "safe_force_N": [
+    0.2,
+    1.5
+   ],
+   "confidence": 0.62,
+   "name": "goose egg",
+   "material": "brittle calcium carbonate shell"
+  },
+  "n_answers": 3,
+  "n_asked": 3,
+  "regions_seen": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cue_region": 1,
+  "category": "goose_egg"
+ },
+ "goose_egg_lying/cue_r3": {
+  "regions": {
+   "0": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.857,
+    "confidence": 0.857,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Smooth curved shell without visible cracks or dents."
+   },
+   "1": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.857,
+    "confidence": 0.857,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Intact curved shell with no obvious localized damage."
+   },
+   "2": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.857,
+    "confidence": 0.857,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Uniform shell surface without visible cracks or deformation."
+   },
+   "3": {
+    "label": "fragile",
+    "agreement": 1.0,
+    "stated_confidence": 0.623,
+    "confidence": 0.623,
+    "votes": {
+     "fragile": 3
+    },
+    "reason": "Dark patch with pronounced parallel grooves suggests localized shell damage."
+   },
+   "4": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.79,
+    "confidence": 0.79,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Visible lower shell edge appears intact and smoothly curved."
+   }
+  },
+  "object": {
+   "strength": "strong",
+   "agreement": 1.0,
+   "votes": {
+    "strong": 3
+   },
+   "safe_force_N": [
+    1.0,
+    8.0
+   ],
+   "confidence": 0.557,
+   "name": "goose egg",
+   "material": "calcium carbonate eggshell"
+  },
+  "n_answers": 3,
+  "n_asked": 3,
+  "regions_seen": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cue_region": 3,
+  "category": "goose_egg"
+ },
+ "goose_egg_lying/cue_r4": {
+  "regions": {
+   "0": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.837,
+    "confidence": 0.837,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Smooth, intact shell with no visible cracks or dents."
+   },
+   "1": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.833,
+    "confidence": 0.833,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Rounded shell appears intact, with no localized damage."
+   },
+   "2": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.837,
+    "confidence": 0.837,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Uniform shell surface; faint markings show no clear fractures."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.833,
+    "confidence": 0.833,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Curved shell appears undamaged and consistent with surrounding regions."
+   },
+   "4": {
+    "label": "fragile",
+    "agreement": 0.667,
+    "stated_confidence": 0.75,
+    "confidence": 0.5,
+    "votes": {
+     "normal": 1,
+     "fragile": 2
+    },
+    "reason": "Dark irregular line along the lower shell suggests a local crack."
+   }
+  },
+  "object": {
+   "strength": "strong",
+   "agreement": 1.0,
+   "votes": {
+    "strong": 3
+   },
+   "safe_force_N": [
+    2.0,
+    8.0
+   ],
+   "confidence": 0.573,
+   "name": "goose egg",
+   "material": "calcified eggshell"
+  },
+  "n_answers": 3,
+  "n_asked": 3,
+  "regions_seen": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cue_region": 4,
+  "category": "goose_egg"
+ },
+ "goose_egg_lying/plain": {
+  "regions": {
+   "0": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.8,
+    "confidence": 0.8,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Intact rounded shell; no visible cracks or dents."
+   },
+   "1": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.85,
+    "confidence": 0.85,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Smooth continuous shell with no visible local damage."
+   },
+   "2": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.85,
+    "confidence": 0.85,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Uniform shell appearance; faint markings show no clear structural damage."
+   },
+   "3": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.807,
+    "confidence": 0.807,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Intact curved surface without visible cracks or thinning."
+   },
+   "4": {
+    "label": "normal",
+    "agreement": 1.0,
+    "stated_confidence": 0.843,
+    "confidence": 0.843,
+    "votes": {
+     "normal": 3
+    },
+    "reason": "Continuous shell surface; no visible defects suggesting local weakness."
+   }
+  },
+  "object": {
+   "strength": "strong",
+   "agreement": 1.0,
+   "votes": {
+    "strong": 3
+   },
+   "safe_force_N": [
+    0.0,
+    8.0
+   ],
+   "confidence": 0.567,
+   "name": "goose egg",
+   "material": "calcium carbonate eggshell"
+  },
+  "n_answers": 3,
+  "n_asked": 3,
+  "regions_seen": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cue_region": null,
+  "category": "goose_egg"
+ },
  "iron_cube/cue_r0": {
   "regions": {
    "0": {
@@ -5380,7 +5697,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Upper edge appears mostly smooth, without obvious localized damage."
+    "reason": "Upper wall and rim appear intact, with no clear localized damage."
    },
    "1": {
     "label": "normal",
@@ -5388,8 +5705,8 @@
     "stated_confidence": 0.795,
     "confidence": 0.53,
     "votes": {
-     "fragile": 1,
-     "normal": 2
+     "normal": 2,
+     "fragile": 1
     },
     "reason": "Lower wall appears intact; dark printed graphics do not indicate damage."
    },
@@ -5401,7 +5718,7 @@
     "votes": {
      "fragile": 3
     },
-    "reason": "Upper wall shows a visible inward dent and crease near the rim."
+    "reason": "Upper wall shows an inward dent and crease beneath the rim."
    },
    "3": {
     "label": "normal",
@@ -5411,7 +5728,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Sidewall appears smooth and intact, with no clear creases."
+    "reason": "Middle sidewall appears smooth, with no visible creases or tears."
    },
    "4": {
     "label": "normal",
@@ -5421,7 +5738,7 @@
     "votes": {
      "normal": 3
     },
-    "reason": "Lower wall retains its regular shape without obvious localized damage."
+    "reason": "Lower sidewall retains its shape without obvious dents or creases."
    }
   },
   "object": {

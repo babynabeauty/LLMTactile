@@ -1,0 +1,22 @@
+goose_egg_lying: grasp holds up to 394 g at mu 0.5; instance masses 135-164 g (median 151)
+[38;5;226m[Genesis] [01:15:01] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:15:01] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:15:01] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:15:02] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:15:02] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:15:02] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:15:02] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [01:15:02] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+  goose_egg_lying: 120/300 episodes, 31 s, this batch broke 0% dropped 50%
+  goose_egg_lying: 240/300 episodes, 63 s, this batch broke 0% dropped 57%
+  goose_egg_lying: 300/300 episodes, 92 s, this batch broke 0% dropped 48%
+object             n     broke  dropped  archive rows (broke)
+goose_egg_lying    300    0.00    0.52   900 (0)
+early breaks (first 0.1 s after settle): {'goose_egg_lying': 0}
+broke, scale 1 only (policy comparison), all objects:
+  condition           equal         tactile             vlm          oracle
+  plain         0.00 (n=23)     0.00 (n=41)     0.00 (n=54)     0.00 (n=37)
+  visible                 -               -               -               -
+  hidden                  -               -               -               -
+  decoy                   -               -               -               -
+WROTE outputs/risk_mvp/collect_v2

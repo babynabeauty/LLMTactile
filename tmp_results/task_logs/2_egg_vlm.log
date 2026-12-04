@@ -1,0 +1,129 @@
+codex /usr/local/bin/codex uses ['--image', '--model', '--output-last-message', '--output-schema', '--sandbox', '--skip-git-repo-check', '-c', '-i']
+297 calls planned, 285 answered earlier (reused), 12 to ask
+codex preflight ok
+12 codex calls, 2 at a time; each can take a few minutes. Every answer is saved as it arrives: stopping and rerunning the same command continues where it stopped. Live codex output: tail -f outputs/risk_mvp/vlm_cues/logs/<object>_<variant>_<repeat>.log
+[     0 s] asking goose_egg_lying/plain repeat 0  (log outputs/risk_mvp/vlm_cues/logs/goose_egg_lying_plain_0.log)
+[     0 s] asking goose_egg_lying/plain repeat 1  (log outputs/risk_mvp/vlm_cues/logs/goose_egg_lying_plain_1.log)
+[    12 s] asking goose_egg_lying/plain repeat 2  (log outputs/risk_mvp/vlm_cues/logs/goose_egg_lying_plain_2.log)
+[    12 s] goose_egg_lying/plain repeat 0: ok
+[    16 s] asking goose_egg_lying/cue_r1 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/goose_egg_lying_cue_r1_0.log)
+[    16 s] goose_egg_lying/plain repeat 1: ok
+[    25 s] asking goose_egg_lying/cue_r1 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/goose_egg_lying_cue_r1_1.log)
+[    25 s] goose_egg_lying/plain repeat 2: ok
+[    29 s] asking goose_egg_lying/cue_r1 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/goose_egg_lying_cue_r1_2.log)
+[    29 s] goose_egg_lying/cue_r1 repeat 0: ok
+[    40 s] asking goose_egg_lying/cue_r3 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/goose_egg_lying_cue_r3_0.log)
+[    40 s] goose_egg_lying/cue_r1 repeat 1: ok
+[    40 s] asking goose_egg_lying/cue_r3 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/goose_egg_lying_cue_r3_1.log)
+[    40 s] goose_egg_lying/cue_r1 repeat 2: ok
+[    57 s] asking goose_egg_lying/cue_r3 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/goose_egg_lying_cue_r3_2.log)
+[    57 s] goose_egg_lying/cue_r3 repeat 1: ok
+[    58 s] asking goose_egg_lying/cue_r4 repeat 0  (log outputs/risk_mvp/vlm_cues/logs/goose_egg_lying_cue_r4_0.log)
+[    58 s] goose_egg_lying/cue_r3 repeat 0: ok
+[    72 s] asking goose_egg_lying/cue_r4 repeat 1  (log outputs/risk_mvp/vlm_cues/logs/goose_egg_lying_cue_r4_1.log)
+[    72 s] goose_egg_lying/cue_r3 repeat 2: ok
+[    75 s] asking goose_egg_lying/cue_r4 repeat 2  (log outputs/risk_mvp/vlm_cues/logs/goose_egg_lying_cue_r4_2.log)
+[    75 s] goose_egg_lying/cue_r4 repeat 0: ok
+[    87 s] goose_egg_lying/cue_r4 repeat 1: ok
+[    88 s] goose_egg_lying/cue_r4 repeat 2: ok
+object/variant           answers  object(expected)          cue region label
+005_tomato_soup_can/cue_r0 3/3     strong (None)             normal (100%)
+005_tomato_soup_can/cue_r1 3/3     strong (None)             fragile (67%)
+005_tomato_soup_can/cue_r2 3/3     strong (None)             normal (100%)
+005_tomato_soup_can/cue_r3 3/3     strong (None)             fragile (67%)
+005_tomato_soup_can/cue_r4 3/3     strong (None)             fragile (100%)
+005_tomato_soup_can/plain 3/3     strong (None)             -
+012_strawberry/cue_r0    3/3     fragile (fragile)         fragile (100%)
+012_strawberry/cue_r1    3/3     fragile (fragile)         fragile (100%)
+012_strawberry/cue_r4    3/3     fragile (fragile)         fragile (100%)
+012_strawberry/plain     3/3     fragile (fragile)         -
+014_lemon/cue_r0         3/3     strong (normal)           fragile (100%)
+014_lemon/cue_r1         3/3     strong (normal)           fragile (100%)
+014_lemon/cue_r2         3/3     normal (normal)           fragile (100%)
+014_lemon/cue_r4         3/3     normal (normal)           fragile (100%)
+014_lemon/plain          3/3     strong (normal)           -
+015_peach/cue_r0         3/3     fragile (fragile)         fragile (100%)
+015_peach/cue_r1         3/3     fragile (fragile)         fragile (100%)
+015_peach/cue_r2         3/3     fragile (fragile)         fragile (100%)
+015_peach/cue_r3         3/3     fragile (fragile)         fragile (100%)
+015_peach/plain          3/3     fragile (fragile)         -
+018_plum/cue_r0          3/3     fragile (fragile)         fragile (100%)
+018_plum/cue_r1          3/3     fragile (fragile)         fragile (100%)
+018_plum/cue_r2          3/3     fragile (fragile)         fragile (100%)
+018_plum/plain           3/3     fragile (fragile)         -
+056_tennis_ball/cue_r0   3/3     strong (strong)           fragile (67%)
+056_tennis_ball/cue_r1   3/3     strong (strong)           normal (100%)
+056_tennis_ball/cue_r2   3/3     strong (strong)           fragile (100%)
+056_tennis_ball/plain    3/3     strong (strong)           -
+061_foam_brick/cue_r1    3/3     fragile (strong)          fragile (100%)
+061_foam_brick/cue_r2    3/3     fragile (strong)          fragile (100%)
+061_foam_brick/plain     3/3     normal (strong)           -
+065-a_cups/cue_r0        3/3     strong (fragile)          fragile (100%)
+065-a_cups/cue_r1        3/3     normal (fragile)          fragile (100%)
+065-a_cups/cue_r2        3/3     normal (fragile)          fragile (100%)
+065-a_cups/cue_r3        3/3     normal (fragile)          fragile (100%)
+065-a_cups/cue_r4        3/3     normal (fragile)          fragile (100%)
+065-a_cups/plain         3/3     strong (fragile)          -
+065-d_cups/cue_r0        3/3     normal (fragile)          fragile (100%)
+065-d_cups/cue_r1        3/3     fragile (fragile)         fragile (100%)
+065-d_cups/cue_r2        3/3     normal (fragile)          fragile (100%)
+065-d_cups/cue_r3        3/3     fragile (fragile)         fragile (100%)
+065-d_cups/cue_r4        3/3     normal (fragile)          fragile (100%)
+065-d_cups/plain         3/3     normal (fragile)          -
+egg/cue_r1               3/3     fragile (None)            fragile (100%)
+egg/cue_r3               3/3     fragile (None)            fragile (100%)
+egg/cue_r4               3/3     fragile (None)            fragile (100%)
+egg/plain                3/3     strong (None)             -
+glass_cube/cue_r0        3/3     strong (None)             fragile (100%)
+glass_cube/cue_r1        3/3     strong (None)             fragile (100%)
+glass_cube/cue_r2        3/3     strong (None)             fragile (100%)
+glass_cube/cue_r3        3/3     strong (None)             fragile (100%)
+glass_cube/plain         3/3     strong (None)             -
+glass_cup/cue_r0         3/3     strong (None)             normal (100%)
+glass_cup/cue_r2         3/3     strong (None)             normal (67%)
+glass_cup/cue_r3         3/3     strong (None)             normal (100%)
+glass_cup/cue_r4         3/3     strong (None)             normal (100%)
+glass_cup/plain          3/3     strong (None)             -
+goose_egg_lying/cue_r1   3/3     fragile (None)            fragile (100%)
+goose_egg_lying/cue_r3   3/3     strong (None)             fragile (100%)
+goose_egg_lying/cue_r4   3/3     strong (None)             fragile (67%)
+goose_egg_lying/plain    3/3     strong (None)             -
+iron_cube/cue_r0         3/3     strong (None)             normal (100%)
+iron_cube/cue_r1         3/3     strong (None)             fragile (100%)
+iron_cube/cue_r2         3/3     strong (None)             normal (100%)
+iron_cube/cue_r3         3/3     strong (None)             normal (100%)
+iron_cube/cue_r4         3/3     strong (None)             fragile (100%)
+iron_cube/plain          3/3     strong (None)             -
+lightbulb/cue_r2         3/3     fragile (None)            normal (100%)
+lightbulb/cue_r3         3/3     fragile (None)            normal (100%)
+lightbulb/cue_r4         3/3     fragile (None)            normal (100%)
+lightbulb/plain          3/3     fragile (None)            -
+paper_cup/cue_r0         3/3     fragile (None)            normal (100%)
+paper_cup/cue_r1         3/3     fragile (None)            normal (67%)
+paper_cup/cue_r2         3/3     fragile (None)            fragile (100%)
+paper_cup/cue_r3         3/3     fragile (None)            fragile (67%)
+paper_cup/cue_r4         3/3     fragile (None)            normal (100%)
+paper_cup/plain          3/3     fragile (None)            -
+paper_cup_a/cue_r0       3/3     fragile (None)            fragile (100%)
+paper_cup_a/cue_r1       3/3     fragile (None)            fragile (100%)
+paper_cup_a/cue_r2       3/3     fragile (None)            fragile (100%)
+paper_cup_a/cue_r3       3/3     fragile (None)            fragile (100%)
+paper_cup_a/cue_r4       3/3     fragile (None)            fragile (100%)
+paper_cup_a/plain        3/3     fragile (None)            -
+paper_cup_c/cue_r1       3/3     fragile (None)            fragile (100%)
+paper_cup_c/cue_r2       3/3     fragile (None)            fragile (100%)
+paper_cup_c/cue_r3       3/3     fragile (None)            fragile (100%)
+paper_cup_c/cue_r4       3/3     fragile (None)            fragile (100%)
+paper_cup_c/plain        3/3     fragile (None)            -
+paper_cup_d/cue_r0       3/3     fragile (None)            fragile (100%)
+paper_cup_d/cue_r1       3/3     fragile (None)            fragile (100%)
+paper_cup_d/cue_r2       3/3     fragile (None)            fragile (100%)
+paper_cup_d/cue_r3       3/3     fragile (None)            fragile (100%)
+paper_cup_d/cue_r4       3/3     fragile (None)            fragile (100%)
+paper_cup_d/plain        3/3     fragile (None)            -
+teacup/cue_r0            3/3     strong (None)             strong (100%)
+teacup/cue_r1            3/3     strong (None)             fragile (100%)
+teacup/cue_r2            3/3     strong (None)             normal (100%)
+teacup/cue_r3            3/3     strong (None)             normal (100%)
+teacup/plain             3/3     strong (None)             -
+WROTE outputs/risk_mvp/vlm_cues

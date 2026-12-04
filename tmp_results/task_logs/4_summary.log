@@ -1,6 +1,7 @@
-Task 2026-12-04-U; code b292817. Goose egg search 0/120. Step 2 skipped; no new collection or Astra annotation. All three training seeds succeeded.
-seed 0 model/bayes median log error 0.40885981917381287 0.35544553399086 metrics identical to T: True
-seed 1 model/bayes median log error 0.3241654932498932 0.34282368421554565 metrics identical to T: True
-seed 2 model/bayes median log error 0.33305394649505615 0.366696834564209 metrics identical to T: True
-Goose egg: {'n_success': 0, 'of': 120, 'best': None, 'wall_s': 25.778217554092407, 'failure_counts': {'pre_touch': 0, 'lost_finger': 120, 'low_lift': 120, 'drift': 0}, 'first_loss': {'thumb: never touched': 67, 'thumb: lost during close': 27, 'index: never touched': 14, 'index: lost during lift': 6, 'thumb: lost during lift': 4, 'middle: never touched': 1, 'middle: lost during lift': 1}, 'close_shift_mm_median': 0.03103387989941181}
-No hard-group test accuracy or goose egg crushing rate is available.
+Task 2026-12-04-V; code aff2946. All steps succeeded. Search: 7/45. Astra: 12/12 new calls succeeded, plain majority strong. Collection: 300 episodes, 0% broke, 52% dropped, 900 archive rows.
+seed 0 hard model/bayes 0.600445568561554 1.8049333095550537
+seed 1 hard model/bayes 0.533781886100769 1.8363421559333801
+seed 2 hard model/bayes 0.3306255638599396 1.8288809061050415
+Mean of seed median absolute log errors: {"local": {"model": 0.36251269777615863, "bayes": 0.2557758241891861, "prior": 0.5298934578895569}, "fragile": {"model": 0.44121521214644116, "bayes": 0.46751191715399426, "prior": 1.0887120366096497}, "hard": {"model": 0.48828433950742084, "bayes": 1.8233854571978252, "prior": 2.1379148960113525}, "deformable": {"model": 0.025545007549226284, "bayes": 0.027906649746000767, "prior": 2.7091023921966553}}
+Important: goose egg has no breaking observations; hard-group performance does not alone validate estimation near the break threshold.
+All reports, checkpoints and plots verified.
