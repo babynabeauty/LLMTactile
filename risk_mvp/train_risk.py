@@ -304,6 +304,8 @@ def main_collect(a):
                 f"{curve[g]['bayes']['median_log_err']:.3f} | prior err {curve[g]['prior']['median_log_err']:.3f}")
     for n in (() if a.residual else (0, 1, 2, 4, 6, 10)):
         _, vs, _ = build(a.collect, a.appearance, cfg, max_rot_deg=a.max_rot_deg, n_archive=n, **split)
+        if a.no_geometry:                      # the curve's samples must be built like the training samples
+            drop_geometry(vs, cfg)
         r = compare(model, vs, cfg)
         curve[n] = dict(model=summarise_rows([x for x in r if x['who'] == 'model'], ['who'])['model'],
                         model_by_condition=summarise_rows([x for x in r if x['who'] == 'model'], ['condition']),
