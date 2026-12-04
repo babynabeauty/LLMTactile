@@ -3,7 +3,7 @@
   group       objects (train | held out)                                  data
   local       strawberry, peach, lemon | plum                             collect.py   (outputs/risk_mvp/collect)
   fragile     paper cup, glass tumbler, teacup | light bulb              collect.py   (outputs/risk_mvp/collect_v2)
-  hard        tennis ball, tomato soup can | foam brick, egg              collect.py   (outputs/risk_mvp/collect_v2)
+  hard        tennis ball, foam brick, tomato soup can | egg              collect.py   (outputs/risk_mvp/collect_v2)
   deformable  breads: cinnamon roll, braid, kaiser, semmel | sesame ring  soft_collect (outputs/risk_mvp/soft_collect_b1)
 
 Every sample's region cards carry the group's one-hot in front of the extra features: the touch features and the
@@ -27,7 +27,7 @@ GROUPS = ('local', 'fragile', 'hard', 'deformable')
 SPLIT = {
     'local': dict(train=['012_strawberry', '015_peach', '014_lemon'], heldout=['018_plum'], source='collect'),
     'fragile': dict(train=['paper_cup', 'glass_cup', 'teacup'], heldout=['lightbulb'], source='collect2'),
-    'hard': dict(train=['056_tennis_ball', '005_tomato_soup_can'], heldout=['061_foam_brick', 'egg'], source='collect2'),
+    'hard': dict(train=['056_tennis_ball', '061_foam_brick', '005_tomato_soup_can'], heldout=['egg'], source='collect2'),
     'deformable': dict(train=['bread_cinnamon_roll', 'bread_braid', 'bread_kaiser', 'bread_semmel'],
                        heldout=['bread_sesame_ring'], source='soft'),
 }
