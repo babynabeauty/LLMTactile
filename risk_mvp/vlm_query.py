@@ -302,6 +302,9 @@ def main():
     ap.add_argument('--variants', nargs='*', default=None,
                     help='default: every variant in summary.json (objects_check: plain, cue; appearance.py: '
                          'plain, cue_r<r>)')
+    ap.add_argument('--hints', type=Path, default=None,
+                    help='json {object id: sentence, "_default": sentence} added to the prompt as what is known about '
+                         'the object besides its looks (e.g. configs/v1/softvt_vlm_hints.json: soft and deformable)')
     ap.add_argument('--repeats', type=int, default=3)
     ap.add_argument('--jobs', type=int, default=4, help='parallel codex calls')
     ap.add_argument('--codex', default=shutil.which('codex') or '/usr/local/bin/codex')
@@ -316,6 +319,7 @@ def main():
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     summary = json.loads((a.images/'summary.json').read_text())
+    hints = json.loads(a.hints.read_text()) if a.hints else {}
     flags = set() if a.from_logs else codex_flags(a.codex)
     print('codex', a.codex, 'uses', sorted(f for f in flags if f in {'--image', '-i', '--output-last-message',
                                                                      '--output-schema', '--skip-git-repo-check',
@@ -332,6 +336,10 @@ def main():
             unseen = [r for r in range(k)] if k else []
             unseen = [r for r in unseen if r not in seen]
             prompt = PROMPT.format(seen=', '.join(map(str, seen)), unseen=', '.join(map(str, unseen)) or 'none')
+            hint = hints.get(oid, hints.get('_default')) if hints else None
+            if hint:                                   # what is known about the object besides its looks
+                prompt = prompt.replace('\n\nJudge from what you can see', f'\n\nKnown about this object: {hint}'
+                                        '\n\nJudge from what you can see', 1)
             for rep in range(a.repeats):
                 jobs.append((oid, v, rep, img, seen, prompt))
 

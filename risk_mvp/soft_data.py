@@ -83,22 +83,17 @@ def load_instances(soft_dir: Path):
 
 def build(soft_dir: Path, appearance=None, cfg: RiskConfig = RiskConfig(), max_rot_deg: float = 20.,
           val_frac: float = .2, seed: int = 0, n_archive=None, sigma: float = .5, val_objects=None,
-          no_vlm: bool = True, keep_novlm: bool = False, objects=None, group_prefix=None):
+          no_vlm: bool = False, keep_novlm: bool = False, objects=None, group_prefix=None):
     """Same return as collect_data.build: (train samples, val samples, info)."""
     from risk_mvp.soft_collect import HELD_OUT, POP_PRIOR, sustained_damage
     val_objs = set(val_objects or HELD_OUT)
     insts = load_instances(soft_dir)
     rng = np.random.default_rng(seed)
-    label, conf = np.full(K, 1), np.zeros(K)
-    vlm_part = np.concatenate([np.eye(N_LABELS)[label], conf[:, None], np.zeros((K, cfg.text_dim))], 1)
     train, val = [], []
     counts = dict(survived=0, broke=0, dropped=0)
     for inst, envs, npz, G in insts:
-        kw = bayes_kw()
-        obj = dict(thr=np.array([inst['F_thr']]), label=label, conf=conf, condition='deformable', oid=inst['object'],
-                   instance=inst['instance'], variant='plain', vlm=kw['vlm'], vlm_object=kw['vlm_object'],
-                   bayes_kw=dict(sigma_obj=kw['sigma_obj'], sigma_region=kw['sigma_region']), E=inst['E'],
-                   prior_median_N=POP_PRIOR['median_N'], prior_sigma=POP_PRIOR['sigma'])
+        obj, vlm_part = soft_object(inst, cfg, no_vlm)
+        label, conf = obj['label'], obj['conf']
         extra = prior_features(obj, K, sigma) if cfg.extra_dim else np.zeros((K, 0))
         extra = _prefix(extra, group_prefix)
         rows_of, cards_of = [], []
@@ -133,6 +128,34 @@ def build(soft_dir: Path, appearance=None, cfg: RiskConfig = RiskConfig(), max_r
 
 
 
+VLM_LABELS = Path(__file__).resolve().parents[1]/'outputs/risk_mvp/vlm_soft/labels.json'
+
+
+def soft_object(inst, cfg, no_vlm=False, labels=None):
+    """(obj dict, VLM part of the region card) for one instance. With Astra's answer for the object
+    (soft_appearance.py + vlm_query.py --hints, labels.json at VLM_LABELS) the card and the Bayes / handwritten prior
+    use it, as for the rigid objects; without it (or no_vlm) the prior is the population prior of F_thr."""
+    from risk_mvp.collect_data import LABEL_ID, text_embedding
+    from risk_mvp.soft_collect import POP_PRIOR
+    if labels is None and not no_vlm and VLM_LABELS.exists():
+        labels = json.loads(VLM_LABELS.read_text())
+    lab = None if no_vlm or not labels else labels.get(f"{inst['object']}/plain")
+    base = dict(thr=np.array([inst['F_thr']]), condition='deformable', oid=inst['object'], instance=inst['instance'],
+                variant='plain', E=inst['E'])
+    if lab and lab.get('regions'):
+        r0 = lab['regions'].get('0') or next(iter(lab['regions'].values()))
+        label, conf = np.array([LABEL_ID[r0['label']]]), np.array([float(r0['confidence'])])
+        text = text_embedding(r0.get('reason', ''), cfg.text_dim)[None]
+        obj = dict(base, label=label, conf=conf, vlm={'0': r0}, vlm_object=lab.get('object', {}), bayes_kw={})
+    else:
+        kw = bayes_kw()
+        label, conf, text = np.full(K, 1), np.zeros(K), np.zeros((K, cfg.text_dim))
+        obj = dict(base, label=label, conf=conf, vlm=kw['vlm'], vlm_object=kw['vlm_object'],
+                   bayes_kw=dict(sigma_obj=kw['sigma_obj'], sigma_region=kw['sigma_region']),
+                   prior_median_N=POP_PRIOR['median_N'], prior_sigma=POP_PRIOR['sigma'])
+    return obj, np.concatenate([np.eye(N_LABELS)[label], conf[:, None], text], 1)
+
+
 def bayes_kw():
     """Arguments that make bayes_prior's prior the soft population prior (one region, no VLM answer)."""
     from risk_mvp.soft_collect import POP_PRIOR
@@ -142,7 +165,7 @@ def bayes_kw():
 
 def build_sequential(soft_dir: Path, appearance=None, cfg: RiskConfig = RiskConfig(), max_rot_deg: float = 20.,
                      val_frac: float = .2, seed: int = 0, sigma: float = .5, val_objects=None,
-                     no_vlm: bool = True, keep_novlm: bool = False, max_cards: int = 10, objects=None,
+                     no_vlm: bool = False, keep_novlm: bool = False, max_cards: int = 10, objects=None,
                      group_prefix=None):
     """Samples for the residual (Bayes-backbone) model, as collect_data.build_sequential: the grasps of an
     instance in a random order, grasp g sees grasps 0..g-1 as its archive and their exact Bayes posterior under the
@@ -150,17 +173,12 @@ def build_sequential(soft_dir: Path, appearance=None, cfg: RiskConfig = RiskConf
     from risk_mvp import bayes_prior as B
     from risk_mvp.soft_collect import HELD_OUT, POP_PRIOR, sustained_damage
     val_objs = set(val_objects or HELD_OUT)
-    kw = bayes_kw()
     rng = np.random.default_rng(seed)
-    label, conf = np.full(K, 1), np.zeros(K)
-    vlm_part = np.concatenate([np.eye(N_LABELS)[label], conf[:, None], np.zeros((K, cfg.text_dim))], 1)
     train, val = [], []
     counts = dict(survived=0, broke=0, dropped=0)
     for inst, envs, npz, G in load_instances(soft_dir):
-        obj = dict(thr=np.array([inst['F_thr']]), label=label, conf=conf, condition='deformable', oid=inst['object'],
-                   instance=inst['instance'], variant='plain', vlm=kw['vlm'], vlm_object=kw['vlm_object'],
-                   bayes_kw=dict(sigma_obj=kw['sigma_obj'], sigma_region=kw['sigma_region']), E=inst['E'],
-                   prior_median_N=POP_PRIOR['median_N'], prior_sigma=POP_PRIOR['sigma'])
+        obj, vlm_part = soft_object(inst, cfg, no_vlm)
+        label, conf = obj['label'], obj['conf']
         extra = prior_features(obj, K, sigma) if cfg.extra_dim else np.zeros((K, 0))
         extra = _prefix(extra, group_prefix)
         prev = []
@@ -175,8 +193,7 @@ def build_sequential(soft_dir: Path, appearance=None, cfg: RiskConfig = RiskConf
                 counts['broke' if broke else 'survived'] += 1
             counts['dropped'] += int(not e['success'])
             arc = prev[-max_cards:]
-            base = B.posterior_stats(kw['vlm'], kw['vlm_object'], K, prev, sigma_obj=kw['sigma_obj'],
-                                     sigma_region=kw['sigma_region'])
+            base = B.posterior_stats(obj['vlm'], obj['vlm_object'], K, prev, **obj['bayes_kw'])
             cards = with_summary(np.concatenate([vlm_part, G, tact, extra], 1).astype(np.float32), arc, cfg)
             if rows:
                 s = dict(obj=obj, rows=rows, cards=cards, base=base, archive=[archive_row(G, label, conf, r) for r in arc],
