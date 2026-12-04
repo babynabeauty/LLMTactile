@@ -1,0 +1,16 @@
+codex /usr/local/bin/codex uses ['--image', '--model', '--output-last-message', '--output-schema', '--sandbox', '--skip-git-repo-check', '-c', '-i']
+30 calls planned, 0 answered earlier (reused), 30 to ask
+codex preflight failed (exit 1):
+        Please try again later. If you are using a VPN, try turning it off.
+        Check the
+        <a href="https://status.openai.com/" target="_new">status page</a> for
+        information on outages.
+      </span>
+      <br />
+      <span class="explanation"> [IP:45.149.92.7 | Ray ID:a64837b09899dd49] </span>
+    </div>
+  </body>
+</html>
+, when send initialize request
+2026-12-04T04:55:43.805749Z  WARN codex_analytics::client: failed to send events request: error sending request for url (https://chatgpt.com/backend-api/codex/analytics-events/events)
+-> codex cannot reach the server: check the network / proxy (https_proxy) in this shell
