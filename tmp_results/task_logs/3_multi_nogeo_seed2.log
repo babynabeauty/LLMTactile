@@ -1,31 +1,31 @@
-[     1s] data: {'local': {'train_samples': 371, 'val_samples': 175, 'heldout': ['018_plum']}, 'fragile': {'train_samples': 900, 'val_samples': 300, 'heldout': ['lightbulb']}, 'hard': {'train_samples': 509, 'val_samples': 0, 'heldout': ['egg_upright']}, 'deformable': {'train_samples': 432, 'val_samples': 144, 'heldout': ['bread_sesame_ring']}}, device cuda
+[     2s] data: {'local': {'train_samples': 371, 'val_samples': 175, 'heldout': ['018_plum']}, 'fragile': {'train_samples': 900, 'val_samples': 300, 'heldout': ['lightbulb']}, 'hard': {'train_samples': 509, 'val_samples': 0, 'heldout': ['goose_egg']}, 'deformable': {'train_samples': 432, 'val_samples': 144, 'heldout': ['bread_sesame_ring']}}, device cuda
 [     4s] censored epoch 11/223 loss 0.8270
 [     6s] censored epoch 22/223 loss 0.5825
-[     7s] censored epoch 33/223 loss 0.4288
-[     9s] censored epoch 44/223 loss 0.3892
+[     8s] censored epoch 33/223 loss 0.4288
+[    10s] censored epoch 44/223 loss 0.3892
 [    11s] censored epoch 55/223 loss 0.3621
-[    12s] censored epoch 66/223 loss 0.3409
-[    14s] censored epoch 77/223 loss 0.3235
-[    15s] censored epoch 88/223 loss 0.3228
-[    17s] censored epoch 99/223 loss 0.3206
-[    18s] censored epoch 110/223 loss 0.3347
-[    20s] censored epoch 121/223 loss 0.3163
-[    22s] censored epoch 132/223 loss 0.3085
-[    23s] censored epoch 143/223 loss 0.3072
-[    25s] censored epoch 154/223 loss 0.2972
-[    27s] censored epoch 165/223 loss 0.2929
-[    28s] censored epoch 176/223 loss 0.2945
-[    30s] censored epoch 187/223 loss 0.2889
-[    32s] censored epoch 198/223 loss 0.2979
+[    13s] censored epoch 66/223 loss 0.3409
+[    15s] censored epoch 77/223 loss 0.3235
+[    17s] censored epoch 88/223 loss 0.3228
+[    18s] censored epoch 99/223 loss 0.3206
+[    20s] censored epoch 110/223 loss 0.3347
+[    21s] censored epoch 121/223 loss 0.3163
+[    23s] censored epoch 132/223 loss 0.3085
+[    25s] censored epoch 143/223 loss 0.3072
+[    26s] censored epoch 154/223 loss 0.2972
+[    28s] censored epoch 165/223 loss 0.2929
+[    29s] censored epoch 176/223 loss 0.2945
+[    31s] censored epoch 187/223 loss 0.2889
+[    33s] censored epoch 198/223 loss 0.2979
 [    34s] censored epoch 209/223 loss 0.2914
-[    35s] censored epoch 220/223 loss 0.2841
+[    36s] censored epoch 220/223 loss 0.2841
 [    36s] censored epoch 223/223 loss 0.2974
 [    40s] archive  0: model err 0.996 nll 0.506 | prior err 1.042 nll 2.619
 [    43s] archive  1: model err 0.587 nll 0.332 | prior err 1.042 nll 2.619
-[    45s] archive  2: model err 0.478 nll 0.299 | prior err 1.042 nll 2.619
-[    48s] archive  4: model err 0.316 nll 0.270 | prior err 1.042 nll 2.619
-[    51s] archive  6: model err 0.277 nll 0.247 | prior err 1.042 nll 2.619
-[    54s] archive 10: model err 0.257 nll 0.229 | prior err 1.042 nll 2.619
+[    46s] archive  2: model err 0.478 nll 0.299 | prior err 1.042 nll 2.619
+[    49s] archive  4: model err 0.316 nll 0.270 | prior err 1.042 nll 2.619
+[    52s] archive  6: model err 0.277 nll 0.247 | prior err 1.042 nll 2.619
+[    55s] archive 10: model err 0.257 nll 0.229 | prior err 1.042 nll 2.619
               model err  prior err  bayes err  model nll  prior nll  bayes nll    n
 plain             0.376      1.083      0.458      0.055      0.508      0.163    957
 visible           0.317      0.501      0.219      0.584      1.255      0.472    198
