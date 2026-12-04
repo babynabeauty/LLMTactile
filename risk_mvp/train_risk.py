@@ -145,6 +145,8 @@ def main():
     ap.add_argument('--seed', type=int, default=0, help='collect data: split and training seed')
     ap.add_argument('--residual', action='store_true',
                     help='collect data: Bayes backbone - the model corrects the censored-Bayes posterior (bayes_prior.py)')
+    ap.add_argument('--no-geometry', action='store_true',
+                    help='collect / soft / multi: zero the geometry in region and archive cards (ablation)')
     ap.add_argument('--res-l2', type=float, default=.01,
                     help='--residual: L2 weight on the correction (larger = closer to the Bayes posterior)')
     ap.add_argument('--vlm-dropout', type=float, default=0.,
@@ -236,6 +238,23 @@ def compare(model, samples, cfg, sigma=.5):
     return out
 
 
+def drop_geometry(samples, cfg):
+    """Zero the geometry columns of the region cards and the archive cards (in place). With 2-8 training objects
+    per group the geometry is close to an object id, which a model can memorise instead of reading touch, the VLM
+    and the archive."""
+    from risk_mvp.risk_model import GEOM_DIM
+    g0 = N_LABELS+1+cfg.text_dim
+    for s in samples:
+        for d in (s, s.get('alt') or {}):
+            for key in ('cards', 'cards_base'):
+                if key in d:
+                    d[key] = d[key].copy()
+                    d[key][:, g0:g0+GEOM_DIM] = 0.
+            for key in ('archive', 'pool'):
+                if key in d:
+                    d[key] = [np.concatenate([np.zeros(GEOM_DIM, np.float32), a[GEOM_DIM:]]) for a in d[key]]
+
+
 def summarise_rows(rows, keys):
     groups = {}
     for r in rows:
@@ -260,6 +279,9 @@ def main_collect(a):
     builder = build_sequential if a.residual else build
     train_s, val_s, info = builder(a.collect, a.appearance, cfg, max_rot_deg=a.max_rot_deg,
                                    keep_novlm=a.vlm_dropout > 0, **split)
+    if a.no_geometry:                          # ablation: geometry is near an object id with few objects
+        for ss in (train_s, val_s):
+            drop_geometry(ss, cfg)
     log(f'data: {info}, device {DEVICE}')
     model = train(train_s, cfg, a.epochs, log=log, steps=a.steps, seed=a.seed, vlm_dropout=a.vlm_dropout,
                   res_l2=a.res_l2)
