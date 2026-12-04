@@ -14,16 +14,16 @@
 
 ## 目的
 
-按用户确认的物体集（见 `docs_figs/all_objects.png`）重建数据集并训练。预计 4–5 小时。
+按用户确认的物体集，每类 3 个训练物体 + 1 个测试物体（见 `docs_figs/all_objects.png`）重建数据集并训练。预计约 4 小时。
 
 | 类别 | 训练物体 | 测试物体 |
 |---|---|---|
 | 局部损坏 | 草莓、桃子、柠檬 | 李子 |
 | 整体易碎 | 纸杯、玻璃杯、陶瓷茶杯 | 灯泡 |
 | 整体坚硬 | 网球、泡沫块、番茄汤罐头 | 鸡蛋 |
-| 可形变（FEM） | 肉桂卷、编织面包、凯撒面包、硬皮圆面包 | 芝麻面包圈 |
+| 可形变（FEM） | 肉桂卷、编织面包、凯撒面包 | 芝麻面包圈 |
 
-- 纸杯、玻璃杯、茶杯、灯泡、鸡蛋和 5 个面包都来自 Objaverse（CC-BY），已转换好放在 `configs/v1/objaverse_assets/`（作者和许可见 `credits.json`），不需要下载。
+- 纸杯、玻璃杯、茶杯、灯泡、鸡蛋和 4 个面包都来自 Objaverse（CC-BY），已转换好放在 `configs/v1/objaverse_assets/`（作者和许可见 `credits.json`），不需要下载。
 - 面包的 FEM 形状来自它们的网格，材料取自 SoftVTBench 的糕点参数。给 Astra 看的图用原始模型和贴图渲染。
 - 依赖 Astra 的步骤需要 codex 能联网，第 0 步会先测试。
 
@@ -72,23 +72,23 @@ codex exec --skip-git-repo-check "Reply with the single word: ok" 2>&1 | tail -5
 
 ### 5. 面包：先试抓，再采集
 
-先试抓（每个面包 3 个握力，约 15 分钟），确认能抓起：
+先试抓（每个面包 3 个握力，约 12 分钟），确认能抓起：
 
 ```bash
 mkdir -p outputs/risk_mvp/bread_grasp
-for B in bread_cinnamon_roll bread_braid bread_kaiser bread_semmel bread_sesame_ring; do .venv/bin/python risk_mvp/soft_grasp.py --grid 0 --force-sweep 1.5 2.5 3.5 --shape objaverse:$B --softvt pastry005 --out outputs/risk_mvp/bread_grasp/$B > outputs/risk_mvp/bread_grasp/$B.log 2>&1; grep '^done' outputs/risk_mvp/bread_grasp/$B.log | cut -c1-400 | tee -a outputs/risk_mvp/task_logs/5_bread_grasp.log; done
+for B in bread_cinnamon_roll bread_braid bread_kaiser bread_sesame_ring; do .venv/bin/python risk_mvp/soft_grasp.py --grid 0 --force-sweep 1.5 2.5 3.5 --shape objaverse:$B --softvt pastry005 --out outputs/risk_mvp/bread_grasp/$B > outputs/risk_mvp/bread_grasp/$B.log 2>&1; grep '^done' outputs/risk_mvp/bread_grasp/$B.log | cut -c1-400 | tee -a outputs/risk_mvp/task_logs/5_bread_grasp.log; done
 ```
 
-然后采集，5 个面包各 12 个实例（约 3 小时）：
+然后采集，4 个面包各 12 个实例（约 2.5 小时）：
 
 ```bash
-.venv/bin/python risk_mvp/soft_collect.py --objects bread_cinnamon_roll bread_braid bread_kaiser bread_semmel bread_sesame_ring --n 60 --out outputs/risk_mvp/soft_collect_b1 2>&1 | tee outputs/risk_mvp/task_logs/5_soft_collect.log
+.venv/bin/python risk_mvp/soft_collect.py --objects bread_cinnamon_roll bread_braid bread_kaiser bread_sesame_ring --n 48 --out outputs/risk_mvp/soft_collect_b1 2>&1 | tee outputs/risk_mvp/task_logs/5_soft_collect.log
 ```
 
 ### 6. 面包外观和 Astra 标注（带"软物体"提示）
 
 ```bash
-.venv/bin/python risk_mvp/soft_appearance.py --objects bread_cinnamon_roll bread_braid bread_kaiser bread_semmel bread_sesame_ring --out outputs/risk_mvp/soft_appearance 2>&1 | tee outputs/risk_mvp/task_logs/6_soft_appearance.log
+.venv/bin/python risk_mvp/soft_appearance.py --objects bread_cinnamon_roll bread_braid bread_kaiser bread_sesame_ring --out outputs/risk_mvp/soft_appearance 2>&1 | tee outputs/risk_mvp/task_logs/6_soft_appearance.log
 .venv/bin/python risk_mvp/vlm_query.py --images outputs/risk_mvp/soft_appearance --out outputs/risk_mvp/vlm_soft --hints configs/v1/softvt_vlm_hints.json 2>&1 | tee outputs/risk_mvp/task_logs/6_vlm_soft.log
 ```
 

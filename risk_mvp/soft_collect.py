@@ -42,7 +42,7 @@ OBJECTS = {     # name: (soft_grasp.py shape arguments, nominal material)
     'bread_semmel': (['--shape', 'objaverse:bread_semmel'], 'pastry010'),
     'bread_sesame_ring': (['--shape', 'objaverse:bread_sesame_ring'], 'pastry005'),
 }
-BREADS = ('bread_cinnamon_roll', 'bread_braid', 'bread_kaiser', 'bread_semmel', 'bread_sesame_ring')
+BREADS = ('bread_cinnamon_roll', 'bread_braid', 'bread_kaiser', 'bread_sesame_ring')   # bread_semmel unused (3 train + 1 test per group)
 HELD_OUT = ('stw_cylinder', 'pastry011', 'bread_sesame_ring')
 # median 7 N (5.5 N before): the thumb's sustained peak overshoots its target by 1.26x (median, 1.75x at p90),
 # so 5.5 N left only 29 % of grasps safe and 60 % of instances with a force safe in every repeat
