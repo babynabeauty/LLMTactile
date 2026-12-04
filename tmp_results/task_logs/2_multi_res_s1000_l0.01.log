@@ -1,0 +1,55 @@
+/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/cuda/__init__.py:184: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 804: forward compatibility was attempted on non supported HW (Triggered internally at /pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+[     6s] data: {'local': {'train_samples': 371, 'val_samples': 175, 'heldout': ['018_plum']}, 'fragile': {'train_samples': 600, 'val_samples': 300, 'heldout': ['paper_cup_c']}, 'hard': {'train_samples': 509, 'val_samples': 300, 'heldout': ['061_foam_brick', 'egg']}, 'deformable': {'train_samples': 384, 'val_samples': 96, 'heldout': ['stw_cylinder', 'pastry011']}}, device cpu
+[     9s] censored epoch 3/67 loss 0.3135
+[    12s] censored epoch 6/67 loss 0.3041
+[    15s] censored epoch 9/67 loss 0.2794
+[    19s] censored epoch 12/67 loss 0.2704
+[    22s] censored epoch 15/67 loss 0.2693
+[    25s] censored epoch 18/67 loss 0.2636
+[    28s] censored epoch 21/67 loss 0.2636
+[    31s] censored epoch 24/67 loss 0.2555
+[    34s] censored epoch 27/67 loss 0.2499
+[    37s] censored epoch 30/67 loss 0.2501
+[    40s] censored epoch 33/67 loss 0.2455
+[    43s] censored epoch 36/67 loss 0.2546
+[    46s] censored epoch 39/67 loss 0.2397
+[    49s] censored epoch 42/67 loss 0.2498
+[    52s] censored epoch 45/67 loss 0.2390
+[    55s] censored epoch 48/67 loss 0.2358
+[    58s] censored epoch 51/67 loss 0.2280
+[    61s] censored epoch 54/67 loss 0.2278
+[    65s] censored epoch 57/67 loss 0.2281
+[    68s] censored epoch 60/67 loss 0.2252
+[    71s] censored epoch 63/67 loss 0.2258
+[    74s] censored epoch 66/67 loss 0.2308
+[    75s] censored epoch 67/67 loss 0.2297
+[    76s] grasp 0: model err 0.904 | bayes err 0.659 | prior err 0.644
+[    76s] grasp 1: model err 0.655 | bayes err 0.494 | prior err 0.644
+[    76s] grasp 2: model err 0.531 | bayes err 0.476 | prior err 0.706
+[    76s] grasp 3: model err 0.482 | bayes err 0.431 | prior err 0.646
+[    76s] grasp 4: model err 0.462 | bayes err 0.415 | prior err 0.726
+[    76s] grasp 5: model err 0.474 | bayes err 0.430 | prior err 0.758
+[    76s] grasp 6: model err 0.507 | bayes err 0.461 | prior err 0.788
+[    76s] grasp 7: model err 0.541 | bayes err 0.492 | prior err 0.815
+[    76s] grasp 8: model err 0.574 | bayes err 0.540 | prior err 0.836
+[    76s] grasp 9: model err 0.583 | bayes err 0.546 | prior err 0.919
+              model err  prior err  bayes err  model nll  prior nll  bayes nll    n
+plain             0.858      0.975      0.803      0.574      0.370      0.148    1837
+visible           0.238      0.501      0.205      0.500      1.255      0.390    198
+hidden            0.416      0.147      0.354      0.526      0.865      0.339    71
+decoy             0.361      0.815      0.389      0.521      1.387      0.460    99
+all               0.585      0.720      0.483      0.557      0.543      0.199    2301
+
+per group (held-out objects): median |log(pred / true threshold)|, censored NLL
+group         model err  prior err  bayes err  model nll  prior nll  bayes nll    n
+local             0.285      0.530      0.227      0.478      1.195      0.380    425
+fragile           0.296      0.273      0.192      1.179      0.691      0.282    880
+hard              1.276      1.455      1.361      0.002      0.014      0.010    900
+deformable        0.035      0.212      0.032      0.407      1.269      0.405    96
+error after n earlier grasps of the same instance (model / bayes / prior):
+  local        0: 0.48/0.48/0.48   1: 0.30/0.27/0.48   3: 0.32/0.25/0.50   9: 0.05/0.05/1.14
+  fragile      0: 0.95/0.26/0.27   1: 0.49/0.30/0.27   3: 0.25/0.22/0.27   9: 0.21/0.16/0.27
+  hard         0: 1.19/1.47/1.46   1: 1.38/1.41/1.46   3: 1.31/1.34/1.46   9: 1.25/1.31/1.46
+  deformable   0: 0.22/0.21/0.21   1: 0.13/0.11/0.21   3: 0.03/0.04/0.21   9: 0.02/0.02/0.21
+[    77s] WROTE outputs/risk_mvp/risk_multi_res_s1000_l0.01
