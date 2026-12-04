@@ -165,6 +165,18 @@ def archive_rows_of(episode_archive: list, hist: dict) -> list:
     return rows
 
 
+def _known(eps, inst):
+    """Drop episodes whose instance record is missing (e.g. left over from an object whose asset was replaced and
+    whose instances were not collected again); says which."""
+    def ok(e):
+        r = inst.get(e['object'])
+        return r is not None and (e['instance'] in r if isinstance(r, dict) else 0 <= e['instance'] < len(r))
+    bad = sorted({e['object'] for e in eps if not ok(e)})
+    if bad:
+        print('collect_data: no instance records, episodes skipped:', ', '.join(bad), flush=True)
+    return [e for e in eps if ok(e)]
+
+
 def build(collect_dir: Path, appearance: Path, cfg: RiskConfig = RiskConfig(), max_rot_deg: float = 20.,
           val_frac: float = .2, seed: int = 0, n_archive=None, sigma: float = .5, val_objects=None,
           no_vlm: bool = False, keep_novlm: bool = False, objects=None, group_prefix=None):
@@ -175,6 +187,7 @@ def build(collect_dir: Path, appearance: Path, cfg: RiskConfig = RiskConfig(), m
     eps, inst, traces = load_episodes(collect_dir, max_rot_deg)
     if objects is not None:                       # only these objects (multi_data: one group of a collect dir)
         eps = [e for e in eps if e['object'] in set(objects)]
+    eps = _known(eps, inst)
     manifest = json.loads((Path(appearance)/'manifest.json').read_text())
     rng = np.random.default_rng(seed)
     by_inst = defaultdict(list)
@@ -270,6 +283,7 @@ def build_sequential(collect_dir: Path, appearance: Path, cfg: RiskConfig, max_r
     eps, inst, traces = load_episodes(collect_dir, max_rot_deg)
     if objects is not None:
         eps = [e for e in eps if e['object'] in set(objects)]
+    eps = _known(eps, inst)
     manifest = json.loads((Path(appearance)/'manifest.json').read_text())
     rng = np.random.default_rng(seed)
     by_inst = defaultdict(list)
