@@ -43,6 +43,7 @@ CATEGORIES = {
     'bulb': (1., 3.),           # thin glass bulb
     'egg': (20., 45.),          # hen egg: quasi-static breaking force roughly 30-45 N between plates (shell
                                 # strength literature); a fingertip point load cracks it somewhat earlier
+    'goose_egg': (40., 90.),    # goose egg: thicker shell (~0.6 mm vs 0.35), roughly 2x a hen egg's breaking force
     'heavy_rigid': (30., 80.),  # iron block, food can: never damaged by the hand; the risk is dropping them
 }
 # The four object groups of the evaluation (CensorFormer tested per group):
@@ -111,6 +112,14 @@ CATALOG = {
                         mass_mode='catalog', source='repo:objaverse_assets/egg_upright',
                         stand=dict(lift=.025, posts=[(0., 0., .025, .006)]+[
                             (.025*np.cos(t), .025*np.sin(t), .045, .003) for t in np.arange(8)*np.pi/4])),
+    # goose-egg size (77 x 55 mm) in a matching egg cup: the hen egg (41 mm wide) is too small for the XHand's
+    # three-finger grasp (the thumb never reached it, upright or lying); the hard group's test object
+    'goose_egg': dict(category='goose_egg', mass_kg=.15, cue='crease', group='hard', conditions=UNIFORM,
+                      mass_mode='catalog', source='repo:objaverse_assets/goose_egg',
+                      # egg cup: a centre post under it and a close ring of 8 posts up to just below its widest part
+                      # (sitting on a ring's tops, or a looser ring, let it tip over)
+                      stand=dict(lift=.025, posts=[(0., 0., .025, .006)]+[
+                          (.031*np.cos(t), .031*np.sin(t), .055, .003) for t in np.arange(8)*np.pi/4])),
     'egg_procedural': dict(category='egg', mass_kg=.057, cue='crease', group='legacy', conditions=UNIFORM,
                            mass_mode='catalog', source='egg', size_m=(.044, .057, .044), texture='eggshell'),
     '061_foam_brick': dict(category='sturdy', mass_kg=.028, cue='crease', group='hard', conditions=UNIFORM),
