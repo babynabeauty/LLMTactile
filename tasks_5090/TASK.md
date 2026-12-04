@@ -1,6 +1,6 @@
 # 5090 当前任务（每次覆盖，只保留最新一份）
 
-- 任务编号：2026-12-04-H
+- 任务编号：2026-12-04-I
 - 发布者：云端 Claude 会话（读取 `tmp_results/` 的结果）
 - 执行者：5090 上的 agent（或你本人）
 
@@ -9,17 +9,24 @@
 1. 先 `git pull`，然后严格按顺序执行下面的步骤。
 2. 每一步的输出都用 `tee` 写进日志。某一步失败时，**不要修改代码**：记下失败的步骤，继续执行其他步骤，最后照常上传。
 3. 最后只运行一次"上传"那一步的命令（`share.sh` 每次都会覆盖 `tmp_results/`）。
-4. 上传成功后告诉用户"任务 2026-12-04-H 已完成"。
+4. 上传成功后告诉用户"任务 2026-12-04-I 已完成"。
 
 ## 目的
 
-任务 G 的 7 种设置里，残差 CensorFormer 在局部损坏和整体易碎两类上都比贝叶斯差，即使把修正量的惩罚加到最大也一样。查到原因是一个 bug：
+任务 H 中，去掉几何特征后，普通 CensorFormer 在留出物体上大幅变好：
 
-- 残差模型的起点是用贝叶斯后验的**均值**（对数阈值的均值）构造的对数正态分布，而贝叶斯基线按后验的**中位数**评分。
-- 只观察到"没坏"时，后验被截断、分布偏斜，均值比中位数高约 10%（例如 3 N 下没坏后，5.33 N 对 4.85 N）。
-- 所以模型从一开始就落后贝叶斯约 0.1 的对数误差，正好是我们看到的差距。
+| 类别 | 有几何 | 无几何 |
+|---|---|---|
+| 整体易碎 | 0.86 | **0.14** |
+| 整体坚硬 | 1.35 | **0.24** |
+| 可形变 | 0.16 | **0.06** |
+| 局部损坏 | 0.25 | 0.26 |
 
-现在起点改用后验中位数，宽度用 16%–84% 分位数。这次重新训练关键设置，并加上"去掉几何特征"的对比。只训练，不跑仿真，约 15 分钟。
+易碎类的 0.14 甚至好于残差设置下贝叶斯的 0.19。但普通模型的评估样本和贝叶斯不同（历史抓取是随机抽取的 0–10 条，不是按顺序），不能直接比较。现在已修改：普通模型的每个评估样本也计算同一组历史抓取下的贝叶斯结果。
+
+这次只训练，约 10 分钟：
+1. 无几何的普通模型，用 3 个随机种子各训练一次，看结果是否稳定，并和同样本下的贝叶斯对比。
+2. 有几何的普通模型（种子 0），作为对照。
 
 ## 步骤
 
@@ -29,26 +36,16 @@ git pull --no-rebase --no-edit github main
 mkdir -p outputs/risk_mvp/task_logs && rm -f outputs/risk_mvp/task_logs/*
 ```
 
-### 1. 四类残差模型（修复后）：步数 × 惩罚
+### 1. 无几何的普通模型，3 个种子
 
 ```bash
-for S in 1000 3000; do for L in 0.1 1; do .venv/bin/python risk_mvp/train_risk.py --data multi --residual --steps $S --res-l2 $L --out outputs/risk_mvp/risk_multi_res_s${S}_l$L 2>&1 | tee outputs/risk_mvp/task_logs/1_multi_res_s${S}_l$L.log; done; done
+for SEED in 0 1 2; do .venv/bin/python risk_mvp/train_risk.py --data multi --no-geometry --steps 4000 --seed $SEED --out outputs/risk_mvp/risk_multi_nogeo_seed$SEED 2>&1 | tee outputs/risk_mvp/task_logs/1_multi_nogeo_seed$SEED.log; done
 ```
 
-### 2. 去掉几何特征的对比
-
-每类只有 2–8 个训练物体，几何特征几乎等于物体编号，模型可能在"记物体"。
+### 2. 有几何的普通模型（对照）
 
 ```bash
-.venv/bin/python risk_mvp/train_risk.py --data multi --residual --no-geometry --steps 3000 --res-l2 0.1 --out outputs/risk_mvp/risk_multi_res_nogeo 2>&1 | tee outputs/risk_mvp/task_logs/2_multi_res_nogeo.log
-.venv/bin/python risk_mvp/train_risk.py --data multi --no-geometry --steps 4000 --out outputs/risk_mvp/risk_multi_nogeo 2>&1 | tee outputs/risk_mvp/task_logs/2_multi_nogeo.log
-.venv/bin/python risk_mvp/train_risk.py --data multi --steps 4000 --out outputs/risk_mvp/risk_multi 2>&1 | tee outputs/risk_mvp/task_logs/2_multi_geo.log
-```
-
-### 3. 软物体残差模型（修复后）
-
-```bash
-.venv/bin/python risk_mvp/train_risk.py --data soft --residual --collect outputs/risk_mvp/soft_collect_d1 --steps 2000 --out outputs/risk_mvp/risk_soft_res 2>&1 | tee outputs/risk_mvp/task_logs/3_soft_residual.log
+.venv/bin/python risk_mvp/train_risk.py --data multi --steps 4000 --seed 0 --out outputs/risk_mvp/risk_multi_geo_seed0 2>&1 | tee outputs/risk_mvp/task_logs/2_multi_geo_seed0.log
 ```
 
 ## 上传（最后只运行这一次）
@@ -59,6 +56,5 @@ bash risk_mvp/share.sh outputs/risk_mvp/task_logs
 
 ## 我会看什么
 
-- 第 1 步：修复后，残差模型在局部损坏和整体易碎两类上是否至少追平贝叶斯。
-- 第 2 步：去掉几何后，留出物体上的误差是变好（说明之前在记物体）还是变差。普通模型有无几何各一次，残差模型无几何一次，和第 1 步对比。
-- 第 3 步：软物体残差模型是否追平或超过贝叶斯（任务 G 中是 0.043 对 0.032）。
+- 每个日志末尾的分类别表格（模型 / 先验 / 贝叶斯），以及"历史抓取卡片数 0 / 1 / 4 / 10"时的误差。
+- 3 个种子的结果是否一致，无几何的模型在哪些类别上稳定优于贝叶斯。

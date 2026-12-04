@@ -307,7 +307,10 @@ def main_collect(a):
         r = compare(model, vs, cfg)
         curve[n] = dict(model=summarise_rows([x for x in r if x['who'] == 'model'], ['who'])['model'],
                         model_by_condition=summarise_rows([x for x in r if x['who'] == 'model'], ['condition']),
-                        prior=summarise_rows([x for x in r if x['who'] == 'prior'], ['who'])['prior'])
+                        prior=summarise_rows([x for x in r if x['who'] == 'prior'], ['who'])['prior'],
+                        by_group=summarise_rows(r, ['who', 'group']))
+        if any(x['who'] == 'bayes' for x in r):
+            curve[n]['bayes'] = summarise_rows([x for x in r if x['who'] == 'bayes'], ['who'])['bayes']
         log(f"archive {n:2d}: model err {curve[n]['model']['median_log_err']:.3f} nll {curve[n]['model']['nll']:.3f}"
             f" | prior err {curve[n]['prior']['median_log_err']:.3f} nll {curve[n]['prior']['nll']:.3f}")
     report['archive_curve'] = curve
@@ -331,11 +334,12 @@ def main_collect(a):
             if f'model/{g}' in src:
                 print(f"{g:12s}" + ''.join(f"{src[f'{w}/{g}']['median_log_err']:11.3f}" for w in whos)
                       + ''.join(f"{src[f'{w}/{g}']['nll']:11.3f}" for w in whos) + f"    {src[f'model/{g}']['n']}")
-        if a.residual:
-            print('error after n earlier grasps of the same instance (model / bayes / prior):')
+        print(('error after n earlier grasps of the same instance' if a.residual else
+               'error with n archive cards (earlier grasps of the instance)') + ' (model / bayes / prior):')
+        if True:
             for g in GROUPS:
                 cells = []
-                for n in (0, 1, 3, 9):
+                for n in ((0, 1, 3, 9) if a.residual else (0, 1, 4, 10)):
                     bg = curve.get(n, {}).get('by_group', {})
                     if f'model/{g}' in bg:
                         cells.append(f"{n}: {bg[f'model/{g}']['median_log_err']:.2f}/{bg[f'bayes/{g}']['median_log_err']:.2f}/"

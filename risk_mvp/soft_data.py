@@ -94,8 +94,10 @@ def build(soft_dir: Path, appearance=None, cfg: RiskConfig = RiskConfig(), max_r
     train, val = [], []
     counts = dict(survived=0, broke=0, dropped=0)
     for inst, envs, npz, G in insts:
+        kw = bayes_kw()
         obj = dict(thr=np.array([inst['F_thr']]), label=label, conf=conf, condition='deformable', oid=inst['object'],
-                   instance=inst['instance'], variant='plain', vlm={}, vlm_object={}, E=inst['E'],
+                   instance=inst['instance'], variant='plain', vlm=kw['vlm'], vlm_object=kw['vlm_object'],
+                   bayes_kw=dict(sigma_obj=kw['sigma_obj'], sigma_region=kw['sigma_region']), E=inst['E'],
                    prior_median_N=POP_PRIOR['median_N'], prior_sigma=POP_PRIOR['sigma'])
         extra = prior_features(obj, K, sigma) if cfg.extra_dim else np.zeros((K, 0))
         extra = _prefix(extra, group_prefix)
@@ -121,7 +123,8 @@ def build(soft_dir: Path, appearance=None, cfg: RiskConfig = RiskConfig(), max_r
             s = dict(obj=obj, cards=with_summary(cards_of[g], [pool[j] for j in pick], cfg), cards_base=cards_of[g],
                      rows=rows_of[g], archive=[archive_row(G, label, conf, pool[j]) for j in pick],
                      policy='sweep', scale=float(envs[g]['force_N']),
-                     pool=[archive_row(G, label, conf, row) for row in pool], pool_rows=pool)
+                     pool=[archive_row(G, label, conf, row) for row in pool], pool_rows=pool,
+                     arc_rows=[pool[j] for j in pick])
             (val if inst['object'] in val_objs else train).append(s)
     info = dict(instances=len(insts), val_objects=sorted(val_objs), train_samples=len(train), val_samples=len(val),
                 grasps=counts)

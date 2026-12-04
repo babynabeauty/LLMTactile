@@ -219,6 +219,7 @@ def build(collect_dir: Path, appearance: Path, cfg: RiskConfig = RiskConfig(), m
             arc = [archive_row(G, obj['label'], obj['conf'], pool[j]) for j in pick]
             s = dict(obj=obj, cards=with_summary(cards_of[g], [pool[j] for j in pick], cfg), cards_base=cards_of[g],
                      rows=rows_of[g], archive=arc, policy=grasps[g]['policy'], scale=grasps[g]['scale'],
+                     arc_rows=[pool[j] for j in pick],           # the Bayes baseline sees the same archive
                      pool=[archive_row(G, obj['label'], obj['conf'], row) for row in pool],  # redrawn per batch
                      pool_rows=pool)
             if keep_novlm:
