@@ -105,8 +105,15 @@ def median_threshold(vlm, vlm_object, k, rows, **kw) -> np.ndarray:
 
 
 def posterior_stats(vlm, vlm_object, k, rows, **kw) -> np.ndarray:
-    """(k, 2): mean and sd of each region's posterior over the log threshold (the residual model's backbone)."""
+    """(k, 2): centre and spread of each region's posterior over the log threshold (the residual model's backbone,
+    a log-normal). Centre = the log posterior MEDIAN and spread = half the 16-84 % range, so that a zero
+    correction reproduces the Bayes baseline's median: one-sided censoring (survived only) truncates and skews the
+    posterior, and its mean overshot the median by ~10 % (5.33 vs 4.85 N after a survival at 3 N), which kept the
+    residual model behind Bayes on the rigid groups whatever its regularisation."""
     post = posterior(vlm, vlm_object, k, rows, **kw)
-    mu = post@X
-    sd = np.sqrt(np.maximum(post@(X**2)-mu**2, 1e-6))
+    c = np.cumsum(post, 1)
+    c = c/np.maximum(c[:, -1:], 1e-300)
+    q = lambda p: np.array([np.interp(p, c[r], X) for r in range(k)])
+    mu = q(.5)
+    sd = np.maximum((q(.8413)-q(.1587))/2, .03)
     return np.stack([mu, sd], 1).astype(np.float32)
