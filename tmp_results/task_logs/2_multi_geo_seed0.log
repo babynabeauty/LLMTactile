@@ -1,0 +1,47 @@
+[     1s] data: {'local': {'train_samples': 371, 'val_samples': 175, 'heldout': ['018_plum']}, 'fragile': {'train_samples': 600, 'val_samples': 300, 'heldout': ['paper_cup_c']}, 'hard': {'train_samples': 509, 'val_samples': 300, 'heldout': ['061_foam_brick', 'egg']}, 'deformable': {'train_samples': 384, 'val_samples': 96, 'heldout': ['stw_cylinder', 'pastry011']}}, device cuda
+[     4s] censored epoch 13/267 loss 0.9485
+[     6s] censored epoch 26/267 loss 0.6540
+[     8s] censored epoch 39/267 loss 0.5170
+[    10s] censored epoch 52/267 loss 0.4397
+[    11s] censored epoch 65/267 loss 0.4045
+[    13s] censored epoch 78/267 loss 0.3882
+[    15s] censored epoch 91/267 loss 0.3740
+[    17s] censored epoch 104/267 loss 0.3593
+[    18s] censored epoch 117/267 loss 0.3500
+[    20s] censored epoch 130/267 loss 0.3423
+[    22s] censored epoch 143/267 loss 0.3281
+[    23s] censored epoch 156/267 loss 0.3241
+[    25s] censored epoch 169/267 loss 0.3249
+[    27s] censored epoch 182/267 loss 0.3216
+[    29s] censored epoch 195/267 loss 0.3104
+[    30s] censored epoch 208/267 loss 0.3128
+[    32s] censored epoch 221/267 loss 0.3086
+[    34s] censored epoch 234/267 loss 0.3124
+[    36s] censored epoch 247/267 loss 0.3097
+[    38s] censored epoch 260/267 loss 0.3083
+[    39s] censored epoch 267/267 loss 0.3065
+[    45s] archive  0: model err 1.106 nll 1.016 | prior err 0.720 nll 0.543
+[    49s] archive  1: model err 1.114 nll 0.694 | prior err 0.720 nll 0.543
+[    52s] archive  2: model err 1.093 nll 0.610 | prior err 0.720 nll 0.543
+[    56s] archive  4: model err 0.978 nll 0.529 | prior err 0.720 nll 0.543
+[    60s] archive  6: model err 0.921 nll 0.462 | prior err 0.720 nll 0.543
+[    64s] archive 10: model err 0.860 nll 0.424 | prior err 0.720 nll 0.543
+              model err  prior err  bayes err  model nll  prior nll  bayes nll    n
+plain             1.153      0.975      0.869      0.484      0.370      0.214    1837
+visible           0.283      0.501      0.191      0.943      1.255      0.374    198
+hidden            0.247      0.147      0.355      0.444      0.865      0.285    71
+decoy             0.155      0.815      0.358      0.420      1.387      0.442    99
+all               0.987      0.720      0.531      0.570      0.543      0.247    2301
+
+per group (held-out objects): median |log(pred / true threshold)|, censored NLL
+group         model err  prior err  bayes err  model nll  prior nll  bayes nll    n
+local             0.247      0.530      0.245      0.734      1.195      0.370    425
+fragile           0.863      0.273      0.282      0.928      0.691      0.410    880
+hard              1.349      1.455      1.401      0.023      0.014      0.014    900
+deformable        0.157      0.212      0.026      1.697      1.269      0.400    96
+error with n archive cards (earlier grasps of the instance) (model / bayes / prior):
+  local        0: 0.58/0.54/0.53   1: 0.34/0.30/0.53   4: 0.22/0.25/0.53   10: 0.19/0.21/0.53
+  fragile      0: 1.94/0.26/0.27   1: 1.28/0.26/0.27   4: 0.82/0.29/0.27   10: 0.49/0.23/0.27
+  hard         0: 1.02/1.47/1.46   1: 1.35/1.45/1.46   4: 1.41/1.41/1.46   10: 1.39/1.36/1.46
+  deformable   0: 0.32/0.21/0.21   1: 0.13/0.08/0.21   4: 0.08/0.03/0.21   10: 0.11/0.02/0.21
+[    64s] WROTE outputs/risk_mvp/risk_multi_geo_seed0
