@@ -98,11 +98,19 @@ CATALOG = {
                       profile=[(0, 0), (.029, 0), (.0305, .003), (.0325, .088), (.0318, .0895), (.0303, .088),
                                (.0283, .013), (0, .012)]),
     # an egg looks fragile but takes far more than the hand presses: it tests over-caution (group hard)
-    # stand_m (height, half spacing x, half spacing y, post radius): the egg lies on four thin fixed posts (an egg
-    # holder), so the XHand's fingers can reach below its equator (on the bare table no pose was found: the 41 mm high
-    # egg is below the fingertips' reach; on one post it rolled off)
+    # stand: fixed posts under / around the object, dict(lift = height of the support it rests on, posts = [(dx, dy,
+    # height, radius)] about its xy). The lying egg rests on four thin posts (an egg holder), so the XHand's fingers
+    # can reach below its equator (on the bare table no pose was found: the 41 mm high egg is below the fingertips'
+    # reach; on one post it rolled off)
     'egg': dict(category='egg', mass_kg=.057, cue='crease', group='hard', conditions=UNIFORM,
-                mass_mode='catalog', source='repo:objaverse_assets/egg', stand_m=(.025, .012, .008, .003)),
+                mass_mode='catalog', source='repo:objaverse_assets/egg', stand=dict(lift=.025, posts=[(dx, dy, .025, .003) for dx in (-.012, .012)
+                                                          for dy in (-.008, .008)])),
+    # the same egg standing upright in an egg cup: a centre post under it and a ring of 8 posts around its lower
+    # third (on four short posts it fell over); a candidate to replace 'egg'
+    'egg_upright': dict(category='egg', mass_kg=.057, cue='crease', group='hard', conditions=UNIFORM,
+                        mass_mode='catalog', source='repo:objaverse_assets/egg_upright',
+                        stand=dict(lift=.025, posts=[(0., 0., .025, .006)]+[
+                            (.025*np.cos(t), .025*np.sin(t), .045, .003) for t in np.arange(8)*np.pi/4])),
     'egg_procedural': dict(category='egg', mass_kg=.057, cue='crease', group='legacy', conditions=UNIFORM,
                            mass_mode='catalog', source='egg', size_m=(.044, .057, .044), texture='eggshell'),
     '061_foam_brick': dict(category='sturdy', mass_kg=.028, cue='crease', group='hard', conditions=UNIFORM),
