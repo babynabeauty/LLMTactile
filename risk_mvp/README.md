@@ -56,6 +56,8 @@
 
 ## 支线：Astra 选择抓法（`risk_mvp/grasp/`，2026-12-05 起）
 
+> **已收尾**，总结见 `risk_mvp/GRASP_SELECTION.md`。
+
 这条支线需要显式调用才会运行，**不改变默认的风险流程**（`cuboid_tripod.json` → `pregrasp_search` → `snapshot` → `collect`）：旧文件只被导入，没有修改；输出写到 `outputs/risk_mvp/grasp_*`；新物体 `egg_lying`（横放在桌面上、不带支架的 41 mm 鸡蛋）只在导入 `risk_mvp.grasp` 时注册，旧脚本的默认物体列表不变。
 
 | 文件 | 作用 | 在哪里运行 |
