@@ -1,0 +1,13 @@
+{
+ "case": "018_plum@0",
+ "variant": "exp",
+ "repeat": 1,
+ "choices": [
+  "tripod_y90_t0_M",
+  "tripod_ym45_t0_M",
+  "tripod_y90_tm20_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"plum\",\"choices\":[{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.8,\"reason\":\"Narrowest span and three contacts favor stability; medium height matches successful grasps on similarly rounded fruit.\"},{\"finger_set\":\"tripod\",\"direction\":\"A\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.77,\"reason\":\"Nearly identical span offers balanced contact on the rounded body; three fingers help resist rotation on smooth skin.\"},{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.73,\"reason\":\"Narrowest span with negative tilt provides an alternative contact arrangement, supported by prior fruit trials.\"}]}",
+ "seconds": 10.329803466796875
+}

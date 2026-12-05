@@ -1,0 +1,13 @@
+{
+ "case": "egg_lying@90",
+ "variant": "exp",
+ "repeat": 2,
+ "choices": [
+  "tripod_y0_t0_M",
+  "tripod_y0_tm20_M",
+  "tripod_ym45_t0_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"egg lying on its side\",\"choices\":[{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.78,\"reason\":\"Narrowest span enables three balanced contacts around the curved shell, helping resist slipping and rotation.\"},{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.71,\"reason\":\"Keeps the narrowest span; negative tilt performed well previously, though shell contact balance remains uncertain.\"},{\"finger_set\":\"tripod\",\"direction\":\"A\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.63,\"reason\":\"Diagonal span remains manageable; three contacts offer rotational stability, but taper makes contact less balanced.\"}]}",
+ "seconds": 10.33067536354065
+}

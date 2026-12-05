@@ -1,41 +1,13 @@
-Task 2026-12-05-A: grasp posture test
-Execution commit: 3ce0c88
-All requested steps completed; no source changes.
-Regression passed: old/new success agreement 100% for both objects (45 trials each).
-Regression is outcome agreement, not identical trajectories (max drift difference 13.07 mm).
-Sweep: 14040 trials, 13 objects, 26 object-placement cases, 108 primitives/case, 5 jitters/primitive.
-Astra: 156/156 parsed rankings; no empty answers.
-
-All-case top1 (mean success rate over jitter and repeated selections):
-fixed: top1=0.192308, top3=0.000000, regret=0.300000
-random: top1=0.034900, top3=0.014620, regret=0.457407
-frequent: top1=0.123077, top3=0.000000, regret=0.369231
-geometry: top1=0.176923, top3=0.038462, regret=0.315385
-astra_plain: top1=0.110256, top3=0.038462, regret=0.382051
-astra_plain_vote: top1=0.084615, top3=0.038462, regret=0.407692
-astra_dims: top1=0.123077, top3=0.038462, regret=0.369231
-astra_dims_vote: top1=0.123077, top3=0.038462, regret=0.369231
-oracle: top1=0.492308, top3=0.192308, regret=0.000000
-
-Validation: NOT PASSED. Astra is below fixed and geometric baselines.
-Only 5/26 cases have any primitive with success rate >= 0.8; no test-set case meets this threshold.
-Feasible cases and robust primitives (>=4/5):
-014_lemon@0: 2; tripod_ym45_tm20_M=0.8, tripod_ym45_t0_M=0.8
-paper_cup@0: 3; pinch_ym45_t0_H=0.8, pinch_y45_t0_H=1.0, tripod_ym45_tm20_H=0.8
-paper_cup@90: 5; pinch_ym45_t0_H=1.0, pinch_y0_t20_H=0.8, pinch_y45_tm20_H=0.8, pinch_y45_t0_H=1.0, wrap_ym45_t20_M=1.0
-glass_cup@0: 1; tripod_y90_t0_H=0.8
-glass_cup@90: 3; tripod_y90_t0_H=0.8, tripod_y90_t20_H=0.8, wrap_y90_t20_M=0.8
-
-Small egg: 11/1080 successes. Best rate at placement 0: 2/5; at placement 90: 3/5. No robust primitive.
-Small egg named outcomes (one prioritized reason per rollout, not exclusive physical causes):
-table: 438/1080 (40.56%)
-never_touched: 365/1080 (33.80%)
-lost_lift: 145/1080 (13.43%)
-lost_close: 53/1080 (4.91%)
-slip: 48/1080 (4.44%)
-lost_hold: 19/1080 (1.76%)
-success: 11/1080 (1.02%)
-no_lift: 1/1080 (0.09%)
-Main labeled failures: table contact before closure, then required finger contact never established.
-Best replay image is only placement 0 and centered jitter; it is illustrative, not the aggregate robustness measure.
-Raw rows, answers, metrics and figures accompany this report.
+Task 2026-12-05-B complete.
+19 tests passed; regression passed. 4680 wrap trials rerun; 9360 retained rows verified unchanged; 24 exp queries complete.
+Wrap train tilt0 heightM held rate improves 27.22% to 51.94%, vs unchanged tripod 58.61%.
+Never-touched/lost-close thumb count falls 2117 to 1663 (45.24% to 35.53% of all 4680 wrap trials); within the remaining 2550/1838 such failures its share rises 83.02% to 90.48%.
+On the SAME 8 test cases: exp held top1 33.33%, dims 30.83%; +2.5 percentage points is below the task threshold of 10 points and does not establish improvement.
+Exp held top3 54.17% vs dims 25%, but geometry 75% and frequent 62.5% remain higher. Top3 means a candidate with >=4/5 success, not three physical retries.
+Under strict criterion exp test top1 10%, equal to dims and below fixed/frequent 20% and geometry 17.5%.
+On all 26 cases held top1: plain 51.79%, dims 52.31%, fixed 60%, geometry 57.69%. Astra still trails baselines.
+Caveats:
+Do not compare exp ALL bars with other ALL bars: exp has only 8 test cases, other methods 26. Same issue applies to feasible/category subsets. Use TEST for matched comparison.
+Retained A pinch/tripod rows lack stored held and gt rates_held for those primitives; provided eval.load_gt recomputes them from raw rows. Do not read only stored rates_held as full-library truth.
+Prompt describes lift 5 cm, while implemented held threshold is >3.5 cm and minimum hold_contact_frac >0.95; execution code was not changed.
+No source changes, no training, old grasp_gt and grasp_eval retained.

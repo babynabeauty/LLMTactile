@@ -1,0 +1,13 @@
+{
+ "case": "egg_lying@90",
+ "variant": "exp",
+ "repeat": 1,
+ "choices": [
+  "tripod_y0_t0_M",
+  "tripod_y0_tm20_M",
+  "tripod_ym45_t0_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"egg lying on its side\",\"choices\":[{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.78,\"reason\":\"Narrowest span supports three-point contact around the curved shell; neutral tilt and medium height have strong precedents.\"},{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.71,\"reason\":\"Keeps the narrowest span; negative tilt may improve contact, but this low egg leaves limited table clearance.\"},{\"finger_set\":\"tripod\",\"direction\":\"A\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.63,\"reason\":\"Diagonal span remains manageable; three contacts help resist rotation, though the taper makes contact less symmetric.\"}]}",
+ "seconds": 11.139541864395142
+}

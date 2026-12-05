@@ -1,0 +1,59 @@
+{
+ "056_tennis_ball@0": {
+  "object": "056_tennis_ball",
+  "placement": 0,
+  "group": "hard",
+  "features": {
+   "width_m": {
+    "0": 0.066975
+   },
+   "height_m": 0.066457
+  },
+  "rates": {
+   "tripod_y0_t0_M": 0.022222222222222223
+  },
+  "rates_held": {
+   "tripod_y0_t0_M": 0.1111111111111111
+  },
+  "outcomes": {
+   "tripod_y0_t0_M": {
+    "never_touched": 24,
+    "lost_lift": 12,
+    "slip": 4,
+    "success": 1,
+    "lost_close": 3,
+    "lost_hold": 1
+   }
+  },
+  "n_jitter": {
+   "tripod_y0_t0_M": 45
+  }
+ },
+ "061_foam_brick@0": {
+  "object": "061_foam_brick",
+  "placement": 0,
+  "group": "hard",
+  "features": {
+   "width_m": {
+    "0": 0.052559999999999996
+   },
+   "height_m": 0.051193
+  },
+  "rates": {
+   "tripod_y0_t0_M": 0.022222222222222223
+  },
+  "rates_held": {
+   "tripod_y0_t0_M": 0.7111111111111111
+  },
+  "outcomes": {
+   "tripod_y0_t0_M": {
+    "table": 14,
+    "slip": 30,
+    "success": 1
+   }
+  },
+  "n_jitter": {
+   "tripod_y0_t0_M": 45
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "case": "goose_egg_lying@0",
+ "variant": "exp",
+ "repeat": 2,
+ "choices": [
+  "tripod_y0_t0_M",
+  "tripod_y0_tm20_M",
+  "tripod_ym45_t0_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"goose egg lying on its side\",\"choices\":[{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.8,\"reason\":\"Narrowest span and three separated contacts suit the rounded shell, limiting slip and rotation.\"},{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.73,\"reason\":\"Maintains narrow-span opposition; negative tilt may improve contact placement, supported by experience on rounded objects.\"},{\"finger_set\":\"tripod\",\"direction\":\"A\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.65,\"reason\":\"Diagonal span remains manageable; three contacts offer rotational stability, though wider than the preferred B axis.\"}]}",
+ "seconds": 10.78460955619812
+}

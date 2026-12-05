@@ -1,0 +1,1328 @@
+{
+  "task": "2026-12-05-B",
+  "execution_commit": "9e2cea1",
+  "tests_passed": 19,
+  "regression": "PASSED; 100% strict outcome agreement on both 45-trial objects; trajectories not identical",
+  "new_wrap_trials": 4680,
+  "retained_pinch_tripod_trials": 9360,
+  "exp_queries": 24,
+  "exp_empty_answers": 0,
+  "wrap_comparison": {
+    "grasp_gt": {
+      "pinch_train_tilt0_heightM_held": 0.40555555555555556,
+      "tripod_train_tilt0_heightM_held": 0.5861111111111111,
+      "wrap_train_tilt0_heightM_held": 0.27222222222222225,
+      "wrap_total": 4680,
+      "never_touched_or_lost_close": 2550,
+      "thumb_in_these": 2117,
+      "thumb_share_of_these": 0.8301960784313726,
+      "thumb_share_of_all_wrap": 0.45235042735042735
+    },
+    "grasp_gt_v2": {
+      "pinch_train_tilt0_heightM_held": 0.40555555555555556,
+      "tripod_train_tilt0_heightM_held": 0.5861111111111111,
+      "wrap_train_tilt0_heightM_held": 0.5194444444444444,
+      "wrap_total": 4680,
+      "never_touched_or_lost_close": 1838,
+      "thumb_in_these": 1663,
+      "thumb_share_of_these": 0.9047878128400435,
+      "thumb_share_of_all_wrap": 0.35534188034188036
+    }
+  },
+  "held": {
+    "aggregate": {
+      "fixed": {
+        "all": {
+          "top1": 0.6,
+          "top3": 0.46153846153846156,
+          "regret": 0.2692307692307692,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.7000000000000001,
+          "top3": 0.5454545454545454,
+          "regret": 0.29090909090909095,
+          "n_cases": 22,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.6666666666666666,
+          "top3": 0.5555555555555556,
+          "regret": 0.2222222222222222,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.45,
+          "top3": 0.25,
+          "regret": 0.375,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.925,
+          "top3": 0.875,
+          "regret": 0.075,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.525,
+          "top3": 0.125,
+          "regret": 0.47500000000000003,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.47500000000000003,
+          "top3": 0.5,
+          "regret": 0.12499999999999999,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.1,
+          "top3": 0.0,
+          "regret": 0.8,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "frequent": {
+        "all": {
+          "top1": 0.6076923076923078,
+          "top3": 0.6153846153846154,
+          "regret": 0.26153846153846155,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.7090909090909091,
+          "top3": 0.7272727272727273,
+          "regret": 0.28181818181818186,
+          "n_cases": 22,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.5888888888888889,
+          "top3": 0.6111111111111112,
+          "regret": 0.30000000000000004,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.65,
+          "top3": 0.625,
+          "regret": 0.175,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.925,
+          "top3": 1.0,
+          "regret": 0.075,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.525,
+          "top3": 0.375,
+          "regret": 0.475,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.375,
+          "top3": 0.5,
+          "regret": 0.22499999999999998,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.6000000000000001,
+          "top3": 0.5,
+          "regret": 0.3,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "geometry": {
+        "all": {
+          "top1": 0.5769230769230769,
+          "top3": 0.7692307692307693,
+          "regret": 0.29230769230769227,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.6727272727272727,
+          "top3": 0.9090909090909091,
+          "regret": 0.3181818181818181,
+          "n_cases": 22,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.6444444444444445,
+          "top3": 0.7777777777777778,
+          "regret": 0.2444444444444444,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.425,
+          "top3": 0.75,
+          "regret": 0.4,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.875,
+          "top3": 1.0,
+          "regret": 0.12499999999999997,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.47500000000000003,
+          "top3": 0.75,
+          "regret": 0.525,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.5,
+          "top3": 0.5,
+          "regret": 0.09999999999999999,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.1,
+          "top3": 1.0,
+          "regret": 0.8,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "oracle": {
+        "all": {
+          "top1": 0.8692307692307693,
+          "top3": 0.8461538461538461,
+          "regret": 0.0,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.990909090909091,
+          "top3": 1.0,
+          "regret": 0.0,
+          "n_cases": 22,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.8888888888888888,
+          "top3": 0.8888888888888888,
+          "regret": 0.0,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.825,
+          "top3": 0.75,
+          "regret": 0.0,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 1.0,
+          "top3": 1.0,
+          "regret": 0.0,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 1.0,
+          "top3": 1.0,
+          "regret": 0.0,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.6,
+          "top3": 0.5,
+          "regret": 0.0,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.9,
+          "top3": 1.0,
+          "regret": 0.0,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "astra_plain": {
+        "all": {
+          "top1": 0.517948717948718,
+          "top3": 0.5384615384615384,
+          "regret": 0.3512820512820513,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.603030303030303,
+          "top3": 0.6363636363636364,
+          "regret": 0.3878787878787879,
+          "n_cases": 22,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.6222222222222222,
+          "top3": 0.6666666666666666,
+          "regret": 0.2666666666666666,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.2833333333333334,
+          "top3": 0.25,
+          "regret": 0.5416666666666666,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.8666666666666668,
+          "top3": 1.0,
+          "regret": 0.13333333333333325,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.3666666666666667,
+          "top3": 0.25,
+          "regret": 0.6333333333333333,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.42500000000000004,
+          "top3": 0.5,
+          "regret": 0.175,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.10000000000000002,
+          "top3": 0.0,
+          "regret": 0.8,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "astra_plain_vote": {
+        "all": {
+          "top1": 0.5076923076923077,
+          "top3": 0.5384615384615384,
+          "regret": 0.36153846153846153,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.5909090909090908,
+          "top3": 0.6363636363636364,
+          "regret": 0.40000000000000013,
+          "n_cases": 22,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.6222222222222222,
+          "top3": 0.6666666666666666,
+          "regret": 0.26666666666666666,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.25,
+          "top3": 0.25,
+          "regret": 0.575,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.9,
+          "top3": 1.0,
+          "regret": 0.09999999999999998,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.30000000000000004,
+          "top3": 0.25,
+          "regret": 0.7,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.42500000000000004,
+          "top3": 0.5,
+          "regret": 0.175,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.1,
+          "top3": 0.0,
+          "regret": 0.8,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "astra_dims": {
+        "all": {
+          "top1": 0.5230769230769231,
+          "top3": 0.5384615384615384,
+          "regret": 0.34615384615384615,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.609090909090909,
+          "top3": 0.6363636363636364,
+          "regret": 0.3818181818181818,
+          "n_cases": 22,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.6185185185185185,
+          "top3": 0.6666666666666666,
+          "regret": 0.27037037037037037,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.30833333333333335,
+          "top3": 0.25,
+          "regret": 0.5166666666666666,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.8,
+          "top3": 1.0,
+          "regret": 0.19999999999999993,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.42500000000000004,
+          "top3": 0.25,
+          "regret": 0.575,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.45,
+          "top3": 0.5,
+          "regret": 0.15,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.10000000000000002,
+          "top3": 0.0,
+          "regret": 0.8,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "astra_dims_vote": {
+        "all": {
+          "top1": 0.5076923076923077,
+          "top3": 0.5384615384615384,
+          "regret": 0.36153846153846153,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.5909090909090909,
+          "top3": 0.6363636363636364,
+          "regret": 0.4,
+          "n_cases": 22,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.6111111111111112,
+          "top3": 0.6666666666666666,
+          "regret": 0.2777777777777778,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.275,
+          "top3": 0.25,
+          "regret": 0.55,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.8,
+          "top3": 1.0,
+          "regret": 0.19999999999999998,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.375,
+          "top3": 0.25,
+          "regret": 0.625,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.45,
+          "top3": 0.5,
+          "regret": 0.15,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.1,
+          "top3": 0.0,
+          "regret": 0.8,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "astra_exp": {
+        "all": {
+          "top1": 0.33333333333333337,
+          "top3": 0.5416666666666667,
+          "regret": 0.49166666666666664,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.4111111111111112,
+          "top3": 0.7222222222222223,
+          "regret": 0.5555555555555555,
+          "n_cases": 6,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.33333333333333337,
+          "top3": 0.5416666666666667,
+          "regret": 0.49166666666666664,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.9000000000000001,
+          "top3": 1.0,
+          "regret": 0.09999999999999992,
+          "n_cases": 2,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.23333333333333334,
+          "top3": 0.16666666666666666,
+          "regret": 0.7666666666666666,
+          "n_cases": 2,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.10000000000000002,
+          "top3": 0.0,
+          "regret": 0.3,
+          "n_cases": 2,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.10000000000000002,
+          "top3": 1.0,
+          "regret": 0.8,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "astra_exp_vote": {
+        "all": {
+          "top1": 0.3,
+          "top3": 0.5,
+          "regret": 0.525,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.3666666666666667,
+          "top3": 0.6666666666666666,
+          "regret": 0.6,
+          "n_cases": 6,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.3,
+          "top3": 0.5,
+          "regret": 0.525,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.9,
+          "top3": 1.0,
+          "regret": 0.09999999999999998,
+          "n_cases": 2,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.1,
+          "top3": 0.0,
+          "regret": 0.9,
+          "n_cases": 2,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.1,
+          "top3": 0.0,
+          "regret": 0.3,
+          "n_cases": 2,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.1,
+          "top3": 1.0,
+          "regret": 0.8,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "random": {
+        "all": {
+          "top1": 0.2287037037037037,
+          "top3": 0.37165150480703296,
+          "regret": 0.6405270655270656,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.2694444444444445,
+          "top3": 0.4392245056810389,
+          "regret": 0.7214646464646465,
+          "n_cases": 22,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.26450617283950617,
+          "top3": 0.44167014984184205,
+          "regret": 0.6243827160493827,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.14814814814814817,
+          "top3": 0.21410955347871236,
+          "regret": 0.6768518518518518,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.2523148148148149,
+          "top3": 0.44183369580125004,
+          "regret": 0.7476851851851851,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.33449074074074076,
+          "top3": 0.5024668635749133,
+          "regret": 0.6655092592592593,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.14027777777777778,
+          "top3": 0.2532150659299751,
+          "regret": 0.45972222222222225,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.06481481481481483,
+          "top3": 0.04140706126687438,
+          "regret": 0.8351851851851853,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      }
+    },
+    "infeasible_cases": [
+      "005_tomato_soup_can@0",
+      "005_tomato_soup_can@90",
+      "goose_egg_lying@0",
+      "goose_egg_lying@90"
+    ]
+  },
+  "strict": {
+    "aggregate": {
+      "fixed": {
+        "all": {
+          "top1": 0.19230769230769232,
+          "top3": 0.0,
+          "regret": 0.3076923076923077,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.37777777777777777,
+          "top3": 0.0,
+          "regret": 0.4666666666666668,
+          "n_cases": 9,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.1888888888888889,
+          "top3": 0.0,
+          "regret": 0.3333333333333333,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.2,
+          "top3": 0.0,
+          "regret": 0.25,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.35,
+          "top3": 0.0,
+          "regret": 0.275,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.275,
+          "top3": 0.0,
+          "regret": 0.4,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.0,
+          "top3": 0.0,
+          "regret": 0.19999999999999998,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.0,
+          "top3": 0.0,
+          "regret": 0.5,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "frequent": {
+        "all": {
+          "top1": 0.12307692307692308,
+          "top3": 0.0,
+          "regret": 0.37692307692307697,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.17777777777777778,
+          "top3": 0.0,
+          "regret": 0.6666666666666667,
+          "n_cases": 9,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.08888888888888889,
+          "top3": 0.0,
+          "regret": 0.43333333333333335,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.2,
+          "top3": 0.0,
+          "regret": 0.25,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.225,
+          "top3": 0.0,
+          "regret": 0.4,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.175,
+          "top3": 0.0,
+          "regret": 0.5,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.0,
+          "top3": 0.0,
+          "regret": 0.19999999999999998,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.0,
+          "top3": 0.0,
+          "regret": 0.5,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "geometry": {
+        "all": {
+          "top1": 0.16153846153846155,
+          "top3": 0.038461538461538464,
+          "regret": 0.3384615384615385,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.3111111111111111,
+          "top3": 0.1111111111111111,
+          "regret": 0.5333333333333334,
+          "n_cases": 9,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.15555555555555556,
+          "top3": 0.05555555555555555,
+          "regret": 0.36666666666666664,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.175,
+          "top3": 0.0,
+          "regret": 0.275,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.275,
+          "top3": 0.125,
+          "regret": 0.35,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.25,
+          "top3": 0.0,
+          "regret": 0.42500000000000004,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.0,
+          "top3": 0.0,
+          "regret": 0.19999999999999998,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.0,
+          "top3": 0.0,
+          "regret": 0.5,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "oracle": {
+        "all": {
+          "top1": 0.5,
+          "top3": 0.34615384615384615,
+          "regret": 0.0,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.8444444444444446,
+          "top3": 1.0,
+          "regret": 0.0,
+          "n_cases": 9,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.5222222222222223,
+          "top3": 0.4444444444444444,
+          "regret": 0.0,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.44999999999999996,
+          "top3": 0.125,
+          "regret": 0.0,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.625,
+          "top3": 0.5,
+          "regret": 0.0,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.675,
+          "top3": 0.625,
+          "regret": 0.0,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.19999999999999998,
+          "top3": 0.0,
+          "regret": 0.0,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.5,
+          "top3": 0.0,
+          "regret": 0.0,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "astra_plain": {
+        "all": {
+          "top1": 0.13333333333333333,
+          "top3": 0.11538461538461539,
+          "regret": 0.36666666666666675,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.24444444444444446,
+          "top3": 0.3333333333333333,
+          "regret": 0.6000000000000001,
+          "n_cases": 9,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.15185185185185185,
+          "top3": 0.16666666666666666,
+          "regret": 0.37037037037037035,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.09166666666666667,
+          "top3": 0.0,
+          "regret": 0.3583333333333334,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.2916666666666667,
+          "top3": 0.375,
+          "regret": 0.33333333333333337,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.11666666666666667,
+          "top3": 0.0,
+          "regret": 0.5583333333333333,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.025000000000000005,
+          "top3": 0.0,
+          "regret": 0.175,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.0,
+          "top3": 0.0,
+          "regret": 0.5,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "astra_plain_vote": {
+        "all": {
+          "top1": 0.14615384615384616,
+          "top3": 0.11538461538461539,
+          "regret": 0.3538461538461538,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.3111111111111111,
+          "top3": 0.3333333333333333,
+          "regret": 0.5333333333333333,
+          "n_cases": 9,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.1888888888888889,
+          "top3": 0.16666666666666666,
+          "regret": 0.3333333333333333,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.05,
+          "top3": 0.0,
+          "regret": 0.4,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.325,
+          "top3": 0.375,
+          "regret": 0.30000000000000004,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.125,
+          "top3": 0.0,
+          "regret": 0.55,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.025,
+          "top3": 0.0,
+          "regret": 0.17500000000000002,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.0,
+          "top3": 0.0,
+          "regret": 0.5,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "astra_dims": {
+        "all": {
+          "top1": 0.13333333333333333,
+          "top3": 0.15384615384615385,
+          "regret": 0.36666666666666664,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.2592592592592593,
+          "top3": 0.4444444444444444,
+          "regret": 0.585185185185185,
+          "n_cases": 9,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.14814814814814817,
+          "top3": 0.2222222222222222,
+          "regret": 0.3740740740740741,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.1,
+          "top3": 0.0,
+          "regret": 0.35,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.30833333333333335,
+          "top3": 0.5,
+          "regret": 0.31666666666666665,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.10833333333333335,
+          "top3": 0.0,
+          "regret": 0.5666666666666667,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.016666666666666666,
+          "top3": 0.0,
+          "regret": 0.18333333333333332,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.0,
+          "top3": 0.0,
+          "regret": 0.5,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "astra_dims_vote": {
+        "all": {
+          "top1": 0.13076923076923078,
+          "top3": 0.15384615384615385,
+          "regret": 0.3692307692307692,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.24444444444444446,
+          "top3": 0.4444444444444444,
+          "regret": 0.6000000000000001,
+          "n_cases": 9,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.14444444444444446,
+          "top3": 0.2222222222222222,
+          "regret": 0.3777777777777778,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.1,
+          "top3": 0.0,
+          "regret": 0.35,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.32500000000000007,
+          "top3": 0.5,
+          "regret": 0.30000000000000004,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.07500000000000001,
+          "top3": 0.0,
+          "regret": 0.6000000000000001,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.025,
+          "top3": 0.0,
+          "regret": 0.17500000000000002,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.0,
+          "top3": 0.0,
+          "regret": 0.5,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "astra_exp": {
+        "all": {
+          "top1": 0.1,
+          "top3": 0.0,
+          "regret": 0.35,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.20000000000000004,
+          "top3": 0.0,
+          "regret": 0.6,
+          "n_cases": 1,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.1,
+          "top3": 0.0,
+          "regret": 0.35,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.3,
+          "top3": 0.0,
+          "regret": 0.2,
+          "n_cases": 2,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.10000000000000002,
+          "top3": 0.0,
+          "regret": 0.6,
+          "n_cases": 2,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.0,
+          "top3": 0.0,
+          "regret": 0.1,
+          "n_cases": 2,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.0,
+          "top3": 0.0,
+          "regret": 0.5,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "astra_exp_vote": {
+        "all": {
+          "top1": 0.1,
+          "top3": 0.0,
+          "regret": 0.35,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.2,
+          "top3": 0.0,
+          "regret": 0.6000000000000001,
+          "n_cases": 1,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.1,
+          "top3": 0.0,
+          "regret": 0.35,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.3,
+          "top3": 0.0,
+          "regret": 0.2,
+          "n_cases": 2,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.1,
+          "top3": 0.0,
+          "regret": 0.6000000000000001,
+          "n_cases": 2,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.0,
+          "top3": 0.0,
+          "regret": 0.1,
+          "n_cases": 2,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.0,
+          "top3": 0.0,
+          "regret": 0.5,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      },
+      "random": {
+        "all": {
+          "top1": 0.03924501424501425,
+          "top3": 0.02194117771176492,
+          "regret": 0.46075498575498575,
+          "n_cases": 26,
+          "empty_answers": 0
+        },
+        "feasible": {
+          "top1": 0.08209876543209876,
+          "top3": 0.06338562450065421,
+          "regret": 0.7623456790123457,
+          "n_cases": 9,
+          "empty_answers": 0
+        },
+        "train": {
+          "top1": 0.042695473251028807,
+          "top3": 0.030149602373783897,
+          "regret": 0.4795267489711935,
+          "n_cases": 18,
+          "empty_answers": 0
+        },
+        "test": {
+          "top1": 0.031481481481481485,
+          "top3": 0.0034722222222222238,
+          "regret": 0.4185185185185185,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "local": {
+          "top1": 0.04675925925925926,
+          "top3": 0.02070353063343719,
+          "regret": 0.5782407407407407,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "fragile": {
+          "top1": 0.0701388888888889,
+          "top3": 0.0506052969297988,
+          "regret": 0.6048611111111111,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "hard": {
+          "top1": 0.008333333333333335,
+          "top3": 0.0,
+          "regret": 0.19166666666666665,
+          "n_cases": 8,
+          "empty_answers": 0
+        },
+        "egg_lying": {
+          "top1": 0.009259259259259259,
+          "top3": 0.0,
+          "regret": 0.49074074074074076,
+          "n_cases": 2,
+          "empty_answers": 0
+        }
+      }
+    },
+    "infeasible_cases": [
+      "012_strawberry@0",
+      "012_strawberry@90",
+      "018_plum@0",
+      "018_plum@90",
+      "teacup@0",
+      "teacup@90",
+      "lightbulb@90",
+      "056_tennis_ball@0",
+      "056_tennis_ball@90",
+      "061_foam_brick@0",
+      "061_foam_brick@90",
+      "005_tomato_soup_can@0",
+      "005_tomato_soup_can@90",
+      "goose_egg_lying@0",
+      "goose_egg_lying@90",
+      "egg_lying@0",
+      "egg_lying@90"
+    ]
+  },
+  "retained_rows_identical": true,
+  "conclusions": [
+    "Wrap train tilt0 heightM held rate improves 27.22% to 51.94%, vs unchanged tripod 58.61%.",
+    "Never-touched/lost-close thumb count falls 2117 to 1663 (45.24% to 35.53% of all 4680 wrap trials); within the remaining 2550/1838 such failures its share rises 83.02% to 90.48%.",
+    "On the SAME 8 test cases: exp held top1 33.33%, dims 30.83%; +2.5 percentage points is below the task threshold of 10 points and does not establish improvement.",
+    "Exp held top3 54.17% vs dims 25%, but geometry 75% and frequent 62.5% remain higher. Top3 means a candidate with >=4/5 success, not three physical retries.",
+    "Under strict criterion exp test top1 10%, equal to dims and below fixed/frequent 20% and geometry 17.5%.",
+    "On all 26 cases held top1: plain 51.79%, dims 52.31%, fixed 60%, geometry 57.69%. Astra still trails baselines."
+  ],
+  "caveats": [
+    "Do not compare exp ALL bars with other ALL bars: exp has only 8 test cases, other methods 26. Same issue applies to feasible/category subsets. Use TEST for matched comparison.",
+    "Retained A pinch/tripod rows lack stored held and gt rates_held for those primitives; provided eval.load_gt recomputes them from raw rows. Do not read only stored rates_held as full-library truth.",
+    "Prompt describes lift 5 cm, while implemented held threshold is >3.5 cm and minimum hold_contact_frac >0.95; execution code was not changed.",
+    "No source changes, no training, old grasp_gt and grasp_eval retained."
+  ]
+}

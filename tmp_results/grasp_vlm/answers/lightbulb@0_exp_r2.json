@@ -1,0 +1,13 @@
+{
+ "case": "lightbulb@0",
+ "variant": "exp",
+ "repeat": 2,
+ "choices": [
+  "tripod_ym45_t0_M",
+  "tripod_ym45_tm20_M",
+  "tripod_ym45_t0_H"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"light bulb\",\"choices\":[{\"finger_set\":\"tripod\",\"direction\":\"A\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.66,\"reason\":\"Three contacts resist rotation; grasping below the widest bulb section offers support on smooth, fragile glass.\"},{\"finger_set\":\"tripod\",\"direction\":\"A\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.6,\"reason\":\"Keeps the supportive mid-height grasp; negative tilt performed well previously, though curved glass may cause uneven contacts.\"},{\"finger_set\":\"tripod\",\"direction\":\"A\",\"tilt\":\"0\",\"height\":\"H\",\"confidence\":0.51,\"reason\":\"Targets the broad rounded bulb for three-point contact, but smooth glass and higher placement increase slipping uncertainty.\"}]}",
+ "seconds": 16.040171146392822
+}

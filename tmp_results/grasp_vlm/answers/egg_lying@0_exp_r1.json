@@ -1,0 +1,13 @@
+{
+ "case": "egg_lying@0",
+ "variant": "exp",
+ "repeat": 1,
+ "choices": [
+  "tripod_y90_t0_M",
+  "tripod_y90_tm20_M",
+  "tripod_ym45_t0_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"egg lying on its side\",\"choices\":[{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.8,\"reason\":\"Narrowest span and three contacts favor stability on the rounded shell; medium height has strongest experience.\"},{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.75,\"reason\":\"Narrow span with negative tilt offers an alternative contact placement; successful on similarly small rounded objects.\"},{\"finger_set\":\"tripod\",\"direction\":\"A\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.66,\"reason\":\"Moderate diagonal span permits three supporting contacts, though shell taper may increase turning compared with the narrowest axis.\"}]}",
+ "seconds": 10.838032722473145
+}

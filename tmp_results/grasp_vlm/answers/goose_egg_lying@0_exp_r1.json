@@ -1,0 +1,13 @@
+{
+ "case": "goose_egg_lying@0",
+ "variant": "exp",
+ "repeat": 1,
+ "choices": [
+  "tripod_y0_t0_M",
+  "tripod_y0_tm20_M",
+  "tripod_ym45_t0_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"goose egg lying on its side\",\"choices\":[{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.82,\"reason\":\"Narrowest span and three separated contacts favor stability on the smooth, rounded shell; medium height matches successful similar objects.\"},{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.74,\"reason\":\"Maintains the narrowest span and three contacts; negative tilt may improve purchase, though transfer to this egg is uncertain.\"},{\"finger_set\":\"tripod\",\"direction\":\"A\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.65,\"reason\":\"Diagonal span remains manageable; three contacts resist rotation, but taper and greater width reduce expected robustness.\"}]}",
+ "seconds": 16.54814100265503
+}
