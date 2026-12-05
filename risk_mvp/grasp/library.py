@@ -191,6 +191,16 @@ def outcome(row: dict) -> str:
     return 'slip' if row['drift_mm'] >= 3 else 'rotate'
 
 
+def held(row: dict) -> bool:
+    """Grasp-selection criterion (task 2026-12-05-B): lifted more than 3.5 cm, no touch before closing, every
+    force-controlled finger in contact through the hold. Drift and turning in the hand are allowed: `success`
+    (drift < 3 mm, < 10 deg) stays the stricter criterion for the risk pipeline's snapshots."""
+    return bool(row['lift_m'] > .035 and not row['pre_touch'] and min(row['hold_contact_frac'].values()) > .95)
+
+
+CRITERIA = ('held', 'strict')
+
+
 # ---------------------------------------------------------------- geometry-only baseline
 PINCH_MAX_W = .035      # below this width: pinch (the templates were made for a 45 mm cuboid)
 WRAP_MIN_W = .070       # above this width: wrap

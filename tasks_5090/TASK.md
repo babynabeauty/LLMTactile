@@ -1,6 +1,6 @@
 # 5090 当前任务（每次覆盖，只保留最新一份）
 
-- 任务编号：2026-12-05-A
+- 任务编号：2026-12-05-B
 - 发布者：云端 Claude 会话（读取 `tmp_results/` 的结果）
 - 执行者：5090 上的 agent（或你本人）
 
@@ -8,20 +8,17 @@
 
 1. 先 `git pull`，然后严格按顺序执行下面的步骤。
 2. 每一步的输出都用 `tee` 写进日志。某一步失败时，**不要修改代码**：记下失败的步骤，继续执行其他步骤，最后照常上传。
-3. 不要删除 `outputs/risk_mvp` 下已有的数据目录。这次的输出全部写到新目录 `outputs/risk_mvp/grasp_*`，不动风险流程的数据。
+3. 不要删除 `outputs/risk_mvp` 下已有的数据目录，任务 A 的 `grasp_gt`、`grasp_eval` 保持原样。这次的标准答案写到新目录 `grasp_gt_v2`（先复制任务 A 的结果，再只重跑包裹）。
 4. 最后只运行一次"上传"那一步的命令。
-5. 上传成功后告诉用户"任务 2026-12-05-A 已完成"。
+5. 上传成功后告诉用户"任务 2026-12-05-B 已完成"。
 
-## 目的（约 1.5–2.5 小时，大部分时间无人值守）
+## 目的（约 1 小时）
 
-第一次验证 **Astra 选择抓法的能力**。新代码放在 `risk_mvp/grasp/`，是一条需要显式调用的支线：现有的三指模板流程（`cuboid_tripod.json` → `pregrasp_search` → `snapshot` → `collect`）一行都没有改。
+任务 A 的结论是 Astra 看图选抓法不如固定模板，也不如几何启发式，主要原因是它偏爱全手包裹，而包裹的成功率最低。这次做三件事：
 
-- **抓法库**：在现有三个手型模板（捏、三指、包裹）的基础上，把整个手掌位姿绕竖直轴转动（4 个方向）、绕抓取轴滚转（3 档）、上下移动（3 档），共 108 个抓法。每个抓法再加 5 个 ±5 mm 的扰动点。
-- **标准答案**：在仿真里把每个物体、每种摆放下的所有抓法都跑一遍，记录成功率和有名字的失败原因。
-- **方式 A**：Astra 看示意图和照片，选出最好的 3 个抓法。
-- **评价**：和固定模板、随机选择、训练集最常成功、几何启发式、最优抓法比较。
-
-物体是四类划分里的 12 个刚体，加上**直接横放在桌面上的 41 mm 鸡蛋**（`egg_lying`，不带支架），每个物体有 0° 和 90° 两种摆放。
+1. **改成功标准**：选抓法时改用"拿起"标准，即提起超过 3.5 cm、合拢前没有误碰、每根施力的手指一直接触，允许物体在手里滑动或转动。原来的严格标准（滑移 < 3 mm、转动 < 10°）只留给风险流程挑快照用。两种标准都会报告。
+2. **修复包裹**：任务 A 里，无名指和小指在合拢一开始就直接跳到握紧姿态；包裹失败的 2550 次中有 2117 次是拇指没碰到物体或中途丢失。现在改为等拇指、食指、中指都碰到物体后，无名指和小指再以 0.4 rad/s 合拢。**三指和捏的过程完全不变**（单元测试已确认），所以只重跑包裹，并在新的标准答案上重新评价任务 A 中 Astra 的回答。
+3. **给 Astra 加上这只手的经验（提示词版本 `exp`）**：在提示词里附上 9 个训练物体的仿真结果，包括按手型、滚转、高度、抓取轴统计的成功率，以及每个训练物体最好的抓法。只在 4 个测试物体（李子、灯泡、横放鹅蛋、横放小鸡蛋）上提问，看缺的是"这只手的经验"还是"视觉判断"本身。
 
 ## 步骤
 
@@ -29,68 +26,56 @@
 cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
 git pull --no-rebase --no-edit github main
 mkdir -p outputs/risk_mvp/task_logs && rm -f outputs/risk_mvp/task_logs/*
+.venv/bin/python -m pytest -q risk_mvp/tests/test_grasp.py 2>&1 | tee outputs/risk_mvp/task_logs/0_tests.log
 ```
 
-### 1. 手的能力表（约 2 分钟）
+### 1. 回归测试：三指模板位姿的结果和旧代码一致（约 5 分钟）
 
-目的：查看每个手型张开和合拢时，拇指到其他手指的距离，和物体宽度对照。
+旧代码的结果直接复用任务 A 的 `grasp_regress/old`。
 
 ```bash
-.venv/bin/python risk_mvp/grasp/capability.py --out outputs/risk_mvp/grasp_capability 2>&1 | tee outputs/risk_mvp/task_logs/1_capability.log
+.venv/bin/python risk_mvp/grasp/sweep.py --objects 056_tennis_ball 061_foam_brick --sets tripod --yaws 0 --tilts 0 --heights M --jitter old --placements 0 --out outputs/risk_mvp/grasp_regress/new_B 2>&1 | tee outputs/risk_mvp/task_logs/1a_regress_new.log
+.venv/bin/python risk_mvp/grasp/regress.py --old outputs/risk_mvp/grasp_regress/old --new outputs/risk_mvp/grasp_regress/new_B 2>&1 | tee outputs/risk_mvp/task_logs/1b_regress.log
 ```
 
-### 2. 回归测试：新代码和旧代码在模板位姿上的结果是否一致（约 5 分钟）
-
-目的：确认新的抓取过程和 `pregrasp_search` 完全等价。如果这一步不通过，第 4 步的标准答案就不可信。
+### 2. 复制任务 A 的标准答案，只重跑包裹（约 15–20 分钟）
 
 ```bash
-.venv/bin/python risk_mvp/pregrasp_search.py --objects 056_tennis_ball 061_foam_brick --out outputs/risk_mvp/grasp_regress/old 2>&1 | tee outputs/risk_mvp/task_logs/2a_regress_old.log
-.venv/bin/python risk_mvp/grasp/sweep.py --objects 056_tennis_ball 061_foam_brick --sets tripod --yaws 0 --tilts 0 --heights M --jitter old --placements 0 --out outputs/risk_mvp/grasp_regress/new 2>&1 | tee outputs/risk_mvp/task_logs/2b_regress_new.log
-.venv/bin/python risk_mvp/grasp/regress.py --old outputs/risk_mvp/grasp_regress/old --new outputs/risk_mvp/grasp_regress/new 2>&1 | tee outputs/risk_mvp/task_logs/2c_regress.log
+[ -e outputs/risk_mvp/grasp_gt_v2 ] || cp -r outputs/risk_mvp/grasp_gt outputs/risk_mvp/grasp_gt_v2
+.venv/bin/python risk_mvp/grasp/sweep.py --sets wrap --out outputs/risk_mvp/grasp_gt_v2 --replay 2>&1 | tee outputs/risk_mvp/task_logs/2_sweep_wrap.log
 ```
 
-日志的最后一行应当是 `REGRESSION PASSED`。如果是 `FAILED`，照样继续执行后面的步骤。
+### 3. 带经验的 Astra 查询（约 15–30 分钟，共 24 次）
 
-### 3. 方式 A 用到的物体照片（约 5 分钟）
+经验从 `grasp_gt_v2` 的训练物体中生成，保存在 `grasp_vlm/experience.txt`。只问测试物体。任务 A 的 `plain`、`dims` 回答保留在同一个目录里，不会重复询问。
 
 ```bash
-.venv/bin/python risk_mvp/grasp/vlm_select.py render --out outputs/risk_mvp/grasp_vlm 2>&1 | tee outputs/risk_mvp/task_logs/3_vlm_render.log
+.venv/bin/python risk_mvp/grasp/vlm_select.py ask --variants exp --experience outputs/risk_mvp/grasp_gt_v2 --objects 018_plum lightbulb goose_egg_lying egg_lying --out outputs/risk_mvp/grasp_vlm --repeats 3 --workers 2 --timeout 900 2>&1 | tee outputs/risk_mvp/task_logs/3_vlm_exp.log
 ```
 
-### 4. Astra 选抓法（后台运行）和标准答案扫描（前台运行），两者同时进行
-
-Astra 查询共 156 次（13 个物体 × 2 种摆放 × 2 种提示词 × 重复 3 次），并发数为 2，大约需要 1–2 小时。标准答案扫描大约 30–60 分钟。两者互不依赖，所以同时运行。如果 Astra 查询中断，重新运行同一条命令即可，已有的回答不会重复询问。
+### 4. 评价（约 1 分钟，只用 CPU）：两种标准各一次
 
 ```bash
-nohup .venv/bin/python risk_mvp/grasp/vlm_select.py ask --out outputs/risk_mvp/grasp_vlm --repeats 3 --workers 2 --timeout 900 > outputs/risk_mvp/task_logs/4a_vlm_ask.log 2>&1 &
-VLM_PID=$!
-.venv/bin/python risk_mvp/grasp/sweep.py --out outputs/risk_mvp/grasp_gt --replay 2>&1 | tee outputs/risk_mvp/task_logs/4b_sweep.log
-wait $VLM_PID; echo "vlm ask exit $?" | tee -a outputs/risk_mvp/task_logs/4a_vlm_ask.log
-```
-
-### 5. 评价（约 1 分钟，只用 CPU）
-
-```bash
-.venv/bin/python risk_mvp/grasp/eval.py --gt outputs/risk_mvp/grasp_gt --vlm outputs/risk_mvp/grasp_vlm --out outputs/risk_mvp/grasp_eval 2>&1 | tee outputs/risk_mvp/task_logs/5_eval.log
+.venv/bin/python risk_mvp/grasp/eval.py --gt outputs/risk_mvp/grasp_gt_v2 --vlm outputs/risk_mvp/grasp_vlm --out outputs/risk_mvp/grasp_eval_B --criterion held 2>&1 | tee outputs/risk_mvp/task_logs/4a_eval_held.log
+.venv/bin/python risk_mvp/grasp/eval.py --gt outputs/risk_mvp/grasp_gt_v2 --vlm outputs/risk_mvp/grasp_vlm --out outputs/risk_mvp/grasp_eval_B_strict --criterion strict 2>&1 | tee outputs/risk_mvp/task_logs/4b_eval_strict.log
 ```
 
 ## 上传（最后只运行这一次）
 
 ```bash
 P=outputs/risk_mvp
-bash risk_mvp/share.sh $P/task_logs $P/grasp_capability $P/grasp_regress $P/grasp_gt $P/grasp_vlm $P/grasp_eval
+bash risk_mvp/share.sh $P/task_logs $P/grasp_regress $P/grasp_gt_v2 $P/grasp_vlm $P/grasp_eval_B $P/grasp_eval_B_strict
 ```
 
 ## 记录了什么
 
-- `grasp_gt/<物体>.json`：每一次抓取的抓法、扰动、是否成功、失败原因、提起高度、滑移、转角、接触点，以及接触点所在的区域；
-- `grasp_gt/gt.json`：每个物体和摆放下，每个抓法的成功率和失败原因计数，以及几何特征（沿各方向的宽度、高度）；
-- `grasp_vlm/answers/*.json`：Astra 的原始回答；`choices.json`：解析后的抓法排序；`sheets/*.png`：Astra 看到的图；
-- `grasp_eval/metrics.json`：各方法的首选成功率、前 3 命中率、遗憾值，按全部、可行、各类别、测试物体、小鸡蛋分别统计。
+- `grasp_gt_v2/`：任务 A 的三指和捏的结果，加上新跑的包裹结果。每次抓取都有 `held`（拿起标准）和 `success`（严格标准）两个判断；`gt.json` 里每个抓法有 `rates`（严格）和 `rates_held`（拿起）两套成功率。
+- `grasp_vlm/experience.txt`：Astra 看到的经验原文；`answers/*_exp_*.json`：带经验的回答。
+- `grasp_eval_B/`（拿起标准）和 `grasp_eval_B_strict/`（严格标准）：指标和图。
 
 ## 我会看什么
 
-1. **`2c_regress.log`**：新旧代码在网球和泡沫砖上的成功数之差不超过 2，逐个环境的一致率不低于 90%。不通过就先修代码，后面的结论都不用。
-2. **`grasp_eval/gt_map.png`**：如果大部分物体只有"三指 0° 中高度"这一个抓法可行，说明抓法库太窄，比较没有意义。
-3. **`grasp_eval/topk_bar.png`**：Astra 的首选成功率要高于固定模板和随机，并且**不低于几何启发式**，才算通过验证。如果低于几何启发式，就如实报告。
-4. **`stage_failures.png`、`width_vs_success.png`、`egg_lying_best_frames.png`**：小鸡蛋有没有任何一个抓法能稳定抓起；如果没有，主要是哪一种失败原因（碰桌面、合拢前误碰，还是某根手指没碰到）。
+1. **`1b_regress.log`**：仍然是 `REGRESSION PASSED`，说明三指的过程没有被改坏。
+2. **包裹修好了没有**：训练物体上包裹（不滚转、中高度）在拿起标准下的成功率，任务 A 是 27%，三指是 59%；同时看 `stage_failures.png` 里拇指失败的比例有没有下降。如果包裹仍然明显不如三指，就说明 Astra 偏爱包裹确实是判断错了，而不是我们的实现拖累了它。
+3. **在新的标准答案上，Astra（`plain`、`dims`）和几何启发式、固定模板的差距**。
+4. **带经验的 Astra（`astra_exp`）在 8 个测试案例上**，和 `astra_dims`、训练集最常成功、几何启发式比较。后两者也用了训练物体的信息，所以是公平的对照。测试案例只有 8 个，每个问 3 次，差别小于 0.1 不能算数。
