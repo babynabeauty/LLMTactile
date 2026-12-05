@@ -155,6 +155,10 @@ def main():
                     help="collect data: withhold Astra's answers from the cards (the without-VLM model)")
     ap.add_argument('--val-objects', nargs='*', default=None,
                     help='collect data: hold these objects out (unseen-object test) instead of random instances')
+    ap.add_argument('--model', choices=['censorformer', 'censorbayes'], default='censorformer',
+                    help='censorbayes: learned prior x exact censored Bayes (censor_bayes.py)')
+    ap.add_argument('--members', type=int, default=5, help='censorbayes: ensemble size')
+    ap.add_argument('--cb-lam', type=float, default=.01, help='censorbayes: penalty on the prior corrections')
     ap.add_argument('--no-group', action='store_true', help='multi data: zero the group one-hot (ablation)')
     ap.add_argument('--no-prior-features', action='store_true',
                     help='collect data: leave the handwritten prior out of the region cards (ablation)')
@@ -233,7 +237,10 @@ def compare(model, samples, cfg, sigma=.5, group_prior=None):
     for i in range(0, len(samples), 256):
         ss = samples[i:i+256]
         b = to_device(collate(ss, cfg))
-        H = run_model(model, b)
+        if hasattr(model, 'hazard'):            # censor_bayes.Ensemble: learned prior x exact censored Bayes
+            H = model.hazard(ss, b['region'].shape[1]).to(b['region'].device)
+        else:
+            H = run_model(model, b)
         Hp = torch.zeros_like(H)
         for j, s in enumerate(ss):
             k = s['cards'].shape[0]
@@ -319,10 +326,25 @@ def main_collect(a):
         for ss in (train_s, val_s):
             drop_geometry(ss, cfg)
     log(f'data: {info}, device {DEVICE}')
-    model = train(train_s, cfg, a.epochs, log=log, steps=a.steps, seed=a.seed, vlm_dropout=a.vlm_dropout,
-                  res_l2=a.res_l2)
+    gp = group_priors(train_s)
+    if a.model == 'censorbayes':               # the new design (censor_bayes.py)
+        from risk_mvp import censor_bayes as CB
+        model = CB.train(train_s, gp, members=a.members, steps=a.steps, seed=a.seed, lam=a.cb_lam,
+                         device=str(DEVICE), log=log)
+        log(f'censorbayes: {a.members} members, familiarity tau {model.tau:.3f}')
+    else:
+        model = train(train_s, cfg, a.epochs, log=log, steps=a.steps, seed=a.seed, vlm_dropout=a.vlm_dropout,
+                      res_l2=a.res_l2)
     report = dict(config={k: str(v) for k, v in vars(a).items()}, data=info)
-    gp = group_priors(train_s) if a.data == 'multi' else None
+    if a.model == 'censorbayes':               # how familiar each held-out object looked (1 = like training)
+        w = model.trust(val_s).numpy()
+        groups = [s['obj'].get('group', 'all') for s in val_s]
+        report['familiarity'] = {g: dict(median_w=float(np.median(w[[x == g for x in groups]])),
+                                         share_below_half=float(np.mean(w[[x == g for x in groups]] < .5)))
+                                 for g in sorted(set(groups))}
+        log(f"familiarity of the held-out objects: {report['familiarity']}")
+    if a.data != 'multi' and a.model != 'censorbayes':
+        gp = None
     report['group_priors'] = gp
     rows = compare(model, val_s, cfg, group_prior=gp)
     report['overall'] = summarise_rows(rows, ['who'])
@@ -354,8 +376,12 @@ def main_collect(a):
         log(f"archive {n:2d}: model err {curve[n]['model']['median_log_err']:.3f} nll {curve[n]['model']['nll']:.3f}"
             f" | prior err {curve[n]['prior']['median_log_err']:.3f} nll {curve[n]['prior']['nll']:.3f}")
     report['archive_curve'] = curve
-    torch.save(dict(state={k: v.cpu() for k, v in model.state_dict().items()}, cfg=cfg.__dict__, no_vlm=a.no_vlm),
-               a.out/'risk_collect.pt')
+    if a.model == 'censorbayes':
+        torch.save(dict(members=[{k: v.cpu() for k, v in n.state_dict().items()} for n in model.nets], group_priors=gp,
+                        tau=model.tau), a.out/'censorbayes.pt')
+    else:
+        torch.save(dict(state={k: v.cpu() for k, v in model.state_dict().items()}, cfg=cfg.__dict__, no_vlm=a.no_vlm),
+                   a.out/'risk_collect.pt')
     (a.out/'report.json').write_text(json.dumps(report, indent=1)+'\n')
     whos = ['model', 'prior'] + [w for w in ('bayes', 'bayes_grp') if w in report['overall']]
     print(f"{'':12s}" + ''.join(f'{w+" err":>11s}' for w in whos) + ''.join(f'{w+" nll":>11s}' for w in whos) + '    n')
