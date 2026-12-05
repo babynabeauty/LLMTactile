@@ -1,0 +1,13 @@
+{
+ "case": "egg_lying@0",
+ "variant": "plain",
+ "repeat": 0,
+ "choices": [
+  "tripod_y90_t0_M",
+  "tripod_y45_t0_M",
+  "tripod_ym45_t0_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"Egg lying on its side\",\"choices\":[{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.85,\"reason\":\"Grasps across the shorter axis; three gentle contacts near the equator resist slipping and rotation.\"},{\"finger_set\":\"tripod\",\"direction\":\"C\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.77,\"reason\":\"Diagonal three-point contact offers rotational stability while avoiding direct compression between the egg's ends.\"},{\"finger_set\":\"tripod\",\"direction\":\"A\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.75,\"reason\":\"Alternative diagonal grasp provides balanced support; gentle pressure limits damage to the fragile shell.\"}]}",
+ "seconds": 13.242212772369385
+}

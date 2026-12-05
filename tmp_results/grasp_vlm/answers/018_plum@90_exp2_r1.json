@@ -1,0 +1,13 @@
+{
+ "case": "018_plum@90",
+ "variant": "exp2",
+ "repeat": 1,
+ "choices": [
+  "tripod_y0_t0_M",
+  "tripod_y0_tm20_M",
+  "tripod_y90_tm20_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"plum\",\"choices\":[{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.8,\"reason\":\"Narrowest span; three contacts stabilize rounded, smooth fruit. Neutral tilt matches successful similarly sized fruit grasps.\"},{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.77,\"reason\":\"Narrowest span with strongest overall transfer result; negative tilt offers an alternative contact arrangement on slippery skin.\"},{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.71,\"reason\":\"Nearly identical span and strong prior performance; three contacts help resist plum rotation at medium height.\"}]}",
+ "seconds": 10.528161764144897
+}

@@ -1,0 +1,13 @@
+{
+ "case": "egg_lying@0",
+ "variant": "exp2",
+ "repeat": 0,
+ "choices": [
+  "tripod_y90_tm20_M",
+  "tripod_y90_t0_M",
+  "tripod_y0_tm20_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"egg lying on its side\",\"choices\":[{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.77,\"reason\":\"Narrowest 41 mm span and three contacts favor stability; negative tilt performed well on other objects.\"},{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.74,\"reason\":\"Three contacts across the narrowest width resist rolling; neutral tilt succeeded on rounded fruit.\"},{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.64,\"reason\":\"Strongest overall experience supports this alternative, though the wider span and tapered ends may reduce stability.\"}]}",
+ "seconds": 10.335428714752197
+}

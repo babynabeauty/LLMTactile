@@ -1,0 +1,13 @@
+{
+ "case": "061_foam_brick@90",
+ "variant": "dims",
+ "repeat": 1,
+ "choices": [
+  "wrap_y90_t0_M",
+  "tripod_y90_t0_M",
+  "wrap_y0_t0_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"Rectangular foam brick with three holes\",\"choices\":[{\"finger_set\":\"wrap\",\"direction\":\"D\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.91,\"reason\":\"Shortest span and broad opposing faces allow distributed contact, resisting slip and rotation with gentle pressure.\"},{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.88,\"reason\":\"Three contacts across the narrow dimension should stabilize the lightweight foam while limiting deformation.\"},{\"finger_set\":\"wrap\",\"direction\":\"B\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.8,\"reason\":\"Opposing flat end faces support a stable wrap, though the wider span reduces closure margin.\"}]}",
+ "seconds": 12.188817024230957
+}

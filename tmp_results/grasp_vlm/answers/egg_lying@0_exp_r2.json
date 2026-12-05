@@ -1,0 +1,13 @@
+{
+ "case": "egg_lying@0",
+ "variant": "exp",
+ "repeat": 2,
+ "choices": [
+  "tripod_y90_t0_M",
+  "tripod_y90_tm20_M",
+  "tripod_ym45_t0_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"egg lying on its side\",\"choices\":[{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.8,\"reason\":\"Narrowest span permits balanced three-point contact around the rounded shell, helping resist slipping and rotation.\"},{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.73,\"reason\":\"Narrowest span and favorable tilt experience; sideward approach may improve contact but risks uneven loading on the curved shell.\"},{\"finger_set\":\"tripod\",\"direction\":\"A\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.66,\"reason\":\"Moderate diagonal span offers three-point support; less favorable than the narrowest axis for preventing egg rotation.\"}]}",
+ "seconds": 9.683408260345459
+}
