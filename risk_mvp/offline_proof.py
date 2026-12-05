@@ -60,6 +60,7 @@ MATERIALS = {
     'fruit':     ('soft', (.5, 5.), (.8, 4.), .9, 0.),
 }
 GROUPS = ('fragile', 'hard', 'soft')
+WHOS = ('censorbayes_ens', 'censorbayes', 'censorformer', 'bayes_vlm', 'bayes_grp', 'bayes_lin', 'oracle_mat')
 SIG_THR, SIG_K, SIG_PROBE, SIG_MU_HAT, SIG_K_HAT = .4, .3, .05, .5, .3
 LOG_GRID = np.linspace(np.log(.03), np.log(400.), 800)
 
@@ -233,9 +234,16 @@ def cb_posterior(net, x, gp, aL, aU, aB, aV):
     return torch.log_softmax(lp, -1), d
 
 
-def train_censorbayes(train_s, grp, steps=3000, seed=0, lam=.01, batch=256, log=None):
+def train_censorbayes(train_s, grp, steps=3000, seed=0, lam=.01, batch=256, log=None, bootstrap=False):
+    """bootstrap: train on a resample (with replacement) of the training OBJECTS, for ensemble members."""
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
+    if bootstrap:
+        by = {}
+        for smp in train_s:
+            by.setdefault(smp['obj']['inst']['oid'], []).append(smp)
+        oids = sorted(by)
+        train_s = [smp for o in rng.choice(oids, size=len(oids), replace=True) for smp in by[o]]
     net = PriorNet(train_s[0]['cards'].shape[1]+len(GROUPS))
     opt = torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=1e-4)
     for it in range(steps):
@@ -262,28 +270,81 @@ def cb_medians(net, samples, grp):
     return np.concatenate(out)
 
 
+DESC = slice(N_LABELS+1+2, N_LABELS+1+32)          # the material-description part of the card (text dims 2..31)
+
+
+class Ensemble:
+    """M prior networks (different seeds, bootstrap of the training objects); the learned prior is their mean and
+    total variance. Trust w: how familiar Astra's description of this object is - the distance d to the nearest
+    TRAINING object's description, against the same leave-one-object-out distance among the training objects
+    (tau = 1.5 x its 95th percentile): w = 1 / (1 + (d / tau)^4). Unfamiliar objects fall back to the group prior.
+    (Network disagreement alone did not flag unseen materials: the members extrapolated alike.)"""
+    def __init__(self, nets, train_s, grp):
+        self.nets = nets
+        by = {}
+        for smp in train_s:
+            by.setdefault(smp['obj']['inst']['oid'], []).append(smp['cards'][0, DESC])
+        self.oids = sorted(by)
+        self.desc = torch.as_tensor(np.stack([np.mean(by[o], 0) for o in self.oids]), dtype=torch.float32)
+        dd = torch.cdist(self.desc, self.desc)
+        dd.fill_diagonal_(float('inf'))
+        self.loo = dd.min(1).values
+        self.tau = 1.5*float(torch.quantile(self.loo, .95))
+
+    @torch.no_grad()
+    def prior(self, x, gp):
+        mus = torch.stack([gp[:, 0]+n(x)[:, 0] for n in self.nets])
+        sds = torch.stack([gp[:, 1]*torch.exp(n(x)[:, 1]) for n in self.nets])
+        mu_e = mus.mean(0)
+        var_e = (sds**2).mean(0)+mus.var(0, unbiased=False)
+        d = torch.cdist(x[:, DESC], self.desc).min(1).values
+        w = 1/(1+(d/self.tau)**4)
+        mu_g, var_g = gp[:, 0], gp[:, 1]**2
+        mu = w*mu_e+(1-w)*mu_g
+        var = w*var_e+(1-w)*var_g+w*(1-w)*(mu_e-mu_g)**2
+        return mu, var.sqrt(), w
+
+
 @torch.no_grad()
-def evaluate(model, samples, cfg, priors, cb_net=None):
+def ens_medians(ens, samples, grp):
+    out, ws = [], []
+    for i in range(0, len(samples), 1024):
+        x, gp, aL, aU, aB, aV = cb_tensors(samples[i:i+1024], grp)[:6]
+        mu, sd, w = ens.prior(x, gp)
+        lp = -.5*((TGRID-mu[:, None])/sd[:, None])**2-torch.log(sd[:, None])
+        lp = lp+(interval_logw(aL, aU, aB)*aV.unsqueeze(-1)).sum(1)
+        c = torch.cumsum(torch.softmax(lp, -1), -1)
+        idx = torch.searchsorted(c, torch.full((c.shape[0], 1), .5)).clamp(max=len(TGRID)-1)[:, 0]
+        out.append(torch.exp(TGRID[idx]).numpy()); ws.append(w.numpy())
+    return np.concatenate(out), np.concatenate(ws)
+
+
+@torch.no_grad()
+def evaluate(model, samples, cfg, priors, cb_net=None, ens=None):
     from risk_mvp.synthetic import collate
     from risk_mvp.train_risk import run_model
     grp, lin_g, lin_m = priors
     cb_all = cb_medians(cb_net, samples, grp) if cb_net is not None else None
+    ens_all, ens_w = ens_medians(ens, samples, grp) if ens is not None else (None, None)
     out = []
     for i in range(0, len(samples), 512):
         ss = samples[i:i+512]
-        med = median_threshold(run_model(model, collate(ss, cfg))).cpu().numpy()[:, 0]
+        med = (median_threshold(run_model(model, collate(ss, cfg))).cpu().numpy()[:, 0] if model is not None
+               else np.full(len(ss), np.nan))
         for j, s in enumerate(ss):
             ins, thr = s['obj']['inst'], s['obj']['thr'][0]
             x = np.array([1., ins['mu_hat'], ins['kappa_hat'], ins['logk_obs']])
             g, m = ins['group'], ins['material']
             preds = dict(censorformer=med[j],
                          **({'censorbayes': cb_all[i+j]} if cb_all is not None else {}),
+                         **({'censorbayes_ens': ens_all[i+j]} if ens_all is not None else {}),
                          bayes_vlm=bayes_median(ins['mu_hat'], 1., s['arc_rows']),
                          bayes_grp=bayes_median(*grp[g], s['arc_rows']),
                          bayes_lin=bayes_median(float(x@lin_g[g][0]), lin_g[g][1], s['arc_rows']),
                          oracle_mat=bayes_median(float(x@lin_m.get(m, lin_g[g])[0]), lin_m.get(m, lin_g[g])[1], s['arc_rows']))
             for who, p in preds.items():
-                out.append(dict(who=who, group=g, material=m, n=len(s['arc_rows']), err=abs(float(np.log(max(p, 1e-3)/thr)))))
+                out.append(dict(who=who, group=g, material=m, n=len(s['arc_rows']), err=abs(float(np.log(max(p, 1e-3)/thr))),
+                                w=float(ens_w[i+j]) if ens_w is not None else None))
     return out
 
 
@@ -294,6 +355,8 @@ def main():
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--desc-noise', type=float, default=.2, help='per-object noise on the material description '
                     '(the description vector has unit scale per dimension)')
+    ap.add_argument('--ensemble', type=int, default=5, help='prior networks in the ensemble (0: none)')
+    ap.add_argument('--no-old', action='store_true', help='skip the old CensorFormer (slow)')
     ap.add_argument('--holdout-material', nargs='*', default=[], help='whole materials held out (unseen at test)')
     ap.add_argument('--out', type=Path, default=ROOT/'outputs/risk_mvp/offline_proof')
     a = ap.parse_args()
@@ -314,27 +377,35 @@ def main():
         te_objs = [o for o in w.objects if o['oid'] in test_ids]
         train_s = w.samples(tr_objs)
         priors = fit_priors(train_s)
-        model = train(train_s, cfg, 1, steps=a.steps, seed=a.seed,
-                      log=lambda s: print(f'[{time.time()-t0:5.0f}s] rho {rho}: {s}', flush=True))
+        model = None if a.no_old else train(train_s, cfg, 1, steps=a.steps, seed=a.seed,
+                                            log=lambda s: print(f'[{time.time()-t0:5.0f}s] rho {rho}: {s}', flush=True))
         cb_net = train_censorbayes(train_s, priors[0], steps=a.steps, seed=a.seed,
                                    log=lambda s: print(f'[{time.time()-t0:5.0f}s] rho {rho}: {s}', flush=True))
+        ens = Ensemble([train_censorbayes(train_s, priors[0], steps=a.steps, seed=a.seed+100+k, bootstrap=True)
+                        for k in range(a.ensemble)], train_s, priors[0]) if a.ensemble else None
+        if ens is not None:
+            print(f'[{time.time()-t0:5.0f}s] rho {rho}: ensemble of {a.ensemble}, description-distance tau {ens.tau:.3f}', flush=True)
         rows = []
         for n in (0, 1, 3, 9):
-            rows += evaluate(model, w.samples(te_objs, n_archive=n), cfg, priors, cb_net)
+            rows += evaluate(model, w.samples(te_objs, n_archive=n), cfg, priors, cb_net, ens)
+        if ens is not None:
+            for g in GROUPS:
+                wg = [r['w'] for r in rows if r['who'] == 'censorbayes_ens' and r['group'] == g and r['n'] == 0]
+                print(f'    ensemble trust w ({g}): median {np.median(wg):.2f}, share below 0.5: {np.mean(np.array(wg) < .5):.2f}', flush=True)
         res = {}
-        for who in ('censorbayes', 'censorformer', 'bayes_vlm', 'bayes_grp', 'bayes_lin', 'oracle_mat'):
+        for who in WHOS:
             for g in GROUPS+('all',):
                 for n in (0, 1, 3, 9):
                     e = [r['err'] for r in rows if r['who'] == who and r['n'] == n and (g == 'all' or r['group'] == g)]
                     res[f'{who}/{g}/{n}'] = float(np.median(e))
         results[str(rho)] = res
         print(f'[{time.time()-t0:5.0f}s] rho {rho}  first grasp (0 earlier) median |log err|, all groups: ' +
-              '  '.join(f"{w_}={res[f'{w_}/all/0']:.3f}" for w_ in ('censorbayes', 'censorformer', 'bayes_vlm', 'bayes_grp', 'bayes_lin', 'oracle_mat')),
+              '  '.join(f"{w_}={res.get(f'{w_}/all/0', float('nan')):.3f}" for w_ in ('censorbayes_ens', 'censorbayes', 'censorformer', 'bayes_vlm', 'bayes_grp', 'bayes_lin', 'oracle_mat')),
               flush=True)
         for g in GROUPS:
-            print(f'    {g:8s} ' + '   '.join(f"n={n}: " + '/'.join(f"{res[f'{w_}/{g}/{n}']:.2f}" for w_ in
-                  ('censorbayes', 'censorformer', 'bayes_grp', 'bayes_lin', 'oracle_mat')) for n in (0, 1, 3, 9)) +
-                  '   (censorbayes / censorformer / bayes_grp / bayes_lin / oracle_mat)', flush=True)
+            print(f'    {g:8s} ' + '   '.join(f"n={n}: " + '/'.join(f"{res.get(f'{w_}/{g}/{n}', float('nan')):.2f}" for w_ in
+                  ('censorbayes_ens', 'censorbayes', 'bayes_grp', 'bayes_lin', 'oracle_mat')) for n in (0, 1, 3, 9)) +
+                  '   (ens / censorbayes / bayes_grp / bayes_lin / oracle_mat)', flush=True)
         (a.out/'results.json').write_text(json.dumps(results, indent=1)+'\n')
     plot(results, a.out/'offline_proof.png')
     print('WROTE', a.out)
