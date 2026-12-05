@@ -1,0 +1,13 @@
+{
+ "case": "061_foam_brick@90",
+ "variant": "plain",
+ "repeat": 2,
+ "choices": [
+  "wrap_y90_t0_M",
+  "tripod_y90_t0_M",
+  "wrap_y0_t0_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"rectangular foam brick\",\"choices\":[{\"finger_set\":\"wrap\",\"direction\":\"D\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.88,\"reason\":\"Grips across the shorter dimension; broad opposing faces and extra finger contacts resist slipping and rotation.\"},{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.84,\"reason\":\"Three contacts across the narrow dimension stabilize the lightweight foam while limiting compression.\"},{\"finger_set\":\"wrap\",\"direction\":\"B\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.78,\"reason\":\"Flat opposing ends support a stable grasp, though the wider span requires greater hand opening.\"}]}",
+ "seconds": 14.694617509841919
+}

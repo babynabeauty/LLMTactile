@@ -1,0 +1,13 @@
+{
+ "case": "061_foam_brick@0",
+ "variant": "plain",
+ "repeat": 1,
+ "choices": [
+  "wrap_y0_t0_M",
+  "tripod_y0_t0_M",
+  "wrap_y0_t0_H"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"Rectangular foam brick with three holes\",\"choices\":[{\"finger_set\":\"wrap\",\"direction\":\"B\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.91,\"reason\":\"Opposes the narrow dimension; broad side contacts and additional fingers resist slipping and rotation.\"},{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.87,\"reason\":\"Three contacts on opposing flat sides stabilize the lightweight foam brick with a manageable grasp span.\"},{\"finger_set\":\"wrap\",\"direction\":\"B\",\"tilt\":\"0\",\"height\":\"H\",\"confidence\":0.81,\"reason\":\"Higher placement increases table clearance while retaining opposing side contact; less engagement reduces rotational stability.\"}]}",
+ "seconds": 13.439486503601074
+}

@@ -1,0 +1,11 @@
+fixed              all: top1 0.19 top3 0.00  feasible: top1 0.32 top3 0.00  test: top1 0.20 top3 0.00
+random             all: top1 0.03 top3 0.01  feasible: top1 0.09 top3 0.08  test: top1 0.02 top3 0.00
+frequent           all: top1 0.12 top3 0.00  feasible: top1 0.24 top3 0.00  test: top1 0.20 top3 0.00
+geometry           all: top1 0.18 top3 0.04  feasible: top1 0.40 top3 0.20  test: top1 0.17 top3 0.00
+astra_plain        all: top1 0.11 top3 0.04  feasible: top1 0.21 top3 0.20  test: top1 0.05 top3 0.00
+astra_plain_vote   all: top1 0.08 top3 0.04  feasible: top1 0.16 top3 0.20  test: top1 0.00 top3 0.00
+astra_dims         all: top1 0.12 top3 0.04  feasible: top1 0.23 top3 0.20  test: top1 0.08 top3 0.00
+astra_dims_vote    all: top1 0.12 top3 0.04  feasible: top1 0.20 top3 0.20  test: top1 0.10 top3 0.00
+oracle             all: top1 0.49 top3 0.19  feasible: top1 0.88 top3 1.00  test: top1 0.43 top3 0.00
+infeasible cases (no primitive >= 0.8): ['012_strawberry@0', '012_strawberry@90', '015_peach@0', '015_peach@90', '014_lemon@90', '018_plum@0', '018_plum@90', 'teacup@0', 'teacup@90', 'lightbulb@0', 'lightbulb@90', '056_tennis_ball@0', '056_tennis_ball@90', '061_foam_brick@0', '061_foam_brick@90', '005_tomato_soup_can@0', '005_tomato_soup_can@90', 'goose_egg_lying@0', 'goose_egg_lying@90', 'egg_lying@0', 'egg_lying@90']
+WROTE outputs/risk_mvp/grasp_eval

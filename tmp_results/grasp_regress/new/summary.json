@@ -1,0 +1,82 @@
+{
+ "_runs": [
+  {
+   "commit": "3ce0c88",
+   "argv": [
+    "--objects",
+    "056_tennis_ball",
+    "061_foam_brick",
+    "--sets",
+    "tripod",
+    "--yaws",
+    "0",
+    "--tilts",
+    "0",
+    "--heights",
+    "M",
+    "--jitter",
+    "old",
+    "--placements",
+    "0",
+    "--out",
+    "outputs/risk_mvp/grasp_regress/new"
+   ],
+   "objects": [
+    "056_tennis_ball",
+    "061_foam_brick"
+   ],
+   "time": "2026-12-05 12:02:35"
+  }
+ ],
+ "_library": {
+  "sets": [
+   "tripod"
+  ],
+  "yaws": [
+   0
+  ],
+  "tilts": [
+   0
+  ],
+  "heights": [
+   "M"
+  ],
+  "jitter": "old",
+  "height_frac": 0.25,
+  "jitter_m": "old"
+ },
+ "056_tennis_ball": {
+  "build_s": 10.555565118789673,
+  "wall_s": 22.17258048057556,
+  "envs": 45,
+  "k_regions": 5,
+  "n_success": 1,
+  "of": 45,
+  "best_rate": {
+   "056_tennis_ball@0": 0.022222222222222223
+  },
+  "n_primitives_ok": {
+   "056_tennis_ball@0": 0
+  },
+  "template_rate": {
+   "056_tennis_ball@0": 0.022222222222222223
+  }
+ },
+ "061_foam_brick": {
+  "build_s": 4.961651563644409,
+  "wall_s": 17.074920415878296,
+  "envs": 45,
+  "k_regions": 5,
+  "n_success": 1,
+  "of": 45,
+  "best_rate": {
+   "061_foam_brick@0": 0.022222222222222223
+  },
+  "n_primitives_ok": {
+   "061_foam_brick@0": 0
+  },
+  "template_rate": {
+   "061_foam_brick@0": 0.022222222222222223
+  }
+ }
+}
