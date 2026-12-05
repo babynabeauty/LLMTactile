@@ -1,0 +1,13 @@
+{
+ "case": "061_foam_brick@90",
+ "variant": "dims",
+ "repeat": 0,
+ "choices": [
+  "wrap_y90_t0_M",
+  "tripod_y90_t0_M",
+  "wrap_y0_t0_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"Rectangular foam brick with three holes\",\"choices\":[{\"finger_set\":\"wrap\",\"direction\":\"D\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.92,\"reason\":\"Shortest span permits secure enclosure; broad opposing faces and extra finger contacts resist slipping and rotation.\"},{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.87,\"reason\":\"Narrow span and flat foam surfaces support stable three-point contact with less compression.\"},{\"finger_set\":\"wrap\",\"direction\":\"B\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.79,\"reason\":\"Wider span reduces enclosure, but flat opposing faces and multiple fingers provide balanced support against rotation.\"}]}",
+ "seconds": 14.33681035041809
+}
