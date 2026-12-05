@@ -25,6 +25,7 @@ from pathlib import Path
 
 import numpy as np
 
+from risk_mvp import probe as PR
 from risk_mvp.risk_model import GEOM_DIM, HIST_LEN, N_LABELS, TACT_DIM, RiskConfig
 
 PRIOR_DIM = 6      # object strength one-hot (3), log object median, log prior median of the region, prior sigma
@@ -143,14 +144,15 @@ def instance_obj(rec: dict, oid: str, cfg: RiskConfig, sigma: float = .5, no_vlm
     return obj, np.concatenate([np.eye(N_LABELS)[label], conf[:, None], text], 1), extra
 
 
-def settle_features(fn, ft, regF, finger_region: dict, k: int):
+def settle_features(fn, ft, regF, finger_region: dict, k: int, probe: dict = None):
     """(tactile features (k, TACT_DIM), {region: force history}) from the settle phase of one grasp.
-    fn, ft (T, 3) per finger and regF (T, K), sampled every 2nd tick from the start."""
+    fn, ft (T, 3) per finger and regF (T, K), sampled every 2nd tick from the start. probe: {region: scaled log
+    stiffness reading} of the touch probe (probe.py), in the third column (0 without a probe)."""
     tact = np.zeros((k, TACT_DIM))
     for j, f in enumerate(FINGERS):
         r = finger_region[f]
         s_fn, s_ft = fn[:SETTLE_SAMPLES, j], ft[:SETTLE_SAMPLES, j]
-        tact[r] = [np.mean(s_ft/np.maximum(s_fn, 1e-3)), np.mean(s_fn > .05), 0.]
+        tact[r] = [np.mean(s_ft/np.maximum(s_fn, 1e-3)), np.mean(s_fn > .05), (probe or {}).get(r, 0.)]
     return tact, {r: resample(regF[:SETTLE_SAMPLES, r], HIST_LEN) for r in range(k)}
 
 
@@ -179,8 +181,9 @@ def _known(eps, inst):
 
 def build(collect_dir: Path, appearance: Path, cfg: RiskConfig = RiskConfig(), max_rot_deg: float = 20.,
           val_frac: float = .2, seed: int = 0, n_archive=None, sigma: float = .5, val_objects=None,
-          no_vlm: bool = False, keep_novlm: bool = False, objects=None, group_prefix=None):
-    """Returns (train samples, val samples, info). n_archive None: random 0..10 per sample.
+          no_vlm: bool = False, keep_novlm: bool = False, objects=None, group_prefix=None, probe_rho=None):
+    """probe_rho: touch-probe readings (probe.py) with this stiffness-strength coupling (None: no probe).
+    Returns (train samples, val samples, info). n_archive None: random 0..10 per sample.
     val_objects: hold these objects out entirely (generalisation to unseen objects) instead of a random
     val_frac of the instances. no_vlm: Astra's answers withheld from every card (ablation). keep_novlm: also
     store the cards and archive pool with Astra withheld (sample['alt']) for VLM dropout in training."""
@@ -219,8 +222,10 @@ def build(collect_dir: Path, appearance: Path, cfg: RiskConfig = RiskConfig(), m
         for e in grasps:
             tr = traces[oid]
             t = e['trace_index']
+            probe = (PR.readings(rec, oid, probe_rho, e['finger_region'].values(), t)
+                     if probe_rho is not None else None)
             tact, hist = settle_features(tr['fn'][t].astype(float), tr['ft'][t].astype(float),
-                                         tr['region_F'][t].astype(float), e['finger_region'], k)
+                                         tr['region_F'][t].astype(float), e['finger_region'], k, probe)
             cards_of.append(np.concatenate([vlm_part, G, tact, extra], 1).astype(np.float32))
             if keep_novlm:
                 cards_n_of.append(np.concatenate([vlm_part_n, G, tact, extra_n], 1).astype(np.float32))
@@ -274,7 +279,7 @@ assert GEOM_DIM == 8
 def build_sequential(collect_dir: Path, appearance: Path, cfg: RiskConfig, max_rot_deg: float = 20.,
                      val_frac: float = .2, seed: int = 0, sigma: float = .5, val_objects=None,
                      no_vlm: bool = False, keep_novlm: bool = False, max_cards: int = 10, objects=None,
-                     group_prefix=None):
+                     group_prefix=None, probe_rho=None):
     """Samples for the residual (Bayes-backbone) model, in closed-loop order: for grasp g of an instance the
     archive is the instance's earlier grasps 0..g-1 (as in eval_seq), the Bayes posterior of every region
     given those outcomes is precomputed (sample['base']), the archive cards are the last max_cards rows.
@@ -312,8 +317,10 @@ def build_sequential(collect_dir: Path, appearance: Path, cfg: RiskConfig, max_r
         for g, e in enumerate(grasps):
             tr = traces[oid]
             t = e['trace_index']
+            probe = (PR.readings(rec, oid, probe_rho, e['finger_region'].values(), t)
+                     if probe_rho is not None else None)
             tact, hist = settle_features(tr['fn'][t].astype(float), tr['ft'][t].astype(float),
-                                         tr['region_F'][t].astype(float), e['finger_region'], k)
+                                         tr['region_F'][t].astype(float), e['finger_region'], k, probe)
             rows = archive_rows_of(e['archive'], hist)
             arc = prev_rows[-max_cards:]
             out = {}

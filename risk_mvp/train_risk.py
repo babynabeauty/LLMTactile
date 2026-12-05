@@ -159,6 +159,8 @@ def main():
                     help='censorbayes: learned prior x exact censored Bayes (censor_bayes.py)')
     ap.add_argument('--members', type=int, default=5, help='censorbayes: ensemble size')
     ap.add_argument('--cb-lam', type=float, default=.01, help='censorbayes: penalty on the prior corrections')
+    ap.add_argument('--probe-rho', type=float, default=None,
+                    help='touch-probe readings with this stiffness-strength coupling (probe.py; rigid objects)')
     ap.add_argument('--no-group', action='store_true', help='multi data: zero the group one-hot (ablation)')
     ap.add_argument('--no-prior-features', action='store_true',
                     help='collect data: leave the handwritten prior out of the region cards (ablation)')
@@ -227,7 +229,7 @@ def group_priors(samples):
     return out
 
 
-def compare(model, samples, cfg, sigma=.5, group_prior=None):
+def compare(model, samples, cfg, sigma=.5, group_prior=None, lin=None):
     """Per labelled region of every sample: model and prior NLL and |log median error|, with the sample's
     condition and archive size. Returns a list of dicts. group_prior (group_priors()): also 'bayes_grp', Bayes from
     the group's training-threshold distribution instead of Astra's answer."""
@@ -265,6 +267,8 @@ def compare(model, samples, cfg, sigma=.5, group_prior=None):
                                                           k, s['arc_rows'], sigma_obj=gp['sigma_obj'],
                                                           sigma_region=gp['sigma_region']), dtype=H.dtype, device=H.device)
                 whos.append(('bayes_grp', Hg))
+            if lin is not None:                 # per-group linear prior (touch probe + Astra) x exact Bayes
+                whos.append(('bayes_lin', lin.hazard(ss, H.shape[1]).to(H.device)))
         for name, HH in whos:
             med = median_threshold(HH)
             err = torch.abs(torch.log(med.clamp_min(1e-3)/b['thr']))
@@ -317,6 +321,8 @@ def main_collect(a):
     split = dict(seed=a.seed, val_objects=a.val_objects, no_vlm=a.no_vlm)
     if a.data == 'multi' and a.no_group:       # ablation: the group one-hot zeroed in every card
         split['no_group'] = True
+    if a.probe_rho is not None and a.data in ('multi', 'collect'):   # touch probe (probe.py), rigid objects
+        split['probe_rho'] = a.probe_rho
     if a.data == 'soft':                       # soft_collect.py instances (soft_data.py builds the same samples)
         from risk_mvp.soft_data import build, build_sequential
     builder = build_sequential if a.residual else build
@@ -346,7 +352,12 @@ def main_collect(a):
     if a.data != 'multi' and a.model != 'censorbayes':
         gp = None
     report['group_priors'] = gp
-    rows = compare(model, val_s, cfg, group_prior=gp)
+    lin = None
+    if gp is not None:
+        from risk_mvp import censor_bayes as CB
+        from risk_mvp.risk_model import GEOM_DIM as _GD
+        lin = CB.LinearPrior(train_s, gp, N_LABELS+1+cfg.text_dim+_GD)
+    rows = compare(model, val_s, cfg, group_prior=gp, lin=lin)
     report['overall'] = summarise_rows(rows, ['who'])
     report['by_condition'] = summarise_rows(rows, ['who', 'condition'])
     report['by_object'] = summarise_rows(rows, ['who', 'oid'])
@@ -366,7 +377,7 @@ def main_collect(a):
         _, vs, _ = build(a.collect, a.appearance, cfg, max_rot_deg=a.max_rot_deg, n_archive=n, **split)
         if a.no_geometry:                      # the curve's samples must be built like the training samples
             drop_geometry(vs, cfg)
-        r = compare(model, vs, cfg, group_prior=gp)
+        r = compare(model, vs, cfg, group_prior=gp, lin=lin)
         curve[n] = dict(model=summarise_rows([x for x in r if x['who'] == 'model'], ['who'])['model'],
                         model_by_condition=summarise_rows([x for x in r if x['who'] == 'model'], ['condition']),
                         prior=summarise_rows([x for x in r if x['who'] == 'prior'], ['who'])['prior'],
@@ -383,7 +394,7 @@ def main_collect(a):
         torch.save(dict(state={k: v.cpu() for k, v in model.state_dict().items()}, cfg=cfg.__dict__, no_vlm=a.no_vlm),
                    a.out/'risk_collect.pt')
     (a.out/'report.json').write_text(json.dumps(report, indent=1)+'\n')
-    whos = ['model', 'prior'] + [w for w in ('bayes', 'bayes_grp') if w in report['overall']]
+    whos = ['model', 'prior'] + [w for w in ('bayes', 'bayes_grp', 'bayes_lin') if w in report['overall']]
     print(f"{'':12s}" + ''.join(f'{w+" err":>11s}' for w in whos) + ''.join(f'{w+" nll":>11s}' for w in whos) + '    n')
     for c in ('plain', 'visible', 'hidden', 'decoy', None):
         key = (lambda w: f'{w}/{c}') if c else (lambda w: w)
@@ -401,7 +412,7 @@ def main_collect(a):
                 print(f"{g:12s}" + ''.join(f"{src[f'{w}/{g}']['median_log_err']:11.3f}" for w in whos)
                       + ''.join(f"{src[f'{w}/{g}']['nll']:11.3f}" for w in whos) + f"    {src[f'model/{g}']['n']}")
         print(('error after n earlier grasps of the same instance' if a.residual else
-               'error with n archive cards (earlier grasps of the instance)') + ' (model / bayes / bayes_grp / prior):')
+               'error with n archive cards (earlier grasps of the instance)') + ' (model / bayes / bayes_grp / bayes_lin / prior):')
         if True:
             for g in GROUPS:
                 cells = []
@@ -409,8 +420,9 @@ def main_collect(a):
                     bg = curve.get(n, {}).get('by_group', {})
                     if f'model/{g}' in bg:
                         bgp = bg.get(f'bayes_grp/{g}', {}).get('median_log_err', float('nan'))
+                        blin = bg.get(f'bayes_lin/{g}', {}).get('median_log_err', float('nan'))
                         cells.append(f"{n}: {bg[f'model/{g}']['median_log_err']:.2f}/{bg[f'bayes/{g}']['median_log_err']:.2f}/"
-                                     f"{bgp:.2f}/{bg[f'prior/{g}']['median_log_err']:.2f}")
+                                     f"{bgp:.2f}/{blin:.2f}/{bg[f'prior/{g}']['median_log_err']:.2f}")
                 print(f'  {g:12s} ' + '   '.join(cells))
     plot_compare(report, a.out/'compare.png')
     log(f'WROTE {a.out}')

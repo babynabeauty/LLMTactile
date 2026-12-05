@@ -40,7 +40,7 @@ def multi_config(**kw) -> RiskConfig:
     return RiskConfig(extra_dim=EXTRA_DIM+len(GROUPS), **kw)
 
 
-def _build(sequential, appearance, cfg, dirs=None, seed=0, no_group=False, **kw):
+def _build(sequential, appearance, cfg, dirs=None, seed=0, no_group=False, probe_rho=None, **kw):
     from risk_mvp import collect_data as CD
     from risk_mvp import soft_data as SD
     dirs = {**DIRS, **(dirs or {})}
@@ -58,7 +58,7 @@ def _build(sequential, appearance, cfg, dirs=None, seed=0, no_group=False, **kw)
         else:
             fn = CD.build_sequential if sequential else CD.build
             tr, va, inf = fn(dirs[sp['source']], appearance, cfg, seed=seed, val_objects=sp['heldout'],
-                             objects=sp['train']+sp['heldout'], group_prefix=onehot, **kw)
+                             objects=sp['train']+sp['heldout'], group_prefix=onehot, probe_rho=probe_rho, **kw)
         for s in tr+va:
             s['obj']['group'] = g
         train += tr
@@ -69,13 +69,13 @@ def _build(sequential, appearance, cfg, dirs=None, seed=0, no_group=False, **kw)
 
 def build(collect_dir=None, appearance=ROOT/'outputs/risk_mvp/appearance', cfg: RiskConfig = None, seed: int = 0,
           dirs=None, max_rot_deg: float = 20., n_archive=None, val_objects=None, no_vlm: bool = False,
-          keep_novlm: bool = False, no_group: bool = False, **_):
-    return _build(False, appearance, cfg or multi_config(), dirs, seed, no_group, max_rot_deg=max_rot_deg, n_archive=n_archive,
+          keep_novlm: bool = False, no_group: bool = False, probe_rho=None, **_):
+    return _build(False, appearance, cfg or multi_config(), dirs, seed, no_group, probe_rho, max_rot_deg=max_rot_deg, n_archive=n_archive,
                   no_vlm=no_vlm, keep_novlm=keep_novlm)
 
 
 def build_sequential(collect_dir=None, appearance=ROOT/'outputs/risk_mvp/appearance', cfg: RiskConfig = None,
                      seed: int = 0, dirs=None, max_rot_deg: float = 20., val_objects=None, no_vlm: bool = False,
-                     keep_novlm: bool = False, no_group: bool = False, **_):
-    return _build(True, appearance, cfg or multi_config(residual=True), dirs, seed, no_group, max_rot_deg=max_rot_deg,
+                     keep_novlm: bool = False, no_group: bool = False, probe_rho=None, **_):
+    return _build(True, appearance, cfg or multi_config(residual=True), dirs, seed, no_group, probe_rho, max_rot_deg=max_rot_deg,
                   no_vlm=no_vlm, keep_novlm=keep_novlm)

@@ -254,3 +254,57 @@ def train(train_samples, gpri, members=5, steps=3000, seed=0, lam=.01, device='c
     nets = [train_one(train_samples, gpri, steps=steps, seed=seed*100+k, lam=lam, bootstrap=members > 1,
                       device=device, log=log) for k in range(members)]
     return Ensemble(nets, train_samples, gpri, device)
+
+
+# ------------------------------------------------------------------ hand-designed baseline: linear prior + exact Bayes
+def _astra_log_force(obj):
+    o = obj.get('vlm_object') or {}
+    rng = o.get('safe_force_N')
+    if rng and min(rng) > 0:
+        return float(np.log(np.sqrt(rng[0]*rng[1])))
+    return float(np.log(obj.get('prior_median_N') or 3.2))
+
+
+class LinearPrior:
+    """'bayes_lin': per group, least squares of each region's log threshold on [1, Astra's log safe force, touch-probe
+    reading, probe flag] over the training samples; the prior is the hierarchical one of this module (object scale
+    = the mean prediction, region offsets = the per-region differences, residual spreads), updated exactly with the
+    archive. tact0: index of the first touch column in the region cards."""
+    def __init__(self, train_samples, gpri, tact0):
+        self.tact0, self.gpri = tact0, gpri
+        by = {}
+        for s in train_samples:
+            g = s['obj'].get('group', 'all')
+            X_, y = self._feats(s), np.log(np.asarray(s['obj']['thr'], float))
+            by.setdefault(g, []).append((X_, y))
+        self.fit = {}
+        for g, d in by.items():
+            X_ = np.concatenate([a for a, _ in d]); y = np.concatenate([b for _, b in d])
+            beta = np.linalg.lstsq(X_, y, rcond=None)[0]
+            res_obj = np.array([np.mean(b-a@beta) for a, b in d])
+            res_reg = np.concatenate([(b-a@beta)-np.mean(b-a@beta) for a, b in d])
+            self.fit[g] = (beta, float(max(res_obj.std(), .05)), float(max(res_reg.std(), .03)))
+
+    def _feats(self, s):
+        c = np.asarray(s['cards'], float)
+        touch = c[:, self.tact0+1] > 0
+        reading = c[:, self.tact0+2]
+        has = (touch & (reading != 0)).astype(float)
+        return np.stack([np.ones(len(c)), np.full(len(c), _astra_log_force(s['obj'])), reading*has, has], 1)
+
+    @torch.no_grad()
+    def hazard(self, samples, K):
+        B = len(samples)
+        mu_s, sd_s = torch.zeros(B), torch.zeros(B)
+        mu_d, sd_d = torch.zeros(B, K), torch.ones(B, K)
+        valid = torch.zeros(B, K, dtype=torch.bool)
+        for b, s in enumerate(samples):
+            beta, so, sr = self.fit.get(s['obj'].get('group', 'all'), next(iter(self.fit.values())))
+            pred = self._feats(s)@beta
+            k = len(pred)
+            mu_s[b], sd_s[b] = float(pred.mean()), so
+            mu_d[b, :k] = torch.as_tensor(pred-pred.mean(), dtype=torch.float32)
+            sd_d[b, :k] = sr
+            valid[b, :k] = True
+        aL = rows_loglik([s.get('arc_rows', []) for s in samples], K)
+        return hazard_on_grid(posterior(mu_s, sd_s, mu_d, sd_d, aL, valid))

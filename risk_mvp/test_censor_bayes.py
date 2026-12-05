@@ -58,3 +58,43 @@ def test_training_reduces_loss_and_hazard_shape():
                        torch.ones(len(samples), K, dtype=torch.bool))
     err0 = np.abs(np.log(CB.median_of(lp0).numpy()/np.stack([s['obj']['thr'] for s in samples]))).mean()
     assert err < err0, (err, err0)
+
+
+def test_probe_coupling_follows_rho():
+    """The probe's stiffness tracks the instance strength as rho * beta (paper cup, beta 0.9) and not at rho 0;
+    a weak spot reads softer for fruit."""
+    from risk_mvp import objects as O
+    from risk_mvp import probe as PR
+    rng = np.random.default_rng(0)
+    lo, hi = O.CATEGORIES['paper_cup']
+    for rho, lo_c, hi_c in ((0., -.15, .15), (.9, .7, .9)):
+        base = np.exp(rng.uniform(np.log(lo), np.log(hi), 400))
+        k = [PR.region_stiffness(dict(base_N=b, coeff=[1.], thresholds_N=[b], instance=i, variant='plain'), 'paper_cup', rho)[0]
+             for i, b in enumerate(base)]
+        c = np.corrcoef(np.log(base), np.log(k))[0, 1]
+        assert lo_c < c < hi_c, (rho, c)
+    rec = dict(base_N=1., coeff=[1., .4, 1.], thresholds_N=[1., .4, 1.], instance=0, variant='hidden')
+    k = PR.region_stiffness(rec, '012_strawberry', .9)
+    assert k[1] < .5*k[0]
+
+
+def test_linear_prior_runs():
+    from risk_mvp.risk_model import GEOM_DIM, N_LABELS
+    rng = np.random.default_rng(2)
+    tact0, D, K = N_LABELS+1+4+GEOM_DIM, N_LABELS+1+4+GEOM_DIM+3+2, 2
+    samples = []
+    for i in range(40):
+        ls = rng.uniform(0, 2)
+        cards = np.zeros((K, D), np.float32)
+        cards[:, tact0+1] = 1.
+        cards[:, tact0+2] = ls/3+rng.normal(0, .02, K)              # the probe tells the strength
+        samples.append(dict(obj=dict(oid='o', group='g', thr=np.exp(ls+rng.normal(0, .05, K)), vlm_object={}),
+                            cards=cards, rows=[], arc_rows=[]))
+    lin = CB.LinearPrior(samples, None, tact0)
+    H = lin.hazard(samples[:5], K)
+    assert H.shape == (5, K, len(CB.GRID))
+    S = torch.exp(-H)
+    med = np.array([[float(CB.GRID[torch.searchsorted(-S[b, r].contiguous(), torch.tensor([-.5]))[0].clamp(max=len(CB.GRID)-1)])
+                     for r in range(K)] for b in range(5)])
+    true = np.stack([s['obj']['thr'] for s in samples[:5]])
+    assert np.median(np.abs(np.log(med/true))) < .3
