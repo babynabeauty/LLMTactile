@@ -1,13 +1,36 @@
-Task 2026-12-05-B complete.
-19 tests passed; regression passed. 4680 wrap trials rerun; 9360 retained rows verified unchanged; 24 exp queries complete.
-Wrap train tilt0 heightM held rate improves 27.22% to 51.94%, vs unchanged tripod 58.61%.
-Never-touched/lost-close thumb count falls 2117 to 1663 (45.24% to 35.53% of all 4680 wrap trials); within the remaining 2550/1838 such failures its share rises 83.02% to 90.48%.
-On the SAME 8 test cases: exp held top1 33.33%, dims 30.83%; +2.5 percentage points is below the task threshold of 10 points and does not establish improvement.
-Exp held top3 54.17% vs dims 25%, but geometry 75% and frequent 62.5% remain higher. Top3 means a candidate with >=4/5 success, not three physical retries.
-Under strict criterion exp test top1 10%, equal to dims and below fixed/frequent 20% and geometry 17.5%.
-On all 26 cases held top1: plain 51.79%, dims 52.31%, fixed 60%, geometry 57.69%. Astra still trails baselines.
+Task 2026-12-05-C completed
+Execution commit fece9c5; all five runs exit 0.
+Metric: median absolute log(predicted median / true threshold); lower is better.
+Overall:
+cb_multi_seed0: model err=0.280633, NLL=0.144152
+cb_multi_seed1: model err=0.290662, NLL=0.139306
+cb_multi_seed2: model err=0.300665, NLL=0.152059
+cb_multi_single: model err=0.267335, NLL=0.157959
+risk_multi_nogeo_seed0: model err=0.464279, NLL=0.243438
+
+Per group, archive count 0 and 10. CB/bayes_grp/bayes are 3-seed mean [min,max]; single and old use seed0.
+local archive=0: model=0.5259 [0.5027,0.5419]; bayes_grp=0.5217 [0.5217,0.5217]; bayes=0.5367 [0.5367,0.5367]; single=0.4755; old=0.8543
+local archive=10: model=0.1786 [0.1653,0.1861]; bayes_grp=0.1629 [0.1316,0.1790]; bayes=0.2034 [0.1857,0.2122]; single=0.1602; old=0.2898
+fragile archive=0: model=0.3164 [0.3106,0.3278]; bayes_grp=0.3325 [0.3325,0.3325]; bayes=1.1036 [1.1036,1.1036]; single=0.2509; old=1.1419
+fragile archive=10: model=0.3325 [0.2918,0.3558]; bayes_grp=0.3784 [0.3729,0.3883]; bayes=0.2922 [0.2871,0.3019]; single=0.2932; old=0.3682
+hard archive=0: model=0.3445 [0.3127,0.3905]; bayes_grp=0.5272 [0.5272,0.5272]; bayes=2.1527 [2.1527,2.1527]; single=0.4131; old=0.5942
+hard archive=10: model=0.3442 [0.3127,0.3895]; bayes_grp=0.5260 [0.5255,0.5268]; bayes=1.6780 [1.6743,1.6853]; single=0.4123; old=0.6002
+deformable archive=0: model=0.3067 [0.2805,0.3221]; bayes_grp=0.2353 [0.2353,0.2353]; bayes=2.7239 [2.7239,2.7239]; single=0.2995; old=0.3243
+deformable archive=10: model=0.0189 [0.0185,0.0192]; bayes_grp=0.0207 [0.0206,0.0208]; bayes=0.0228 [0.0226,0.0230]; single=0.0189; old=0.0216
+
+Familiarity seed0 (identical across ensemble seeds):
+{"deformable": {"median_w": 0.8902988433837891, "share_below_half": 0.0}, "fragile": {"median_w": 0.8480653762817383, "share_below_half": 0.0}, "hard": {"median_w": 0.9837346076965332, "share_below_half": 0.0}, "local": {"median_w": 0.9864602088928223, "share_below_half": 0.0}}
+
+Conclusions:
+CB improves overall error over old CensorFormer and both Bayesian baselines in all three seeds.
+First-grasp improvement over group prior is not universal: deformable is worse in all seeds, local only improves in seed0.
+With history, CB remains competitive but does not dominate: at archive=10 fragile seed1/2 trail bayes and local seed1 trails bayes_grp.
+Single network has better overall median error than ensemble, but worse NLL; ensemble advantage is not established across all metrics.
+
 Caveats:
-Do not compare exp ALL bars with other ALL bars: exp has only 8 test cases, other methods 26. Same issue applies to feasible/category subsets. Use TEST for matched comparison.
-Retained A pinch/tripod rows lack stored held and gt rates_held for those primitives; provided eval.load_gt recomputes them from raw rows. Do not read only stored rates_held as full-library truth.
-Prompt describes lift 5 cm, while implemented held threshold is >3.5 cm and minimum hold_contact_frac >0.95; execution code was not changed.
-No source changes, no training, old grasp_gt and grasp_eval retained.
+members=1 retains trust-based blending with group prior; it is not a no-fallback ablation. Bootstrap is also disabled for one member.
+All held-out samples have trust >=0.5; fallback robustness on truly unfamiliar inputs is untested. Blending is continuous, not binary.
+Exact Bayesian updating with DIFFERENT learned priors does not mathematically guarantee equal finite-history error to a different-prior baseline; observed underperformance alone does not prove an implementation bug.
+Across seeds the sampled archives change, so baseline errors also vary. Compare within seed first.
+Overall median errors pool unequal numbers of labelled regions per group; per-object results are essential.
+No source changes, no recollection. Existing logs and old seed0 output archived before rerun. Model weights remain local under the supplied share.sh rules; reports/figures/logs are uploaded.

@@ -1,0 +1,68 @@
+[     2s] data: {'local': {'train_samples': 371, 'val_samples': 175, 'heldout': ['018_plum']}, 'fragile': {'train_samples': 900, 'val_samples': 300, 'heldout': ['lightbulb']}, 'hard': {'train_samples': 509, 'val_samples': 120, 'heldout': ['goose_egg_lying']}, 'deformable': {'train_samples': 432, 'val_samples': 144, 'heldout': ['bread_sesame_ring']}}, device cuda
+/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py:99: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.enc = nn.TransformerEncoder(layer, layers)
+[     3s] censorbayes seed 100 step 1/3000 nll 0.3008
+[     9s] censorbayes seed 100 step 500/3000 nll 0.3269
+[    15s] censorbayes seed 100 step 1000/3000 nll 0.2910
+[    21s] censorbayes seed 100 step 1500/3000 nll 0.2990
+[    27s] censorbayes seed 100 step 2000/3000 nll 0.2745
+[    33s] censorbayes seed 100 step 2500/3000 nll 0.3064
+[    40s] censorbayes seed 100 step 3000/3000 nll 0.3355
+/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py:99: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.enc = nn.TransformerEncoder(layer, layers)
+[    40s] censorbayes seed 101 step 1/3000 nll 0.3796
+[    46s] censorbayes seed 101 step 500/3000 nll 0.3281
+[    52s] censorbayes seed 101 step 1000/3000 nll 0.2135
+[    58s] censorbayes seed 101 step 1500/3000 nll 0.2546
+[    64s] censorbayes seed 101 step 2000/3000 nll 0.4058
+[    70s] censorbayes seed 101 step 2500/3000 nll 0.3468
+[    76s] censorbayes seed 101 step 3000/3000 nll 0.3186
+[    76s] censorbayes seed 102 step 1/3000 nll 0.3154
+[    81s] censorbayes seed 102 step 500/3000 nll 0.3160
+[    87s] censorbayes seed 102 step 1000/3000 nll 0.2555
+[    93s] censorbayes seed 102 step 1500/3000 nll 0.2520
+[    99s] censorbayes seed 102 step 2000/3000 nll 0.4235
+[   104s] censorbayes seed 102 step 2500/3000 nll 0.2706
+[   110s] censorbayes seed 102 step 3000/3000 nll 0.3687
+[   110s] censorbayes seed 103 step 1/3000 nll 0.4553
+[   116s] censorbayes seed 103 step 500/3000 nll 0.3378
+[   122s] censorbayes seed 103 step 1000/3000 nll 0.4490
+[   128s] censorbayes seed 103 step 1500/3000 nll 0.2686
+[   134s] censorbayes seed 103 step 2000/3000 nll 0.2552
+[   140s] censorbayes seed 103 step 2500/3000 nll 0.2639
+[   147s] censorbayes seed 103 step 3000/3000 nll 0.3496
+[   147s] censorbayes seed 104 step 1/3000 nll 0.1905
+[   152s] censorbayes seed 104 step 500/3000 nll 0.3131
+[   158s] censorbayes seed 104 step 1000/3000 nll 0.2218
+[   164s] censorbayes seed 104 step 1500/3000 nll 0.1397
+[   170s] censorbayes seed 104 step 2000/3000 nll 0.1284
+[   176s] censorbayes seed 104 step 2500/3000 nll 0.1358
+[   182s] censorbayes seed 104 step 3000/3000 nll 0.1293
+[   182s] censorbayes: 5 members, familiarity tau 15.543
+[   182s] familiarity of the held-out objects: {'deformable': {'median_w': 0.8902988433837891, 'share_below_half': 0.0}, 'fragile': {'median_w': 0.8480653762817383, 'share_below_half': 0.0}, 'hard': {'median_w': 0.9837346076965332, 'share_below_half': 0.0}, 'local': {'median_w': 0.9864602088928223, 'share_below_half': 0.0}}
+[   190s] archive  0: model err 0.334 nll 0.405 | prior err 1.180 nll 2.142
+[   195s] archive  1: model err 0.291 nll 0.168 | prior err 1.180 nll 2.142
+[   199s] archive  2: model err 0.279 nll 0.137 | prior err 1.180 nll 2.142
+[   204s] archive  4: model err 0.270 nll 0.104 | prior err 1.180 nll 2.142
+[   209s] archive  6: model err 0.277 nll 0.095 | prior err 1.180 nll 2.142
+[   214s] archive 10: model err 0.272 nll 0.084 | prior err 1.180 nll 2.142
+              model err  prior err  bayes errbayes_grp err  model nll  prior nll  bayes nllbayes_grp nll    n
+plain             0.329      1.204      0.658      0.435      0.027      0.423      0.130      0.027    1317
+visible           0.239      0.501      0.234      0.304      0.390      1.255      0.330      0.435    198
+hidden            0.411      0.147      0.285      0.365      0.432      0.865      0.345      0.358    71
+decoy             0.287      0.815      0.333      0.188      0.326      1.387      0.428      0.310    99
+all               0.291      1.180      0.470      0.365      0.139      2.142      0.302      0.141    1829
+
+per group (held-out objects): median |log(pred / true threshold)|, censored NLL
+group         model err  prior err  bayes errbayes_grp err  model nll  prior nll  bayes nllbayes_grp nll    n
+local             0.276      0.530      0.244      0.245      0.368      1.195      0.355      0.373    425
+fragile           0.335      1.089      0.472      0.392      0.022      0.473      0.137      0.022    900
+hard              0.330      2.138      1.836      0.527      0.000      0.198      0.081      0.000    360
+deformable        0.020      2.709      0.027      0.024      0.547     20.233      1.725      0.556    144
+error with n archive cards (earlier grasps of the instance) (model / bayes / bayes_grp / prior):
+  local        0: 0.53/0.54/0.52/0.53   1: 0.33/0.27/0.34/0.53   4: 0.23/0.20/0.22/0.53   10: 0.17/0.19/0.13/0.53
+  fragile      0: 0.31/1.10/0.33/1.09   1: 0.31/0.72/0.34/1.09   4: 0.33/0.46/0.38/1.09   10: 0.35/0.29/0.39/1.09
+  hard         0: 0.33/2.15/0.53/2.14   1: 0.33/1.99/0.53/2.14   4: 0.33/1.78/0.53/2.14   10: 0.33/1.67/0.53/2.14
+  deformable   0: 0.28/2.72/0.24/2.71   1: 0.04/0.04/0.04/2.71   4: 0.02/0.02/0.02/2.71   10: 0.02/0.02/0.02/2.71
+[   214s] WROTE outputs/risk_mvp/cb_multi_seed1
+train exit 0

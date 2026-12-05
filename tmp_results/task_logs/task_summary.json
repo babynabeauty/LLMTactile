@@ -1,1328 +1,904 @@
 {
-  "task": "2026-12-05-B",
-  "execution_commit": "9e2cea1",
-  "tests_passed": 19,
-  "regression": "PASSED; 100% strict outcome agreement on both 45-trial objects; trajectories not identical",
-  "new_wrap_trials": 4680,
-  "retained_pinch_tripod_trials": 9360,
-  "exp_queries": 24,
-  "exp_empty_answers": 0,
-  "wrap_comparison": {
-    "grasp_gt": {
-      "pinch_train_tilt0_heightM_held": 0.40555555555555556,
-      "tripod_train_tilt0_heightM_held": 0.5861111111111111,
-      "wrap_train_tilt0_heightM_held": 0.27222222222222225,
-      "wrap_total": 4680,
-      "never_touched_or_lost_close": 2550,
-      "thumb_in_these": 2117,
-      "thumb_share_of_these": 0.8301960784313726,
-      "thumb_share_of_all_wrap": 0.45235042735042735
+  "task": "2026-12-05-C",
+  "execution_commit": "fece9c5",
+  "runs": {
+    "cb_multi_seed0": {
+      "overall": {
+        "bayes": {
+          "n": 1829,
+          "nll": 0.32473139385927313,
+          "median_log_err": 0.46788185834884644
+        },
+        "bayes_grp": {
+          "n": 1829,
+          "nll": 0.14904790393144465,
+          "median_log_err": 0.3615252673625946
+        },
+        "model": {
+          "n": 1829,
+          "nll": 0.1441522865166162,
+          "median_log_err": 0.2806328535079956
+        },
+        "prior": {
+          "n": 1829,
+          "nll": 2.1422154679299155,
+          "median_log_err": 1.1797124147415161
+        }
+      },
+      "familiarity": {
+        "deformable": {
+          "median_w": 0.8902988433837891,
+          "share_below_half": 0.0
+        },
+        "fragile": {
+          "median_w": 0.8480653762817383,
+          "share_below_half": 0.0
+        },
+        "hard": {
+          "median_w": 0.9837346076965332,
+          "share_below_half": 0.0
+        },
+        "local": {
+          "median_w": 0.9864602088928223,
+          "share_below_half": 0.0
+        }
+      },
+      "config": {
+        "data": "multi",
+        "out": "outputs/risk_mvp/cb_multi_seed0",
+        "train_instances": "1500",
+        "val_instances": "200",
+        "epochs": "8",
+        "collect": "outputs/risk_mvp/collect",
+        "appearance": "outputs/risk_mvp/appearance",
+        "max_rot_deg": "20.0",
+        "steps": "3000",
+        "seed": "0",
+        "residual": "False",
+        "no_geometry": "True",
+        "res_l2": "0.01",
+        "vlm_dropout": "0.0",
+        "no_vlm": "False",
+        "val_objects": "None",
+        "model": "censorbayes",
+        "members": "5",
+        "cb_lam": "0.01",
+        "no_group": "False",
+        "no_prior_features": "False"
+      }
     },
-    "grasp_gt_v2": {
-      "pinch_train_tilt0_heightM_held": 0.40555555555555556,
-      "tripod_train_tilt0_heightM_held": 0.5861111111111111,
-      "wrap_train_tilt0_heightM_held": 0.5194444444444444,
-      "wrap_total": 4680,
-      "never_touched_or_lost_close": 1838,
-      "thumb_in_these": 1663,
-      "thumb_share_of_these": 0.9047878128400435,
-      "thumb_share_of_all_wrap": 0.35534188034188036
+    "cb_multi_seed1": {
+      "overall": {
+        "bayes": {
+          "n": 1829,
+          "nll": 0.30167530178662955,
+          "median_log_err": 0.47025907039642334
+        },
+        "bayes_grp": {
+          "n": 1829,
+          "nll": 0.14123929898624385,
+          "median_log_err": 0.3646736145019531
+        },
+        "model": {
+          "n": 1829,
+          "nll": 0.1393063601770064,
+          "median_log_err": 0.2906619608402252
+        },
+        "prior": {
+          "n": 1829,
+          "nll": 2.1422154679299155,
+          "median_log_err": 1.1797124147415161
+        }
+      },
+      "familiarity": {
+        "deformable": {
+          "median_w": 0.8902988433837891,
+          "share_below_half": 0.0
+        },
+        "fragile": {
+          "median_w": 0.8480653762817383,
+          "share_below_half": 0.0
+        },
+        "hard": {
+          "median_w": 0.9837346076965332,
+          "share_below_half": 0.0
+        },
+        "local": {
+          "median_w": 0.9864602088928223,
+          "share_below_half": 0.0
+        }
+      },
+      "config": {
+        "data": "multi",
+        "out": "outputs/risk_mvp/cb_multi_seed1",
+        "train_instances": "1500",
+        "val_instances": "200",
+        "epochs": "8",
+        "collect": "outputs/risk_mvp/collect",
+        "appearance": "outputs/risk_mvp/appearance",
+        "max_rot_deg": "20.0",
+        "steps": "3000",
+        "seed": "1",
+        "residual": "False",
+        "no_geometry": "True",
+        "res_l2": "0.01",
+        "vlm_dropout": "0.0",
+        "no_vlm": "False",
+        "val_objects": "None",
+        "model": "censorbayes",
+        "members": "5",
+        "cb_lam": "0.01",
+        "no_group": "False",
+        "no_prior_features": "False"
+      }
+    },
+    "cb_multi_seed2": {
+      "overall": {
+        "bayes": {
+          "n": 1829,
+          "nll": 0.33626331636686496,
+          "median_log_err": 0.4866768717765808
+        },
+        "bayes_grp": {
+          "n": 1829,
+          "nll": 0.15438670494927428,
+          "median_log_err": 0.36268487572669983
+        },
+        "model": {
+          "n": 1829,
+          "nll": 0.1520588434319286,
+          "median_log_err": 0.30066534876823425
+        },
+        "prior": {
+          "n": 1829,
+          "nll": 2.1422154679299155,
+          "median_log_err": 1.1797124147415161
+        }
+      },
+      "familiarity": {
+        "deformable": {
+          "median_w": 0.8902988433837891,
+          "share_below_half": 0.0
+        },
+        "fragile": {
+          "median_w": 0.8480653762817383,
+          "share_below_half": 0.0
+        },
+        "hard": {
+          "median_w": 0.9837346076965332,
+          "share_below_half": 0.0
+        },
+        "local": {
+          "median_w": 0.9864602088928223,
+          "share_below_half": 0.0
+        }
+      },
+      "config": {
+        "data": "multi",
+        "out": "outputs/risk_mvp/cb_multi_seed2",
+        "train_instances": "1500",
+        "val_instances": "200",
+        "epochs": "8",
+        "collect": "outputs/risk_mvp/collect",
+        "appearance": "outputs/risk_mvp/appearance",
+        "max_rot_deg": "20.0",
+        "steps": "3000",
+        "seed": "2",
+        "residual": "False",
+        "no_geometry": "True",
+        "res_l2": "0.01",
+        "vlm_dropout": "0.0",
+        "no_vlm": "False",
+        "val_objects": "None",
+        "model": "censorbayes",
+        "members": "5",
+        "cb_lam": "0.01",
+        "no_group": "False",
+        "no_prior_features": "False"
+      }
+    },
+    "cb_multi_single": {
+      "overall": {
+        "bayes": {
+          "n": 1829,
+          "nll": 0.32473139385927313,
+          "median_log_err": 0.46788185834884644
+        },
+        "bayes_grp": {
+          "n": 1829,
+          "nll": 0.14904790393144465,
+          "median_log_err": 0.3615252673625946
+        },
+        "model": {
+          "n": 1829,
+          "nll": 0.157959020815066,
+          "median_log_err": 0.267335444688797
+        },
+        "prior": {
+          "n": 1829,
+          "nll": 2.1422154679299155,
+          "median_log_err": 1.1797124147415161
+        }
+      },
+      "familiarity": {
+        "deformable": {
+          "median_w": 0.8902988433837891,
+          "share_below_half": 0.0
+        },
+        "fragile": {
+          "median_w": 0.8480653762817383,
+          "share_below_half": 0.0
+        },
+        "hard": {
+          "median_w": 0.9837346076965332,
+          "share_below_half": 0.0
+        },
+        "local": {
+          "median_w": 0.9864602088928223,
+          "share_below_half": 0.0
+        }
+      },
+      "config": {
+        "data": "multi",
+        "out": "outputs/risk_mvp/cb_multi_single",
+        "train_instances": "1500",
+        "val_instances": "200",
+        "epochs": "8",
+        "collect": "outputs/risk_mvp/collect",
+        "appearance": "outputs/risk_mvp/appearance",
+        "max_rot_deg": "20.0",
+        "steps": "3000",
+        "seed": "0",
+        "residual": "False",
+        "no_geometry": "True",
+        "res_l2": "0.01",
+        "vlm_dropout": "0.0",
+        "no_vlm": "False",
+        "val_objects": "None",
+        "model": "censorbayes",
+        "members": "1",
+        "cb_lam": "0.01",
+        "no_group": "False",
+        "no_prior_features": "False"
+      }
+    },
+    "risk_multi_nogeo_seed0": {
+      "overall": {
+        "bayes": {
+          "n": 1829,
+          "nll": 0.32473139385927313,
+          "median_log_err": 0.46788185834884644
+        },
+        "bayes_grp": {
+          "n": 1829,
+          "nll": 0.14904790393144465,
+          "median_log_err": 0.3615252673625946
+        },
+        "model": {
+          "n": 1829,
+          "nll": 0.243437793871427,
+          "median_log_err": 0.46427881717681885
+        },
+        "prior": {
+          "n": 1829,
+          "nll": 2.1422154679299155,
+          "median_log_err": 1.1797124147415161
+        }
+      },
+      "familiarity": null,
+      "config": {
+        "data": "multi",
+        "out": "outputs/risk_mvp/risk_multi_nogeo_seed0",
+        "train_instances": "1500",
+        "val_instances": "200",
+        "epochs": "8",
+        "collect": "outputs/risk_mvp/collect",
+        "appearance": "outputs/risk_mvp/appearance",
+        "max_rot_deg": "20.0",
+        "steps": "4000",
+        "seed": "0",
+        "residual": "False",
+        "no_geometry": "True",
+        "res_l2": "0.01",
+        "vlm_dropout": "0.0",
+        "no_vlm": "False",
+        "val_objects": "None",
+        "model": "censorformer",
+        "members": "5",
+        "cb_lam": "0.01",
+        "no_group": "False",
+        "no_prior_features": "False"
+      }
     }
   },
-  "held": {
-    "aggregate": {
-      "fixed": {
-        "all": {
-          "top1": 0.6,
-          "top3": 0.46153846153846156,
-          "regret": 0.2692307692307692,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.7000000000000001,
-          "top3": 0.5454545454545454,
-          "regret": 0.29090909090909095,
-          "n_cases": 22,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.6666666666666666,
-          "top3": 0.5555555555555556,
-          "regret": 0.2222222222222222,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.45,
-          "top3": 0.25,
-          "regret": 0.375,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.925,
-          "top3": 0.875,
-          "regret": 0.075,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.525,
-          "top3": 0.125,
-          "regret": 0.47500000000000003,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.47500000000000003,
-          "top3": 0.5,
-          "regret": 0.12499999999999999,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.1,
-          "top3": 0.0,
-          "regret": 0.8,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
+  "ensemble_3seed": {
+    "model": {
+      "median_log_err": {
+        "mean": 0.29065338770548504,
+        "min": 0.2806328535079956,
+        "max": 0.30066534876823425,
+        "sd": 0.008178234190494117
       },
-      "frequent": {
-        "all": {
-          "top1": 0.6076923076923078,
-          "top3": 0.6153846153846154,
-          "regret": 0.26153846153846155,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.7090909090909091,
-          "top3": 0.7272727272727273,
-          "regret": 0.28181818181818186,
-          "n_cases": 22,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.5888888888888889,
-          "top3": 0.6111111111111112,
-          "regret": 0.30000000000000004,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.65,
-          "top3": 0.625,
-          "regret": 0.175,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.925,
-          "top3": 1.0,
-          "regret": 0.075,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.525,
-          "top3": 0.375,
-          "regret": 0.475,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.375,
-          "top3": 0.5,
-          "regret": 0.22499999999999998,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.6000000000000001,
-          "top3": 0.5,
-          "regret": 0.3,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "geometry": {
-        "all": {
-          "top1": 0.5769230769230769,
-          "top3": 0.7692307692307693,
-          "regret": 0.29230769230769227,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.6727272727272727,
-          "top3": 0.9090909090909091,
-          "regret": 0.3181818181818181,
-          "n_cases": 22,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.6444444444444445,
-          "top3": 0.7777777777777778,
-          "regret": 0.2444444444444444,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.425,
-          "top3": 0.75,
-          "regret": 0.4,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.875,
-          "top3": 1.0,
-          "regret": 0.12499999999999997,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.47500000000000003,
-          "top3": 0.75,
-          "regret": 0.525,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.5,
-          "top3": 0.5,
-          "regret": 0.09999999999999999,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.1,
-          "top3": 1.0,
-          "regret": 0.8,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "oracle": {
-        "all": {
-          "top1": 0.8692307692307693,
-          "top3": 0.8461538461538461,
-          "regret": 0.0,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.990909090909091,
-          "top3": 1.0,
-          "regret": 0.0,
-          "n_cases": 22,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.8888888888888888,
-          "top3": 0.8888888888888888,
-          "regret": 0.0,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.825,
-          "top3": 0.75,
-          "regret": 0.0,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 1.0,
-          "top3": 1.0,
-          "regret": 0.0,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 1.0,
-          "top3": 1.0,
-          "regret": 0.0,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.6,
-          "top3": 0.5,
-          "regret": 0.0,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.9,
-          "top3": 1.0,
-          "regret": 0.0,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "astra_plain": {
-        "all": {
-          "top1": 0.517948717948718,
-          "top3": 0.5384615384615384,
-          "regret": 0.3512820512820513,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.603030303030303,
-          "top3": 0.6363636363636364,
-          "regret": 0.3878787878787879,
-          "n_cases": 22,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.6222222222222222,
-          "top3": 0.6666666666666666,
-          "regret": 0.2666666666666666,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.2833333333333334,
-          "top3": 0.25,
-          "regret": 0.5416666666666666,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.8666666666666668,
-          "top3": 1.0,
-          "regret": 0.13333333333333325,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.3666666666666667,
-          "top3": 0.25,
-          "regret": 0.6333333333333333,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.42500000000000004,
-          "top3": 0.5,
-          "regret": 0.175,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.10000000000000002,
-          "top3": 0.0,
-          "regret": 0.8,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "astra_plain_vote": {
-        "all": {
-          "top1": 0.5076923076923077,
-          "top3": 0.5384615384615384,
-          "regret": 0.36153846153846153,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.5909090909090908,
-          "top3": 0.6363636363636364,
-          "regret": 0.40000000000000013,
-          "n_cases": 22,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.6222222222222222,
-          "top3": 0.6666666666666666,
-          "regret": 0.26666666666666666,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.25,
-          "top3": 0.25,
-          "regret": 0.575,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.9,
-          "top3": 1.0,
-          "regret": 0.09999999999999998,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.30000000000000004,
-          "top3": 0.25,
-          "regret": 0.7,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.42500000000000004,
-          "top3": 0.5,
-          "regret": 0.175,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.1,
-          "top3": 0.0,
-          "regret": 0.8,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "astra_dims": {
-        "all": {
-          "top1": 0.5230769230769231,
-          "top3": 0.5384615384615384,
-          "regret": 0.34615384615384615,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.609090909090909,
-          "top3": 0.6363636363636364,
-          "regret": 0.3818181818181818,
-          "n_cases": 22,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.6185185185185185,
-          "top3": 0.6666666666666666,
-          "regret": 0.27037037037037037,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.30833333333333335,
-          "top3": 0.25,
-          "regret": 0.5166666666666666,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.8,
-          "top3": 1.0,
-          "regret": 0.19999999999999993,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.42500000000000004,
-          "top3": 0.25,
-          "regret": 0.575,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.45,
-          "top3": 0.5,
-          "regret": 0.15,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.10000000000000002,
-          "top3": 0.0,
-          "regret": 0.8,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "astra_dims_vote": {
-        "all": {
-          "top1": 0.5076923076923077,
-          "top3": 0.5384615384615384,
-          "regret": 0.36153846153846153,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.5909090909090909,
-          "top3": 0.6363636363636364,
-          "regret": 0.4,
-          "n_cases": 22,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.6111111111111112,
-          "top3": 0.6666666666666666,
-          "regret": 0.2777777777777778,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.275,
-          "top3": 0.25,
-          "regret": 0.55,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.8,
-          "top3": 1.0,
-          "regret": 0.19999999999999998,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.375,
-          "top3": 0.25,
-          "regret": 0.625,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.45,
-          "top3": 0.5,
-          "regret": 0.15,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.1,
-          "top3": 0.0,
-          "regret": 0.8,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "astra_exp": {
-        "all": {
-          "top1": 0.33333333333333337,
-          "top3": 0.5416666666666667,
-          "regret": 0.49166666666666664,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.4111111111111112,
-          "top3": 0.7222222222222223,
-          "regret": 0.5555555555555555,
-          "n_cases": 6,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.33333333333333337,
-          "top3": 0.5416666666666667,
-          "regret": 0.49166666666666664,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.9000000000000001,
-          "top3": 1.0,
-          "regret": 0.09999999999999992,
-          "n_cases": 2,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.23333333333333334,
-          "top3": 0.16666666666666666,
-          "regret": 0.7666666666666666,
-          "n_cases": 2,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.10000000000000002,
-          "top3": 0.0,
-          "regret": 0.3,
-          "n_cases": 2,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.10000000000000002,
-          "top3": 1.0,
-          "regret": 0.8,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "astra_exp_vote": {
-        "all": {
-          "top1": 0.3,
-          "top3": 0.5,
-          "regret": 0.525,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.3666666666666667,
-          "top3": 0.6666666666666666,
-          "regret": 0.6,
-          "n_cases": 6,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.3,
-          "top3": 0.5,
-          "regret": 0.525,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.9,
-          "top3": 1.0,
-          "regret": 0.09999999999999998,
-          "n_cases": 2,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.1,
-          "top3": 0.0,
-          "regret": 0.9,
-          "n_cases": 2,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.1,
-          "top3": 0.0,
-          "regret": 0.3,
-          "n_cases": 2,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.1,
-          "top3": 1.0,
-          "regret": 0.8,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "random": {
-        "all": {
-          "top1": 0.2287037037037037,
-          "top3": 0.37165150480703296,
-          "regret": 0.6405270655270656,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.2694444444444445,
-          "top3": 0.4392245056810389,
-          "regret": 0.7214646464646465,
-          "n_cases": 22,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.26450617283950617,
-          "top3": 0.44167014984184205,
-          "regret": 0.6243827160493827,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.14814814814814817,
-          "top3": 0.21410955347871236,
-          "regret": 0.6768518518518518,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.2523148148148149,
-          "top3": 0.44183369580125004,
-          "regret": 0.7476851851851851,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.33449074074074076,
-          "top3": 0.5024668635749133,
-          "regret": 0.6655092592592593,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.14027777777777778,
-          "top3": 0.2532150659299751,
-          "regret": 0.45972222222222225,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.06481481481481483,
-          "top3": 0.04140706126687438,
-          "regret": 0.8351851851851853,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
+      "nll": {
+        "mean": 0.14517249670851706,
+        "min": 0.1393063601770064,
+        "max": 0.1520588434319286,
+        "sd": 0.0052559223052674325
       }
     },
-    "infeasible_cases": [
-      "005_tomato_soup_can@0",
-      "005_tomato_soup_can@90",
-      "goose_egg_lying@0",
-      "goose_egg_lying@90"
-    ]
-  },
-  "strict": {
-    "aggregate": {
-      "fixed": {
-        "all": {
-          "top1": 0.19230769230769232,
-          "top3": 0.0,
-          "regret": 0.3076923076923077,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.37777777777777777,
-          "top3": 0.0,
-          "regret": 0.4666666666666668,
-          "n_cases": 9,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.1888888888888889,
-          "top3": 0.0,
-          "regret": 0.3333333333333333,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.2,
-          "top3": 0.0,
-          "regret": 0.25,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.35,
-          "top3": 0.0,
-          "regret": 0.275,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.275,
-          "top3": 0.0,
-          "regret": 0.4,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.0,
-          "top3": 0.0,
-          "regret": 0.19999999999999998,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.0,
-          "top3": 0.0,
-          "regret": 0.5,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
+    "bayes_grp": {
+      "median_log_err": {
+        "mean": 0.36296125253041583,
+        "min": 0.3615252673625946,
+        "max": 0.3646736145019531,
+        "sd": 0.0013000796208183967
       },
-      "frequent": {
-        "all": {
-          "top1": 0.12307692307692308,
-          "top3": 0.0,
-          "regret": 0.37692307692307697,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.17777777777777778,
-          "top3": 0.0,
-          "regret": 0.6666666666666667,
-          "n_cases": 9,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.08888888888888889,
-          "top3": 0.0,
-          "regret": 0.43333333333333335,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.2,
-          "top3": 0.0,
-          "regret": 0.25,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.225,
-          "top3": 0.0,
-          "regret": 0.4,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.175,
-          "top3": 0.0,
-          "regret": 0.5,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.0,
-          "top3": 0.0,
-          "regret": 0.19999999999999998,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.0,
-          "top3": 0.0,
-          "regret": 0.5,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "geometry": {
-        "all": {
-          "top1": 0.16153846153846155,
-          "top3": 0.038461538461538464,
-          "regret": 0.3384615384615385,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.3111111111111111,
-          "top3": 0.1111111111111111,
-          "regret": 0.5333333333333334,
-          "n_cases": 9,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.15555555555555556,
-          "top3": 0.05555555555555555,
-          "regret": 0.36666666666666664,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.175,
-          "top3": 0.0,
-          "regret": 0.275,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.275,
-          "top3": 0.125,
-          "regret": 0.35,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.25,
-          "top3": 0.0,
-          "regret": 0.42500000000000004,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.0,
-          "top3": 0.0,
-          "regret": 0.19999999999999998,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.0,
-          "top3": 0.0,
-          "regret": 0.5,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "oracle": {
-        "all": {
-          "top1": 0.5,
-          "top3": 0.34615384615384615,
-          "regret": 0.0,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.8444444444444446,
-          "top3": 1.0,
-          "regret": 0.0,
-          "n_cases": 9,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.5222222222222223,
-          "top3": 0.4444444444444444,
-          "regret": 0.0,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.44999999999999996,
-          "top3": 0.125,
-          "regret": 0.0,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.625,
-          "top3": 0.5,
-          "regret": 0.0,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.675,
-          "top3": 0.625,
-          "regret": 0.0,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.19999999999999998,
-          "top3": 0.0,
-          "regret": 0.0,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.5,
-          "top3": 0.0,
-          "regret": 0.0,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "astra_plain": {
-        "all": {
-          "top1": 0.13333333333333333,
-          "top3": 0.11538461538461539,
-          "regret": 0.36666666666666675,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.24444444444444446,
-          "top3": 0.3333333333333333,
-          "regret": 0.6000000000000001,
-          "n_cases": 9,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.15185185185185185,
-          "top3": 0.16666666666666666,
-          "regret": 0.37037037037037035,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.09166666666666667,
-          "top3": 0.0,
-          "regret": 0.3583333333333334,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.2916666666666667,
-          "top3": 0.375,
-          "regret": 0.33333333333333337,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.11666666666666667,
-          "top3": 0.0,
-          "regret": 0.5583333333333333,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.025000000000000005,
-          "top3": 0.0,
-          "regret": 0.175,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.0,
-          "top3": 0.0,
-          "regret": 0.5,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "astra_plain_vote": {
-        "all": {
-          "top1": 0.14615384615384616,
-          "top3": 0.11538461538461539,
-          "regret": 0.3538461538461538,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.3111111111111111,
-          "top3": 0.3333333333333333,
-          "regret": 0.5333333333333333,
-          "n_cases": 9,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.1888888888888889,
-          "top3": 0.16666666666666666,
-          "regret": 0.3333333333333333,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.05,
-          "top3": 0.0,
-          "regret": 0.4,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.325,
-          "top3": 0.375,
-          "regret": 0.30000000000000004,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.125,
-          "top3": 0.0,
-          "regret": 0.55,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.025,
-          "top3": 0.0,
-          "regret": 0.17500000000000002,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.0,
-          "top3": 0.0,
-          "regret": 0.5,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "astra_dims": {
-        "all": {
-          "top1": 0.13333333333333333,
-          "top3": 0.15384615384615385,
-          "regret": 0.36666666666666664,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.2592592592592593,
-          "top3": 0.4444444444444444,
-          "regret": 0.585185185185185,
-          "n_cases": 9,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.14814814814814817,
-          "top3": 0.2222222222222222,
-          "regret": 0.3740740740740741,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.1,
-          "top3": 0.0,
-          "regret": 0.35,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.30833333333333335,
-          "top3": 0.5,
-          "regret": 0.31666666666666665,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.10833333333333335,
-          "top3": 0.0,
-          "regret": 0.5666666666666667,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.016666666666666666,
-          "top3": 0.0,
-          "regret": 0.18333333333333332,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.0,
-          "top3": 0.0,
-          "regret": 0.5,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "astra_dims_vote": {
-        "all": {
-          "top1": 0.13076923076923078,
-          "top3": 0.15384615384615385,
-          "regret": 0.3692307692307692,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.24444444444444446,
-          "top3": 0.4444444444444444,
-          "regret": 0.6000000000000001,
-          "n_cases": 9,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.14444444444444446,
-          "top3": 0.2222222222222222,
-          "regret": 0.3777777777777778,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.1,
-          "top3": 0.0,
-          "regret": 0.35,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.32500000000000007,
-          "top3": 0.5,
-          "regret": 0.30000000000000004,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.07500000000000001,
-          "top3": 0.0,
-          "regret": 0.6000000000000001,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.025,
-          "top3": 0.0,
-          "regret": 0.17500000000000002,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.0,
-          "top3": 0.0,
-          "regret": 0.5,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "astra_exp": {
-        "all": {
-          "top1": 0.1,
-          "top3": 0.0,
-          "regret": 0.35,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.20000000000000004,
-          "top3": 0.0,
-          "regret": 0.6,
-          "n_cases": 1,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.1,
-          "top3": 0.0,
-          "regret": 0.35,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.3,
-          "top3": 0.0,
-          "regret": 0.2,
-          "n_cases": 2,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.10000000000000002,
-          "top3": 0.0,
-          "regret": 0.6,
-          "n_cases": 2,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.0,
-          "top3": 0.0,
-          "regret": 0.1,
-          "n_cases": 2,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.0,
-          "top3": 0.0,
-          "regret": 0.5,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "astra_exp_vote": {
-        "all": {
-          "top1": 0.1,
-          "top3": 0.0,
-          "regret": 0.35,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.2,
-          "top3": 0.0,
-          "regret": 0.6000000000000001,
-          "n_cases": 1,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.1,
-          "top3": 0.0,
-          "regret": 0.35,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.3,
-          "top3": 0.0,
-          "regret": 0.2,
-          "n_cases": 2,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.1,
-          "top3": 0.0,
-          "regret": 0.6000000000000001,
-          "n_cases": 2,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.0,
-          "top3": 0.0,
-          "regret": 0.1,
-          "n_cases": 2,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.0,
-          "top3": 0.0,
-          "regret": 0.5,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
-      },
-      "random": {
-        "all": {
-          "top1": 0.03924501424501425,
-          "top3": 0.02194117771176492,
-          "regret": 0.46075498575498575,
-          "n_cases": 26,
-          "empty_answers": 0
-        },
-        "feasible": {
-          "top1": 0.08209876543209876,
-          "top3": 0.06338562450065421,
-          "regret": 0.7623456790123457,
-          "n_cases": 9,
-          "empty_answers": 0
-        },
-        "train": {
-          "top1": 0.042695473251028807,
-          "top3": 0.030149602373783897,
-          "regret": 0.4795267489711935,
-          "n_cases": 18,
-          "empty_answers": 0
-        },
-        "test": {
-          "top1": 0.031481481481481485,
-          "top3": 0.0034722222222222238,
-          "regret": 0.4185185185185185,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "local": {
-          "top1": 0.04675925925925926,
-          "top3": 0.02070353063343719,
-          "regret": 0.5782407407407407,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "fragile": {
-          "top1": 0.0701388888888889,
-          "top3": 0.0506052969297988,
-          "regret": 0.6048611111111111,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "hard": {
-          "top1": 0.008333333333333335,
-          "top3": 0.0,
-          "regret": 0.19166666666666665,
-          "n_cases": 8,
-          "empty_answers": 0
-        },
-        "egg_lying": {
-          "top1": 0.009259259259259259,
-          "top3": 0.0,
-          "regret": 0.49074074074074076,
-          "n_cases": 2,
-          "empty_answers": 0
-        }
+      "nll": {
+        "mean": 0.14822463595565427,
+        "min": 0.14123929898624385,
+        "max": 0.15438670494927428,
+        "sd": 0.005398882508393353
       }
     },
-    "infeasible_cases": [
-      "012_strawberry@0",
-      "012_strawberry@90",
-      "018_plum@0",
-      "018_plum@90",
-      "teacup@0",
-      "teacup@90",
-      "lightbulb@90",
-      "056_tennis_ball@0",
-      "056_tennis_ball@90",
-      "061_foam_brick@0",
-      "061_foam_brick@90",
-      "005_tomato_soup_can@0",
-      "005_tomato_soup_can@90",
-      "goose_egg_lying@0",
-      "goose_egg_lying@90",
-      "egg_lying@0",
-      "egg_lying@90"
-    ]
+    "bayes": {
+      "median_log_err": {
+        "mean": 0.4749392668406169,
+        "min": 0.46788185834884644,
+        "max": 0.4866768717765808,
+        "sd": 0.008356287513178729
+      },
+      "nll": {
+        "mean": 0.3208900040042559,
+        "min": 0.30167530178662955,
+        "max": 0.33626331636686496,
+        "sd": 0.014379380959422802
+      }
+    }
   },
-  "retained_rows_identical": true,
-  "conclusions": [
-    "Wrap train tilt0 heightM held rate improves 27.22% to 51.94%, vs unchanged tripod 58.61%.",
-    "Never-touched/lost-close thumb count falls 2117 to 1663 (45.24% to 35.53% of all 4680 wrap trials); within the remaining 2550/1838 such failures its share rises 83.02% to 90.48%.",
-    "On the SAME 8 test cases: exp held top1 33.33%, dims 30.83%; +2.5 percentage points is below the task threshold of 10 points and does not establish improvement.",
-    "Exp held top3 54.17% vs dims 25%, but geometry 75% and frequent 62.5% remain higher. Top3 means a candidate with >=4/5 success, not three physical retries.",
-    "Under strict criterion exp test top1 10%, equal to dims and below fixed/frequent 20% and geometry 17.5%.",
-    "On all 26 cases held top1: plain 51.79%, dims 52.31%, fixed 60%, geometry 57.69%. Astra still trails baselines."
-  ],
+  "group_archive_comparison": {
+    "local": {
+      "0": {
+        "model": {
+          "mean": 0.5258621374766032,
+          "min": 0.5026779174804688,
+          "max": 0.5419459939002991,
+          "sd": 0.016798944978262134
+        },
+        "bayes_grp": {
+          "mean": 0.5217350125312805,
+          "min": 0.5217350125312805,
+          "max": 0.5217350125312805,
+          "sd": 0.0
+        },
+        "bayes": {
+          "mean": 0.5366858839988708,
+          "min": 0.5366858839988708,
+          "max": 0.5366858839988708,
+          "sd": 0.0
+        },
+        "single": 0.4755415618419647,
+        "old": 0.854330837726593
+      },
+      "1": {
+        "model": {
+          "mean": 0.3252350489298503,
+          "min": 0.30386102199554443,
+          "max": 0.3395918011665344,
+          "sd": 0.015407871433738535
+        },
+        "bayes_grp": {
+          "mean": 0.34829724828402203,
+          "min": 0.3372969925403595,
+          "max": 0.3641795217990875,
+          "sd": 0.011504873401499995
+        },
+        "bayes": {
+          "mean": 0.28322164217631024,
+          "min": 0.2664601802825928,
+          "max": 0.29630404710769653,
+          "sd": 0.012458349057765508
+        },
+        "single": 0.2692236006259918,
+        "old": 0.4045601487159729
+      },
+      "2": {
+        "model": {
+          "mean": 0.28023051222165424,
+          "min": 0.2645638585090637,
+          "max": 0.29816633462905884,
+          "sd": 0.01381167248556702
+        },
+        "bayes_grp": {
+          "mean": 0.2950428823630015,
+          "min": 0.26791173219680786,
+          "max": 0.31908562779426575,
+          "sd": 0.021005484688685964
+        },
+        "bayes": {
+          "mean": 0.24962232013543448,
+          "min": 0.22085918486118317,
+          "max": 0.27270230650901794,
+          "sd": 0.021542995019548237
+        },
+        "single": 0.2428373247385025,
+        "old": 0.3729846179485321
+      },
+      "4": {
+        "model": {
+          "mean": 0.24957885344823202,
+          "min": 0.22751516103744507,
+          "max": 0.2620842456817627,
+          "sd": 0.01564770973647373
+        },
+        "bayes_grp": {
+          "mean": 0.25497931738694507,
+          "min": 0.21791790425777435,
+          "max": 0.2809614837169647,
+          "sd": 0.02690335183558841
+        },
+        "bayes": {
+          "mean": 0.23364169895648956,
+          "min": 0.20160092413425446,
+          "max": 0.25167587399482727,
+          "sd": 0.022715835578063545
+        },
+        "single": 0.21659521758556366,
+        "old": 0.32143402099609375
+      },
+      "6": {
+        "model": {
+          "mean": 0.23126527667045593,
+          "min": 0.2277308702468872,
+          "max": 0.2375609129667282,
+          "sd": 0.004462863637912892
+        },
+        "bayes_grp": {
+          "mean": 0.20841245353221893,
+          "min": 0.20691125094890594,
+          "max": 0.211347296833992,
+          "sd": 0.0020754308879310335
+        },
+        "bayes": {
+          "mean": 0.21990883847077689,
+          "min": 0.21718184649944305,
+          "max": 0.22523686289787292,
+          "sd": 0.003767833123665811
+        },
+        "single": 0.18912512063980103,
+        "old": 0.2908919155597687
+      },
+      "10": {
+        "model": {
+          "mean": 0.17859329283237457,
+          "min": 0.16526953876018524,
+          "max": 0.18609651923179626,
+          "sd": 0.009446328587809734
+        },
+        "bayes_grp": {
+          "mean": 0.162903423110644,
+          "min": 0.1315927654504776,
+          "max": 0.17897756397724152,
+          "sd": 0.022142619023894968
+        },
+        "bayes": {
+          "mean": 0.20336307088534036,
+          "min": 0.1857081800699234,
+          "max": 0.21219058334827423,
+          "sd": 0.012483893016809496
+        },
+        "single": 0.16017434000968933,
+        "old": 0.2898228168487549
+      }
+    },
+    "fragile": {
+      "0": {
+        "model": {
+          "mean": 0.3163548409938812,
+          "min": 0.31059832870960236,
+          "max": 0.32778990268707275,
+          "sd": 0.008085872309067054
+        },
+        "bayes_grp": {
+          "mean": 0.33251745998859406,
+          "min": 0.33251745998859406,
+          "max": 0.33251745998859406,
+          "sd": 0.0
+        },
+        "bayes": {
+          "mean": 1.1036381721496582,
+          "min": 1.1036381721496582,
+          "max": 1.1036381721496582,
+          "sd": 0.0
+        },
+        "single": 0.2508758008480072,
+        "old": 1.141943335533142
+      },
+      "1": {
+        "model": {
+          "mean": 0.3204321314891179,
+          "min": 0.3122013509273529,
+          "max": 0.33608248829841614,
+          "sd": 0.011071427619586583
+        },
+        "bayes_grp": {
+          "mean": 0.348307341337204,
+          "min": 0.3431253433227539,
+          "max": 0.3519684076309204,
+          "sd": 0.003766950275217556
+        },
+        "bayes": {
+          "mean": 0.7252316176891327,
+          "min": 0.7053767144680023,
+          "max": 0.7508825361728668,
+          "sd": 0.019024375538625547
+        },
+        "single": 0.25343671441078186,
+        "old": 0.9617608189582825
+      },
+      "2": {
+        "model": {
+          "mean": 0.31959959864616394,
+          "min": 0.3049372136592865,
+          "max": 0.34086285531520844,
+          "sd": 0.01539137339162763
+        },
+        "bayes_grp": {
+          "mean": 0.3551238179206848,
+          "min": 0.35477061569690704,
+          "max": 0.35557277500629425,
+          "sd": 0.0003344065734824812
+        },
+        "bayes": {
+          "mean": 0.5996391673882803,
+          "min": 0.594672292470932,
+          "max": 0.6090514957904816,
+          "sd": 0.006658924564859342
+        },
+        "single": 0.26345911622047424,
+        "old": 0.8085935413837433
+      },
+      "4": {
+        "model": {
+          "mean": 0.3373623540004094,
+          "min": 0.30788613855838776,
+          "max": 0.3761683851480484,
+          "sd": 0.028646121269244495
+        },
+        "bayes_grp": {
+          "mean": 0.3747065911690394,
+          "min": 0.3585507571697235,
+          "max": 0.3884401321411133,
+          "sd": 0.012321913046207673
+        },
+        "bayes": {
+          "mean": 0.46208445727825165,
+          "min": 0.45505887269973755,
+          "max": 0.4710107147693634,
+          "sd": 0.006649548079585718
+        },
+        "single": 0.27941766381263733,
+        "old": 0.5476143062114716
+      },
+      "6": {
+        "model": {
+          "mean": 0.3313525418440501,
+          "min": 0.307976633310318,
+          "max": 0.35754361748695374,
+          "sd": 0.020333311822083738
+        },
+        "bayes_grp": {
+          "mean": 0.3732028951247533,
+          "min": 0.36891424655914307,
+          "max": 0.3778412938117981,
+          "sd": 0.003652833331663384
+        },
+        "bayes": {
+          "mean": 0.39069036146004993,
+          "min": 0.3849470913410187,
+          "max": 0.4002477824687958,
+          "sd": 0.006803851727957333
+        },
+        "single": 0.28899672627449036,
+        "old": 0.4790883958339691
+      },
+      "10": {
+        "model": {
+          "mean": 0.33249681691328686,
+          "min": 0.2917860895395279,
+          "max": 0.355786457657814,
+          "sd": 0.028886357498842857
+        },
+        "bayes_grp": {
+          "mean": 0.37841926515102386,
+          "min": 0.37285301089286804,
+          "max": 0.3882976621389389,
+          "sd": 0.007003820110937126
+        },
+        "bayes": {
+          "mean": 0.29217735926310223,
+          "min": 0.2871149927377701,
+          "max": 0.3018686771392822,
+          "sd": 0.006855080539825578
+        },
+        "single": 0.293173223733902,
+        "old": 0.3682386577129364
+      }
+    },
+    "hard": {
+      "0": {
+        "model": {
+          "mean": 0.34454745054244995,
+          "min": 0.31271734833717346,
+          "max": 0.3905070722103119,
+          "sd": 0.03329206887781199
+        },
+        "bayes_grp": {
+          "mean": 0.527204155921936,
+          "min": 0.527204155921936,
+          "max": 0.527204155921936,
+          "sd": 0.0
+        },
+        "bayes": {
+          "mean": 2.152740955352783,
+          "min": 2.152740955352783,
+          "max": 2.152740955352783,
+          "sd": 0.0
+        },
+        "single": 0.4131239652633667,
+        "old": 0.5941502451896667
+      },
+      "1": {
+        "model": {
+          "mean": 0.34454696377118427,
+          "min": 0.31271710991859436,
+          "max": 0.39050689339637756,
+          "sd": 0.033292210143763185
+        },
+        "bayes_grp": {
+          "mean": 0.5271903971831003,
+          "min": 0.527179479598999,
+          "max": 0.5272037982940674,
+          "sd": 1.0082184344219366e-05
+        },
+        "bayes": {
+          "mean": 1.9839056332906086,
+          "min": 1.96469646692276,
+          "max": 1.9983863830566406,
+          "sd": 0.014154411678512816
+        },
+        "single": 0.41312383115291595,
+        "old": 0.5966408252716064
+      },
+      "2": {
+        "model": {
+          "mean": 0.34452851116657257,
+          "min": 0.31271710991859436,
+          "max": 0.39045198261737823,
+          "sd": 0.03326700570065563
+        },
+        "bayes_grp": {
+          "mean": 0.5271749198436737,
+          "min": 0.5271726250648499,
+          "max": 0.5271767377853394,
+          "sd": 1.7125317929456998e-06
+        },
+        "bayes": {
+          "mean": 1.8780619502067566,
+          "min": 1.877489686012268,
+          "max": 1.8789539337158203,
+          "sd": 0.000639098669702799
+        },
+        "single": 0.41311243176460266,
+        "old": 0.5973226726055145
+      },
+      "4": {
+        "model": {
+          "mean": 0.3445109377304713,
+          "min": 0.3127165585756302,
+          "max": 0.3904113471508026,
+          "sd": 0.03325011388775864
+        },
+        "bayes_grp": {
+          "mean": 0.5271080434322357,
+          "min": 0.5270187556743622,
+          "max": 0.5271558165550232,
+          "sd": 6.318765674106229e-05
+        },
+        "bayes": {
+          "mean": 1.786530077457428,
+          "min": 1.7803062796592712,
+          "max": 1.7934726476669312,
+          "sd": 0.00539912258073891
+        },
+        "single": 0.4131034314632416,
+        "old": 0.5989017486572266
+      },
+      "6": {
+        "model": {
+          "mean": 0.34431874255339306,
+          "min": 0.3126255124807358,
+          "max": 0.3899258077144623,
+          "sd": 0.03305581155113236
+        },
+        "bayes_grp": {
+          "mean": 0.5264289279778799,
+          "min": 0.5255852043628693,
+          "max": 0.5268694460391998,
+          "sd": 0.0005967971233740373
+        },
+        "bayes": {
+          "mean": 1.7102003693580627,
+          "min": 1.6944193243980408,
+          "max": 1.7345048785209656,
+          "sd": 0.017439418832993013
+        },
+        "single": 0.41297468543052673,
+        "old": 0.5996108651161194
+      },
+      "10": {
+        "model": {
+          "mean": 0.3441912879546483,
+          "min": 0.31270788609981537,
+          "max": 0.38946107029914856,
+          "sd": 0.032815758779775314
+        },
+        "bayes_grp": {
+          "mean": 0.5259721676508585,
+          "min": 0.5255269706249237,
+          "max": 0.526847243309021,
+          "sd": 0.0006188035331335014
+        },
+        "bayes": {
+          "mean": 1.6779869198799133,
+          "min": 1.674321174621582,
+          "max": 1.6853180527687073,
+          "sd": 0.005183893781501933
+        },
+        "single": 0.4122867286205292,
+        "old": 0.6001805663108826
+      }
+    },
+    "deformable": {
+      "0": {
+        "model": {
+          "mean": 0.30668342113494873,
+          "min": 0.28045210242271423,
+          "max": 0.3220787048339844,
+          "sd": 0.018641499370704133
+        },
+        "bayes_grp": {
+          "mean": 0.2353416085243225,
+          "min": 0.2353416085243225,
+          "max": 0.2353416085243225,
+          "sd": 0.0
+        },
+        "bayes": {
+          "mean": 2.72393798828125,
+          "min": 2.72393798828125,
+          "max": 2.72393798828125,
+          "sd": 0.0
+        },
+        "single": 0.2995266914367676,
+        "old": 0.3242776393890381
+      },
+      "1": {
+        "model": {
+          "mean": 0.040799278765916824,
+          "min": 0.03727020509541035,
+          "max": 0.04478296637535095,
+          "sd": 0.003083872120937592
+        },
+        "bayes_grp": {
+          "mean": 0.040698169420162834,
+          "min": 0.038486991077661514,
+          "max": 0.042618971318006516,
+          "sd": 0.0016993241865242378
+        },
+        "bayes": {
+          "mean": 0.048242406298716865,
+          "min": 0.04413194581866264,
+          "max": 0.05092565715312958,
+          "sd": 0.0029514204388914104
+        },
+        "single": 0.04329531639814377,
+        "old": 0.039814623072743416
+      },
+      "2": {
+        "model": {
+          "mean": 0.024888483497003715,
+          "min": 0.02358538005501032,
+          "max": 0.026668984442949295,
+          "sd": 0.0013033508834062965
+        },
+        "bayes_grp": {
+          "mean": 0.029245091912647087,
+          "min": 0.028872111812233925,
+          "max": 0.029439974576234818,
+          "sd": 0.0002638257662897056
+        },
+        "bayes": {
+          "mean": 0.03503520848850409,
+          "min": 0.03395976126194,
+          "max": 0.03671080619096756,
+          "sd": 0.0012006102602909203
+        },
+        "single": 0.022779257036745548,
+        "old": 0.029725315049290657
+      },
+      "4": {
+        "model": {
+          "mean": 0.018578998744487762,
+          "min": 0.018214314244687557,
+          "max": 0.019267914816737175,
+          "sd": 0.0004874170875034267
+        },
+        "bayes_grp": {
+          "mean": 0.021684346720576286,
+          "min": 0.019807644188404083,
+          "max": 0.024825241416692734,
+          "sd": 0.0022349805154804683
+        },
+        "bayes": {
+          "mean": 0.025513182083765667,
+          "min": 0.022777956910431385,
+          "max": 0.02911378163844347,
+          "sd": 0.0026579846200880117
+        },
+        "single": 0.015913776122033596,
+        "old": 0.026830441318452358
+      },
+      "6": {
+        "model": {
+          "mean": 0.018022832460701466,
+          "min": 0.01588938944041729,
+          "max": 0.01980572659522295,
+          "sd": 0.0016179385172722977
+        },
+        "bayes_grp": {
+          "mean": 0.020158765216668446,
+          "min": 0.017618822865188122,
+          "max": 0.022071518003940582,
+          "sd": 0.0018711224014400542
+        },
+        "bayes": {
+          "mean": 0.022938420996069908,
+          "min": 0.01972007192671299,
+          "max": 0.024635772220790386,
+          "sd": 0.0022768550206867474
+        },
+        "single": 0.017432181164622307,
+        "old": 0.02034404594451189
+      },
+      "10": {
+        "model": {
+          "mean": 0.018867403268814087,
+          "min": 0.01847491692751646,
+          "max": 0.019231819547712803,
+          "sd": 0.0003096410184039266
+        },
+        "bayes_grp": {
+          "mean": 0.020711644863088925,
+          "min": 0.020567072555422783,
+          "max": 0.020847630687057972,
+          "sd": 0.00011469818970779325
+        },
+        "bayes": {
+          "mean": 0.022815740046401817,
+          "min": 0.022606486454606056,
+          "max": 0.022971779108047485,
+          "sd": 0.00015380403186932733
+        },
+        "single": 0.018901127390563488,
+        "old": 0.021589821204543114
+      }
+    }
+  },
   "caveats": [
-    "Do not compare exp ALL bars with other ALL bars: exp has only 8 test cases, other methods 26. Same issue applies to feasible/category subsets. Use TEST for matched comparison.",
-    "Retained A pinch/tripod rows lack stored held and gt rates_held for those primitives; provided eval.load_gt recomputes them from raw rows. Do not read only stored rates_held as full-library truth.",
-    "Prompt describes lift 5 cm, while implemented held threshold is >3.5 cm and minimum hold_contact_frac >0.95; execution code was not changed.",
-    "No source changes, no training, old grasp_gt and grasp_eval retained."
+    "members=1 retains trust-based blending with group prior; it is not a no-fallback ablation. Bootstrap is also disabled for one member.",
+    "All held-out samples have trust >=0.5; fallback robustness on truly unfamiliar inputs is untested. Blending is continuous, not binary.",
+    "Exact Bayesian updating with DIFFERENT learned priors does not mathematically guarantee equal finite-history error to a different-prior baseline; observed underperformance alone does not prove an implementation bug.",
+    "Across seeds the sampled archives change, so baseline errors also vary. Compare within seed first.",
+    "Overall median errors pool unequal numbers of labelled regions per group; per-object results are essential.",
+    "No source changes, no recollection. Existing logs and old seed0 output archived before rerun. Model weights remain local under the supplied share.sh rules; reports/figures/logs are uploaded."
   ]
 }
