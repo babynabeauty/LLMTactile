@@ -63,9 +63,9 @@ LOG_GRID = np.linspace(np.log(.03), np.log(400.), 800)
 
 
 class World:
-    def __init__(self, rho, seed=0, objects_per_material=40, instances=6, grasps=10, text_dim=32):
+    def __init__(self, rho, seed=0, objects_per_material=40, instances=6, grasps=10, text_dim=32, desc_noise=.2):
         self.rng = rng = np.random.default_rng(seed)
-        self.rho, self.inst_n, self.grasp_n = rho, instances, grasps
+        self.rho, self.inst_n, self.grasp_n, self.desc_noise = rho, instances, grasps, desc_noise
         emb_rng = np.random.default_rng(777)                    # the same descriptions for every rho / seed
         self.emb = {m: emb_rng.normal(0, 1, text_dim-2) for m in MATERIALS}
         self.objects = []
@@ -74,7 +74,9 @@ class World:
                 mu = rng.uniform(*np.log(tr))
                 kap = rng.uniform(*np.log(kr))
                 self.objects.append(dict(material=m, group=g, mu=mu, kappa=kap, w=w, bias=bias, oid=f'{m}{j}',
-                                         mu_hat=mu+bias+rng.normal(0, SIG_MU_HAT), kappa_hat=kap+rng.normal(0, SIG_K_HAT)))
+                                         mu_hat=mu+bias+rng.normal(0, SIG_MU_HAT), kappa_hat=kap+rng.normal(0, SIG_K_HAT),
+                                         # Astra's description of this object: its material's text + per-object wording noise
+                                         desc=self.emb[m]+rng.normal(0, desc_noise, text_dim-2)))
         self.group_med = {g: np.exp(np.mean([np.mean(np.log(MATERIALS[m][1])) for m in MATERIALS if MATERIALS[m][0] == g]))
                           for g in GROUPS}
 
@@ -101,7 +103,7 @@ class World:
     def card(self, inst):
         mh = inst['mu_hat']
         lab = 0 if mh < np.log(3.) else (2 if mh > np.log(15.) else 1)
-        text = np.r_[mh/3, inst['kappa_hat']/3, self.emb[inst['material']]+self.rng.normal(0, .2, len(self.emb[inst['material']]))]
+        text = np.r_[mh/3, inst['kappa_hat']/3, inst['desc']]
         tact = np.array([inst['logk_obs']/3, 0., 1.])
         return np.concatenate([np.eye(N_LABELS)[lab], [.8], text, np.zeros(GEOM_DIM), tact])[None].astype(np.float32), lab
 
@@ -178,7 +180,7 @@ def evaluate(model, samples, cfg, priors):
                          bayes_vlm=bayes_median(ins['mu_hat'], 1., s['arc_rows']),
                          bayes_grp=bayes_median(*grp[g], s['arc_rows']),
                          bayes_lin=bayes_median(float(x@lin_g[g][0]), lin_g[g][1], s['arc_rows']),
-                         oracle_mat=bayes_median(float(x@lin_m[m][0]), lin_m[m][1], s['arc_rows']))
+                         oracle_mat=bayes_median(float(x@lin_m.get(m, lin_g[g])[0]), lin_m.get(m, lin_g[g])[1], s['arc_rows']))
             for who, p in preds.items():
                 out.append(dict(who=who, group=g, material=m, n=len(s['arc_rows']), err=abs(float(np.log(max(p, 1e-3)/thr)))))
     return out
@@ -189,6 +191,9 @@ def main():
     ap.add_argument('--rho', type=float, nargs='+', default=[0., .3, .6, .9])
     ap.add_argument('--steps', type=int, default=3000)
     ap.add_argument('--seed', type=int, default=0)
+    ap.add_argument('--desc-noise', type=float, default=.2, help='per-object noise on the material description '
+                    '(the description vector has unit scale per dimension)')
+    ap.add_argument('--holdout-material', nargs='*', default=[], help='whole materials held out (unseen at test)')
     ap.add_argument('--out', type=Path, default=ROOT/'outputs/risk_mvp/offline_proof')
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -198,12 +203,12 @@ def main():
     results = {}
     t0 = time.time()
     for rho in a.rho:
-        w = World(rho, seed=a.seed)
+        w = World(rho, seed=a.seed, desc_noise=a.desc_noise)
         rng = np.random.default_rng(a.seed+1)
         test_ids = set()
         for m in MATERIALS:                                   # 20 % of each material's objects held out
             ids = [o['oid'] for o in w.objects if o['material'] == m]
-            test_ids |= set(rng.choice(ids, size=len(ids)//5, replace=False))
+            test_ids |= set(ids) if m in a.holdout_material else set(rng.choice(ids, size=len(ids)//5, replace=False))
         tr_objs = [o for o in w.objects if o['oid'] not in test_ids]
         te_objs = [o for o in w.objects if o['oid'] in test_ids]
         train_s = w.samples(tr_objs)
