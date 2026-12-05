@@ -9,7 +9,9 @@ World (one damage threshold per object instance, K = 1; materials after the data
   material m: group, typical threshold range, typical stiffness range (N/mm), touch relevance w_m (how much a
               stiffer instance of this material is also a stronger one: paper / fruit / bread high, glass low),
               Astra's systematic bias (log; e.g. it calls bread and egg shells far weaker than they are)
-  object  o:  log median threshold mu_o ~ U(material range), log typical stiffness kappa_o ~ U(material range)
+  object  o:  u ~ N(0,1); log median threshold mu_o = centre + (range/3.4) u (range ~ +-1.7 sd);
+              log typical stiffness kappa_o = centre + (range/3.4) (c u + sqrt(1-c^2) v), c = rho * w_m
+              (within a material a stiffer object is a stronger one: thicker paper cup, firmer bread)
   instance:   z ~ N(0,1); log thr = log mu_o + 0.4 z
               log k   = log kappa_o + 0.3 (c z + sqrt(1-c^2) e),  c = rho * w_m      (stiffer <-> stronger)
               probe reading log k_obs = log k + N(0, 0.05)  (a light squeeze before the grasp)
@@ -70,9 +72,11 @@ class World:
         self.emb = {m: emb_rng.normal(0, 1, text_dim-2) for m in MATERIALS}
         self.objects = []
         for m, (g, tr, kr, w, bias) in MATERIALS.items():
+            c = rho*w                                   # object level: a stiffer object of this material is a stronger one
             for j in range(objects_per_material):
-                mu = rng.uniform(*np.log(tr))
-                kap = rng.uniform(*np.log(kr))
+                u = rng.normal()
+                mu = np.mean(np.log(tr))+np.ptp(np.log(tr))/3.4*u
+                kap = np.mean(np.log(kr))+np.ptp(np.log(kr))/3.4*(c*u+np.sqrt(max(1-c*c, 0.))*rng.normal())
                 self.objects.append(dict(material=m, group=g, mu=mu, kappa=kap, w=w, bias=bias, oid=f'{m}{j}',
                                          mu_hat=mu+bias+rng.normal(0, SIG_MU_HAT), kappa_hat=kap+rng.normal(0, SIG_K_HAT),
                                          # Astra's description of this object: its material's text + per-object wording noise
