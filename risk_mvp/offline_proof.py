@@ -167,11 +167,107 @@ def fit_priors(train_s):
     return grp, {g: reg(d) for g, d in by_g.items()}, {m: reg(d) for m, d in by_m.items()}
 
 
+# ------------------------------------------------------------------ new design: learned prior x exact Bayes
+TGRID = torch.linspace(float(np.log(.03)), float(np.log(400.)), 400)
+TAU = .02                     # softness of the interval edges on the log-force grid (differentiable indicators)
+BIG = 30.
+
+
+class PriorNet(torch.nn.Module):
+    """Prior network: Astra card + touch probe + group one-hot -> (d_mu, d_log_sigma) relative to the group prior.
+    (The offline world has one region per object, so an MLP over the card; the real pipeline keeps the
+    transformer over region cards, without the archive tokens.)"""
+    def __init__(self, d_in, hidden=128):
+        super().__init__()
+        self.net = torch.nn.Sequential(torch.nn.Linear(d_in, hidden), torch.nn.GELU(), torch.nn.Linear(hidden, hidden),
+                                       torch.nn.GELU(), torch.nn.Linear(hidden, 2))
+        torch.nn.init.zeros_(self.net[-1].weight)
+        torch.nn.init.zeros_(self.net[-1].bias)       # untrained = the group prior exactly
+
+    def forward(self, x):
+        return self.net(x)
+
+
+def interval_logw(logL, logU, broke):
+    """log weight of each grid point for rows (..., A): survived -> thr > L; broke -> L < thr <= U."""
+    g = TGRID
+    lo = torch.nn.functional.logsigmoid((g-logL.unsqueeze(-1))/TAU)
+    hi = torch.nn.functional.logsigmoid((logU.unsqueeze(-1)-g)/TAU)
+    return lo+torch.where(broke.unsqueeze(-1), hi, torch.zeros_like(hi))
+
+
+def cb_tensors(samples, grp):
+    """Card features, group prior, archive rows (A_MAX) and the current grasp's row, as tensors."""
+    B = len(samples)
+    gi = {g: i for i, g in enumerate(GROUPS)}
+    x = np.zeros((B, samples[0]['cards'].shape[1]+len(GROUPS)), np.float32)
+    gp = np.zeros((B, 2), np.float32)
+    A = max(1, max(len(s['arc_rows']) for s in samples))
+    aL = np.zeros((B, A), np.float32); aU = np.full((B, A), BIG, np.float32)
+    aB = np.zeros((B, A), bool); aV = np.zeros((B, A), bool)
+    tL = np.zeros(B, np.float32); tU = np.full(B, BIG, np.float32); tB = np.zeros(B, bool)
+    for b, s in enumerate(samples):
+        g = s['obj']['group']
+        x[b] = np.r_[s['cards'][0], np.eye(len(GROUPS))[gi[g]]]
+        gp[b] = grp[g]
+        for i, r in enumerate(s['arc_rows']):
+            aL[b, i] = np.log(max(r['lower'], 1e-4)); aB[b, i] = r['broke']; aV[b, i] = True
+            if r['broke']:
+                aU[b, i] = np.log(r['upper'])
+        r = s['rows'][0]
+        tL[b] = np.log(max(r['lower'], 1e-4)); tB[b] = r['broke']
+        if r['broke']:
+            tU[b] = np.log(r['upper'])
+    t = torch.as_tensor
+    return t(x), t(gp), t(aL), t(aU), t(aB), t(aV), t(tL), t(tU), t(tB)
+
+
+def cb_posterior(net, x, gp, aL, aU, aB, aV):
+    """log posterior over TGRID (B, G) and the prior shifts (B, 2)."""
+    d = net(x)
+    mu = gp[:, :1]+d[:, :1]
+    sd = gp[:, 1:]*torch.exp(d[:, 1:])
+    lp = -.5*((TGRID-mu)/sd)**2-torch.log(sd)
+    lw = interval_logw(aL, aU, aB)*aV.unsqueeze(-1)          # invalid rows contribute 0
+    lp = lp+lw.sum(1)
+    return torch.log_softmax(lp, -1), d
+
+
+def train_censorbayes(train_s, grp, steps=3000, seed=0, lam=.01, batch=256, log=None):
+    torch.manual_seed(seed)
+    rng = np.random.default_rng(seed)
+    net = PriorNet(train_s[0]['cards'].shape[1]+len(GROUPS))
+    opt = torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=1e-4)
+    for it in range(steps):
+        pick = [train_s[j] for j in rng.integers(0, len(train_s), batch)]
+        x, gp, aL, aU, aB, aV, tL, tU, tB = cb_tensors(pick, grp)
+        lpost, d = cb_posterior(net, x, gp, aL, aU, aB, aV)
+        lw = interval_logw(tL, tU, tB)                         # the current grasp's outcome
+        nll = -torch.logsumexp(lpost+lw, -1).mean()
+        loss = nll+lam*(d**2).sum(-1).mean()
+        opt.zero_grad(); loss.backward(); opt.step()
+        if log and (it+1) % 500 == 0:
+            log(f'censorbayes step {it+1}/{steps} nll {nll.item():.4f}')
+    return net.eval()
+
+
 @torch.no_grad()
-def evaluate(model, samples, cfg, priors):
+def cb_medians(net, samples, grp):
+    out = []
+    for i in range(0, len(samples), 1024):
+        lpost, _ = cb_posterior(net, *cb_tensors(samples[i:i+1024], grp)[:6])
+        c = torch.cumsum(lpost.exp(), -1)
+        idx = torch.searchsorted(c, torch.full((c.shape[0], 1), .5)).clamp(max=len(TGRID)-1)[:, 0]
+        out.append(torch.exp(TGRID[idx]).numpy())
+    return np.concatenate(out)
+
+
+@torch.no_grad()
+def evaluate(model, samples, cfg, priors, cb_net=None):
     from risk_mvp.synthetic import collate
     from risk_mvp.train_risk import run_model
     grp, lin_g, lin_m = priors
+    cb_all = cb_medians(cb_net, samples, grp) if cb_net is not None else None
     out = []
     for i in range(0, len(samples), 512):
         ss = samples[i:i+512]
@@ -181,6 +277,7 @@ def evaluate(model, samples, cfg, priors):
             x = np.array([1., ins['mu_hat'], ins['kappa_hat'], ins['logk_obs']])
             g, m = ins['group'], ins['material']
             preds = dict(censorformer=med[j],
+                         **({'censorbayes': cb_all[i+j]} if cb_all is not None else {}),
                          bayes_vlm=bayes_median(ins['mu_hat'], 1., s['arc_rows']),
                          bayes_grp=bayes_median(*grp[g], s['arc_rows']),
                          bayes_lin=bayes_median(float(x@lin_g[g][0]), lin_g[g][1], s['arc_rows']),
@@ -219,23 +316,25 @@ def main():
         priors = fit_priors(train_s)
         model = train(train_s, cfg, 1, steps=a.steps, seed=a.seed,
                       log=lambda s: print(f'[{time.time()-t0:5.0f}s] rho {rho}: {s}', flush=True))
+        cb_net = train_censorbayes(train_s, priors[0], steps=a.steps, seed=a.seed,
+                                   log=lambda s: print(f'[{time.time()-t0:5.0f}s] rho {rho}: {s}', flush=True))
         rows = []
         for n in (0, 1, 3, 9):
-            rows += evaluate(model, w.samples(te_objs, n_archive=n), cfg, priors)
+            rows += evaluate(model, w.samples(te_objs, n_archive=n), cfg, priors, cb_net)
         res = {}
-        for who in ('censorformer', 'bayes_vlm', 'bayes_grp', 'bayes_lin', 'oracle_mat'):
+        for who in ('censorbayes', 'censorformer', 'bayes_vlm', 'bayes_grp', 'bayes_lin', 'oracle_mat'):
             for g in GROUPS+('all',):
                 for n in (0, 1, 3, 9):
                     e = [r['err'] for r in rows if r['who'] == who and r['n'] == n and (g == 'all' or r['group'] == g)]
                     res[f'{who}/{g}/{n}'] = float(np.median(e))
         results[str(rho)] = res
         print(f'[{time.time()-t0:5.0f}s] rho {rho}  first grasp (0 earlier) median |log err|, all groups: ' +
-              '  '.join(f"{w_}={res[f'{w_}/all/0']:.3f}" for w_ in ('censorformer', 'bayes_vlm', 'bayes_grp', 'bayes_lin', 'oracle_mat')),
+              '  '.join(f"{w_}={res[f'{w_}/all/0']:.3f}" for w_ in ('censorbayes', 'censorformer', 'bayes_vlm', 'bayes_grp', 'bayes_lin', 'oracle_mat')),
               flush=True)
         for g in GROUPS:
             print(f'    {g:8s} ' + '   '.join(f"n={n}: " + '/'.join(f"{res[f'{w_}/{g}/{n}']:.2f}" for w_ in
-                  ('censorformer', 'bayes_grp', 'bayes_lin', 'oracle_mat')) for n in (0, 1, 3, 9)) +
-                  '   (censorformer / bayes_grp / bayes_lin / oracle_mat)', flush=True)
+                  ('censorbayes', 'censorformer', 'bayes_grp', 'bayes_lin', 'oracle_mat')) for n in (0, 1, 3, 9)) +
+                  '   (censorbayes / censorformer / bayes_grp / bayes_lin / oracle_mat)', flush=True)
         (a.out/'results.json').write_text(json.dumps(results, indent=1)+'\n')
     plot(results, a.out/'offline_proof.png')
     print('WROTE', a.out)
@@ -248,7 +347,7 @@ def plot(results, path):
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     rhos = sorted(results, key=float)
-    style = dict(censorformer=('C3', '-', 'CensorFormer'), bayes_vlm=('C0', ':', 'Bayes, Astra prior'),
+    style = dict(censorbayes=('C1', '-', 'new: learned prior x exact Bayes'), censorformer=('C3', '-', 'CensorFormer (old)'), bayes_vlm=('C0', ':', 'Bayes, Astra prior'),
                  bayes_grp=('k', '-', 'Bayes, group prior'), bayes_lin=('C2', '--', 'Bayes, per-group linear (touch + Astra)'),
                  oracle_mat=('grey', '-.', 'reference: per-material linear (material given)'))
     fig, axs = plt.subplots(1, 4, figsize=(21, 4.6))
