@@ -6,7 +6,13 @@ criterion), generalised in three ways and nothing else:
     library's primitives x jitter), instead of one template orientation plus per-env offsets;
   - the fingers under force control are the finger set's (pinch: thumb + index; tripod and wrap: thumb, index,
     middle; every other hand joint goes to the template's closed posture at the start of the close, as before);
-  - extra records: the robot-table force just before closing (named failure 'table'), the contact regions.
+  - extra records: the robot-table force just before closing (named failure 'table'), the contact regions;
+  - (task 2026-12-05-B) fingers that are not force-controlled and that the template flexes further when closing
+    (closed - open > AUX_MIN_RAD: only the wrap template's ring and little finger) wait in the open posture until
+    every force-controlled finger touches, then close at AUX_SPEED_RAD_S. They used to jump to the closed posture
+    at the start of the close, and in 2117 of 2550 failed wraps of task A the thumb never reached the object or
+    lost it while closing. Joints that stay or open (the pinch's middle finger, the thumb rotation, the index
+    abduction) still go to the closed posture at once, so pinch and tripod run exactly as before.
 pregrasp_search.run_episode itself is not touched; grasp/regress.py checks that the two give the same result on
 the template pose.
 """
@@ -16,7 +22,20 @@ import numpy as np
 
 PHASE_TICKS = dict(settle=10, approach=120, descend=60, correct=30, close=120, lift=60, hold=120)
 TOUCH_N, RAMP_TICKS = .2, 20
+AUX_MIN_RAD, AUX_SPEED_RAD_S = .05, .4
 ALL_FINGERS = ('thumb', 'index', 'middle')
+
+
+FLEX_JOINTS = {'right_hand_thumb_rota_joint1', 'right_hand_thumb_rota_joint2', 'right_hand_index_joint1',
+               'right_hand_index_joint2', 'right_hand_mid_joint1', 'right_hand_mid_joint2', 'right_hand_ring_joint1',
+               'right_hand_ring_joint2', 'right_hand_pinky_joint1', 'right_hand_pinky_joint2'}
+
+
+def split_others(names, others, open_h, closed_h):
+    """Joints (indices into names, hand from 6) not under force control -> (aux: flexion joints the template closes
+    further, moved once every force-controlled finger touches; now: set to the closed posture at the close start)."""
+    aux = [k for k in others if names[k] in FLEX_JOINTS and closed_h[k-6]-open_h[k-6] > AUX_MIN_RAD]
+    return aux, [k for k in others if k not in aux]
 
 
 def _cpu(x):
@@ -92,7 +111,9 @@ def run_grasp_episode(sc, spec: dict, rel_offsets: np.ndarray, quats: np.ndarray
     hand_names = sc.names[6:]
     driven = {6+hand_names.index(j) for f in fingers for j in FINGER_JOINTS[f]}
     others = [k for k in range(6, 18) if k not in driven]
-    sc.target[:, others] = closed_h[[k-6 for k in others]]
+    aux, now = split_others(sc.names, others, open_h, closed_h)
+    sc.target[:, now] = closed_h[[k-6 for k in now]]
+    aux_goal = closed_h[[k-6 for k in aux]]
 
     all_touch_tick = np.full(E, -1)
     tick_no = [0]
@@ -114,6 +135,11 @@ def run_grasp_episode(sc, spec: dict, rel_offsets: np.ndarray, quats: np.ndarray
                                  sc.lower[cols], sc.upper[cols], J[f][0], J[f][1], c[f]['point'], c[f]['normal'],
                                  c[f]['fn'], c[f]['has'], np.tile(sc.upper[cols], (E, 1)))
             tgt[:, cols] = qt
+        if aux:                                   # wrap: ring and little finger close once the others touch
+            cur = sc.target[:, aux]
+            step_ = AUX_SPEED_RAD_S/60
+            moved = cur+np.clip(aux_goal-cur, -step_, step_)
+            tgt[:, aux] = np.where((all_touch_tick >= 0)[:, None], moved, cur)
         return tgt, c
 
     obj_pre_close, _ = sc.object_pose()

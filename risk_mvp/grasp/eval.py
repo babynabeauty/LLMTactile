@@ -1,6 +1,9 @@
 """How well do Astra and the baselines choose grasps? (CPU: reads the sweep's gt.json and vlm_select's choices.json)
 
-Per case (object, placement) the ground truth of a primitive is its success rate over the jitter points. Every
+Per case (object, placement) the ground truth of a primitive is its success rate over the jitter points, under
+--criterion held (default since task 2026-12-05-B: lifted with every pressing finger kept, library.held) or strict
+(the pregrasp_search success, drift < 3 mm and < 10 deg). Rates are recomputed from the per-grasp rows
+(<oid>.json in the sweep dir) when they are there, so older sweeps can be scored under either criterion. Every
 method gives a ranking of primitives (several, one per repeat, for Astra); scores per case, averaged over repeats:
   top1     success rate of the first choice                      (main number)
   top3     the first three contain a primitive with rate >= 0.8 ("works with two retries")
@@ -10,12 +13,14 @@ Methods:
   random     uniform over the library (expected values, exact)
   frequent   primitives ranked by mean rate over the TRAIN objects' cases (leaving the case's own object out)
   geometry   library.heuristic_rank: narrowest horizontal width, finger set by width, no tilt, middle height
-  astra_<v>  vlm_select answers per prompt variant v; astra_<v>_vote: Borda count over the repeats
+  astra_<v>  vlm_select answers per prompt variant v (plain, dims, exp = dims + the training objects' results);
+             astra_<v>_vote: Borda count over the repeats
   oracle     the best primitive of the case
 Cases with no primitive at rate >= 0.8 are reported, and the top1 numbers are also given over the cases where at
 least one primitive works ("feasible cases").
 
   python risk_mvp/grasp/eval.py --gt outputs/risk_mvp/grasp_gt --vlm outputs/risk_mvp/grasp_vlm --out outputs/risk_mvp/grasp_eval
+      [--criterion strict]
 Writes metrics.json, gt_map.png, topk_bar.png, regret_by_object.png, width_vs_success.png.
 """
 from __future__ import annotations
@@ -40,6 +45,30 @@ TRAIN = ['012_strawberry', '015_peach', '014_lemon', 'paper_cup', 'glass_cup', '
 TEST = ['018_plum', 'lightbulb', 'goose_egg_lying', 'egg_lying']
 GROUP_ORDER = ('local', 'fragile', 'hard')
 FIXED = 'tripod_y0_t0_M'
+
+
+def load_gt(gt_dir: Path, criterion: str = 'held') -> dict:
+    """gt.json with case['rates'] = the success rates under `criterion`: recomputed from the rows files where they
+    are there (every primitive that has rows), else the sweep's stored rates ('rates' strict, 'rates_held' held)."""
+    gt = json.loads((gt_dir/'gt.json').read_text())
+    stored = 'rates_held' if criterion == 'held' else 'rates'
+    for c in gt.values():
+        c['rates'] = dict(c.get(stored) or {})
+    fn = L.held if criterion == 'held' else (lambda r: bool(r['success']))
+    for f in gt_dir.glob('*.json'):
+        if f.name in ('gt.json', 'summary.json', 'regress.json'):
+            continue
+        d = json.loads(f.read_text())
+        acc = {}
+        for r in d.get('rows', []):
+            acc.setdefault(f"{d['object']}@{r['placement']}", {}).setdefault(r['prim'], []).append(fn(r))
+        for c, by in acc.items():
+            if c in gt:
+                gt[c]['rates'].update({k: float(np.mean(v)) for k, v in by.items()})
+    missing = [c for c, v in gt.items() if not v['rates']]
+    if missing:
+        raise ValueError(f'no {criterion} rates for {missing[:3]}... (no rows files and no stored {stored})')
+    return gt
 
 
 def prim_order(pids):
@@ -117,9 +146,10 @@ def evaluate(gt, choices):
 
 
 METHOD_ORDER = ['fixed', 'random', 'frequent', 'geometry', 'astra_plain', 'astra_plain_vote', 'astra_dims',
-                'astra_dims_vote', 'oracle']
+                'astra_dims_vote', 'astra_exp', 'astra_exp_vote', 'oracle']
 COLORS = dict(fixed='#888888', random='#bbbbbb', frequent='#9467bd', geometry='#1f77b4', astra_plain='#ff9f6b',
-              astra_plain_vote='#e8590c', astra_dims='#f07c9a', astra_dims_vote='#c2185b', oracle='#2ca02c')
+              astra_plain_vote='#e8590c', astra_dims='#f07c9a', astra_dims_vote='#c2185b', astra_exp='#8fd3e8',
+              astra_exp_vote='#00838f', oracle='#2ca02c')
 
 
 def case_order(gt):
@@ -128,7 +158,7 @@ def case_order(gt):
                                      gt[c]['object'] in TEST, gt[c]['object'], gt[c]['placement']))
 
 
-def plot_gt_map(gt, ranks, pids, path):
+def plot_gt_map(gt, ranks, pids, path, criterion='held'):
     from risk_mvp.viz import _plt
     plt = _plt()
     cases = case_order(gt)
@@ -137,7 +167,7 @@ def plot_gt_map(gt, ranks, pids, path):
     ax.imshow(M, aspect='auto', cmap='RdYlGn', vmin=0, vmax=1, interpolation='nearest')
     col = {k: i for i, k in enumerate(pids)}
     marks = [('fixed', 'x', 'k'), ('geometry', 'o', 'tab:blue'), ('astra_dims_vote', '*', 'magenta'),
-             ('astra_plain_vote', '^', 'tab:orange')]
+             ('astra_plain_vote', '^', 'tab:orange'), ('astra_exp_vote', 'D', 'cyan')]
     for m, mk, cl in marks:
         if m not in ranks:
             continue
@@ -162,7 +192,7 @@ def plot_gt_map(gt, ranks, pids, path):
     ax.set_yticks(range(len(cases)), [f"{c}{'  [test]' if gt[c]['object'] in TEST else ''}" for c in cases], fontsize=7)
     ax.legend(fontsize=7, loc='upper center', bbox_to_anchor=(.5, -.22), ncol=4)
     fig.suptitle(f'Ground truth: success rate of every primitive (columns: yaw, tilt, height) on every case '
-                 f'(object @ placement yaw); green = held over all jitter points', fontsize=9)
+                 f'(object @ placement yaw), criterion: {criterion}; green = success at every jitter point', fontsize=9)
     fig.tight_layout()
     fig.savefig(path, dpi=130)
     plt.close(fig)
@@ -197,7 +227,8 @@ def plot_regret(gt, per, path):
     from risk_mvp.viz import _plt
     plt = _plt()
     cases = case_order(gt)
-    methods = [m for m in ('fixed', 'geometry', 'frequent', 'astra_plain_vote', 'astra_dims_vote') if m in per]
+    methods = [m for m in ('fixed', 'geometry', 'frequent', 'astra_plain_vote', 'astra_dims_vote', 'astra_exp_vote')
+               if m in per]
     fig, ax = plt.subplots(figsize=(max(8, .38*len(cases)), 4))
     w = .8/max(len(methods), 1)
     for j, m in enumerate(methods):
@@ -241,15 +272,17 @@ def main():
     ap.add_argument('--gt', type=Path, required=True, help='sweep output dir (gt.json)')
     ap.add_argument('--vlm', type=Path, default=None, help='vlm_select output dir (choices.json)')
     ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--criterion', default='held', choices=list(L.CRITERIA))
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    gt = json.loads((a.gt/'gt.json').read_text())
+    gt = load_gt(a.gt, a.criterion)
     choices = None
     if a.vlm and (a.vlm/'choices.json').exists():
         choices = json.loads((a.vlm/'choices.json').read_text())
     res, ranks = evaluate(gt, choices)
+    res['criterion'] = a.criterion
     (a.out/'metrics.json').write_text(json.dumps(res, indent=1)+'\n')
-    plot_gt_map(gt, ranks, res['library'], a.out/'gt_map.png')
+    plot_gt_map(gt, ranks, res['library'], a.out/'gt_map.png', a.criterion)
     plot_topk(res['aggregate'], a.out/'topk_bar.png')
     plot_regret(gt, res['per_case'], a.out/'regret_by_object.png')
     plot_width(gt, a.out/'width_vs_success.png')

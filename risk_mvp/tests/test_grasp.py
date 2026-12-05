@@ -211,3 +211,57 @@ def test_regress_compare():
     assert r['passed'] and r['agreement'] == 1. and r['unmatched'] == 0
     new[1]['success'] = True
     assert compare(old, new)['agreement'] == .5 and not compare(old, new)['passed']
+
+
+def test_only_the_wrap_closes_extra_fingers_late():
+    """Task B fix: ring/little finger of the wrap wait for the touch; pinch and tripod run as in task A."""
+    sys.path.insert(0, str(ROOT/'ur7e_xhand_sim'))
+    from build_assets import ARM_JOINTS, HAND_JOINTS
+    from risk_mvp.force_ctrl import FINGER_JOINTS
+    from risk_mvp.grasp.episode import split_others
+    names = ARM_JOINTS+HAND_JOINTS
+    for fs, expect in (('pinch', []), ('tripod', []), ('wrap', ['right_hand_ring_joint1', 'right_hand_ring_joint2',
+                                                                 'right_hand_pinky_joint1', 'right_hand_pinky_joint2'])):
+        spec = L.template(fs)
+        driven = {names.index(j) for f in L.FINGER_SETS[fs]['fingers'] for j in FINGER_JOINTS[f]}
+        others = [k for k in range(6, 18) if k not in driven]
+        aux, now = split_others(names, others, np.asarray(spec['open_hand_rad']), np.asarray(spec['closed_hand_rad']))
+        assert [names[k] for k in aux] == expect
+        assert sorted(aux+now) == others
+
+
+def test_load_gt_recomputes_rates_from_rows_under_either_criterion(tmp_path):
+    from risk_mvp.grasp.eval import load_gt
+    gt = {'012_strawberry@0': dict(object='012_strawberry', placement=0, group='local', rates={'tripod_y0_t0_M': 0.},
+                                   outcomes={}, features={})}
+    (tmp_path/'gt.json').write_text(json.dumps(gt))
+    base = dict(prim='tripod_y0_t0_M', placement=0, pre_touch=False, hold_contact_frac=dict(thumb=1., index=1.))
+    rows = [dict(base, success=False, lift_m=.05), dict(base, success=True, lift_m=.05),
+            dict(base, success=False, lift_m=.01)]
+    (tmp_path/'012_strawberry.json').write_text(json.dumps(dict(object='012_strawberry', rows=rows)))
+    assert load_gt(tmp_path, 'held')['012_strawberry@0']['rates']['tripod_y0_t0_M'] == pytest.approx(2/3)
+    assert load_gt(tmp_path, 'strict')['012_strawberry@0']['rates']['tripod_y0_t0_M'] == pytest.approx(1/3)
+
+
+def test_experience_text_uses_only_training_objects():
+    from risk_mvp.grasp.vlm_select import experience_text, prompt
+    gt = _gt()
+    t = experience_text(gt, ['012_strawberry', '015_peach'])
+    assert 'strawberry' in t and 'peach' in t and 'plum' not in t and 'egg' not in t
+    assert 'finger set (tilt 0, height M): pinch:' in t
+    p = prompt(AXES, L.geometry_features(box(.05, .04, .03)), t)
+    assert p.index('EXPERIENCE') < p.index('Measured') < p.index('Choose from')
+    with pytest.raises(ValueError):
+        experience_text(gt, ['no_such_object'])
+
+
+def test_merge_cases_replaces_only_the_rerun_primitives():
+    from risk_mvp.grasp.sweep import merge_cases
+    gt = {'a@0': dict(object='a', features={'h': 1}, rates={'tripod_y0_t0_M': .2, 'wrap_y0_t0_M': .0},
+                      outcomes={'wrap_y0_t0_M': {'never_touched': 5}}, n_jitter={})}
+    merge_cases(gt, {'a@0': dict(object='a', features={'h': 1}, rates={'wrap_y0_t0_M': .6},
+                                 rates_held={'wrap_y0_t0_M': .8}, outcomes={'wrap_y0_t0_M': {'success': 3}},
+                                 n_jitter={'wrap_y0_t0_M': 5}),
+                     'b@0': dict(object='b', rates={})})
+    assert gt['a@0']['rates'] == {'tripod_y0_t0_M': .2, 'wrap_y0_t0_M': .6}
+    assert gt['a@0']['rates_held'] == {'wrap_y0_t0_M': .8} and 'b@0' in gt

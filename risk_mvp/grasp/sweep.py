@@ -3,7 +3,9 @@
 For each object one GraspScene with E = (primitives per finger set) x (jitter points) envs; for each placement yaw
 and each finger set the episode of grasp/episode.py runs once on all envs (the same phases and success criterion
 as pregrasp_search). The ground truth of a primitive on one case (object, placement) is its success rate over the
-jitter points; every grasp also gets one named outcome (library.outcome), its contact points in the object frame
+jitter points, under two criteria: `rates` = the strict pregrasp_search success (drift < 3 mm, < 10 deg; the
+risk pipeline's snapshot criterion) and `rates_held` = library.held (lifted with every pressing finger kept; the
+grasp-selection criterion from task 2026-12-05-B); every grasp also gets one named outcome (library.outcome), its contact points in the object frame
 and the region each contact falls in (mesh-only partition, K regions, seed 0: independent of the grasp).
 
   python risk_mvp/grasp/sweep.py --out outputs/risk_mvp/grasp_gt                       # default objects, 0/90 deg
@@ -13,7 +15,8 @@ and the region each contact falls in (mesh-only partition, K regions, seed 0: in
       --jitter old --placements 0 --out outputs/risk_mvp/grasp_regress/new
 Writes <oid>.json (every grasp), gt.json (per case: success rate and outcome counts per primitive, geometry
 features), summary.json, stage_failures.png, and with --replay <oid>_best_frames.png and overview.png.
-Earlier cases in the same --out are kept (gt.json is merged), so objects can be run in several calls.
+Earlier results in the same --out are kept and merged per primitive (gt.json) and per finger set and placement
+(<oid>.json), so objects or finger sets can be (re)run in several calls: e.g. only `--sets wrap` again.
 """
 from __future__ import annotations
 
@@ -89,7 +92,7 @@ def run_object(oid, a, prims_by_set, out):
         verts = L.world_verts(mesh_v, yaw_o)
         feats = L.geometry_features(verts, sorted({p.yaw for ps in prims_by_set.values() for p in ps}))
         case = dict(object=oid, placement=int(yaw_o), group=O.CATALOG[oid].get('group'), features=feats,
-                    rates={}, outcomes={}, n_jitter={})
+                    rates={}, rates_held={}, outcomes={}, n_jitter={})
         for fs, prims in prims_by_set.items():
             t1 = time.time()
             pl = plan(prims, verts, jit)
@@ -101,29 +104,49 @@ def run_object(oid, a, prims_by_set, out):
                                         placement_yaw_deg=yaw_o)
             for (p_id, j, off, q, d), r in zip(pl, rows[:len(pl)]):
                 r.update(prim=p_id, finger_set=fs, placement=int(yaw_o), jitter=j, jitter_m=np.round(d, 4).tolist(),
-                         outcome=L.outcome(r),
+                         outcome=L.outcome(r), held=L.held(r),
                          contact_region={f: int(part.region_of(np.array(pt))) for f, pt in r['contact_obj_m'].items()})
                 all_rows.append(r)
             for p in prims:
                 mine = [r for r in rows[:len(pl)] if r['prim'] == p.id]
                 case['rates'][p.id] = float(np.mean([r['success'] for r in mine]))
+                case['rates_held'][p.id] = float(np.mean([r['held'] for r in mine]))
                 case['outcomes'][p.id] = dict(Counter(r['outcome'] for r in mine))
                 case['n_jitter'][p.id] = len(mine)
-            print(f'  {oid} @{yaw_o} {fs}: {sum(r["success"] for r in rows[:len(pl)])}/{len(pl)} grasps held, '
+            print(f'  {oid} @{yaw_o} {fs}: {sum(r["success"] for r in rows[:len(pl)])}/{len(pl)} strict successes, '
+                  f'{sum(L.held(r) for r in rows[:len(pl)])} held, '
                   f'{time.time()-t1:.0f} s', flush=True)
         cases[case_key(oid, yaw_o)] = case
-    (out/f'{oid}.json').write_text(json.dumps(dict(object=oid, rows=all_rows), indent=0)+'\n')
+    rows_path = out/f'{oid}.json'
+    if rows_path.exists():                      # keep the rows of finger sets / placements not rerun now
+        rerun = {(fs, int(y)) for fs in prims_by_set for y in a.placements}
+        old = [r for r in json.loads(rows_path.read_text())['rows'] if (r['finger_set'], r['placement']) not in rerun]
+        all_rows = old+all_rows
+    rows_path.write_text(json.dumps(dict(object=oid, rows=all_rows), indent=0)+'\n')
     return cases, dict(build_s=build_s, wall_s=time.time()-t0, envs=E, k_regions=K_REGIONS,
                        n_success=int(sum(r['success'] for r in all_rows)), of=len(all_rows))
 
 
+def merge_cases(gt, cases):
+    """Put new cases into gt; for a case already there, the new primitives replace the old ones and the others stay."""
+    for k, c in cases.items():
+        if k not in gt:
+            gt[k] = c
+            continue
+        g = gt[k]
+        g['features'] = c['features']
+        for f in ('rates', 'rates_held', 'outcomes', 'n_jitter'):
+            g.setdefault(f, {}).update(c.get(f, {}))
+
+
 def replay(oid, case, out, backend):
-    """Best primitive of the case (highest rate; ties: closest to the template) in a one-env scene with cameras."""
+    """Best primitive of the case (highest held rate, then strict rate; ties: closest to the template) in a one-env
+    scene with cameras."""
     from risk_mvp import objects as O, viz
     from risk_mvp.scene import GraspScene
     from risk_mvp.pregrasp_search import CAMERAS
     from risk_mvp.grasp.episode import run_grasp_episode
-    rates = case['rates']
+    rates = {k: case.get('rates_held', {}).get(k, 0.)+1e-3*v for k, v in case['rates'].items()}
     best = max(rates, key=lambda k: (rates[k], -abs(L.parse_pid(k).yaw), -abs(L.parse_pid(k).tilt)))
     p = L.parse_pid(best)
     info = O.load(oid)
@@ -144,7 +167,7 @@ def replay(oid, case, out, backend):
     order = list(range(0, len(frames), 2))+list(range(1, len(frames), 2))
     viz.keyframes([frames[i] for i in order], [labels[i] for i in order], out/f'{oid}_best_frames.png',
                   cols=len(frames)//2)
-    return frames[-2], f'{oid} @{case["placement"]}: {best} ({rates[best]:.0%})'
+    return frames[-2], f'{oid} @{case["placement"]}: {best} (held {rates[best]:.0%})'
 
 
 def plot_stage_failures(gt, path):
@@ -212,11 +235,14 @@ def main():
     for oid in ids:
         try:
             cases, info = run_object(oid, a, prims_by_set, a.out)
-            gt.update(cases)
-            best = {k: max(c['rates'].values()) for k, c in cases.items()}
-            summary[oid] = dict(info, best_rate=best,
-                                n_primitives_ok={k: sum(v >= .8 for v in c['rates'].values()) for k, c in cases.items()},
-                                template_rate={k: c['rates'].get('tripod_y0_t0_M') for k, c in cases.items()})
+            merge_cases(gt, cases)
+            cases = {k: gt[k] for k in cases}
+            summary[oid] = dict(info, **{
+                f'{name}_{crit}': {k: fn(c.get(key, {})) for k, c in cases.items()}
+                for crit, key in (('strict', 'rates'), ('held', 'rates_held'))
+                for name, fn in (('best_rate', lambda r: max(r.values(), default=None)),
+                                 ('n_primitives_ok', lambda r: sum(v >= .8 for v in r.values())),
+                                 ('template_rate', lambda r: r.get('tripod_y0_t0_M')))})
             if a.replay:
                 held.append(replay(oid, cases[case_key(oid, a.placements[0])], a.out, a.backend))
         except Exception as exc:                       # noqa: BLE001
