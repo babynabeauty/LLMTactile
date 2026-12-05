@@ -1,0 +1,42 @@
+Task 2026-12-05-D (E1): all 7 runs completed, exit 0.
+Metric: median abs log(predicted median / true threshold), lower is better.
+First grasp (archive=0), each cell is mean across seeds; rho0 has one seed.
+rho group model bayes_grp bayes_lin bayes
+0 local 0.453894 0.521735 0.390190 0.536686
+0 fragile 0.336038 0.332517 0.979064 1.103638
+0 hard 0.461513 0.527204 4.909145 2.152741
+0 deformable 0.325382 0.235342 0.173879 2.723938
+0.5 local 0.491833 0.521735 0.310781 0.536686
+0.5 fragile 0.331149 0.332517 0.952827 1.103638
+0.5 hard 0.330581 0.527204 4.883718 2.152741
+0.5 deformable 0.306787 0.235342 0.173879 2.723938
+0.9 local 0.412349 0.521735 0.221757 0.536686
+0.9 fragile 0.370095 0.332517 0.930262 1.103638
+0.9 hard 0.292667 0.527204 4.850018 2.152741
+0.9 deformable 0.295087 0.235342 0.173879 2.723938
+
+rho0.9 criteria:
+{"local": {"relative_reductions_vs_group": [0.2897840587639281, 0.15593634189589456, 0.18325581746048702], "mean_relative_reduction": 0.20965873937343657, "all_seeds_better_than_group": true, "mean_reduction_at_least_15pct": true, "all_seeds_no_worse_than_linear": false}, "fragile": {"relative_reductions_vs_group": [-0.09221031053330409, -0.29201547183628995, 0.045201833808659164], "mean_relative_reduction": -0.11300798285364495, "all_seeds_better_than_group": false, "mean_reduction_at_least_15pct": false, "all_seeds_no_worse_than_linear": true}}
+NOT PASSED: fragile fails group-prior improvement criterion, local fails linear-baseline non-inferiority.
+
+After 10 archive cards, rho0.9 (3-seed means):
+group model bayes_grp bayes_lin bayes
+local 0.150638 0.162903 0.101679 0.203363
+fragile 0.366162 0.378419 0.518955 0.292177
+hard 0.292628 0.525972 4.850018 1.677987
+deformable 0.018822 0.020712 0.018307 0.022816
+
+rho0 vs task C overall seed0: 0.305959 vs 0.280633
+rho0 vs task C first grasp by group:
+local: 0.453894 vs 0.502678
+fragile: 0.336038 vs 0.310598
+hard: 0.461513 vs 0.390507
+deformable: 0.325382 vs 0.317519
+
+Caveats:
+Probe readings are synthesized from threshold-dependent sensor assumptions, not physical probe measurements; no new simulation or collection performed.
+rho=0 disables strength coupling but still adds noisy material-dependent stiffness and observation masks, whereas task C used no probe. Exact matching is not guaranteed; only one rho0 seed was requested.
+Each group has one held-out object, so three seeds do not establish broad object generalization or statistical significance.
+Different network priors can retain different errors after finite Bayesian updates; an error gap alone does not prove an update bug.
+bayes_lin has exceptionally large goose-egg median log error (~4.85-4.91); report per-group results rather than hiding this in a pooled metric. No baseline fix was attempted.
+All seven processes exited zero. No source modifications. Prior outputs retained. Model weights remain local per provided upload script.
