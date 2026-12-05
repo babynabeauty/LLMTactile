@@ -1,0 +1,16 @@
+fixed              all: top1 0.60 top3 0.46  feasible: top1 0.70 top3 0.55  test: top1 0.45 top3 0.25
+random             all: top1 0.23 top3 0.37  feasible: top1 0.27 top3 0.44  test: top1 0.15 top3 0.21
+frequent           all: top1 0.61 top3 0.62  feasible: top1 0.71 top3 0.73  test: top1 0.65 top3 0.62
+geometry           all: top1 0.58 top3 0.77  feasible: top1 0.67 top3 0.91  test: top1 0.42 top3 0.75
+astra_plain        all: top1 0.52 top3 0.54  feasible: top1 0.60 top3 0.64  test: top1 0.28 top3 0.25
+astra_plain_vote   all: top1 0.51 top3 0.54  feasible: top1 0.59 top3 0.64  test: top1 0.25 top3 0.25
+astra_dims         all: top1 0.52 top3 0.54  feasible: top1 0.61 top3 0.64  test: top1 0.31 top3 0.25
+astra_dims_vote    all: top1 0.51 top3 0.54  feasible: top1 0.59 top3 0.64  test: top1 0.28 top3 0.25
+astra_exp          all: top1 0.33 top3 0.54  feasible: top1 0.41 top3 0.72  test: top1 0.33 top3 0.54
+astra_exp_vote     all: top1 0.30 top3 0.50  feasible: top1 0.37 top3 0.67  test: top1 0.30 top3 0.50
+astra_exp2         all: top1 0.64 top3 0.75  feasible: top1 0.82 top3 1.00  test: top1 0.64 top3 0.75
+astra_exp2_vote    all: top1 0.62 top3 0.75  feasible: top1 0.80 top3 1.00  test: top1 0.62 top3 0.75
+oracle             all: top1 0.87 top3 0.85  feasible: top1 0.99 top3 1.00  test: top1 0.82 top3 0.75
+infeasible cases (no primitive >= 0.8): ['005_tomato_soup_can@0', '005_tomato_soup_can@90', 'goose_egg_lying@0', 'goose_egg_lying@90']
+WROTE outputs/risk_mvp/grasp_eval_C
+held eval exit 0

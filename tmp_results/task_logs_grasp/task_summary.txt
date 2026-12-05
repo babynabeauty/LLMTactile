@@ -1,0 +1,18 @@
+Task 2026-12-05-grasp-C complete; 20 tests passed; 24 exp2 queries completed.
+Matched 8 test cases, held top1/top3:
+astra_dims: 0.308333 / 0.250000
+astra_exp: 0.333333 / 0.541667
+astra_exp2: 0.641667 / 0.750000
+frequent: 0.650000 / 0.625000
+geometry: 0.425000 / 0.750000
+fixed: 0.450000 / 0.250000
+Strict exp2 top1: 0.291667
+Pass prescribed exploratory criterion: exp2 held top1 0.641667 >=0.55; gap to frequent 0.008333. Does not establish superiority over frequent or broad generalization.
+First-choice selections:
+{"exp": {"n": 24, "directions": {"D": 9, "B": 9, "A": 4, "C": 2}, "tilts": {"0": 24}, "finger_sets": {"tripod": 24}, "lightbulb_yaws": {"-45": 4, "45": 2}}, "exp2": {"n": 24, "directions": {"B": 18, "D": 6}, "tilts": {"0": 14, "-20": 10}, "finger_sets": {"tripod": 24}, "lightbulb_yaws": {"0": 6}}}
+Caveats:
+Only 8 object-placement cases (4 objects), each queried 3 times; repeats are not independent new objects.
+Top1 uses existing 5-jitter simulation rates, not new physical grasp trials.
+Top3 means one candidate has rate >=0.8, not measured success of sequential retries.
+No simulation, training, or source modification. Prior results retained locally; share.sh replaces current tmp_results as instructed.
+exp/exp2 all and category aggregates contain only their queried test subset, unlike baseline all=26 cases. Use test=8 for matched comparisons.

@@ -1,0 +1,13 @@
+{
+ "case": "061_foam_brick@0",
+ "variant": "plain",
+ "repeat": 2,
+ "choices": [
+  "wrap_y0_t0_M",
+  "tripod_y0_t0_M",
+  "wrap_ym45_t0_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"foam brick\",\"choices\":[{\"finger_set\":\"wrap\",\"direction\":\"B\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.9,\"reason\":\"Grasps across the narrow dimension; broad opposing faces and extra fingers resist slipping and rotation.\"},{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.86,\"reason\":\"Three contacts on opposing flat faces provide stable support for the lightweight foam brick.\"},{\"finger_set\":\"wrap\",\"direction\":\"A\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.77,\"reason\":\"Diagonal enclosure offers multiple stabilizing contacts, though corner contact is less uniform than grasping across the narrow dimension.\"}]}",
+ "seconds": 15.646057605743408
+}

@@ -1,0 +1,13 @@
+{
+ "case": "lightbulb@0",
+ "variant": "exp2",
+ "repeat": 2,
+ "choices": [
+  "tripod_y0_t0_M",
+  "tripod_y0_tm20_M",
+  "tripod_y90_tm20_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"light bulb\",\"choices\":[{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.65,\"reason\":\"Three contacts stabilize the smooth, rounded bulb; neutral tilt favors balanced contact, and B performed well.\"},{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.62,\"reason\":\"Strongest prior configuration; three contacts resist turning, though tilt may unbalance contact on the curved glass.\"},{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.59,\"reason\":\"Equally wide alternative with strong prior performance; middle height avoids the narrow base and upper dome.\"}]}",
+ "seconds": 14.887562274932861
+}

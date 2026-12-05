@@ -1,0 +1,13 @@
+{
+ "case": "egg_lying@0",
+ "variant": "exp",
+ "repeat": 0,
+ "choices": [
+  "tripod_y90_t0_M",
+  "tripod_y90_tm20_M",
+  "tripod_ym45_t0_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"egg lying on its side\",\"choices\":[{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.78,\"reason\":\"Narrowest span favors secure three-point contact around the smooth, rounded shell; middle height has strongest transfer evidence.\"},{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.72,\"reason\":\"Keeps the narrowest span while negative tilt may improve contact placement; supported by experience on smaller rounded objects.\"},{\"finger_set\":\"tripod\",\"direction\":\"A\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.64,\"reason\":\"Moderate diagonal span offers three-point rotational restraint, though taper makes contact less predictable than across the narrowest width.\"}]}",
+ "seconds": 11.686161994934082
+}

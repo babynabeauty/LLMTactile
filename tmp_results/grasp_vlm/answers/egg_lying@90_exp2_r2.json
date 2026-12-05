@@ -1,0 +1,13 @@
+{
+ "case": "egg_lying@90",
+ "variant": "exp2",
+ "repeat": 2,
+ "choices": [
+  "tripod_y0_tm20_M",
+  "tripod_y0_t0_M",
+  "tripod_y90_tm20_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"egg lying on its side\",\"choices\":[{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.76,\"reason\":\"Narrowest span and three contacts favor rotational stability; negative tilt performed best overall.\"},{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.73,\"reason\":\"Narrowest span supports balanced contacts around the curved shell; neutral tilt succeeded on similar rounded objects.\"},{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.57,\"reason\":\"Strong prior performance, but the wider span and tapered egg ends make stable contact less certain.\"}]}",
+ "seconds": 10.529593706130981
+}

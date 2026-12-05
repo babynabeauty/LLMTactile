@@ -1,0 +1,13 @@
+{
+ "case": "egg_lying@0",
+ "variant": "exp2",
+ "repeat": 2,
+ "choices": [
+  "tripod_y90_tm20_M",
+  "tripod_y90_t0_M",
+  "tripod_y0_t0_M"
+ ],
+ "error": null,
+ "raw": "{\"object\":\"egg lying on its side\",\"choices\":[{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"-\",\"height\":\"M\",\"confidence\":0.76,\"reason\":\"Narrowest span and three contacts favor stability on the curved shell; negative tilt performed well on other objects.\"},{\"finger_set\":\"tripod\",\"direction\":\"D\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.73,\"reason\":\"Grasps across the 41 mm width; three contacts help resist rolling, with neutral tilt avoiding excessive side approach.\"},{\"finger_set\":\"tripod\",\"direction\":\"B\",\"tilt\":\"0\",\"height\":\"M\",\"confidence\":0.62,\"reason\":\"Strong transfer baseline, but the wider 57 mm span and tapered ends may reduce contact stability.\"}]}",
+ "seconds": 10.837565660476685
+}
