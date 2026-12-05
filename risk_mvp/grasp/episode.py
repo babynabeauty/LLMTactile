@@ -1,0 +1,180 @@
+"""One batched grasp episode with a per-env palm pose and one finger set (5090, Genesis).
+
+The same episode as risk_mvp/pregrasp_search.run_episode (same phases, ticks, close/ramp logic, success
+criterion), generalised in three ways and nothing else:
+  - every env has its own wrist target relative to the object centre and its own wrist orientation (the grasp
+    library's primitives x jitter), instead of one template orientation plus per-env offsets;
+  - the fingers under force control are the finger set's (pinch: thumb + index; tripod and wrap: thumb, index,
+    middle; every other hand joint goes to the template's closed posture at the start of the close, as before);
+  - extra records: the robot-table force just before closing (named failure 'table'), the contact regions.
+pregrasp_search.run_episode itself is not touched; grasp/regress.py checks that the two give the same result on
+the template pose.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+PHASE_TICKS = dict(settle=10, approach=120, descend=60, correct=30, close=120, lift=60, hold=120)
+TOUCH_N, RAMP_TICKS = .2, 20
+ALL_FINGERS = ('thumb', 'index', 'middle')
+
+
+def _cpu(x):
+    return x.detach().cpu().numpy() if hasattr(x, 'detach') else np.asarray(x)
+
+
+def run_grasp_episode(sc, spec: dict, rel_offsets: np.ndarray, quats: np.ndarray, fingers=ALL_FINGERS,
+                      targets: dict = None, placement_yaw_deg: float = 0., on_phase_end=None):
+    """Run every env of `sc` (risk_mvp.scene.GraspScene) once.
+    spec: the finger set's template (open/closed hand, grip gain). rel_offsets (E,3): wrist target relative to the
+    object centre; quats (E,4) wxyz wrist orientation. Returns (rows, log)."""
+    from risk_mvp.force_ctrl import BatchForceController, FINGER_JOINTS
+    from risk_mvp.scene import quat_to_mat
+    E = sc.E
+    fingers = tuple(fingers)
+    targets = dict(targets or {})
+    open_h, closed_h = np.asarray(spec['open_hand_rad']), np.asarray(spec['closed_hand_rad'])
+    quat = np.asarray(quats, float).reshape(E, 4)
+    sc.reset(yaw=np.full(E, np.deg2rad(placement_yaw_deg)))
+    sc.set_gains()
+    center0, _ = sc.object_pose()
+    align = center0+np.asarray(rel_offsets, float).reshape(E, 3)
+    pre = align+np.array([0, 0, .12])
+    log = dict(t=[], phase=[], **{f: [] for f in ALL_FINGERS})
+    has_log = {f: [] for f in ALL_FINGERS}
+    tick = [0]
+
+    def record(c, phase):
+        log['t'].append(tick[0]/60)
+        log['phase'].append(phase)
+        for f in ALL_FINGERS:
+            log[f].append(c[f]['fn'].copy())
+            has_log[f].append(c[f]['has'].copy())
+        tick[0] += 1
+
+    def step(tgt, phase, c=None):
+        sc.step(tgt)
+        record(c if c is not None else sc.finger_contacts(), phase)
+
+    def move_arm(q_from, q_to, ticks, phase, hand_from=None, hand_to=None, hand_fn=None):
+        for i in range(1, ticks+1):
+            s = (i/ticks)**2*(3-2*i/ticks)
+            c = None
+            if hand_fn is not None:
+                tgt, c = hand_fn()
+            else:
+                tgt = sc.target.copy()
+                if hand_from is not None:
+                    tgt[:, 6:] = hand_from+s*(hand_to-hand_from)
+            tgt[:, :6] = q_from+s*(q_to-q_from)
+            step(tgt, phase, c)
+        if on_phase_end:
+            on_phase_end(phase)
+
+    for _ in range(PHASE_TICKS['settle']):
+        step(sc.target, 'settle')
+    q_pre, err_pre = sc.ik(pre, quat)
+    move_arm(sc.q()[:, :6], q_pre, PHASE_TICKS['approach'], 'approach', np.zeros((E, 12)), np.tile(open_h, (E, 1)))
+    q_al, err_al = sc.ik(align, quat)
+    move_arm(q_pre, q_al, PHASE_TICKS['descend'], 'descend')
+    for _ in range(10):
+        step(sc.target, 'correct')
+    w, _ = sc.wrist_pose()
+    sag = align-w
+    q_al2, _ = sc.ik(align+sag, quat)
+    move_arm(q_al, q_al2, PHASE_TICKS['correct']-10, 'correct')
+    c = sc.finger_contacts()
+    pre_touch = np.any([c[f]['has'] for f in ALL_FINGERS], 0) | (c['other_robot_obj_N'] > .05)
+    table_pre = c['table_robot_N'].copy()
+
+    sc.set_gains(finger_gain=float(spec.get('grip_gain', 1.)), fingers=fingers)
+    ctrl = {f: BatchForceController(E) for f in fingers}
+    hand_names = sc.names[6:]
+    driven = {6+hand_names.index(j) for f in fingers for j in FINGER_JOINTS[f]}
+    others = [k for k in range(6, 18) if k not in driven]
+    sc.target[:, others] = closed_h[[k-6 for k in others]]
+
+    all_touch_tick = np.full(E, -1)
+    tick_no = [0]
+
+    def hand_tick():
+        c = sc.finger_contacts()
+        J = sc.finger_jacobians()
+        q = sc.q()
+        tgt = sc.target.copy()
+        touching = np.all([ctrl[f].in_contact | (c[f]['has'] & (c[f]['fn'] > .05)) for f in fingers], 0)
+        newly = touching & (all_touch_tick < 0)
+        all_touch_tick[newly] = tick_no[0]
+        ramp = np.where(all_touch_tick < 0, 0., np.clip((tick_no[0]-all_touch_tick)/RAMP_TICKS, 0, 1))
+        tick_no[0] += 1
+        for f in fingers:
+            cols = sc.finger_cols[f]
+            goal = TOUCH_N+ramp*(targets[f]-TOUCH_N)
+            qt, _ = ctrl[f].step(goal, q[:, cols], sc.kp_env[:, cols], sc.effort[cols],
+                                 sc.lower[cols], sc.upper[cols], J[f][0], J[f][1], c[f]['point'], c[f]['normal'],
+                                 c[f]['fn'], c[f]['has'], np.tile(sc.upper[cols], (E, 1)))
+            tgt[:, cols] = qt
+        return tgt, c
+
+    obj_pre_close, _ = sc.object_pose()
+    for _ in range(PHASE_TICKS['close']):
+        tgt, c = hand_tick()
+        step(tgt, 'close', c)
+    if on_phase_end:
+        on_phase_end('close')
+    obj_before, _ = sc.object_pose()
+    close_shift = np.linalg.norm(obj_before-obj_pre_close, axis=1)
+    q_lift, _ = sc.ik(align+sag+np.array([0, 0, .05]), quat)
+    move_arm(sc.target[:, :6].copy(), q_lift, PHASE_TICKS['lift'], 'lift', hand_fn=hand_tick)
+    hold, rel = [], []
+    for _ in range(PHASE_TICKS['hold']):
+        tgt, c = hand_tick()
+        step(tgt, 'hold', c)
+        hold.append(c)
+        p, R = sc.object_pose()
+        wp, wq = sc.wrist_pose()
+        Rw = quat_to_mat(wq)
+        rel.append((np.einsum('eji,ej->ei', Rw, p-wp), np.einsum('eji,ejk->eik', Rw, R)))
+    if on_phase_end:
+        on_phase_end('hold')
+    p_end, R_end = sc.object_pose()
+    lift_h = p_end[:, 2]-obj_before[:, 2]
+    drift = np.linalg.norm(rel[-1][0]-rel[0][0], axis=1)
+    rot = np.degrees(np.arccos(np.clip((np.einsum('eij,eij->e', rel[-1][1], rel[0][1])-1)/2, -1, 1)))
+    phases = np.array(log['phase'])
+    H = {f: np.array(has_log[f]) for f in fingers}
+    close_end = np.flatnonzero(phases == 'close')[-1]
+
+    def first_loss(e):
+        for f in fingers:
+            if not H[f][close_end, e]:
+                return f, ('never touched' if not H[f][:close_end+1, e].any() else 'lost during close')
+        for t in range(close_end+1, len(phases)):
+            for f in fingers:
+                if not H[f][t, e]:
+                    return f, f'lost during {phases[t]}'
+        return None, None
+
+    rows = []
+    for e in range(E):
+        fn = {f: float(np.mean([h[f]['fn'][e] for h in hold])) for f in fingers}
+        touch = {f: float(np.mean([h[f]['has'][e] for h in hold])) for f in fingers}
+        pts = {}
+        for f in fingers:
+            ws = [h[f]['point'][e] for h in hold if h[f]['has'][e]]
+            if ws:
+                pts[f] = (R_end[e].T@(np.mean(ws, 0)-p_end[e])).round(4).tolist()
+        ok = bool(not pre_touch[e] and all(v > .95 for v in touch.values()) and lift_h[e] > .035
+                  and drift[e] < .003 and rot[e] < 10.)
+        rows.append(dict(env=e, rel_offset_m=np.asarray(rel_offsets[e]).round(5).tolist(), success=ok,
+                         pre_touch=bool(pre_touch[e]), lift_m=float(lift_h[e]), drift_mm=float(drift[e]*1000),
+                         rot_deg=float(rot[e]), hold_normal_N=fn, hold_contact_frac=touch, contact_obj_m=pts,
+                         table_N_before_close=float(table_pre[e]),
+                         table_robot_N=float(np.mean([h['table_robot_N'][e] for h in hold])),
+                         palm_obj_N=float(np.mean([h['other_robot_obj_N'][e] for h in hold])),
+                         ik_err_pre=float(np.linalg.norm(err_pre[e, :3])),
+                         ik_err_align=float(np.linalg.norm(err_al[e, :3])),
+                         sag_mm=(sag[e]*1000).round(2).tolist(), first_loss=first_loss(e),
+                         close_shift_mm=float(close_shift[e]*1000),
+                         all_touch_s=float(all_touch_tick[e]/60) if all_touch_tick[e] >= 0 else None))
+    return rows, log
