@@ -8,8 +8,10 @@ confidence and a short reason. Two prompt variants: `plain` (no numbers) and `di
 direction's grasp axis and the height in mm), and since task 2026-12-05-B `exp` = dims + EXPERIENCE: what this
 hand did in simulation on the TRAIN objects (eval.TRAIN; success rates by finger set, tilt, height, grasp axis
 across the narrowest or the widest width, and every training object's best grasp), so Astra can use this hand's
-experience rather than a human hand's. `exp` is only asked for objects outside TRAIN (no leak). Every case x
-variant is asked --repeats times.
+experience rather than a human hand's; `exp2` (task grasp-C) adds the success rate per direction letter (the
+letters are the same robot-relative directions for every object) and the five grasps with the highest mean rate
+on the training objects. `exp`/`exp2` are only asked for objects outside TRAIN (no leak). Every case x variant is
+asked --repeats times.
 
   python risk_mvp/grasp/vlm_select.py render --out outputs/risk_mvp/grasp_vlm          # photos (Genesis)
   python risk_mvp/grasp/vlm_select.py ask --out outputs/risk_mvp/grasp_vlm --repeats 3  # codex exec
@@ -113,8 +115,9 @@ def describe_prim(pid_, feats):
     return f"{p.finger_set}, tilt {L.TILT_SIGN.get(p.tilt, p.tilt)}, height {p.height}{across}"
 
 
-def experience_text(gt: dict, train, criterion='held') -> str:
-    """What the hand did on the training objects' cases (gt as eval.load_gt returns it)."""
+def experience_text(gt: dict, train, criterion='held', detailed=False) -> str:
+    """What the hand did on the training objects' cases (gt as eval.load_gt returns it). detailed (exp2): also the
+    rate per direction letter and the five grasps with the highest mean rate."""
     cases = [c for c in gt.values() if c['object'] in train]
     if not cases:
         raise ValueError('no training-object cases in the experience ground truth')
@@ -128,16 +131,28 @@ def experience_text(gt: dict, train, criterion='held') -> str:
             k = L.pid('tripod', y, 0, 'M')
             if k in c['rates']:
                 lst.append(c['rates'][k])
-    crit = ('lifted 5 cm with every pressing finger kept on the object' if criterion == 'held'
-            else 'lifted 5 cm and held with < 3 mm drift and < 10 deg turn')
+    crit = ('lifted (more than 3.5 cm of the 5 cm lift) with every pressing finger kept on the object'
+            if criterion == 'held' else 'lifted more than 3.5 cm and held with < 3 mm drift and < 10 deg turn')
     lines = [f'EXPERIENCE: this hand was tried in simulation on {len({c["object"] for c in cases})} OTHER objects '
              f'({", ".join(sorted({c["object"].split("_", 1)[-1] if c["object"][0].isdigit() else c["object"] for c in cases}))}), '
              f'every grasp at 5 positions a few mm apart. Success = {crit}. Success rates:',
              '- finger set (tilt 0, height M): '+', '.join(f'{s}: {_pct(by(lambda p, s=s: p.finger_set == s and p.tilt == 0 and p.height == "M"))}' for s in sets),
              '- tilt (all finger sets, height M): '+', '.join(f'tilt {L.TILT_SIGN.get(t, t)}: {_pct(by(lambda p, t=t: p.tilt == t and p.height == "M"))}' for t in tilts),
              '- height (all finger sets, tilt 0): '+', '.join(f'height {h}: {_pct(by(lambda p, h=h: p.height == h and p.tilt == 0))}' for h in L.HEIGHTS),
-             f'- tripod, tilt 0, height M with the grasp axis across the narrowest width {_pct(narrow)}, across the widest {_pct(wide)}',
-             '- best grasp per object (as placed; among equally good ones the simplest is named):']
+             f'- tripod, tilt 0, height M with the grasp axis across the narrowest width {_pct(narrow)}, across the widest {_pct(wide)}']
+    if detailed:
+        yaws = sorted({L.parse_pid(k).yaw for c in cases for k in c['rates']})
+        letter = dict(zip(yaws, L.DIRECTION_LETTERS))
+        lines.append('- direction (the letters are the same directions relative to the robot for every object; all finger '
+                     'sets, tilt 0, height M): '+', '.join(
+                         f'{letter[y]}: {_pct(by(lambda p, y=y: p.yaw == y and p.tilt == 0 and p.height == "M"))}' for y in yaws))
+        mean = {k: float(np.mean([c['rates'][k] for c in cases if k in c['rates']])) for k in cases[0]['rates']}
+        top = sorted(mean, key=lambda k: -mean[k])[:5]
+        lines.append('- the five grasps with the highest mean success over all these objects: '+'; '.join(
+            f"{L.parse_pid(k).finger_set}, direction {letter[L.parse_pid(k).yaw]}, tilt "
+            f"{L.TILT_SIGN.get(L.parse_pid(k).tilt, L.parse_pid(k).tilt)}, height {L.parse_pid(k).height}: {_pct([mean[k]])}"
+            for k in top))
+    lines.append('- best grasp per object (as placed; among equally good ones the simplest is named):')
     for c in sorted(cases, key=lambda c: (c['object'], c['placement'])):
         simple = lambda k: (c['rates'][k], L.parse_pid(k).tilt == 0, L.parse_pid(k).height == 'M',   # noqa: E731
                             L.parse_pid(k).finger_set == 'tripod', -abs(L.parse_pid(k).yaw))
@@ -341,14 +356,17 @@ def cmd_ask(a, ids):
     for d in ('sheets', 'answers', 'logs'):
         (a.out/d).mkdir(parents=True, exist_ok=True)
     exp_text, train = None, []
-    if 'exp' in a.variants:
+    if 'exp' in a.variants or 'exp2' in a.variants:
         from risk_mvp.grasp.eval import TRAIN, load_gt
         if a.experience is None:
             raise SystemExit('--variants exp needs --experience <sweep dir>')
         train = TRAIN
-        exp_text = experience_text(load_gt(a.experience, a.criterion), train, a.criterion)
-        (a.out/'experience.txt').write_text(exp_text+'\n')
-        print(exp_text, flush=True)
+        exp_gt = load_gt(a.experience, a.criterion)
+        exp_text = {v: experience_text(exp_gt, train, a.criterion, detailed=v == 'exp2')
+                    for v in ('exp', 'exp2') if v in a.variants}
+        for v, t in exp_text.items():
+            (a.out/('experience.txt' if v == 'exp' else f'experience_{v}.txt')).write_text(t+'\n')
+            print(t, flush=True)
     jobs = []
     for oid, pl, verts in cases(ids, a.placements):
         photo = a.out/'photos'/f'{oid}.png'
@@ -359,12 +377,13 @@ def cmd_ask(a, ids):
         diag = diagram(verts, axes, title=f'object as placed (turned {pl} deg)')
         case = f'{oid}@{pl}'
         for variant in a.variants:
-            if variant == 'exp' and oid in train:
+            if variant in ('exp', 'exp2') and oid in train:
                 print(f'  {oid}: training object, not asked with its own experience', flush=True)
                 continue
             img = a.out/'sheets'/f'{case}_{variant}.png'
             sheet(diag, photos).save(img)
-            text = prompt(axes, feats if variant in ('dims', 'exp') else None, exp_text if variant == 'exp' else None)
+            text = prompt(axes, feats if variant in ('dims', 'exp', 'exp2') else None,
+                          exp_text.get(variant) if exp_text else None)
             (a.out/'sheets'/f'{case}_{variant}.txt').write_text(text)
             for r in range(a.repeats):
                 jobs.append((case, variant, r, img, text))
@@ -422,7 +441,7 @@ def main():
     ap.add_argument('--yaws', type=int, nargs='+', default=list(L.YAWS))
     ap.add_argument('--tilts', type=int, nargs='+', default=list(L.TILTS))
     ap.add_argument('--heights', nargs='+', default=list(L.HEIGHTS))
-    ap.add_argument('--variants', nargs='+', default=['plain', 'dims'], choices=['plain', 'dims', 'exp'])
+    ap.add_argument('--variants', nargs='+', default=['plain', 'dims'], choices=['plain', 'dims', 'exp', 'exp2'])
     ap.add_argument('--experience', type=Path, default=None, help='sweep dir whose TRAIN-object results go into exp')
     ap.add_argument('--criterion', default='held', help='success criterion of the experience (held or strict)')
     ap.add_argument('--repeats', type=int, default=3)

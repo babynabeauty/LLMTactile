@@ -265,3 +265,12 @@ def test_merge_cases_replaces_only_the_rerun_primitives():
                      'b@0': dict(object='b', rates={})})
     assert gt['a@0']['rates'] == {'tripod_y0_t0_M': .2, 'wrap_y0_t0_M': .6}
     assert gt['a@0']['rates_held'] == {'wrap_y0_t0_M': .8} and 'b@0' in gt
+
+
+def test_exp2_adds_directions_and_top_grasps():
+    from risk_mvp.grasp.vlm_select import experience_text
+    gt = _gt()
+    t1, t2 = experience_text(gt, ['012_strawberry', '015_peach']), experience_text(gt, ['012_strawberry', '015_peach'],
+                                                                                 detailed=True)
+    assert 'direction (the letters' not in t1 and 'five grasps' not in t1
+    assert 'A: ' in t2 and 'D: ' in t2 and t2.count('direction ') >= 6

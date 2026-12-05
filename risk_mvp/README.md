@@ -68,7 +68,7 @@
 | `vlm_select.py` | 方式 A：示意图加照片，Astra 选出前 3 个抓法 | 5090（需要 codex） |
 | `eval.py` | 首选成功率、前 3 命中率、遗憾值，和各对照组比较，并画图 | 任何地方 |
 
-单元测试：`python -m pytest risk_mvp/tests/test_grasp.py`。第一次运行见任务 2026-12-05-A（`tasks_5090/TASK.md`）。
+单元测试：`python -m pytest risk_mvp/tests/test_grasp.py`。这条线的 5090 任务（当前任务和已完成任务的记录）都在 `tasks_5090/TASK_grasp.md`。
 
 任务 2026-12-05-B 的改动：
 - 选抓法时的成功标准改为 `held`（提起超过 3.5 cm、每根施力的手指一直接触），`eval.py --criterion strict` 仍然可以用原来的严格标准；

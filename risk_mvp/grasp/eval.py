@@ -13,7 +13,8 @@ Methods:
   random     uniform over the library (expected values, exact)
   frequent   primitives ranked by mean rate over the TRAIN objects' cases (leaving the case's own object out)
   geometry   library.heuristic_rank: narrowest horizontal width, finger set by width, no tilt, middle height
-  astra_<v>  vlm_select answers per prompt variant v (plain, dims, exp = dims + the training objects' results);
+  astra_<v>  vlm_select answers per prompt variant v (plain, dims, exp = dims + the training objects' results,
+             exp2 = exp + rate per direction letter and the five best grasps on the training objects);
              astra_<v>_vote: Borda count over the repeats
   oracle     the best primitive of the case
 Cases with no primitive at rate >= 0.8 are reported, and the top1 numbers are also given over the cases where at
@@ -146,10 +147,10 @@ def evaluate(gt, choices):
 
 
 METHOD_ORDER = ['fixed', 'random', 'frequent', 'geometry', 'astra_plain', 'astra_plain_vote', 'astra_dims',
-                'astra_dims_vote', 'astra_exp', 'astra_exp_vote', 'oracle']
+                'astra_dims_vote', 'astra_exp', 'astra_exp_vote', 'astra_exp2', 'astra_exp2_vote', 'oracle']
 COLORS = dict(fixed='#888888', random='#bbbbbb', frequent='#9467bd', geometry='#1f77b4', astra_plain='#ff9f6b',
               astra_plain_vote='#e8590c', astra_dims='#f07c9a', astra_dims_vote='#c2185b', astra_exp='#8fd3e8',
-              astra_exp_vote='#00838f', oracle='#2ca02c')
+              astra_exp_vote='#00838f', astra_exp2='#b39ddb', astra_exp2_vote='#4527a0', oracle='#2ca02c')
 
 
 def case_order(gt):
@@ -167,7 +168,7 @@ def plot_gt_map(gt, ranks, pids, path, criterion='held'):
     ax.imshow(M, aspect='auto', cmap='RdYlGn', vmin=0, vmax=1, interpolation='nearest')
     col = {k: i for i, k in enumerate(pids)}
     marks = [('fixed', 'x', 'k'), ('geometry', 'o', 'tab:blue'), ('astra_dims_vote', '*', 'magenta'),
-             ('astra_plain_vote', '^', 'tab:orange'), ('astra_exp_vote', 'D', 'cyan')]
+             ('astra_plain_vote', '^', 'tab:orange'), ('astra_exp_vote', 'D', 'cyan'), ('astra_exp2_vote', 'P', 'purple')]
     for m, mk, cl in marks:
         if m not in ranks:
             continue
@@ -227,7 +228,8 @@ def plot_regret(gt, per, path):
     from risk_mvp.viz import _plt
     plt = _plt()
     cases = case_order(gt)
-    methods = [m for m in ('fixed', 'geometry', 'frequent', 'astra_plain_vote', 'astra_dims_vote', 'astra_exp_vote')
+    methods = [m for m in ('fixed', 'geometry', 'frequent', 'astra_plain_vote', 'astra_dims_vote', 'astra_exp_vote',
+                                   'astra_exp2_vote')
                if m in per]
     fig, ax = plt.subplots(figsize=(max(8, .38*len(cases)), 4))
     w = .8/max(len(methods), 1)
