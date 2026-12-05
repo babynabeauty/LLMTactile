@@ -1,0 +1,6 @@
+local {"group": {"model": 0.36251266797383624, "bayes": 0.2557758241891861, "bayes_grp": 0.2744816144307454}, "nogroup": {"model": 0.40603066484133404, "bayes": 0.2557758241891861, "bayes_grp": 0.2744816144307454}}
+fragile {"group": {"model": 0.44121523201465607, "bayes": 0.46751191715399426, "bayes_grp": 0.37763482332229614}, "nogroup": {"model": 0.5624876171350479, "bayes": 0.46751191715399426, "bayes_grp": 0.37763482332229614}}
+hard {"group": {"model": 0.48828433950742084, "bayes": 1.8233854571978252, "bayes_grp": 0.5271886587142944}, "nogroup": {"model": 0.6248500446478525, "bayes": 1.8233854571978252, "bayes_grp": 0.5271886587142944}}
+deformable {"group": {"model": 0.025544998856882255, "bayes": 0.027906649746000767, "bayes_grp": 0.025223531449834507}, "nogroup": {"model": 0.026803474873304367, "bayes": 0.027906649746000767, "bayes_grp": 0.025223531449834507}}
+Metric: mean over three seeds of median absolute log threshold error; lower is better. All six runs exited 0. No new data collected.
+Hard group: no-group model is worse than bayes_grp in all three seeds. Deformable: no consistent advantage over bayes_grp. Removing group labels alone does not isolate tactile/history contributions.
