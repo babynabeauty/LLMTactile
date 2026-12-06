@@ -1,0 +1,15 @@
+Task 2026-12-05-grasp-D completed. All steps exit 0; 30 tests passed; REGRESSION PASSED.
+Policy       Train held      Holdout held     Train wall time (command)
+template     38/96 (39.58%)   8/48 (16.67%)    102s
+frequent     32/96 (33.33%)  21/48 (43.75%)     95s
+Frequent minus template: train -6.25 percentage points; holdout +27.08 points.
+Template train reach/touch/held: 100% / 43.75% / 39.58%.
+Frequent train reach/touch/held: 100% / 56.25% / 33.33%.
+Template holdout reach/touch/held: 100% / 27.08% / 16.67%.
+Frequent holdout reach/touch/held: 100% / 66.67% / 43.75%.
+Main training failure bottleneck: closure/contact. Template lost_close 37/96; frequent lost_close 32/96, plus lost_lift 15/96.
+Per-object held template vs frequent: strawberry 17/24 vs 20/24; glass 1/24 vs 1/24; teacup 2/24 vs 1/24; paper cup 18/24 vs 10/24; lightbulb 8/24 vs 8/24; egg 0/24 vs 13/24.
+Train evaluation comfortably below 10 minutes. Template train held rate is in requested 30-70% range.
+Timings include concurrent risk task 2026-12-06-E. No LLM calls; no source changes.
+Regression flags 100% agreement; foam trajectories differ (lift up to 25.9mm, drift up to 22.05mm).
+Both baselines use no retries; this run does not validate adaptive retry performance.
