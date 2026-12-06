@@ -1,7 +1,7 @@
 # 5090 任务：抓取选择线
 
 > 本文件只放抓取选择（`risk_mvp/grasp/`，Astra 选择抓法）这条线的任务。风险模型线（CensorBayes / CensorFormer）的任务在 `tasks_5090/TASK_risk.md`，两者互不覆盖。
-> 编号带 `grasp`，和风险模型线的编号区分。文件开头是**当前任务**，执行这一节即可；后面的"已完成任务"只是记录，不要再执行。
+> 编号带 `grasp`，和风险模型线的编号区分。从任务 D 起，结果上传到 `tmp-grasp-results/`（风险模型线仍用 `tmp_results/`）。文件开头是**当前任务**，执行这一节即可；后面的"已完成任务"只是记录，不要再执行。
 
 ---
 
@@ -9,6 +9,7 @@
 
 - 发布者：云端 Claude 会话（抓取选择这条线）
 - 执行者：5090 上的 agent（或你本人）
+- **等风险模型线的任务 2026-12-06-E 跑完并上传后再开始**（两边会抢 GPU，本任务要测耗时）。
 - 这条线**单独验证"让编码 agent 改写抓取前端"**（参考 PyRUA-Dex），不涉及 CensorFormer / CensorBayes 和分力器，它们在另一条线上验证。新代码在 `risk_mvp/frontend/`，不导入风险模型的代码。
 
 ### 规则
@@ -16,7 +17,7 @@
 1. 先 `git pull`，然后严格按顺序执行下面的步骤。
 2. 每一步的输出都用 `tee` 写进日志，日志目录是 **`outputs/risk_mvp/task_logs_grasp`**。某一步失败时，**不要修改代码**：记下失败的步骤，继续执行其他步骤，最后照常上传。
 3. 不要删除 `outputs/risk_mvp` 下已有的数据目录。**这次不调用任何大模型**（不用 codex，不耗额度）。
-4. 最后只运行一次"上传"那一步的命令。
+4. 最后只运行一次"上传"那一步的命令。**这条线的结果上传到 `tmp-grasp-results/`**（`DEST=tmp-grasp-results`），不再用 `tmp_results/`，和风险模型线互不覆盖。
 5. 上传成功后告诉用户"任务 2026-12-05-grasp-D 已完成"。
 
 ### 目的（约 30–40 分钟，只用仿真）
@@ -75,7 +76,7 @@ P=outputs/risk_mvp/frontend_D
 
 ```bash
 P=outputs/risk_mvp
-bash risk_mvp/share.sh $P/task_logs_grasp $P/grasp_regress/new_D $P/frontend_D
+DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/grasp_regress/new_D $P/frontend_D
 ```
 
 ### 记录了什么

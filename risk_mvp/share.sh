@@ -6,25 +6,29 @@
 #   NPZ=1 bash risk_mvp/share.sh ...       also the per-run traces (*.npz, needed to train elsewhere)
 #   FRAMES=1 bash risk_mvp/share.sh ...    also the rendered frame sheets (frames_*.png)
 #   REMOTE=origin bash risk_mvp/share.sh ...   push remote (default: github)
+#   DEST=tmp-grasp-results bash risk_mvp/share.sh ...   another results dir (the grasp line's); only tmp* names
 #   bash risk_mvp/share.sh dir/a.json dir/b.png     single files land in tmp_results/<their parent dir name>/
 # Kept per run dir: *.json, *.jsonl, *.txt, *.csv, *.png (not frames_*), and the last 200 lines of every *.log.
 # Files over 20 MB are skipped. Terminal output: run the command with `2>&1 | tee <result dir>/terminal.txt`.
 set -euo pipefail
 REMOTE=${REMOTE:-github}
+DEST=${DEST:-tmp_results}
+case "$DEST" in tmp*) ;; *) echo "DEST must be a top-level tmp* dir, got: $DEST"; exit 1 ;; esac
+case "$DEST" in */*|*..*) echo "DEST must be a top-level dir name, got: $DEST"; exit 1 ;; esac
 [ $# -gt 0 ] || { echo "usage: bash risk_mvp/share.sh <result dir> [...]"; exit 1; }
 cd "$(git rev-parse --show-toplevel)"
 for D in "$@"; do [ -e "$D" ] || { echo "no such file or dir: $D"; exit 1; }; done
-rm -rf tmp_results                       # overwrite: drop whatever an earlier call shared
+rm -rf "$DEST"                          # overwrite: drop whatever an earlier call shared
 for D in "$@"; do
   D=${D%/}
   if [ -f "$D" ]; then                   # a single file: tmp_results/<its parent dir name>/<file>
-    dst=tmp_results/$(basename "$(dirname "$D")")
+    dst=$DEST/$(basename "$(dirname "$D")")
     mkdir -p "$dst"
     case "$D" in *.log) tail -n 200 "$D" > "$dst/$(basename "$D")" ;; *) cp "$D" "$dst/" ;; esac
     echo "$D -> $dst/"
     continue
   fi
-  dst=tmp_results/$(basename "$D")
+  dst=$DEST/$(basename "$D")
   rm -rf "$dst"
   mkdir -p "$dst"
   n=0
@@ -48,11 +52,11 @@ for D in "$@"; do
   [ -f "$D.log" ] && { tail -n 200 "$D.log" > "$dst/$(basename "$D").log"; n=$((n+1)); }
   echo "$D -> $dst ($n files, $(du -sh "$dst" | cut -f1))"
 done
-git add -A -f tmp_results               # also stages the removal of earlier results
+git add -A -f "$DEST"                    # also stages the removal of earlier results
 if git diff --cached --quiet; then
   echo "no new files to commit"
 else
-  git commit -q -m "results: $(for D in "$@"; do basename "${D%/}"; done | tr '\n' ' ')"
+  git commit -q -m "results ($DEST): $(for D in "$@"; do basename "${D%/}"; done | tr '\n' ' ')"
 fi
 # push whenever the local branch has commits the remote main lacks (also after an earlier failed push)
 git fetch -q "$REMOTE" main || true
