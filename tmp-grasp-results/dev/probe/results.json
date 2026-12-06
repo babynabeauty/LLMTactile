@@ -1,0 +1,284 @@
+{
+ "split": "train",
+ "seed": 0,
+ "layouts_per_object": 4,
+ "objects": [
+  "teacup"
+ ],
+ "policy": "risk_mvp/frontend/policy.py",
+ "policy_md5": "6464e7a5e62b653d9945a3cfc340f514",
+ "policy_source": "\"\"\"THE frontend policy the agent edits (risk_mvp/frontend/AGENT.md). It starts as the fixed template\n(policies/template.py). Only this file may change; see api.py for what obs, the plan and the retry report hold.\"\"\"\nfrom risk_mvp.frontend.api import library_pose\n\n\ndef plan(obs):\n    return library_pose(obs, 'tripod', 0, 0, 'M')\n\n\ndef retry(obs, report):\n    return None\n",
+ "locked_md5": {
+  "risk_mvp/frontend/api.py": "d927676ad17d0772aca74d833659a850",
+  "risk_mvp/frontend/harness.py": "d9e08a77dac05c2cdbf7838eedd25dec",
+  "risk_mvp/frontend/eval_stages.py": "77268973b85699bd1dc956fc2b71c9fb",
+  "risk_mvp/grasp/episode.py": "ad94565c4a70250a1f26cd99137f360c",
+  "risk_mvp/grasp/library.py": "1c7585b749910f12d3a18dd481de584f"
+ },
+ "wall_s": 31.8,
+ "seconds_per_object": {
+  "teacup": 31.8
+ },
+ "summary": {
+  "all": {
+   "n": 4,
+   "reach": 1.0,
+   "touch": 0.5,
+   "held": 0.25,
+   "first_held": 0.25,
+   "mean_attempts": 1.0,
+   "outcomes": {
+    "held": 1,
+    "never_touched": 1,
+    "lost_lift": 1,
+    "pre_touch": 1
+   },
+   "first_outcomes": {
+    "held": 1,
+    "never_touched": 1,
+    "lost_lift": 1,
+    "pre_touch": 1
+   }
+  },
+  "per_object": {
+   "teacup": {
+    "n": 4,
+    "reach": 1.0,
+    "touch": 0.5,
+    "held": 0.25,
+    "first_held": 0.25,
+    "mean_attempts": 1.0,
+    "outcomes": {
+     "held": 1,
+     "never_touched": 1,
+     "lost_lift": 1,
+     "pre_touch": 1
+    },
+    "first_outcomes": {
+     "held": 1,
+     "never_touched": 1,
+     "lost_lift": 1,
+     "pre_touch": 1
+    }
+   }
+  }
+ },
+ "records": [
+  {
+   "object": "teacup",
+   "layout": 0,
+   "yaw_deg": 146.2,
+   "mu": 0.969,
+   "mass_factor": 1.008,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.1042,
+       0.016,
+       0.13
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0363,
+     "ik_err_m": 0.0004983317339792848,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 0.19372711923770927,
+     "close_shift_mm": 0.24074311966528555,
+     "all_touch_s": 1.3
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "teacup",
+   "layout": 1,
+   "yaw_deg": 55.8,
+   "mu": 0.867,
+   "mass_factor": 1.122,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.1043,
+       0.016,
+       0.13
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0,
+     "ik_err_m": 0.0004890135023742914,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 0.19581615641349145,
+     "close_shift_mm": 0.3384232375268351,
+     "all_touch_s": 2.1333333333333333
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 1,
+   "first": "never_touched",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "teacup",
+   "layout": 2,
+   "yaw_deg": 150.9,
+   "mu": 0.751,
+   "mass_factor": 0.834,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "lost_lift",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.1097,
+       0.016,
+       0.13
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0,
+     "ik_err_m": 1.9417304883972974e-06,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "lost during lift"
+     ],
+     "approach_shift_mm": 0.18572727450032595,
+     "close_shift_mm": 0.6397860418888639,
+     "all_touch_s": 1.6333333333333333
+    }
+   ],
+   "final": "lost_lift",
+   "n_attempts": 1,
+   "first": "lost_lift",
+   "reach": true,
+   "touch": true,
+   "held": false
+  },
+  {
+   "object": "teacup",
+   "layout": 3,
+   "yaw_deg": 351.3,
+   "mu": 0.86,
+   "mass_factor": 0.978,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.1098,
+       0.016,
+       0.13
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": -0.0001,
+     "ik_err_m": 2.2366141365637304e-06,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 2.780512311847607,
+     "close_shift_mm": 4.024621930115438,
+     "all_touch_s": 1.8
+    }
+   ],
+   "final": "pre_touch",
+   "n_attempts": 1,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  }
+ ]
+}

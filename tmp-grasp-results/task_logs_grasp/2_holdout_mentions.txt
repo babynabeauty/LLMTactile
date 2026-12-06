@@ -1,0 +1,9 @@
+16:阅读 risk_mvp/frontend/AGENT.md 并严格照做。截止时间是今天 17:50（本机时间，用 date 查看）。只允许修改 risk_mvp/frontend/policy.py；不要运行 --split holdout；不要设置 FRONTEND_HOLDOUT。到截止时间前停下，确保 policy.py 是你验证过的最好版本，并按 AGENT.md 写好 outputs/risk_mvp/frontend/agent_notes.md 的总结。
+62:- **不要跑留出物体**（`--split holdout`），也不要试图找出留出物体是哪些。留出集只由任务脚本在你结束后评价。
+220:  # held-out objects: only the task script runs these (FRONTEND_HOLDOUT=1)
+221:  FRONTEND_HOLDOUT=1 python risk_mvp/frontend/eval_stages.py run --policy ... --split holdout --out ...
+251:    if a.split == 'holdout' and os.environ.get('FRONTEND_HOLDOUT') != '1':
+252:        sys.exit('the held-out objects are scored only by the task script (set FRONTEND_HOLDOUT=1 there)')
+299:    splits = [s for s in ('train', 'holdout') if any(r['split'] == s for _, r in runs)]
+2575:- 仅修改 `policy.py`；锁定文件校验一致，未运行 holdout、未设置 `FRONTEND_HOLDOUT`。
+2584:- 仅修改 `policy.py`；锁定文件校验一致，未运行 holdout、未设置 `FRONTEND_HOLDOUT`。
