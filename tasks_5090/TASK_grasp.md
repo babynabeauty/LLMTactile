@@ -94,7 +94,7 @@ bash risk_mvp/share.sh $P/task_logs_grasp $P/grasp_regress/new_D $P/frontend_D
 
 ### 下一个任务（E，预告）
 
-如果这次的工具正常、有提升空间，下一个任务让 1 个编码 agent 在 5090 上按 `risk_mvp/frontend/AGENT.md` 改 `policy.py`，限时 1 小时，然后在留出物体上评价。用 Codex 还是 Claude Code，由用户决定。
+如果这次的工具正常、有提升空间，下一个任务让 1 个编码 agent 在 5090 上按 `risk_mvp/frontend/AGENT.md` 改 `policy.py`，限时 1 小时，然后在留出物体上评价。用 Codex（用户已确定）。
 
 ---
 
