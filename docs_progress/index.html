@@ -114,7 +114,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
   <div class="figs">
    <div><b>30 / 36</b><span>触觉残差策略抓起并保持，零残差基线 13 / 36</span></div>
    <div><b>0.64</b><span>Astra 带完整经验选抓法的首选成功率，与统计基线 0.65 持平</span></div>
-   <div><b>2 条线</b><span>风险模型公平复测、前端 agent 基线评价，都在 5090 上进行中</span></div>
+   <div><b>2 条线</b><span>风险模型公平复测、前端 agent 改写，都在 5090 上进行中</span></div>
    <div><b>6 站</b><span>从看到物体到记录结果的完整流程，下面逐站说明</span></div>
   </div>
  </div>
@@ -222,9 +222,9 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
     <li>易碎类（刚度与强度相关度约 0.2）和坚硬类（从未压坏）只报告，不考核。</li>
    </ol></div>
    <div><h3>抓取前端线：让编码 agent 改写"怎么靠近、怎么碰到"</h3><ol>
-    <li>任务 grasp-D（待跑）：测两个基线（固定模板、训练集最常成功）在 4 个训练物体和 2 个留出物体上的三阶段通过率和耗时。</li>
-    <li>任务 grasp-E：Codex 限时 1 小时，只改 <code>risk_mvp/frontend/policy.py</code>，在随机摆放、带噪声测量下反复评价，冻结后在留出物体上测。</li>
-    <li>判断：留出物体上的拿住率明显超过固定模板、且不低于统计基线，才做接上风险后端的整套实验。</li>
+    <li>任务 grasp-D（完成）：一次评价约 1.5 分钟；留出物体上模板拿住 17%、统计基线 44%；失败几乎都是拇指在合拢中丢失或没碰到。</li>
+    <li>任务 grasp-E（待跑）：Codex 限时约 1 小时，只改 <code>risk_mvp/frontend/policy.py</code>，在随机摆放、带噪声测量下反复评价，冻结后在留出物体上测。</li>
+    <li>判断：留出物体上的拿住率超过统计基线 10 个百分点以上、且明显超过模板，才做接上风险后端的整套实验。</li>
    </ol></div>
   </div>
  </div>
@@ -353,8 +353,8 @@ const TL=[
  ['2026-12-05','grasp','任务 grasp-A/B/C：108 个抓法的真值扫描，Astra 看图选抓法，再加仿真经验','完整经验 0.64，统计基线 0.65；图像无增益','done'],
  ['2026-12-05','risk','轻捏探测设计与 E1：刚度按材料与强度相关（ρ），加线性先验基线','基线用了真实阈值，比较不公平 → 复测','done'],
  ['2026-12-06','risk','任务 2026-12-06-E：只用删失结果拟合的公平基线，ρ = 0.9 三个种子','—','run'],
- ['2026-12-06','grasp','任务 grasp-D：前端评价工具与两个基线（随机摆放、带噪声测量、最多 3 次尝试）','—','run'],
- ['下一步','grasp','任务 grasp-E：Codex 限时 1 小时改写前端，冻结后测留出物体','—','todo']];
+ ['2026-12-06','grasp','任务 grasp-D：前端评价工具与两个基线（随机摆放、带噪声测量、最多 3 次尝试）','训练物体拿住：模板 40%、统计基线 33%；留出：17%、44%；失败集中在拇指','done'],
+ ['2026-12-06','grasp','任务 grasp-E：Codex 限时约 1 小时改写前端，冻结后测训练新种子和留出物体','—','run']];
 const LN={v1:['触觉残差','l-v1'],risk:['风险模型','l-risk'],grasp:['抓取前端','l-grasp']};
 document.querySelector('#tl tbody').innerHTML=TL.map(([d,l,w,r,s])=>`<tr><td class="d">${d}</td><td><span class="line ${LN[l][1]}">${LN[l][0]}</span></td><td>${w}</td><td>${r}</td><td><span class="chip ${ST[s][1]}">${s==='done'?'完成':ST[s][0]}</span></td></tr>`).join('');
 
