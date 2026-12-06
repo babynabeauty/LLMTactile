@@ -182,7 +182,16 @@ def test_compare_writes_figure(tmp_path):
     out = tmp_path/'cmp'
     ES.cmd_compare(type('A', (), dict(runs=[f'template={tmp_path/"template"}', f'agent={tmp_path/"agent"}'],
                                       out=str(out)))())
-    assert (out/'compare.png').stat().st_size > 1000 and 'agent' in (out/'compare.md').read_text()
+    md = (out/'compare.md').read_text()
+    assert (out/'compare.png').stat().st_size > 1000 and 'agent' in md
+    assert '| train | teacup | 100% | 100% |' in md
+
+
+def test_splits_disjoint_and_known():
+    from risk_mvp.objects import CATALOG
+    tr, ho = set(H.SPLITS['train']), set(H.SPLITS['holdout'])
+    assert len(tr) == 9 and len(ho) == 4 and not tr & ho
+    assert all(o in CATALOG for o in tr | ho)
 
 
 def test_holdout_guard(monkeypatch):
@@ -195,3 +204,22 @@ def test_holdout_guard(monkeypatch):
 def test_locked_files_exist():
     for p in H.LOCKED:
         assert (ROOT/p).exists(), p
+
+
+def test_first_observations_match_evaluation():
+    lays = H.layouts('teacup', 3, 0)
+    seen = []
+
+    class Rec:
+        @staticmethod
+        def plan(obs):
+            seen.append(obs)
+            return api.library_pose(obs, 'tripod')
+
+        @staticmethod
+        def retry(obs, report):
+            return None
+    fr = FakeRunner(lays, lambda e, p: row())
+    H.evaluate_object('teacup', Rec, lays, fr, 0, lambda *a: None)
+    for a, b in zip(H.first_observations('teacup', lays, fr, 0), seen):
+        assert np.allclose(a['center'], b['center']) and np.allclose(a['points'], b['points'])

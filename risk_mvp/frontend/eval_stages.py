@@ -6,6 +6,8 @@
   python risk_mvp/frontend/eval_stages.py run --policy ... --split train --objects teacup --layouts 8 --out ...
   # held-out objects: only the task script runs these (FRONTEND_HOLDOUT=1)
   FRONTEND_HOLDOUT=1 python risk_mvp/frontend/eval_stages.py run --policy ... --split holdout --out ...
+  # first-attempt observations of the training layouts, no grasp (to check which objects trigger a policy branch)
+  python risk_mvp/frontend/eval_stages.py obs --out outputs/risk_mvp/frontend/obs_train_seed0.pkl
   # figure and table of several runs (label=dir)
   python risk_mvp/frontend/eval_stages.py compare template=DIR frequent=DIR agent=DIR --out DIR
 
@@ -69,6 +71,24 @@ def cmd_run(a):
     print('WROTE', out/'results.json')
 
 
+def cmd_obs(a):
+    """First-attempt observations of every training layout (no grasp; one scene build per object), for checking
+    offline which training objects trigger which branch of a policy."""
+    import pickle
+    seed = H.SPLIT_SEED['train'] if a.seed is None else a.seed
+    out = {}
+    for oid in H.SPLITS['train']:
+        lays = H.layouts(oid, a.layouts, seed)
+        runner = H.SimRunner(oid, lays, backend=a.backend)
+        out[oid] = H.first_observations(oid, lays, runner, seed)
+        del runner
+        print(f'  {oid}: {len(out[oid])} observations', flush=True)
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    with open(a.out, 'wb') as f:
+        pickle.dump(dict(seed=seed, layouts_per_object=a.layouts, obs=out), f)
+    print('WROTE', a.out)
+
+
 def load_runs(specs):
     runs = []
     for s in specs:
@@ -119,6 +139,15 @@ def cmd_compare(a):
     md = ['| split | policy | layouts | reach | touch | held | held at 1st attempt | attempts |', '|'+'---|'*8]
     md += [f'| {sp} | {l} | {n} | {r:.0%} | {t:.0%} | {h:.0%} | {f:.0%} | {m:.2f} |'
            for sp, l, n, r, t, h, f, m in rows]
+    # held rate per object: a policy can win on average and still break one object
+    md += ['', '| split | object | '+' | '.join(labels)+' |', '|'+'---|'*(2+len(labels))]
+    for sp in splits:
+        mine = {l: r for l, r in runs if r['split'] == sp}
+        objs = list(dict.fromkeys(o for r in mine.values() for o in r['objects']))
+        for o in objs:
+            cells = [f"{mine[l]['summary']['per_object'][o]['held']:.0%}"
+                     if l in mine and o in mine[l]['summary'].get('per_object', {}) else '' for l in labels]
+            md.append(f'| {sp} | {o} | '+' | '.join(cells)+' |')
     (out/'compare.md').write_text('\n'.join(md)+'\n')
     print('\n'.join(md))
     print('WROTE', out/'compare.png', out/'compare.md')
@@ -135,11 +164,16 @@ def main():
     r.add_argument('--seed', type=int, default=None, help='default: the split\'s fixed seed')
     r.add_argument('--out', required=True)
     r.add_argument('--backend', default='gpu')
+    o = sub.add_parser('obs', help='first-attempt observations of the training layouts (pickle), no grasp')
+    o.add_argument('--layouts', type=int, default=24)
+    o.add_argument('--seed', type=int, default=None)
+    o.add_argument('--out', required=True)
+    o.add_argument('--backend', default='gpu')
     c = sub.add_parser('compare')
     c.add_argument('runs', nargs='+', help='label=results_dir')
     c.add_argument('--out', required=True)
     a = ap.parse_args()
-    cmd_run(a) if a.cmd == 'run' else cmd_compare(a)
+    dict(run=cmd_run, obs=cmd_obs, compare=cmd_compare)[a.cmd](a)
 
 
 if __name__ == '__main__':

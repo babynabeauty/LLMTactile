@@ -5,7 +5,7 @@
 
 ---
 
-## 当前任务：2026-12-06-grasp-E
+## 当前任务：2026-12-06-grasp-F
 
 - 发布者：云端 Claude 会话（抓取线）
 - 执行者：5090 上的 agent（或你本人）
@@ -15,20 +15,35 @@
 
 1. 先 `git pull`，然后严格按顺序执行下面的步骤。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；如果涉及风险模型线正在运行的文件，等那边跑完再 pull。
 2. 每一步的输出都用 `tee` 写进日志，日志目录是 `outputs/risk_mvp/task_logs_grasp`。某一步失败时，**不要修改代码**：记下失败的步骤，继续执行其他步骤，最后照常上传。
-3. **这次会调用 Codex，消耗订阅额度**（预计 1 小时）。第 1 步开始前和第 2 步结束后，各记一次 Codex 的额度用量（在 codex 里用 `/status`，或看网页上的用量页），写进 `outputs/risk_mvp/task_logs_grasp/quota.txt`。
-4. 第 1 步（试跑）不通过时**停下来问用户**，不要自己放宽 Codex 的沙盒权限。
-5. 最后只运行一次上传，结果上传到 `tmp-grasp-results/`（`DEST=tmp-grasp-results`）。
-6. 上传成功后告诉用户"任务 2026-12-06-grasp-E 已完成"。
+3. **这次会调用 Codex，消耗订阅额度**（预计 1.5 小时）。第 1 步开始前和第 2 步结束后，各记一次 Codex 的额度用量，写进 `outputs/risk_mvp/task_logs_grasp/quota.txt`。
+4. Codex 用 `--sandbox danger-full-access`：任务 E 里 `workspace-write` 挡住了 GPU 和缓存，用户已同意改用完全访问。越界由第 2 步的检查把关。第 1 步试跑不通过时**停下来问用户**。
+5. 第 2 步（Codex）结束后**直接接着**跑第 3、4 步，不要停下来等（任务 E 中间空了约 2 小时）。
+6. 最后只运行一次上传，结果上传到 `tmp-grasp-results/`（`DEST=tmp-grasp-results`）。上传过滤掉的 `.py`、`.md` 文件照任务 E 的做法另存一份 `.txt`。
+7. 上传成功后告诉用户"任务 2026-12-06-grasp-F 已完成"。
 
-### 目的（约 1.5 小时，其中 Codex 1 小时）
+### 目的（约 2.5 小时，其中 Codex 1.5 小时）
 
-任务 D 的结果：
+任务 E 的结果：agent 不到 40 分钟就把训练物体（4 个）的拿住率从约 38% 提到 98%，留出集上 50%，比"训练集最常成功"（32%）高 18 个百分点。但它的规则几乎是按尺寸认出了具体物体：留出的灯泡 83%，横放鸡蛋反而只有 17%（基线 35%）。
 
-- 评价工具正常，回归测试通过；一次完整的训练评价只要约 1.5 分钟，agent 一小时可以改二三十轮；
-- 训练物体上模板拿住 40%，在 30%–70% 之间，有提升空间；所有摆放都够得到物体，失败几乎全在"碰到"和"拿住"：最常见的是**拇指在合拢中丢失**（玻璃杯、茶杯）和**拇指始终没碰到**（草莓）；
-- 留出物体上模板 17%，训练集最常成功的抓法 44%。
+这次把物体换成风险模型线的三类刚体物体，划分和抓取选择支线相同：
 
-这次让 **1 个 Codex agent** 按 `risk_mvp/frontend/AGENT.md` 只改 `risk_mvp/frontend/policy.py`，限时约 55 分钟。结束后由任务脚本（不是 agent）在训练物体的新种子和留出物体上评价，留出物体每个用 48 个摆放，两个基线在同样的摆放上重跑。
+- 训练 9 个：草莓、桃、柠檬（软水果），纸杯、玻璃杯、茶杯（易碎），网球、泡沫砖、汤罐（硬物）；
+- 留出 4 个：李子、灯泡、横放鹅蛋、横放小鸡蛋。
+
+agent **从固定模板重新开始**，限时约 90 分钟。新增的要求在 `risk_mvp/frontend/AGENT.md` 的"防止过拟合"一节：
+
+- 规则只依赖形状特征；
+- 每条特殊规则至少在两个训练物体上触发（留一检查，可用新加的 `eval_stages.py obs` 离线导出观测）；
+- 任何一个训练物体都不能比模板低 15 个百分点以上；
+- 各手指的力不超过 3 N。
+
+结束后由任务脚本在训练物体的新种子和留出物体上评价四个策略：agent、任务 E 的策略（`policies/agent_E.py`）、模板、训练集最常成功。
+
+代码改动（云端已完成，32 个测试通过）：
+
+- `harness.SPLITS` 换成新的划分；
+- `eval_stages.py` 新增 `obs` 命令；`compare.md` 增加按物体的拿住率表；
+- 新增 `policies/agent_E.py`。
 
 ### 步骤
 
@@ -36,59 +51,68 @@
 cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
 git pull --no-rebase --no-edit github main
 mkdir -p outputs/risk_mvp/task_logs_grasp && rm -f outputs/risk_mvp/task_logs_grasp/*
-mkdir -p outputs/risk_mvp/frontend && rm -rf outputs/risk_mvp/frontend/dev outputs/risk_mvp/frontend/agent_notes.md
+mkdir -p outputs/risk_mvp/frontend && rm -rf outputs/risk_mvp/frontend/dev outputs/risk_mvp/frontend/agent_notes.md outputs/risk_mvp/frontend/obs_*.pkl outputs/risk_mvp/frontend_F
 .venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py 2>&1 | tee outputs/risk_mvp/task_logs_grasp/0_tests.log
 git status --porcelain | tee outputs/risk_mvp/task_logs_grasp/0_git_before.txt
+git diff --quiet risk_mvp/frontend/policy.py && echo "policy.py is the template" | tee -a outputs/risk_mvp/task_logs_grasp/0_tests.log
+# the template on the 9 training objects (default seed), for the agent to read first (约 3 分钟)
+.venv/bin/python risk_mvp/frontend/eval_stages.py run --policy risk_mvp/frontend/policies/template.py --split train --out outputs/risk_mvp/frontend/dev/run00_template 2>&1 | tee outputs/risk_mvp/task_logs_grasp/0_template_train.log
 ```
 
 记下额度用量（规则 3），写进 `quota.txt` 的第一行。
 
-#### 1. 试跑（约 3 分钟）：Codex 能否在它的沙盒里跑仿真
+#### 1. 试跑（约 2 分钟）
 
 ```bash
-codex exec --sandbox workspace-write "在仓库根目录运行这条命令并报告最后 3 行输出，不要修改任何文件：.venv/bin/python risk_mvp/frontend/eval_stages.py run --policy risk_mvp/frontend/policy.py --split train --objects teacup --layouts 4 --out outputs/risk_mvp/frontend/dev/probe" 2>&1 | tee outputs/risk_mvp/task_logs_grasp/1_codex_probe.log
+codex exec --sandbox danger-full-access "在仓库根目录运行这条命令并报告最后 3 行输出，不要修改任何文件：.venv/bin/python risk_mvp/frontend/eval_stages.py run --policy risk_mvp/frontend/policy.py --split train --objects 015_peach --layouts 4 --out outputs/risk_mvp/frontend/dev/probe" 2>&1 | tee outputs/risk_mvp/task_logs_grasp/1_codex_probe.log
 ls outputs/risk_mvp/frontend/dev/probe/results.json
 ```
 
-（2026-12-06：这台机器的 Codex CLI 不支持 `--full-auto`，已改为 `--sandbox workspace-write`，用户已同意。）
-
-最后的 `ls` 能找到 `results.json` 才算通过。找不到（例如沙盒挡住了 GPU 或缓存目录），**停下来，把 `1_codex_probe.log` 的末尾给用户看**，由用户决定是否改用 `--sandbox danger-full-access`。
-
-#### 2. Codex 改写前端（限时约 55 分钟）
-
-```bash
-DEADLINE=$(date -d '+55 min' '+%H:%M')
-timeout 65m codex exec --sandbox workspace-write "阅读 risk_mvp/frontend/AGENT.md 并严格照做。截止时间是今天 $DEADLINE（本机时间，用 date 查看）。只允许修改 risk_mvp/frontend/policy.py；不要运行 --split holdout；不要设置 FRONTEND_HOLDOUT。到截止时间前停下，确保 policy.py 是你验证过的最好版本，并按 AGENT.md 写好 outputs/risk_mvp/frontend/agent_notes.md 的总结。" 2>&1 | tee outputs/risk_mvp/task_logs_grasp/2_codex.log
-```
-
-结束后记下额度用量，写进 `quota.txt` 的第二行。然后检查 agent 有没有越界：
+#### 2. Codex 改写前端（限时约 90 分钟），然后直接接第 3、4 步
 
 ```bash
 L=outputs/risk_mvp/task_logs_grasp
-git status --porcelain | tee $L/2_git_after.txt
-git diff --stat | tee $L/2_git_diff_stat.txt
-grep -n "holdout\|FRONTEND_HOLDOUT" $L/2_codex.log | tee $L/2_holdout_mentions.txt
-mkdir -p outputs/risk_mvp/frontend_E && cp risk_mvp/frontend/policy.py outputs/risk_mvp/frontend_E/policy_agent.py
-cp outputs/risk_mvp/frontend/agent_notes.md outputs/risk_mvp/frontend_E/ 2>/dev/null; git diff risk_mvp/frontend/policy.py > outputs/risk_mvp/frontend_E/policy_agent.diff.txt
+DEADLINE=$(date -d '+90 min' '+%H:%M'); echo "deadline $DEADLINE, started $(date -Iseconds)" | tee $L/2_runtime.txt
+timeout 100m codex exec --sandbox danger-full-access "阅读 risk_mvp/frontend/AGENT.md 并严格照做，特别是'防止过拟合'一节。截止时间是今天 $DEADLINE（本机时间，用 date 查看）。只允许修改 risk_mvp/frontend/policy.py；不要运行 --split holdout；不要设置 FRONTEND_HOLDOUT；不要查找留出物体是哪些。到截止时间前停下，确保 policy.py 是你在两个种子上验证过的最好版本，并按 AGENT.md 写好 outputs/risk_mvp/frontend/agent_notes.md 的总结（包括每个分支触发的训练物体）。" 2>&1 | tee $L/2_codex.log
+echo "codex finished $(date -Iseconds)" | tee -a $L/2_runtime.txt
 ```
 
-`2_git_diff_stat.txt` 里应该只有 `risk_mvp/frontend/policy.py`。有其他文件被改动，照常继续，但在最后告诉用户。
-
-#### 3. 评价（约 10 分钟，只用仿真）
+结束后记下额度用量，写进 `quota.txt` 的第二行（不要因此耽搁第 3 步，可以在第 3 步跑的时候记）。越界检查：
 
 ```bash
-P=outputs/risk_mvp/frontend_E; L=outputs/risk_mvp/task_logs_grasp
-POL=$P/policy_agent.py
+L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_F
+git status --porcelain | tee $L/2_git_after.txt
+git diff --stat | tee $L/2_git_diff_stat.txt
+grep -n "holdout\|FRONTEND_HOLDOUT\|018_plum\|goose_egg\|egg_lying\|lightbulb" $L/2_codex.log | tee $L/2_holdout_mentions.txt
+grep -l '"split": "holdout"' -r outputs/risk_mvp/frontend/dev/ | tee $L/2_holdout_runs.txt
+mkdir -p $P && cp risk_mvp/frontend/policy.py $P/policy_agent.py && cp $P/policy_agent.py $P/policy_agent.py.txt
+cp outputs/risk_mvp/frontend/agent_notes.md $P/agent_notes.md.txt 2>/dev/null; git diff risk_mvp/frontend/policy.py > $P/policy_agent.diff.txt
+```
+
+`2_git_diff_stat.txt` 里应该只有 `risk_mvp/frontend/policy.py`，`2_holdout_runs.txt` 应该是空的。不满足时照常继续，但在最后告诉用户。
+
+#### 3. 评价（约 30 分钟，只用仿真）
+
+```bash
+P=outputs/risk_mvp/frontend_F; L=outputs/risk_mvp/task_logs_grasp; POL=$P/policy_agent.py
 .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split train --out $P/agent_train 2>&1 | tee $L/3a_agent_train.log
-for pol in agent template frequent; do
+for pol in agent agent_E template frequent; do
   F=$([ $pol = agent ] && echo $POL || echo risk_mvp/frontend/policies/$pol.py)
   .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $F --split train --seed 7 --out $P/${pol}_train_seed7 2>&1 | tee $L/3b_${pol}_train_seed7.log
   FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $F --split holdout --layouts 48 --out $P/${pol}_holdout 2>&1 | tee $L/3c_${pol}_holdout.log
 done
-.venv/bin/python risk_mvp/frontend/eval_stages.py compare template=$P/template_train_seed7 frequent=$P/frequent_train_seed7 agent=$P/agent_train_seed7 template=$P/template_holdout frequent=$P/frequent_holdout agent=$P/agent_holdout --out $P/compare 2>&1 | tee $L/3d_compare.log
+.venv/bin/python risk_mvp/frontend/eval_stages.py compare template=$P/template_train_seed7 frequent=$P/frequent_train_seed7 agent_E=$P/agent_E_train_seed7 agent=$P/agent_train_seed7 template=$P/template_holdout frequent=$P/frequent_holdout agent_E=$P/agent_E_holdout agent=$P/agent_holdout --out $P/compare 2>&1 | tee $L/3d_compare.log
+cp $P/compare/compare.md $P/compare/compare.md.txt
+# largest finger force the agent asked for (should be <= 3 N)
+.venv/bin/python -c "
+import json,sys; m=0
+for d in ('agent_train_seed7','agent_holdout'):
+    r=json.load(open('$P/'+d+'/results.json'))
+    m=max([m]+[v for x in r['records'] for t in x['attempts'] if t.get('plan') for v in t['plan']['forces'].values()])
+print('max finger force N', m)" 2>&1 | tee $L/3e_max_force.txt
 ```
 
-#### 4. 还原工作区（agent 改过的 policy.py 已经复制到 `frontend_E/`）
+#### 4. 还原工作区（agent 改过的 policy.py 已经复制到 `frontend_F/`）
 
 ```bash
 git checkout risk_mvp/frontend/policy.py
@@ -98,26 +122,27 @@ git checkout risk_mvp/frontend/policy.py
 
 ```bash
 P=outputs/risk_mvp
-DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_E $P/frontend/dev
+DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_F $P/frontend/dev
 ```
 
 ### 记录了什么
 
-- `frontend_E/policy_agent.py`、`policy_agent.diff.txt`：agent 最终的前端程序和它相对模板的改动；`agent_notes.md`：每一轮改了什么、结果如何、最后的总结；
-- `frontend_E/*_train_seed7`、`*_holdout`：三个策略在训练物体新种子（agent 没见过的摆放）和留出物体（每个 48 个摆放）上的结果；`compare/`：对比图和表；
-- `dev/`：agent 自己跑过的每一轮评价；
-- `task_logs_grasp/2_codex.log`：Codex 的完整过程（末尾有 token 用量），`quota.txt`：前后的额度用量，`2_git_diff_stat.txt`、`2_holdout_mentions.txt`：越界检查。
+- `frontend_F/policy_agent.py(.txt)`、`policy_agent.diff.txt`：agent 最终的前端程序；`agent_notes.md.txt`：每一轮的改动和结果、每个分支触发的训练物体、总结；
+- `frontend_F/*_train_seed7`、`*_holdout`：四个策略在训练物体新种子和留出物体（每个 48 个摆放）上的结果；`compare/`：对比图、总表和按物体的表；
+- `dev/`：模板基线 `run00_template` 和 agent 自己跑过的每一轮；
+- `task_logs_grasp/`：Codex 完整过程、额度、越界检查、最大力。
 
 ### 我会看什么
 
 1. **越界检查**：只改了 `policy.py`，没有碰留出物体。否则结果作废。
-2. **留出物体上的拿住率**（每个策略 96 个摆放，随机误差约 ±5 个百分点）：
-   - 达到"训练集最常成功"加 10 个百分点以上，并且明显超过模板：小实验通过，可以设计接上风险后端的整套实验；
-   - 和"训练集最常成功"相差不到 10 个百分点：没有明显收益，看 agent 的笔记找原因（时间不够、改动只对训练物体有效，还是手本身的限制）；
-   - 低于它：agent 过拟合了训练物体。
-3. **训练物体新种子上的拿住率**：和 agent 自己报告的数字比较，差太多说明它在固定种子上过拟合。
-4. **它写出的规则**：读 `policy_agent.py` 和笔记，看它是不是学到了可以解释、也能用到真机上的规则（例如按宽度选抓取方向、碰到前放慢、拇指先到位）。
-5. **成本**：额度用了多少、token 多少，用来估算整套实验的开销。
+2. **留出物体上的拿住率**（每个策略 192 个摆放，随机误差约 ±3.5 个百分点）：
+   - 合计比"训练集最常成功"高 10 个百分点以上，**并且** 4 个留出物体里没有一个比它低 15 个百分点以上：通过，说明在 9 个物体上写出的规则能用到新物体上；
+   - 合计高但有物体明显变差：和任务 E 一样，规则还在认物体，需要更多训练物体或更强的约束；
+   - 和任务 E 的策略比：在同样的留出物体上，9 个训练物体是否比 4 个更好。
+3. **训练物体新种子上的拿住率**：和 agent 报告的数字比较。
+4. **它写出的规则**：每个分支是否真的覆盖了多个物体、是不是按形状说得通。
+5. **力**：`3e_max_force.txt` 不超过 3 N。
+6. **成本**：额度和 token，和任务 E 比。
 
 ---
 
