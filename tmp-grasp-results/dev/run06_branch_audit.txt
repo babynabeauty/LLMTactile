@@ -1,0 +1,45 @@
+1: """Geometry-only grasps: center on round caps and approach elongated shapes across their narrow axis.""" | {}
+2: import numpy as np | {}
+3: from risk_mvp.frontend.api import library_pose | {}
+6: def geometry(obs): | {}
+7:     points = np.asarray(obs['points'], float) | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+8:     center = (points.min(axis=0) + points.max(axis=0)) / 2 | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+9:     angles = np.linspace(0, np.pi, 90, endpoint=False) | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+10:     axes = np.stack([np.cos(angles), np.sin(angles)], axis=1) | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+11:     widths = np.ptp(points[:, :2] @ axes.T, axis=0) | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+12:     # A circular top contour estimates the body center independently of protrusions. | {}
+13:     xy = points[points[:, 2] > points[:, 2].max()-.010, :2] | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+14:     if len(xy) >= 12: | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+15:         mask = np.ones(len(xy), dtype=bool) | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+16:         for _ in range(5): | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+17:             v = xy[mask] | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+18:             fit = np.linalg.lstsq(np.c_[2*v, np.ones(len(v))], | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+19:                                   np.sum(v*v, axis=1), rcond=None)[0] | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+20:             radii = np.linalg.norm(xy-fit[:2], axis=1) | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+21:             residual = np.abs(radii-np.median(radii)) | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+22:             mask = residual <= max(.002, np.quantile(residual, .8)) | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+23:         if (np.median(residual) < .002 | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+24:                 and abs(np.median(radii)-widths.min()/2) < .15*widths.min()): | {'012_strawberry': 1, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '061_foam_brick': 3, '005_tomato_soup_can': 24}
+25:             center[:2] = fit[:2] | {'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '005_tomato_soup_can': 24}
+26:     yaw = 0. | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+27:     elongated = widths.max() > 1.15*widths.min() | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+28:     if elongated: | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+29:         yaw = float(np.rad2deg(angles[np.argmin(widths)])) | {'012_strawberry': 24, '015_peach': 1, '014_lemon': 24, 'teacup': 24, '061_foam_brick': 24}
+30:         side = np.array([-np.sin(np.deg2rad(yaw)), np.cos(np.deg2rad(yaw))]) | {'012_strawberry': 24, '015_peach': 1, '014_lemon': 24, 'teacup': 24, '061_foam_brick': 24}
+31:         support = (points[:, :2]-center[:2]) @ side | {'012_strawberry': 24, '015_peach': 1, '014_lemon': 24, 'teacup': 24, '061_foam_brick': 24}
+32:         # Tilt toward the shorter side to avoid lateral protrusions. | {}
+33:         if support.max()+support.min() > 0: | {'012_strawberry': 24, '015_peach': 1, '014_lemon': 24, 'teacup': 24, '061_foam_brick': 24}
+34:             yaw += 180. | {'012_strawberry': 12, '014_lemon': 8, 'teacup': 14, '061_foam_brick': 12}
+35:     return points, center, widths, yaw, elongated | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+38: def plan(obs): | {}
+39:     points, center, widths, yaw, elongated = geometry(obs) | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+40:     fs = 'wrap' if elongated else 'tripod' | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+41:     p = library_pose(dict(obs, points=points-center), fs, yaw, -30 if elongated else 0, 'M') | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+42:     shift = -.005 * np.clip((obs['height']-.055)/.025, 0., 1.) | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+43:     a = np.deg2rad(yaw) | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+44:     p['offset'] = p['offset'] + center + shift*np.array([np.cos(a), np.sin(a), 1.]) | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+45:     if obs['height'] / widths.min() > 1.4: | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+46:         p['offset'][2] += .025 | {'glass_cup': 24, '005_tomato_soup_can': 24}
+47:     return p | {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24}
+50: def retry(obs, report): | {}
+51:     return None | {}

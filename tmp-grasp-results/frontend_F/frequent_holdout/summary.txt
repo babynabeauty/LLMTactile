@@ -1,0 +1,6 @@
+risk_mvp/frontend/policies/frequent.py on holdout (seed 1000, 48 layouts per object)
+ALL                n=192  reach 100%  touch 77%  held 38%  (first attempt held 38%, attempts 1.00)  last outcome: held 73, lost_lift 57, lost_close 35, lost_hold 17, never_touched 10
+018_plum           n= 48  reach 100%  touch 100%  held 85%  (first attempt held 85%, attempts 1.00)  last outcome: held 41, lost_lift 4, lost_hold 3
+egg_lying          n= 48  reach 100%  touch 98%  held 35%  (first attempt held 35%, attempts 1.00)  last outcome: held 17, lost_lift 17, lost_hold 13, never_touched 1
+goose_egg_lying    n= 48  reach 100%  touch 79%  held 2%  (first attempt held 2%, attempts 1.00)  last outcome: lost_lift 36, never_touched 9, lost_close 1, held 1, lost_hold 1
+lightbulb          n= 48  reach 100%  touch 29%  held 29%  (first attempt held 29%, attempts 1.00)  last outcome: lost_close 34, held 14

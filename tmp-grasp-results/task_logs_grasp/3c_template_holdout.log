@@ -1,14 +1,18 @@
-[38;5;226m[Genesis] [19:32:59] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [19:32:59] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [19:32:59] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [19:32:59] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [19:32:59] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [19:32:59] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [19:32:59] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [19:32:59] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-  lightbulb: held 25% of 48, 21 s
-  egg_lying: held 6% of 48, 14 s
-ALL                n= 96  reach 99%  touch 24%  held 16%  (first attempt held 16%, attempts 1.00)  last outcome: never_touched 39, lost_close 33, held 15, lost_lift 8, table 1
+[38;5;226m[Genesis] [20:50:34] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:50:34] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:50:34] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:50:34] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:50:34] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:50:34] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:50:34] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:50:34] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+  018_plum: held 88% of 48, 19 s
+  lightbulb: held 23% of 48, 13 s
+  goose_egg_lying: held 2% of 48, 12 s
+  egg_lying: held 6% of 48, 12 s
+ALL                n=192  reach 99%  touch 49%  held 30%  (first attempt held 30%, attempts 1.00)  last outcome: held 57, never_touched 50, lost_close 46, lost_lift 36, lost_hold 2, table 1
+018_plum           n= 48  reach 100%  touch 100%  held 88%  (first attempt held 88%, attempts 1.00)  last outcome: held 42, lost_lift 5, lost_hold 1
 egg_lying          n= 48  reach 98%  touch 23%  held 6%  (first attempt held 6%, attempts 1.00)  last outcome: never_touched 35, lost_lift 8, held 3, table 1, lost_close 1
-lightbulb          n= 48  reach 100%  touch 25%  held 25%  (first attempt held 25%, attempts 1.00)  last outcome: lost_close 32, held 12, never_touched 4
-WROTE outputs/risk_mvp/frontend_E/template_holdout/results.json
+goose_egg_lying    n= 48  reach 100%  touch 52%  held 2%  (first attempt held 2%, attempts 1.00)  last outcome: lost_lift 23, lost_close 12, never_touched 11, lost_hold 1, held 1
+lightbulb          n= 48  reach 100%  touch 23%  held 23%  (first attempt held 23%, attempts 1.00)  last outcome: lost_close 33, held 11, never_touched 4
+WROTE /home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/frontend_F/template_holdout/results.json
