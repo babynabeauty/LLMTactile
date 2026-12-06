@@ -1,68 +1,102 @@
 [     2s] data: {'local': {'train_samples': 371, 'val_samples': 175, 'heldout': ['018_plum']}, 'fragile': {'train_samples': 900, 'val_samples': 300, 'heldout': ['lightbulb']}, 'hard': {'train_samples': 509, 'val_samples': 120, 'heldout': ['goose_egg_lying']}, 'deformable': {'train_samples': 432, 'val_samples': 144, 'heldout': ['bread_sesame_ring']}}, device cuda
+[   207s] restricted prior (grp) step 500/1500 nll 0.2986
+[   422s] restricted prior (grp) step 1000/1500 nll 0.2394
+[   638s] restricted prior (grp) step 1500/1500 nll 0.3315
+[   865s] restricted prior (lin) step 500/1500 nll 0.2663
+[  1093s] restricted prior (lin) step 1000/1500 nll 0.2252
+[  1322s] restricted prior (lin) step 1500/1500 nll 0.3090
+[  1322s] censored-fit group priors: {'deformable': {'median_N': 7.113450050354004, 'sigma_obj': 0.3271751403808594, 'sigma_region': 0.04913287237286568, 'fitted': 'censored outcomes'}, 'fragile': {'median_N': 3.041402816772461, 'sigma_obj': 0.4716784358024597, 'sigma_region': 0.013637712225317955, 'fitted': 'censored outcomes'}, 'hard': {'median_N': 68.11952209472656, 'sigma_obj': 0.3442826569080353, 'sigma_region': 0.02778008207678795, 'fitted': 'censored outcomes'}, 'local': {'median_N': 1.469347357749939, 'sigma_obj': 0.6140443682670593, 'sigma_region': 0.21542106568813324, 'fitted': 'censored outcomes'}}
 /home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py:99: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
   self.enc = nn.TransformerEncoder(layer, layers)
-[     3s] censorbayes seed 0 step 1/3000 nll 0.2540
-[     9s] censorbayes seed 0 step 500/3000 nll 0.3665
-[    16s] censorbayes seed 0 step 1000/3000 nll 0.1601
-[    22s] censorbayes seed 0 step 1500/3000 nll 0.2815
-[    28s] censorbayes seed 0 step 2000/3000 nll 0.1859
-[    33s] censorbayes seed 0 step 2500/3000 nll 0.1690
-[    39s] censorbayes seed 0 step 3000/3000 nll 0.3313
-/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py:99: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
-  self.enc = nn.TransformerEncoder(layer, layers)
-[    39s] censorbayes seed 1 step 1/3000 nll 0.1559
-[    45s] censorbayes seed 1 step 500/3000 nll 0.1613
-[    50s] censorbayes seed 1 step 1000/3000 nll 0.1787
-[    56s] censorbayes seed 1 step 1500/3000 nll 0.2324
-[    63s] censorbayes seed 1 step 2000/3000 nll 0.1496
-[    68s] censorbayes seed 1 step 2500/3000 nll 0.1547
-[    74s] censorbayes seed 1 step 3000/3000 nll 0.1066
-[    74s] censorbayes seed 2 step 1/3000 nll 0.2786
-[    80s] censorbayes seed 2 step 500/3000 nll 0.1845
-[    86s] censorbayes seed 2 step 1000/3000 nll 0.2637
-[    92s] censorbayes seed 2 step 1500/3000 nll 0.2303
-[    98s] censorbayes seed 2 step 2000/3000 nll 0.3073
-[   104s] censorbayes seed 2 step 2500/3000 nll 0.2409
-[   110s] censorbayes seed 2 step 3000/3000 nll 0.2249
-[   110s] censorbayes seed 3 step 1/3000 nll 0.3555
-[   117s] censorbayes seed 3 step 500/3000 nll 0.3557
-[   123s] censorbayes seed 3 step 1000/3000 nll 0.3552
-[   129s] censorbayes seed 3 step 1500/3000 nll 0.2834
-[   135s] censorbayes seed 3 step 2000/3000 nll 0.2613
-[   141s] censorbayes seed 3 step 2500/3000 nll 0.2855
-[   147s] censorbayes seed 3 step 3000/3000 nll 0.2017
-[   147s] censorbayes seed 4 step 1/3000 nll 0.3055
-[   154s] censorbayes seed 4 step 500/3000 nll 0.2963
-[   160s] censorbayes seed 4 step 1000/3000 nll 0.1739
-[   167s] censorbayes seed 4 step 1500/3000 nll 0.4081
-[   173s] censorbayes seed 4 step 2000/3000 nll 0.4053
-[   179s] censorbayes seed 4 step 2500/3000 nll 0.3074
-[   185s] censorbayes seed 4 step 3000/3000 nll 0.4294
-[   185s] censorbayes: 5 members, familiarity tau 15.529
-[   185s] familiarity of the held-out objects: {'deformable': {'median_w': 0.8899530172348022, 'share_below_half': 0.0}, 'fragile': {'median_w': 0.841166615486145, 'share_below_half': 0.0}, 'hard': {'median_w': 0.9796802997589111, 'share_below_half': 0.0}, 'local': {'median_w': 0.9863505959510803, 'share_below_half': 0.0}}
-[   197s] archive  0: model err 0.354 nll 0.299 | prior err 1.180 nll 2.142
-[   203s] archive  1: model err 0.282 nll 0.154 | prior err 1.180 nll 2.142
-[   209s] archive  2: model err 0.275 nll 0.124 | prior err 1.180 nll 2.142
-[   216s] archive  4: model err 0.272 nll 0.103 | prior err 1.180 nll 2.142
-[   222s] archive  6: model err 0.268 nll 0.087 | prior err 1.180 nll 2.142
-[   229s] archive 10: model err 0.265 nll 0.085 | prior err 1.180 nll 2.142
-              model err  prior err  bayes errbayes_grp errbayes_lin err  model nll  prior nll  bayes nllbayes_grp nllbayes_lin nll    n
-plain             0.354      1.204      0.644      0.436      0.800      0.024      0.423      0.131      0.028      0.120    1317
-visible           0.158      0.501      0.191      0.281      0.146      0.334      1.255      0.374      0.503      0.312    198
-hidden            0.227      0.147      0.355      0.384      0.166      0.206      0.865      0.285      0.298      0.209    71
-decoy             0.170      0.815      0.358      0.205      0.097      0.310      1.387      0.442      0.329      0.302    99
-all               0.275      1.180      0.468      0.362      0.549      0.123      2.142      0.325      0.149      0.187    1829
+[  1323s] censorbayes seed 0 step 1/6000 nll 0.2565
+[  1329s] censorbayes seed 0 step 500/6000 nll 0.3494
+[  1335s] censorbayes seed 0 step 1000/6000 nll 0.1637
+[  1342s] censorbayes seed 0 step 1500/6000 nll 0.2938
+[  1348s] censorbayes seed 0 step 2000/6000 nll 0.1834
+[  1354s] censorbayes seed 0 step 2500/6000 nll 0.1708
+[  1360s] censorbayes seed 0 step 3000/6000 nll 0.3320
+[  1367s] censorbayes seed 0 step 3500/6000 nll 0.2080
+[  1374s] censorbayes seed 0 step 4000/6000 nll 0.2092
+[  1380s] censorbayes seed 0 step 4500/6000 nll 0.1829
+[  1386s] censorbayes seed 0 step 5000/6000 nll 0.3092
+[  1393s] censorbayes seed 0 step 5500/6000 nll 0.2057
+[  1400s] censorbayes seed 0 step 6000/6000 nll 0.1972
+[  1400s] censorbayes seed 1 step 1/6000 nll 0.1523
+[  1407s] censorbayes seed 1 step 500/6000 nll 0.1706
+[  1413s] censorbayes seed 1 step 1000/6000 nll 0.1807
+[  1419s] censorbayes seed 1 step 1500/6000 nll 0.2055
+[  1425s] censorbayes seed 1 step 2000/6000 nll 0.1411
+[  1431s] censorbayes seed 1 step 2500/6000 nll 0.1646
+[  1438s] censorbayes seed 1 step 3000/6000 nll 0.1180
+[  1444s] censorbayes seed 1 step 3500/6000 nll 0.1170
+[  1450s] censorbayes seed 1 step 4000/6000 nll 0.1169
+[  1456s] censorbayes seed 1 step 4500/6000 nll 0.0834
+[  1462s] censorbayes seed 1 step 5000/6000 nll 0.1703
+[  1468s] censorbayes seed 1 step 5500/6000 nll 0.0950
+[  1474s] censorbayes seed 1 step 6000/6000 nll 0.0980
+[  1474s] censorbayes seed 2 step 1/6000 nll 0.2611
+[  1481s] censorbayes seed 2 step 500/6000 nll 0.2137
+[  1487s] censorbayes seed 2 step 1000/6000 nll 0.2712
+[  1493s] censorbayes seed 2 step 1500/6000 nll 0.2388
+[  1499s] censorbayes seed 2 step 2000/6000 nll 0.3186
+[  1505s] censorbayes seed 2 step 2500/6000 nll 0.2595
+[  1512s] censorbayes seed 2 step 3000/6000 nll 0.2419
+[  1518s] censorbayes seed 2 step 3500/6000 nll 0.1553
+[  1524s] censorbayes seed 2 step 4000/6000 nll 0.2601
+[  1530s] censorbayes seed 2 step 4500/6000 nll 0.2491
+[  1537s] censorbayes seed 2 step 5000/6000 nll 0.3309
+[  1543s] censorbayes seed 2 step 5500/6000 nll 0.2020
+[  1549s] censorbayes seed 2 step 6000/6000 nll 0.1555
+[  1549s] censorbayes seed 3 step 1/6000 nll 0.3405
+[  1556s] censorbayes seed 3 step 500/6000 nll 0.3394
+[  1563s] censorbayes seed 3 step 1000/6000 nll 0.3568
+[  1570s] censorbayes seed 3 step 1500/6000 nll 0.2884
+[  1576s] censorbayes seed 3 step 2000/6000 nll 0.2591
+[  1582s] censorbayes seed 3 step 2500/6000 nll 0.2872
+[  1588s] censorbayes seed 3 step 3000/6000 nll 0.2050
+[  1595s] censorbayes seed 3 step 3500/6000 nll 0.3548
+[  1602s] censorbayes seed 3 step 4000/6000 nll 0.2870
+[  1609s] censorbayes seed 3 step 4500/6000 nll 0.2974
+[  1616s] censorbayes seed 3 step 5000/6000 nll 0.3479
+[  1622s] censorbayes seed 3 step 5500/6000 nll 0.3376
+[  1628s] censorbayes seed 3 step 6000/6000 nll 0.3638
+[  1628s] censorbayes seed 4 step 1/6000 nll 0.2973
+[  1634s] censorbayes seed 4 step 500/6000 nll 0.2921
+[  1641s] censorbayes seed 4 step 1000/6000 nll 0.1922
+[  1647s] censorbayes seed 4 step 1500/6000 nll 0.3990
+[  1653s] censorbayes seed 4 step 2000/6000 nll 0.4080
+[  1659s] censorbayes seed 4 step 2500/6000 nll 0.3333
+[  1666s] censorbayes seed 4 step 3000/6000 nll 0.4408
+[  1672s] censorbayes seed 4 step 3500/6000 nll 0.3322
+[  1679s] censorbayes seed 4 step 4000/6000 nll 0.3327
+[  1685s] censorbayes seed 4 step 4500/6000 nll 0.3490
+[  1691s] censorbayes seed 4 step 5000/6000 nll 0.2802
+[  1698s] censorbayes seed 4 step 5500/6000 nll 0.2284
+[  1705s] censorbayes seed 4 step 6000/6000 nll 0.4722
+[  1705s] censorbayes: 5 members, familiarity tau 15.529
+[  1705s] familiarity of the held-out objects: {'deformable': {'median_w': 0.8899530172348022, 'share_below_half': 0.0}, 'fragile': {'median_w': 0.841166615486145, 'share_below_half': 0.0}, 'hard': {'median_w': 0.9796802997589111, 'share_below_half': 0.0}, 'local': {'median_w': 0.9863505959510803, 'share_below_half': 0.0}}
+[  1724s] archive  0: model err 0.341 nll 0.286 | prior err 1.180 nll 2.142
+[  1733s] archive  1: model err 0.308 nll 0.148 | prior err 1.180 nll 2.142
+[  1743s] archive  2: model err 0.301 nll 0.122 | prior err 1.180 nll 2.142
+[  1752s] archive  4: model err 0.306 nll 0.102 | prior err 1.180 nll 2.142
+[  1763s] archive  6: model err 0.298 nll 0.088 | prior err 1.180 nll 2.142
+[  1773s] archive 10: model err 0.269 nll 0.086 | prior err 1.180 nll 2.142
+              model err  prior err  bayes errbayes_grp errbayes_lin errbayes_grp_cens errbayes_lin_cens err  model nll  prior nll  bayes nllbayes_grp nllbayes_lin nllbayes_grp_cens nllbayes_lin_cens nll    n
+plain             0.345      1.204      0.644      0.436      0.800      0.524      0.509      0.022      0.423      0.131      0.028      0.120      0.025      0.021    1317
+visible           0.199      0.501      0.191      0.281      0.146      0.396      0.118      0.328      1.255      0.374      0.503      0.312      0.457      0.297    198
+hidden            0.360      0.147      0.355      0.384      0.166      0.469      0.183      0.226      0.865      0.285      0.298      0.209      0.271      0.206    71
+decoy             0.228      0.815      0.358      0.205      0.097      0.243      0.100      0.344      1.387      0.442      0.329      0.302      0.341      0.271    99
+all               0.303      1.180      0.468      0.362      0.549      0.439      0.293      0.122      2.142      0.325      0.149      0.187      0.139      0.114    1829
 
 per group (held-out objects): median |log(pred / true threshold)|, censored NLL
-group         model err  prior err  bayes errbayes_grp errbayes_lin err  model nll  prior nll  bayes nllbayes_grp nllbayes_lin nll    n
-local             0.196      0.530      0.245      0.262      0.130      0.301      1.195      0.370      0.400      0.281    425
-fragile           0.363      1.089      0.458      0.382      0.643      0.017      0.473      0.140      0.022      0.161    900
-hard              0.327      2.138      1.805      0.527      4.850      0.000      0.198      0.076      0.000      0.000    360
-deformable        0.026      2.709      0.032      0.028      0.027      0.561     20.233      1.970      0.574      0.539    144
-error with n archive cards (earlier grasps of the instance) (model / bayes / bayes_grp / bayes_lin / prior):
-  local        0: 0.37/0.54/0.52/0.22/0.53   1: 0.24/0.30/0.34/0.17/0.53   4: 0.19/0.25/0.27/0.14/0.53   10: 0.14/0.21/0.18/0.10/0.53
-  fragile      0: 0.36/1.10/0.33/0.93/1.09   1: 0.37/0.75/0.35/0.83/1.09   4: 0.36/0.46/0.36/0.65/1.09   10: 0.35/0.29/0.37/0.53/1.09
-  hard         0: 0.33/2.15/0.53/4.85/2.14   1: 0.33/2.00/0.53/4.85/2.14   4: 0.33/1.79/0.53/4.85/2.14   10: 0.33/1.67/0.53/4.85/2.14
-  deformable   0: 0.31/2.72/0.24/0.17/2.71   1: 0.05/0.05/0.04/0.04/2.71   4: 0.02/0.02/0.02/0.02/2.71   10: 0.02/0.02/0.02/0.02/2.71
-[   229s] WROTE outputs/risk_mvp/cbp_rho0.9_seed0
-train exit 0
+group         model err  prior err  bayes errbayes_grp errbayes_lin errbayes_grp_cens errbayes_lin_cens err  model nll  prior nll  bayes nllbayes_grp nllbayes_lin nllbayes_grp_cens nllbayes_lin_cens nll    n
+local             0.240      0.530      0.245      0.262      0.130      0.337      0.119      0.304      1.195      0.370      0.400      0.281      0.377      0.264    425
+fragile           0.448      1.089      0.458      0.382      0.643      0.636      0.326      0.016      0.473      0.140      0.022      0.161      0.018      0.017    900
+hard              0.167      2.138      1.805      0.527      4.850      0.182      2.181      0.000      0.198      0.076      0.000      0.000      0.000      0.000    360
+deformable        0.027      2.709      0.032      0.028      0.027      0.027      0.026      0.554     20.233      1.970      0.574      0.539      0.542      0.558    144
+error with n archive cards (earlier grasps of the instance) (model / bayes / bayes_grp* / bayes_lin* / bayes_grp_cens / bayes_lin_cens / prior; * = fitted to TRUE thresholds):
+  local        0: 0.32/0.54/0.52/0.22/0.54/0.20/0.53   1: 0.25/0.30/0.34/0.17/0.40/0.16/0.53   4: 0.25/0.25/0.27/0.14/0.36/0.13/0.53   10: 0.19/0.21/0.18/0.10/0.22/0.09/0.53
+  fragile      0: 0.45/1.10/0.33/0.93/0.64/0.34/1.09   1: 0.45/0.75/0.35/0.83/0.64/0.34/1.09   4: 0.44/0.46/0.36/0.65/0.64/0.33/1.09   10: 0.41/0.29/0.37/0.53/0.61/0.31/1.09
+  hard         0: 0.17/2.15/0.53/4.85/0.18/2.18/2.14   1: 0.17/2.00/0.53/4.85/0.18/2.18/2.14   4: 0.17/1.79/0.53/4.85/0.18/2.18/2.14   10: 0.17/1.67/0.53/4.85/0.18/2.18/2.14
+  deformable   0: 0.29/2.72/0.24/0.17/0.18/0.26/2.71   1: 0.04/0.05/0.04/0.04/0.04/0.04/2.71   4: 0.02/0.02/0.02/0.02/0.02/0.02/2.71   10: 0.02/0.02/0.02/0.02/0.02/0.02/2.71
+[  1774s] WROTE outputs/risk_mvp/cbe_rho0.9_seed0

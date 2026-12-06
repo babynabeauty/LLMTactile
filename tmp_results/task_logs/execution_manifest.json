@@ -1,0 +1,14 @@
+{
+  "task": "2026-12-06-E",
+  "code_commit": "f90c487",
+  "runs": [
+    "cbe_rho0.9_seed0",
+    "cbe_rho0.9_seed1",
+    "cbe_rho0.9_seed2",
+    "cbe_rho0.9_lam0.001",
+    "cbe_rho0_seed0"
+  ],
+  "criterion": "Each of 3 rho=0.9 seeds must have archive=0 median_log_err below both bayes_grp_cens and bayes_lin_cens for local and deformable.",
+  "runtime": "Default thread settings; two incomplete attempts archived, no source edits.",
+  "interpretation": "Rigid probe is synthetic. One held-out object per group. True-threshold baselines are reference only; not fair deployment baselines."
+}
