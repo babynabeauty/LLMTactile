@@ -46,9 +46,11 @@ git status --porcelain | tee outputs/risk_mvp/task_logs_grasp/0_git_before.txt
 #### 1. 试跑（约 3 分钟）：Codex 能否在它的沙盒里跑仿真
 
 ```bash
-codex exec --full-auto "在仓库根目录运行这条命令并报告最后 3 行输出，不要修改任何文件：.venv/bin/python risk_mvp/frontend/eval_stages.py run --policy risk_mvp/frontend/policy.py --split train --objects teacup --layouts 4 --out outputs/risk_mvp/frontend/dev/probe" 2>&1 | tee outputs/risk_mvp/task_logs_grasp/1_codex_probe.log
+codex exec --sandbox workspace-write "在仓库根目录运行这条命令并报告最后 3 行输出，不要修改任何文件：.venv/bin/python risk_mvp/frontend/eval_stages.py run --policy risk_mvp/frontend/policy.py --split train --objects teacup --layouts 4 --out outputs/risk_mvp/frontend/dev/probe" 2>&1 | tee outputs/risk_mvp/task_logs_grasp/1_codex_probe.log
 ls outputs/risk_mvp/frontend/dev/probe/results.json
 ```
+
+（2026-12-06：这台机器的 Codex CLI 不支持 `--full-auto`，已改为 `--sandbox workspace-write`，用户已同意。）
 
 最后的 `ls` 能找到 `results.json` 才算通过。找不到（例如沙盒挡住了 GPU 或缓存目录），**停下来，把 `1_codex_probe.log` 的末尾给用户看**，由用户决定是否改用 `--sandbox danger-full-access`。
 
@@ -56,7 +58,7 @@ ls outputs/risk_mvp/frontend/dev/probe/results.json
 
 ```bash
 DEADLINE=$(date -d '+55 min' '+%H:%M')
-timeout 65m codex exec --full-auto "阅读 risk_mvp/frontend/AGENT.md 并严格照做。截止时间是今天 $DEADLINE（本机时间，用 date 查看）。只允许修改 risk_mvp/frontend/policy.py；不要运行 --split holdout；不要设置 FRONTEND_HOLDOUT。到截止时间前停下，确保 policy.py 是你验证过的最好版本，并按 AGENT.md 写好 outputs/risk_mvp/frontend/agent_notes.md 的总结。" 2>&1 | tee outputs/risk_mvp/task_logs_grasp/2_codex.log
+timeout 65m codex exec --sandbox workspace-write "阅读 risk_mvp/frontend/AGENT.md 并严格照做。截止时间是今天 $DEADLINE（本机时间，用 date 查看）。只允许修改 risk_mvp/frontend/policy.py；不要运行 --split holdout；不要设置 FRONTEND_HOLDOUT。到截止时间前停下，确保 policy.py 是你验证过的最好版本，并按 AGENT.md 写好 outputs/risk_mvp/frontend/agent_notes.md 的总结。" 2>&1 | tee outputs/risk_mvp/task_logs_grasp/2_codex.log
 ```
 
 结束后记下额度用量，写进 `quota.txt` 的第二行。然后检查 agent 有没有越界：
