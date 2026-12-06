@@ -1,0 +1,229 @@
+"""Staged evaluation of a frontend policy (locked: the agent edits only risk_mvp/frontend/policy.py).
+
+Layouts: every object is placed N times with a random yaw (0-360 deg), a shift of up to 1 cm in x and y, contact
+friction 0.6-1.0 and mass 0.8-1.2 x the catalogue mass, drawn from (seed, object, layout), so a split and seed always
+give the same layouts. The policy never sees which object it is, the yaw, the friction or the mass: only a noisy
+measurement (api.observe), new for every attempt.
+
+Attempts: plan() gives the first attempt. A failed attempt that left the object where it was (outcome in RETRYABLE,
+object moved less than 3 mm before and during the close) can be retried: retry(obs, report) gives the next plan,
+up to MAX_ATTEMPTS in all. On a real robot these are failures the arm can back off from; the simulator restarts the
+layout, which is the same thing when the object did not move.
+
+Outcome of one attempt (first that applies, in execution order):
+  invalid_plan, policy_error           the plan broke a limit of api.validate / the policy raised
+  ik_unreachable, table                the arm could not reach the wrist target / pressed on the table
+  pre_touch                            the hand touched the object before closing
+  never_touched, lost_close            a pressing finger never touched / lost the object while closing
+  lost_lift, lost_hold, no_lift        a pressing finger let go while lifting / holding; the object rose < 3.5 cm
+  held                                 lifted > 3.5 cm, every pressing finger in contact > 95 % of the hold
+                                       (library.held, the criterion of the grasp-selection line)
+Stages of a layout's last attempt: reach (not invalid / unreachable / table), touch (reach, and none of pre_touch,
+never_touched, lost_close), held.
+"""
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import traceback
+import zlib
+from collections import Counter
+from pathlib import Path
+from typing import Callable, Dict, List, Optional, Sequence
+
+import numpy as np
+
+import risk_mvp.grasp  # noqa: F401  (registers egg_lying)
+from risk_mvp.frontend import api
+from risk_mvp.grasp import library as L
+
+ROOT = Path(__file__).resolve().parents[2]
+# objects with room above the template in the grasp-selection sweep (task B: template held rate < best)
+SPLITS = dict(train=('012_strawberry', 'glass_cup', 'teacup', 'paper_cup'),
+              holdout=('lightbulb', 'egg_lying'))
+SPLIT_SEED = dict(train=0, holdout=1000)
+MAX_ATTEMPTS = 3
+RETRYABLE = ('ik_unreachable', 'table', 'pre_touch', 'never_touched')
+SHIFT_OK_MM = 3.
+YAW_DEG, XY_SHIFT_M, MU, MASS_FACTOR = (0., 360.), .01, (.6, 1.), (.8, 1.2)
+OUTCOMES = ('held', 'invalid_plan', 'policy_error', 'ik_unreachable', 'table', 'pre_touch', 'never_touched',
+            'lost_close', 'lost_lift', 'lost_hold', 'no_lift')
+STAGES = ('reach', 'touch', 'held')
+LOCKED = ('risk_mvp/frontend/api.py', 'risk_mvp/frontend/harness.py', 'risk_mvp/frontend/eval_stages.py',
+          'risk_mvp/grasp/episode.py', 'risk_mvp/grasp/library.py')
+
+
+def rng_for(seed: int, oid: str, layout: int, *tags) -> np.random.Generator:
+    return np.random.default_rng([int(seed), zlib.crc32(oid.encode()), int(layout),
+                                  *[zlib.crc32(str(t).encode()) for t in tags]])
+
+
+def layouts(oid: str, n: int, seed: int) -> List[dict]:
+    out = []
+    for i in range(n):
+        r = rng_for(seed, oid, i, 'layout')
+        out.append(dict(layout=i, yaw_deg=float(r.uniform(*YAW_DEG)), shift_xy=r.uniform(-XY_SHIFT_M, XY_SHIFT_M, 2),
+                        mu=float(r.uniform(*MU)), mass_factor=float(r.uniform(*MASS_FACTOR))))
+    return out
+
+
+def load_policy(path):
+    path = Path(path).resolve()
+    name = 'frontend_policy_'+hashlib.md5(str(path).encode()).hexdigest()[:8]
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    if not callable(getattr(mod, 'plan', None)):
+        raise ValueError(f'{path}: no plan(obs)')
+    if not callable(getattr(mod, 'retry', None)):
+        mod.retry = lambda obs, report: None
+    return mod
+
+
+def file_md5(path) -> str:
+    return hashlib.md5(Path(path).read_bytes()).hexdigest()
+
+
+def outcome_of(row: dict) -> str:
+    if L.held(row):
+        return 'held'
+    o = L.outcome(row)
+    return 'lost_hold' if o in ('success', 'slip', 'rotate') else o
+
+
+def stages_of(outcome: str) -> Dict[str, bool]:
+    reach = outcome not in ('invalid_plan', 'policy_error', 'ik_unreachable', 'table')
+    touch = reach and outcome not in ('pre_touch', 'never_touched', 'lost_close')
+    return dict(reach=reach, touch=touch, held=outcome == 'held')
+
+
+def retryable(outcome: str, row: Optional[dict]) -> bool:
+    return bool(outcome in RETRYABLE and row is not None and row.get('approach_shift_mm', 0.) < SHIFT_OK_MM
+                and row.get('close_shift_mm', 0.) < SHIFT_OK_MM)
+
+
+def plan_json(p: dict) -> dict:
+    return dict(finger_set=p['finger_set'], offset=np.round(p['offset'], 4).tolist(),
+                quat=np.round(p['quat'], 4).tolist(), approach=np.round(p['approach'], 4).tolist(), forces=p['forces'])
+
+
+def attempt_report(attempt: int, plan: dict, outcome: str, row: dict) -> dict:
+    """What retry() is told about the failed attempt (all measurable on a real robot)."""
+    return dict(attempt=attempt, outcome=outcome, plan=plan_json(plan),
+                ik_err_m=max(row.get('ik_err_pre', 0.), row.get('ik_err_align', 0.)),
+                table_N_before_close=row.get('table_N_before_close', 0.), pre_touch=row.get('pre_touch', False),
+                first_loss=row.get('first_loss'), approach_shift_mm=row.get('approach_shift_mm', 0.),
+                close_shift_mm=row.get('close_shift_mm', 0.), all_touch_s=row.get('all_touch_s'))
+
+
+class SimRunner:
+    """One GraspScene per object, E = number of layouts; one episode per finger set used in an attempt."""
+
+    def __init__(self, oid: str, lays: Sequence[dict], backend: str = 'gpu'):
+        from risk_mvp.scene import GraspScene
+        self.sc = GraspScene(oid, len(lays), backend=backend)
+        self.hull = np.asarray(self.sc.info['mesh'].convex_hull.vertices, float)
+        self.lays = list(lays)
+        self.centers = np.array([self.sc.center0+np.array([*l['shift_xy'], 0.]) for l in lays])
+
+    def run(self, plans: Dict[int, dict]) -> Dict[int, dict]:
+        """plans: env -> validated plan with 'center_meas'. Returns env -> episode row."""
+        from risk_mvp.grasp.episode import run_grasp_episode
+        sc, E = self.sc, len(self.lays)
+        mu = np.array([l['mu'] for l in self.lays])
+        mass = np.array([l['mass_factor'] for l in self.lays])*sc.mass_kg
+
+        def after_reset(s):
+            s.set_friction(mu)
+            s.set_mass(mass)
+        out = {}
+        for fs in L.FINGER_SETS:
+            envs = [e for e, p in plans.items() if p['finger_set'] == fs]
+            if not envs:
+                continue
+            fill = plans[envs[0]]
+            full = [plans[e] if e in envs else fill for e in range(E)]
+            rel = np.array([p['center_meas']+p['offset']-self.centers[e] if e in envs else fill['offset']
+                            for e, p in enumerate(full)])
+            fingers = L.FINGER_SETS[fs]['fingers']
+            targets = {f: np.array([p['forces'][f] for p in full]) for f in fingers}
+            rows, _ = run_grasp_episode(sc, L.template(fs), rel, np.array([p['quat'] for p in full]),
+                                        fingers=fingers, targets=targets,
+                                        placement_yaw_deg=np.array([l['yaw_deg'] for l in self.lays]),
+                                        centers=self.centers, approach=np.array([p['approach'] for p in full]),
+                                        after_reset=after_reset)
+            out.update({e: rows[e] for e in envs})
+        return out
+
+
+def evaluate_object(oid: str, policy, lays: Sequence[dict], runner, seed: int, log: Callable = print) -> List[dict]:
+    """Every layout of one object, up to MAX_ATTEMPTS each. runner: SimRunner-like (hull, centers, run)."""
+    hull_w = {l['layout']: L.world_verts(runner.hull, l['yaw_deg']) for l in lays}
+    recs = {l['layout']: dict(object=oid, layout=l['layout'], yaw_deg=round(l['yaw_deg'], 1), mu=round(l['mu'], 3),
+                              mass_factor=round(l['mass_factor'], 3), attempts=[]) for l in lays}
+    last = {}
+    open_ = [l['layout'] for l in lays]
+    warned = [False]
+    for a in range(MAX_ATTEMPTS):
+        plans = {}
+        for e in open_:
+            obs = api.observe(runner.centers[e], hull_w[e], rng_for(seed, oid, e, 'obs', a), attempt=a)
+            try:
+                raw = policy.plan(obs) if a == 0 else policy.retry(obs, last[e])
+            except Exception:                                  # noqa: BLE001
+                if not warned[0]:
+                    log(f'  policy raised on {oid} layout {e} attempt {a}:\n'+traceback.format_exc())
+                    warned[0] = True
+                recs[e]['attempts'].append(dict(attempt=a, outcome='policy_error'))
+                continue
+            if raw is None:                                    # retry gave up
+                continue
+            p, err = api.validate(raw)
+            if p is None:
+                recs[e]['attempts'].append(dict(attempt=a, outcome='invalid_plan', reason=err))
+                continue
+            p['center_meas'] = obs['center']
+            plans[e] = p
+        rows = runner.run(plans) if plans else {}
+        open_ = []
+        for e, p in plans.items():
+            row = rows[e]
+            oc = outcome_of(row)
+            recs[e]['attempts'].append(dict(attempt=a, outcome=oc, plan=plan_json(p), lift_m=round(row['lift_m'], 4),
+                                            **{k: v for k, v in attempt_report(a, p, oc, row).items()
+                                               if k not in ('attempt', 'outcome', 'plan')}))
+            if oc != 'held' and retryable(oc, row):
+                last[e] = attempt_report(a, p, oc, row)
+                open_.append(e)
+    for r in recs.values():
+        oc = r['attempts'][-1]['outcome'] if r['attempts'] else 'policy_error'
+        r.update(final=oc, n_attempts=len(r['attempts']), first=r['attempts'][0]['outcome'] if r['attempts'] else oc,
+                 **stages_of(oc))
+    return [recs[l['layout']] for l in lays]
+
+
+def summarize(records: Sequence[dict]) -> dict:
+    def block(rs):
+        n = len(rs)
+        if not n:
+            return dict(n=0)
+        return dict(n=n, **{s: sum(r[s] for r in rs)/n for s in STAGES},
+                    first_held=sum(r['first'] == 'held' for r in rs)/n,
+                    mean_attempts=float(np.mean([r['n_attempts'] for r in rs])),
+                    outcomes={o: c for o, c in Counter(r['final'] for r in rs).most_common()},
+                    first_outcomes={o: c for o, c in Counter(r['first'] for r in rs).most_common()})
+    objs = sorted({r['object'] for r in records})
+    return dict(all=block(records), per_object={o: block([r for r in records if r['object'] == o]) for o in objs})
+
+
+def format_summary(s: dict, per_object: bool = True) -> str:
+    def line(name, b):
+        if not b.get('n'):
+            return f'{name:18s} (no layouts)'
+        oc = ', '.join(f'{k} {v}' for k, v in b['outcomes'].items())
+        return (f'{name:18s} n={b["n"]:3d}  reach {b["reach"]:.0%}  touch {b["touch"]:.0%}  held {b["held"]:.0%}  '
+                f'(first attempt held {b["first_held"]:.0%}, attempts {b["mean_attempts"]:.2f})  last outcome: {oc}')
+    out = [line('ALL', s['all'])]
+    if per_object:
+        out += [line(o, b) for o, b in s['per_object'].items()]
+    return '\n'.join(out)

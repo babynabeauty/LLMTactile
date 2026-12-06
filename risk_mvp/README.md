@@ -58,6 +58,8 @@
 
 > **已收尾**，总结见 `risk_mvp/GRASP_SELECTION.md`。
 
+> **后续（2026-12-05-grasp-D 起）**：让编码 agent 改写抓取前端（参考 PyRUA-Dex），代码在 `risk_mvp/frontend/`：`api.py`（策略能看到的带噪声测量和计划的限制）、`harness.py`（随机摆放、最多 3 次尝试、三个阶段打分）、`eval_stages.py`（命令行）、`policies/`（两个固定基线）、`policy.py`（agent 唯一能改的文件）、`AGENT.md`（给 agent 的说明）。后端用现有的合拢 → 提起 → 保持，按"拿起"标准判断；不导入 CensorFormer / CensorBayes 和分力器，它们在另一条线上验证。
+
 这条支线需要显式调用才会运行，**不改变默认的风险流程**（`cuboid_tripod.json` → `pregrasp_search` → `snapshot` → `collect`）：旧文件只被导入，没有修改；输出写到 `outputs/risk_mvp/grasp_*`；新物体 `egg_lying`（横放在桌面上、不带支架的 41 mm 鸡蛋）只在导入 `risk_mvp.grasp` 时注册，旧脚本的默认物体列表不变。
 
 | 文件 | 作用 | 在哪里运行 |

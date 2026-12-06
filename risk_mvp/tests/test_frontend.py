@@ -1,0 +1,197 @@
+"""Frontend experiment (risk_mvp/frontend): observation, plan limits, attempts and retries, stages, compare.
+No Genesis: the simulator is replaced by a fake runner."""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from risk_mvp.frontend import api, harness as H  # noqa: E402
+from risk_mvp.grasp import library as L  # noqa: E402
+
+CUBE = np.array([[x, y, z] for x in (-.02, .02) for y in (-.03, .03) for z in (-.04, .04)])
+
+
+def row(**kw):
+    r = dict(success=False, pre_touch=False, lift_m=.05, drift_mm=1., rot_deg=1., hold_contact_frac=dict(thumb=1.,
+             index=1., middle=1.), first_loss=(None, None), ik_err_pre=0., ik_err_align=0., table_N_before_close=0.,
+             approach_shift_mm=0., close_shift_mm=0., all_touch_s=.5)
+    r.update(kw)
+    return r
+
+
+class FakeRunner:
+    """Outcome decided by the plan: tilt sign of the quaternion's x part and finger set (for tests)."""
+
+    def __init__(self, lays, decide):
+        self.hull = CUBE
+        self.lays = lays
+        self.centers = np.array([[.5, 0, .1]]*len(lays))
+        self.decide = decide
+        self.calls = []
+
+    def run(self, plans):
+        self.calls.append(sorted(plans))
+        return {e: self.decide(e, p) for e, p in plans.items()}
+
+
+def test_observe_noise_and_no_identity():
+    rng = np.random.default_rng(0)
+    obs = api.observe(np.array([.5, 0, .1]), CUBE, rng)
+    assert set(obs) == {'center', 'points', 'height', 'attempt'}
+    assert np.linalg.norm(obs['center']-[.5, 0, .1]) < .02
+    # points are relative to the measured centre: centre error + point noise only
+    assert np.abs(obs['points']-CUBE).max() < .02
+    assert abs(obs['height']-.08) < .01
+
+
+def test_template_policy_is_library_pose_without_noise():
+    pol = H.load_policy(ROOT/'risk_mvp/frontend/policies/template.py')
+    obs = dict(center=np.zeros(3), points=CUBE, height=.08, attempt=0)
+    p = pol.plan(obs)
+    ref = L.palm_pose(L.Primitive('tripod', 0, 0, 'M'), CUBE)
+    assert np.allclose(p['offset'], ref['offset']) and np.allclose(p['quat'], ref['quat'])
+    edit = H.load_policy(ROOT/'risk_mvp/frontend/policy.py')
+    q = edit.plan(obs)
+    assert np.allclose(q['offset'], p['offset']) and edit.retry(obs, {}) is None
+
+
+def test_validate_limits():
+    ok = dict(finger_set='tripod', offset=[0, .05, .02], quat=[2, 0, 0, 0])
+    p, err = api.validate(ok)
+    assert err is None and np.isclose(np.linalg.norm(p['quat']), 1) and p['forces'] == dict(thumb=2., index=1., middle=1.)
+    assert np.allclose(p['approach'], api.APPROACH_DEFAULT)
+    bad = [dict(ok, finger_set='fist'), dict(ok, offset=[0, .3, 0]), dict(ok, quat=[0, 0, 0, 0]),
+           dict(ok, approach=[0, 0, .5]), dict(ok, approach=[.1, 0, 0]), dict(ok, forces=dict(thumb=10.)),
+           dict(ok, forces=dict(ring=1.)), dict(ok, offset=[np.nan, 0, 0]), 'tripod']
+    for b in bad:
+        assert api.validate(b)[0] is None, b
+    p, _ = api.validate(dict(ok, forces=dict(index=1.5), approach=[.05, 0, .08]))
+    assert p['forces']['index'] == 1.5 and p['forces']['thumb'] == 2.
+
+
+def test_layouts_deterministic_and_ranges():
+    a, b = H.layouts('teacup', 6, 0), H.layouts('teacup', 6, 0)
+    assert all(np.allclose(x['shift_xy'], y['shift_xy']) and x['yaw_deg'] == y['yaw_deg'] for x, y in zip(a, b))
+    assert H.layouts('teacup', 6, 1)[0]['yaw_deg'] != a[0]['yaw_deg']
+    assert H.layouts('paper_cup', 6, 0)[0]['yaw_deg'] != a[0]['yaw_deg']
+    for l in a:
+        assert 0 <= l['yaw_deg'] < 360 and np.abs(l['shift_xy']).max() <= .01 and .6 <= l['mu'] <= 1
+        assert .8 <= l['mass_factor'] <= 1.2
+
+
+def test_outcomes_and_stages():
+    assert H.outcome_of(row()) == 'held'
+    assert H.outcome_of(row(ik_err_align=.05, lift_m=0.)) == 'ik_unreachable'
+    assert H.outcome_of(row(ik_err_align=.05)) == 'held'          # held counts, however the hand got there
+    assert H.outcome_of(row(pre_touch=True)) == 'pre_touch'
+    assert H.outcome_of(row(first_loss=('thumb', 'never touched'), hold_contact_frac=dict(thumb=0.))) == 'never_touched'
+    assert H.outcome_of(row(lift_m=.01)) == 'no_lift'
+    assert H.stages_of('held') == dict(reach=True, touch=True, held=True)
+    assert H.stages_of('lost_lift') == dict(reach=True, touch=True, held=False)
+    assert H.stages_of('pre_touch') == dict(reach=True, touch=False, held=False)
+    assert H.stages_of('table') == dict(reach=False, touch=False, held=False)
+    assert H.retryable('pre_touch', row())
+    assert not H.retryable('pre_touch', row(close_shift_mm=5.))
+    assert not H.retryable('lost_lift', row())
+
+
+class RetryPolicy:
+    """First attempt: tripod (fails with pre_touch on even layouts); retry: wrap."""
+    seen = []
+
+    @staticmethod
+    def plan(obs):
+        return api.library_pose(obs, 'tripod')
+
+    @classmethod
+    def retry(cls, obs, report):
+        cls.seen.append(report)
+        assert obs['attempt'] == 1 and report['outcome'] == 'pre_touch'
+        return api.library_pose(obs, 'wrap')
+
+
+def test_evaluate_with_retries_and_errors():
+    lays = H.layouts('teacup', 4, 0)
+
+    def decide(e, p):
+        if p['finger_set'] == 'tripod' and e % 2 == 0:
+            return row(pre_touch=True)
+        return row()
+    fr = FakeRunner(lays, decide)
+    RetryPolicy.seen = []
+    recs = H.evaluate_object('teacup', RetryPolicy, lays, fr, seed=0, log=lambda *a: None)
+    assert fr.calls == [[0, 1, 2, 3], [0, 2]]
+    assert [r['n_attempts'] for r in recs] == [2, 1, 2, 1]
+    assert all(r['final'] == 'held' and r['held'] for r in recs)
+    assert [r['first'] for r in recs] == ['pre_touch', 'held', 'pre_touch', 'held']
+    assert len(RetryPolicy.seen) == 2
+    s = H.summarize(recs)
+    assert s['all']['held'] == 1 and s['all']['first_held'] == .5 and s['all']['mean_attempts'] == 1.5
+    assert 'held' in H.format_summary(s)
+
+    class Bad:
+        @staticmethod
+        def plan(obs):
+            if obs['center'][0] > 0:
+                raise RuntimeError('boom')
+
+        @staticmethod
+        def retry(obs, report):
+            return None
+    recs = H.evaluate_object('teacup', Bad, lays, FakeRunner(lays, decide), seed=0, log=lambda *a: None)
+    assert all(r['final'] == 'policy_error' and not r['reach'] for r in recs)
+
+    class Invalid(Bad):
+        @staticmethod
+        def plan(obs):
+            return dict(finger_set='tripod', offset=[1, 0, 0], quat=[1, 0, 0, 0])
+    recs = H.evaluate_object('teacup', Invalid, lays, FakeRunner(lays, decide), seed=0, log=lambda *a: None)
+    assert all(r['final'] == 'invalid_plan' for r in recs)
+
+
+def test_retry_stops_after_max_attempts_and_no_retry_when_moved():
+    lays = H.layouts('teacup', 2, 0)
+
+    class Always:
+        @staticmethod
+        def plan(obs):
+            return api.library_pose(obs, 'tripod')
+
+        @staticmethod
+        def retry(obs, report):
+            return api.library_pose(obs, 'tripod')
+    fr = FakeRunner(lays, lambda e, p: row(pre_touch=True, close_shift_mm=0. if e == 0 else 9.))
+    recs = H.evaluate_object('teacup', Always, lays, fr, seed=0, log=lambda *a: None)
+    assert recs[0]['n_attempts'] == H.MAX_ATTEMPTS and recs[1]['n_attempts'] == 1
+
+
+def test_compare_writes_figure(tmp_path):
+    from risk_mvp.frontend import eval_stages as ES
+    lays = H.layouts('teacup', 3, 0)
+    recs = H.evaluate_object('teacup', RetryPolicy, lays, FakeRunner(lays, lambda e, p: row()), 0, lambda *a: None)
+    for name in ('template', 'agent'):
+        d = tmp_path/name
+        d.mkdir()
+        (d/'results.json').write_text(json.dumps(dict(split='train', objects=['teacup'], layouts_per_object=3,
+                                                      summary=H.summarize(recs))))
+    out = tmp_path/'cmp'
+    ES.cmd_compare(type('A', (), dict(runs=[f'template={tmp_path/"template"}', f'agent={tmp_path/"agent"}'],
+                                      out=str(out)))())
+    assert (out/'compare.png').stat().st_size > 1000 and 'agent' in (out/'compare.md').read_text()
+
+
+def test_holdout_guard(monkeypatch):
+    from risk_mvp.frontend import eval_stages as ES
+    monkeypatch.delenv('FRONTEND_HOLDOUT', raising=False)
+    with pytest.raises(SystemExit):
+        ES.cmd_run(type('A', (), dict(split='holdout', objects=None))())
+
+
+def test_locked_files_exist():
+    for p in H.LOCKED:
+        assert (ROOT/p).exists(), p

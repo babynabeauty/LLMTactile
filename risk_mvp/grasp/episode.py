@@ -13,6 +13,10 @@ criterion), generalised in three ways and nothing else:
     at the start of the close, and in 2117 of 2550 failed wraps of task A the thumb never reached the object or
     lost it while closing. Joints that stay or open (the pinch's middle finger, the thumb rotation, the index
     abduction) still go to the closed posture at once, so pinch and tripod run exactly as before.
+  - (frontend experiment, risk_mvp/frontend/) optional per-env layout and approach: placement yaw and object centre
+    per env, the pre-grasp point relative to the wrist target (default 12 cm straight above, as before), per-env
+    force targets, a hook called right after the reset (per-env friction and mass) and the object's displacement
+    before the close (approach_shift_mm). With the defaults the episode is exactly the one above.
 pregrasp_search.run_episode itself is not touched; grasp/regress.py checks that the two give the same result on
 the template pose.
 """
@@ -43,10 +47,14 @@ def _cpu(x):
 
 
 def run_grasp_episode(sc, spec: dict, rel_offsets: np.ndarray, quats: np.ndarray, fingers=ALL_FINGERS,
-                      targets: dict = None, placement_yaw_deg: float = 0., on_phase_end=None):
+                      targets: dict = None, placement_yaw_deg=0., on_phase_end=None, centers=None,
+                      approach=None, after_reset=None):
     """Run every env of `sc` (risk_mvp.scene.GraspScene) once.
     spec: the finger set's template (open/closed hand, grip gain). rel_offsets (E,3): wrist target relative to the
-    object centre; quats (E,4) wxyz wrist orientation. Returns (rows, log)."""
+    object centre; quats (E,4) wxyz wrist orientation. targets: finger -> normal force (N), a number or (E,).
+    placement_yaw_deg: a number or (E,); centers (E,3): object centres (default: the demo position);
+    approach (E,3): pre-grasp point minus wrist target (default 12 cm up); after_reset(sc): called after the reset.
+    Returns (rows, log)."""
     from risk_mvp.force_ctrl import BatchForceController, FINGER_JOINTS
     from risk_mvp.scene import quat_to_mat
     E = sc.E
@@ -54,11 +62,14 @@ def run_grasp_episode(sc, spec: dict, rel_offsets: np.ndarray, quats: np.ndarray
     targets = dict(targets or {})
     open_h, closed_h = np.asarray(spec['open_hand_rad']), np.asarray(spec['closed_hand_rad'])
     quat = np.asarray(quats, float).reshape(E, 4)
-    sc.reset(yaw=np.full(E, np.deg2rad(placement_yaw_deg)))
+    yaw = np.broadcast_to(np.deg2rad(np.asarray(placement_yaw_deg, float)), (E,)).copy()
+    sc.reset(center=None if centers is None else np.asarray(centers, float).reshape(E, 3), yaw=yaw)
+    if after_reset is not None:
+        after_reset(sc)
     sc.set_gains()
     center0, _ = sc.object_pose()
     align = center0+np.asarray(rel_offsets, float).reshape(E, 3)
-    pre = align+np.array([0, 0, .12])
+    pre = align+(np.array([0, 0, .12]) if approach is None else np.asarray(approach, float).reshape(E, 3))
     log = dict(t=[], phase=[], **{f: [] for f in ALL_FINGERS})
     has_log = {f: [] for f in ALL_FINGERS}
     tick = [0]
@@ -143,6 +154,7 @@ def run_grasp_episode(sc, spec: dict, rel_offsets: np.ndarray, quats: np.ndarray
         return tgt, c
 
     obj_pre_close, _ = sc.object_pose()
+    approach_shift = np.linalg.norm(obj_pre_close-center0, axis=1)
     for _ in range(PHASE_TICKS['close']):
         tgt, c = hand_tick()
         step(tgt, 'close', c)
@@ -202,5 +214,6 @@ def run_grasp_episode(sc, spec: dict, rel_offsets: np.ndarray, quats: np.ndarray
                          ik_err_align=float(np.linalg.norm(err_al[e, :3])),
                          sag_mm=(sag[e]*1000).round(2).tolist(), first_loss=first_loss(e),
                          close_shift_mm=float(close_shift[e]*1000),
+                         approach_shift_mm=float(approach_shift[e]*1000),
                          all_touch_s=float(all_touch_tick[e]/60) if all_touch_tick[e] >= 0 else None))
     return rows, log
