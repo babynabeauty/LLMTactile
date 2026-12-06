@@ -99,14 +99,21 @@ class PriorNet(nn.Module):
         self.enc = nn.TransformerEncoder(layer, layers)
         self.region_head = nn.Linear(d_model, 2)
         self.object_head = nn.Linear(d_model, 2)
-        for h in (self.region_head, self.object_head):        # untrained = the group prior exactly
+        # linear skip paths from the raw cards: near-linear relations (probe stiffness -> strength) are learnt
+        # directly instead of through the transformer
+        self.region_skip = nn.Linear(card_dim, 2)
+        self.object_skip = nn.Linear(card_dim, 2)
+        for h in (self.region_head, self.object_head, self.region_skip, self.object_skip):   # untrained = the base prior
             nn.init.zeros_(h.weight)
             nn.init.zeros_(h.bias)
 
     def forward(self, cards, valid):
         h = self.enc(self.inp(cards), src_key_padding_mask=~valid)
-        pooled = (h*valid[..., None]).sum(1)/valid.sum(1, keepdim=True).clamp_min(1)
-        return self.object_head(pooled), self.region_head(h)               # (B, 2), (B, K, 2)
+        m = valid[..., None].float()
+        pooled = (h*m).sum(1)/m.sum(1).clamp_min(1)
+        pooled_in = (cards*m).sum(1)/m.sum(1).clamp_min(1)
+        return (self.object_head(pooled)+self.object_skip(pooled_in),
+                self.region_head(h)+self.region_skip(cards))                # (B, 2), (B, K, 2)
 
 
 def base_params(gp, K):
@@ -308,3 +315,82 @@ class LinearPrior:
             valid[b, :k] = True
         aL = rows_loglik([s.get('arc_rows', []) for s in samples], K)
         return hazard_on_grid(posterior(mu_s, sd_s, mu_d, sd_d, aL, valid))
+
+
+# ------------------------------------------------------------------ FAIR baselines: fitted to the censored outcomes only
+class RestrictedPrior(nn.Module):
+    """The same censored-Bayes model and the same training loss as CensorBayes, with the prior restricted to
+      'grp': per group constants (log median, log sd_obj, log sd_region)   -> bayes_grp_cens
+      'lin': per group, region log-median = w . [touch columns (3), log Astra region median, 1]   -> bayes_lin_cens
+    fitted to what the robot observes (survived / broke rows), never to the true thresholds."""
+    def __init__(self, groups, mode, tact0, prior_col, init_log_median=float(np.log(3.)), init_sd_obj=1.,
+                 init_sd_reg=.3):
+        super().__init__()
+        self.groups, self.mode, self.tact0, self.prior_col = list(groups), mode, tact0, prior_col
+        G = len(self.groups)
+        self.mu = nn.Parameter(torch.full((G,), init_log_median))
+        self.lsd_obj = nn.Parameter(torch.full((G,), float(np.log(init_sd_obj))))
+        self.lsd_reg = nn.Parameter(torch.full((G,), float(np.log(init_sd_reg))))
+        self.w = nn.Parameter(torch.zeros(G, 4))                           # touch (3) and Astra's region median
+
+    def feats(self, cards):
+        f = cards[..., self.tact0:self.tact0+3]
+        astra = cards[..., self.prior_col:self.prior_col+1] if self.prior_col is not None else torch.zeros_like(f[..., :1])
+        return torch.cat([f, astra], -1)
+
+    def params(self, cards, valid, gi):
+        mu = self.mu[gi]
+        if self.mode == 'lin':
+            pred = mu[:, None]+(self.feats(cards)*self.w[gi][:, None, :]).sum(-1)       # (B, K)
+            m = valid.float()
+            mu_s = (pred*m).sum(1)/m.sum(1).clamp_min(1)
+            mu_d = (pred-mu_s[:, None])*m
+        else:
+            mu_s, mu_d = mu, torch.zeros_like(valid, dtype=torch.float32)
+        K = cards.shape[1]
+        return mu_s, torch.exp(self.lsd_obj[gi]), mu_d, torch.exp(self.lsd_reg[gi])[:, None].expand(-1, K)
+
+    def group_prior_dict(self):
+        """{group: dict(median_N, sigma_obj, sigma_region)} in the format of train_risk.group_priors (sigma_region =
+        half the region spread, as bayes_prior doubles it for unlabelled regions)."""
+        with torch.no_grad():
+            return {g: dict(median_N=torch.exp(self.mu[i]).item(), sigma_obj=torch.exp(self.lsd_obj[i]).item(),
+                            sigma_region=(torch.exp(self.lsd_reg[i])/2).item(), fitted='censored outcomes')
+                    for i, g in enumerate(self.groups)}
+
+
+def fit_restricted(samples, mode, tact0, prior_col, steps=1500, seed=0, batch_size=128, lr=.03, log=None):
+    torch.manual_seed(seed)
+    rng = np.random.default_rng(seed)
+    groups = sorted({s['obj'].get('group', 'all') for s in samples})
+    gidx = {g: i for i, g in enumerate(groups)}
+    model = RestrictedPrior(groups, mode, tact0, prior_col)
+    dummy = {g: dict(median_N=1., sigma_obj=1., sigma_region=1.) for g in groups}
+    opt = torch.optim.Adam(model.parameters(), lr=lr)
+    for it in range(steps):
+        pick = [samples[j] for j in rng.integers(0, len(samples), batch_size)]
+        cards, valid, _, aL, tL, tm = batch(pick, dummy, rng)
+        gi = torch.tensor([gidx[s['obj'].get('group', 'all')] for s in pick])
+        lp = posterior(*model.params(cards, valid, gi), aL, valid)
+        nll = -(torch.logsumexp(lp+tL, -1)*tm).sum()/tm.sum().clamp_min(1)
+        opt.zero_grad()
+        nll.backward()
+        opt.step()
+        if log and (it+1) % 500 == 0:
+            log(f'restricted prior ({mode}) step {it+1}/{steps} nll {nll.item():.4f}')
+    model.gidx = gidx
+    return model.eval()
+
+
+class RestrictedHazard:
+    """compare()-compatible wrapper (hazard on GRID) for a fitted RestrictedPrior."""
+    def __init__(self, model):
+        self.model = model
+
+    @torch.no_grad()
+    def hazard(self, samples, K):
+        dummy = {g: dict(median_N=1., sigma_obj=1., sigma_region=1.) for g in self.model.groups}
+        cards, valid, _, _, _, _ = batch(samples, dummy, None, K)
+        gi = torch.tensor([self.model.gidx.get(s['obj'].get('group', 'all'), 0) for s in samples])
+        aL = rows_loglik([s.get('arc_rows', []) for s in samples], K)
+        return hazard_on_grid(posterior(*self.model.params(cards, valid, gi), aL, valid))

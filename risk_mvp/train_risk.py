@@ -159,6 +159,9 @@ def main():
                     help='censorbayes: learned prior x exact censored Bayes (censor_bayes.py)')
     ap.add_argument('--members', type=int, default=5, help='censorbayes: ensemble size')
     ap.add_argument('--cb-lam', type=float, default=.01, help='censorbayes: penalty on the prior corrections')
+    ap.add_argument('--cb-base', choices=['cens', 'oracle'], default='cens',
+                    help='censorbayes: base prior = the group prior fitted to censored outcomes (fair; default) or '
+                         'to the true thresholds (oracle, as in tasks C / D)')
     ap.add_argument('--probe-rho', type=float, default=None,
                     help='touch-probe readings with this stiffness-strength coupling (probe.py; rigid objects)')
     ap.add_argument('--no-group', action='store_true', help='multi data: zero the group one-hot (ablation)')
@@ -229,7 +232,7 @@ def group_priors(samples):
     return out
 
 
-def compare(model, samples, cfg, sigma=.5, group_prior=None, lin=None):
+def compare(model, samples, cfg, sigma=.5, group_prior=None, lin=None, extra=None):
     """Per labelled region of every sample: model and prior NLL and |log median error|, with the sample's
     condition and archive size. Returns a list of dicts. group_prior (group_priors()): also 'bayes_grp', Bayes from
     the group's training-threshold distribution instead of Astra's answer."""
@@ -269,6 +272,8 @@ def compare(model, samples, cfg, sigma=.5, group_prior=None, lin=None):
                 whos.append(('bayes_grp', Hg))
             if lin is not None:                 # per-group linear prior (touch probe + Astra) x exact Bayes
                 whos.append(('bayes_lin', lin.hazard(ss, H.shape[1]).to(H.device)))
+            for name, hz in (extra or {}).items():     # e.g. the censored-fit baselines (censor_bayes.RestrictedHazard)
+                whos.append((name, hz.hazard(ss, H.shape[1]).to(H.device)))
         for name, HH in whos:
             med = median_threshold(HH)
             err = torch.abs(torch.log(med.clamp_min(1e-3)/b['thr']))
@@ -333,9 +338,19 @@ def main_collect(a):
             drop_geometry(ss, cfg)
     log(f'data: {info}, device {DEVICE}')
     gp = group_priors(train_s)
+    from risk_mvp import censor_bayes as CB
+    from risk_mvp.risk_model import GEOM_DIM as _GD, TACT_DIM as _TD
+    tact0 = N_LABELS+1+cfg.text_dim+_GD
+    prior_col = tact0+_TD+(4 if a.data == 'multi' else 0)+4 if cfg.extra_dim else None   # log Astra region median
+    # FAIR baselines: the same censored-Bayes model and loss, prior restricted to per-group constants / linear in
+    # (touch, Astra), fitted to the censored outcomes only (bayes_grp / bayes_lin above use the TRUE thresholds)
+    fair = dict(bayes_grp_cens=CB.fit_restricted(train_s, 'grp', tact0, prior_col, seed=a.seed, log=log),
+                bayes_lin_cens=CB.fit_restricted(train_s, 'lin', tact0, prior_col, seed=a.seed, log=log))
+    gp_cens = fair['bayes_grp_cens'].group_prior_dict()
+    log(f'censored-fit group priors: {gp_cens}')
     if a.model == 'censorbayes':               # the new design (censor_bayes.py)
-        from risk_mvp import censor_bayes as CB
-        model = CB.train(train_s, gp, members=a.members, steps=a.steps, seed=a.seed, lam=a.cb_lam,
+        base = gp_cens if a.cb_base == 'cens' else gp
+        model = CB.train(train_s, base, members=a.members, steps=a.steps, seed=a.seed, lam=a.cb_lam,
                          device=str(DEVICE), log=log)
         log(f'censorbayes: {a.members} members, familiarity tau {model.tau:.3f}')
     else:
@@ -357,7 +372,9 @@ def main_collect(a):
         from risk_mvp import censor_bayes as CB
         from risk_mvp.risk_model import GEOM_DIM as _GD
         lin = CB.LinearPrior(train_s, gp, N_LABELS+1+cfg.text_dim+_GD)
-    rows = compare(model, val_s, cfg, group_prior=gp, lin=lin)
+    fair_h = {k: CB.RestrictedHazard(v) for k, v in fair.items()}
+    report['group_priors_censored_fit'] = gp_cens
+    rows = compare(model, val_s, cfg, group_prior=gp, lin=lin, extra=fair_h)
     report['overall'] = summarise_rows(rows, ['who'])
     report['by_condition'] = summarise_rows(rows, ['who', 'condition'])
     report['by_object'] = summarise_rows(rows, ['who', 'oid'])
@@ -377,7 +394,7 @@ def main_collect(a):
         _, vs, _ = build(a.collect, a.appearance, cfg, max_rot_deg=a.max_rot_deg, n_archive=n, **split)
         if a.no_geometry:                      # the curve's samples must be built like the training samples
             drop_geometry(vs, cfg)
-        r = compare(model, vs, cfg, group_prior=gp, lin=lin)
+        r = compare(model, vs, cfg, group_prior=gp, lin=lin, extra=fair_h)
         curve[n] = dict(model=summarise_rows([x for x in r if x['who'] == 'model'], ['who'])['model'],
                         model_by_condition=summarise_rows([x for x in r if x['who'] == 'model'], ['condition']),
                         prior=summarise_rows([x for x in r if x['who'] == 'prior'], ['who'])['prior'],
@@ -394,7 +411,8 @@ def main_collect(a):
         torch.save(dict(state={k: v.cpu() for k, v in model.state_dict().items()}, cfg=cfg.__dict__, no_vlm=a.no_vlm),
                    a.out/'risk_collect.pt')
     (a.out/'report.json').write_text(json.dumps(report, indent=1)+'\n')
-    whos = ['model', 'prior'] + [w for w in ('bayes', 'bayes_grp', 'bayes_lin') if w in report['overall']]
+    whos = ['model', 'prior'] + [w for w in ('bayes', 'bayes_grp', 'bayes_lin', 'bayes_grp_cens', 'bayes_lin_cens')
+                                 if w in report['overall']]
     print(f"{'':12s}" + ''.join(f'{w+" err":>11s}' for w in whos) + ''.join(f'{w+" nll":>11s}' for w in whos) + '    n')
     for c in ('plain', 'visible', 'hidden', 'decoy', None):
         key = (lambda w: f'{w}/{c}') if c else (lambda w: w)
@@ -412,7 +430,8 @@ def main_collect(a):
                 print(f"{g:12s}" + ''.join(f"{src[f'{w}/{g}']['median_log_err']:11.3f}" for w in whos)
                       + ''.join(f"{src[f'{w}/{g}']['nll']:11.3f}" for w in whos) + f"    {src[f'model/{g}']['n']}")
         print(('error after n earlier grasps of the same instance' if a.residual else
-               'error with n archive cards (earlier grasps of the instance)') + ' (model / bayes / bayes_grp / bayes_lin / prior):')
+               'error with n archive cards (earlier grasps of the instance)') +
+              ' (model / bayes / bayes_grp* / bayes_lin* / bayes_grp_cens / bayes_lin_cens / prior; * = fitted to TRUE thresholds):')
         if True:
             for g in GROUPS:
                 cells = []
@@ -421,8 +440,10 @@ def main_collect(a):
                     if f'model/{g}' in bg:
                         bgp = bg.get(f'bayes_grp/{g}', {}).get('median_log_err', float('nan'))
                         blin = bg.get(f'bayes_lin/{g}', {}).get('median_log_err', float('nan'))
+                        gc = bg.get(f'bayes_grp_cens/{g}', {}).get('median_log_err', float('nan'))
+                        lc = bg.get(f'bayes_lin_cens/{g}', {}).get('median_log_err', float('nan'))
                         cells.append(f"{n}: {bg[f'model/{g}']['median_log_err']:.2f}/{bg[f'bayes/{g}']['median_log_err']:.2f}/"
-                                     f"{bgp:.2f}/{blin:.2f}/{bg[f'prior/{g}']['median_log_err']:.2f}")
+                                     f"{bgp:.2f}/{blin:.2f}/{gc:.2f}/{lc:.2f}/{bg[f'prior/{g}']['median_log_err']:.2f}")
                 print(f'  {g:12s} ' + '   '.join(cells))
     plot_compare(report, a.out/'compare.png')
     log(f'WROTE {a.out}')

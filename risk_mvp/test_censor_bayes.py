@@ -98,3 +98,20 @@ def test_linear_prior_runs():
                      for r in range(K)] for b in range(5)])
     true = np.stack([s['obj']['thr'] for s in samples[:5]])
     assert np.median(np.abs(np.log(med/true))) < .3
+
+
+def test_restricted_prior_learns_from_censored_rows_only():
+    """The censored-fit group prior recovers the group's median threshold from survived / broke rows alone."""
+    from risk_mvp.risk_model import GEOM_DIM, N_LABELS
+    rng = np.random.default_rng(3)
+    tact0, D, K = N_LABELS+1+4+GEOM_DIM, N_LABELS+1+4+GEOM_DIM+3, 1
+    samples = []
+    for i in range(300):
+        thr = float(np.exp(np.log(8.)+rng.normal(0, .3)))
+        f = float(np.exp(rng.uniform(np.log(2), np.log(25))))
+        row = dict(region=0, broke=f > thr, lower=min(f, thr*.98), upper=thr*1.02 if f > thr else np.inf, max_force=f, hist=None)
+        samples.append(dict(obj=dict(oid=f'o{i}', group='g', thr=np.array([thr])), cards=np.zeros((K, D), np.float32),
+                            rows=[row], arc_rows=[]))
+    m = CB.fit_restricted(samples, 'grp', tact0, None, steps=400)
+    med = m.group_prior_dict()['g']['median_N']
+    assert abs(np.log(med/8.)) < .15, med
