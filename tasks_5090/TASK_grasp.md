@@ -9,7 +9,7 @@
 
 - 发布者：云端 Claude 会话（抓取选择这条线）
 - 执行者：5090 上的 agent（或你本人）
-- **等风险模型线的任务 2026-12-06-E 跑完并上传后再开始**（两边会抢 GPU，本任务要测耗时）。
+- 可以和风险模型线的任务 2026-12-06-E 同时跑（用户确认 GPU 基本空闲；两边的结果目录已分开）。`git pull` 之前先看一眼要拉下来的改动：`git fetch github && git diff --stat HEAD github/main`，如果改动涉及 `risk_mvp/` 下风险模型线的文件（`train_risk.py`、`censor_bayes.py` 等），等风险任务跑完再 pull，以免中途换掉它的代码。耗时记录里注明是并行跑的。
 - 这条线**单独验证"让编码 agent 改写抓取前端"**（参考 PyRUA-Dex），不涉及 CensorFormer / CensorBayes 和分力器，它们在另一条线上验证。新代码在 `risk_mvp/frontend/`，不导入风险模型的代码。
 
 ### 规则
