@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/frontend/eval_stages.py", line 205, in <module>
+    main()
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/frontend/eval_stages.py", line 201, in main
+    dict(run=cmd_run, obs=cmd_obs, compare=cmd_compare)[a.cmd](a)
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/frontend/eval_stages.py", line 126, in cmd_compare
+    col = {l: COLORS.get(l) or next(extra) for l in labels}
+                               ^^^^^^^^^^^
+StopIteration

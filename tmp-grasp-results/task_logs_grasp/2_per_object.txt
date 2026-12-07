@@ -1,18 +1,100 @@
-== train_seed7: held / broke / dropped / other; thumb force; limited by damage
-012_strawberry | plan 0/24 24/24 0/24 0/24; thumb 2.0; lim None | B_astra 0/24 0/24 21/24 3/24; thumb 0.3; lim 1 | B_truth 8/24 1/24 8/24 7/24; thumb 0.439; lim 1
-015_peach | plan 0/24 24/24 0/24 0/24; thumb 2.0; lim None | B_astra 6/24 18/24 0/24 0/24; thumb 1.059; lim 1 | B_truth 1/24 0/24 20/24 3/24; thumb 0.439; lim 1
-014_lemon | plan 23/24 1/24 0/24 0/24; thumb 2.0; lim None | B_astra 5/24 19/24 0/24 0/24; thumb 3.811; lim 1 | B_truth 23/24 0/24 1/24 0/24; thumb 1.389; lim 1
-paper_cup | plan 0/24 24/24 0/24 0/24; thumb 2.0; lim None | B_astra 16/24 6/24 0/24 2/24; thumb 0.3; lim 0 | B_truth 16/24 6/24 0/24 2/24; thumb 0.34; lim 1
-glass_cup | plan 16/24 8/24 0/24 0/24; thumb 2.0; lim None | B_astra 0/24 24/24 0/24 0/24; thumb 4.513; lim 0 | B_truth 6/24 0/24 17/24 1/24; thumb 1.076; lim 1
-teacup | plan 6/24 6/24 11/24 1/24; thumb 2.0; lim None | B_astra 0/24 24/24 0/24 0/24; thumb 7.259; lim 0 | B_truth 0/24 0/24 24/24 0/24; thumb 1.389; lim 1
-056_tennis_ball | plan 24/24 0/24 0/24 0/24; thumb 2.0; lim None | B_astra 24/24 0/24 0/24 0/24; thumb 2.82; lim 0 | B_truth 24/24 0/24 0/24 0/24; thumb 2.845; lim 0
-061_foam_brick | plan 24/24 0/24 0/24 0/24; thumb 2.0; lim None | B_astra 22/24 0/24 2/24 0/24; thumb 1.373; lim 0 | B_truth 24/24 0/24 0/24 0/24; thumb 1.373; lim 0
-005_tomato_soup_can | plan 0/24 0/24 23/24 1/24; thumb 2.0; lim None | B_astra 24/24 0/24 0/24 0/24; thumb 17.118; lim 0 | B_truth 24/24 0/24 0/24 0/24; thumb 17.118; lim 0
-bread_cinnamon_roll_rigid | plan 1/24 0/24 23/24 0/24; thumb 2.0; lim None | B_astra 0/24 0/24 23/24 1/24; thumb 0.585; lim 1 | B_truth 1/24 0/24 23/24 0/24; thumb 1.668; lim 0
-bread_braid_rigid | plan 10/24 0/24 13/24 1/24; thumb 2.0; lim None | B_astra 3/24 0/24 20/24 1/24; thumb 0.971; lim 1 | B_truth 3/24 0/24 20/24 1/24; thumb 1.226; lim 0
-bread_kaiser_rigid | plan 3/24 0/24 21/24 0/24; thumb 2.0; lim None | B_astra 0/24 0/24 24/24 0/24; thumb 1.062; lim 1 | B_truth 1/24 0/24 23/24 0/24; thumb 1.373; lim 0
-== holdout: held / broke / dropped / other; thumb force; limited by damage
-018_plum | plan 0/48 48/48 0/48 0/48; thumb 2.0; lim None | B_astra 14/48 33/48 1/48 0/48; thumb 1.263; lim 1 | B_truth 8/48 0/48 32/48 8/48; thumb 0.439; lim 1
-lightbulb | plan 17/48 24/48 0/48 7/48; thumb 2.0; lim None | B_astra 35/48 5/48 0/48 8/48; thumb 1.139; lim 1 | B_truth 37/48 0/48 1/48 10/48; thumb 0.761; lim 1
-goose_egg_lying | plan 2/48 0/48 36/48 10/48; thumb 2.0; lim None | B_astra 10/48 0/48 30/48 8/48; thumb 2.719; lim 1 | B_truth 37/48 0/48 8/48 3/48; thumb 7.357; lim 0
-bread_semmel_rigid | plan 5/48 0/48 42/48 1/48; thumb 2.0; lim None | B_astra 0/48 0/48 47/48 1/48; thumb 1.37; lim 1 | B_truth 0/48 0/48 47/48 1/48; thumb 1.275; lim 0
+== train_seed7: held-and-not-broken / broke / dropped / other; final thumb force; loop: share that grew, share at the limit
+012_strawberry
+   plan        held   0%  broke 100%  dropped   0%  other   0%  thumb  2.00
+   B_astra     held   0%  broke   0%  dropped  88%  other  12%  thumb  0.30
+   loop_astra  held   0%  broke  17%  dropped  71%  other  12%  thumb  0.58  grew 100%  at limit 100%  limit 0.583
+   B_truth     held  33%  broke   4%  dropped  33%  other  29%  thumb  0.44
+   loop_truth  held  21%  broke  54%  dropped  17%  other   8%  thumb  1.00  grew 100%  at limit 100%  limit 1.0
+015_peach
+   plan        held   0%  broke 100%  dropped   0%  other   0%  thumb  2.00
+   B_astra     held  25%  broke  75%  dropped   0%  other   0%  thumb  1.06
+   loop_astra  held  12%  broke  88%  dropped   0%  other   0%  thumb  2.25  grew  83%  at limit  50%  limit 2.41
+   B_truth     held   4%  broke   0%  dropped  83%  other  12%  thumb  0.44
+   loop_truth  held  21%  broke  67%  dropped   8%  other   4%  thumb  1.00  grew 100%  at limit 100%  limit 1.0
+014_lemon
+   plan        held  96%  broke   4%  dropped   0%  other   0%  thumb  2.00
+   B_astra     held  21%  broke  79%  dropped   0%  other   0%  thumb  3.81
+   loop_astra  held   0%  broke 100%  dropped   0%  other   0%  thumb  8.67  grew 100%  at limit  71%  limit 8.674
+   B_truth     held  96%  broke   0%  dropped   4%  other   0%  thumb  1.39
+   loop_truth  held  71%  broke  29%  dropped   0%  other   0%  thumb  2.89  grew  79%  at limit  50%  limit 3.162
+paper_cup
+   plan        held   0%  broke 100%  dropped   0%  other   0%  thumb  2.00
+   B_astra     held  67%  broke  25%  dropped   0%  other   8%  thumb  0.30
+   loop_astra  held   8%  broke  79%  dropped   0%  other  12%  thumb  0.80  grew 100%  at limit 100%  limit 0.802
+   B_truth     held  67%  broke  25%  dropped   0%  other   8%  thumb  0.34
+   loop_truth  held   8%  broke  79%  dropped   0%  other  12%  thumb  0.78  grew 100%  at limit 100%  limit 0.775
+glass_cup
+   plan        held  67%  broke  33%  dropped   0%  other   0%  thumb  2.00
+   B_astra     held   0%  broke 100%  dropped   0%  other   0%  thumb  4.51
+   loop_astra  held   0%  broke 100%  dropped   0%  other   0%  thumb 19.89  grew 100%  at limit 100%  limit 19.891
+   B_truth     held  25%  broke   0%  dropped  71%  other   4%  thumb  1.08
+   loop_truth  held  46%  broke  54%  dropped   0%  other   0%  thumb  2.45  grew 100%  at limit 100%  limit 2.449
+teacup
+   plan        held  25%  broke  25%  dropped  46%  other   4%  thumb  2.00
+   B_astra     held   0%  broke 100%  dropped   0%  other   0%  thumb  7.26
+   loop_astra  held   0%  broke 100%  dropped   0%  other   0%  thumb 25.00  grew 100%  at limit 100%  limit 25.0
+   B_truth     held   0%  broke   0%  dropped 100%  other   0%  thumb  1.39
+   loop_truth  held  12%  broke  71%  dropped  17%  other   0%  thumb  3.16  grew 100%  at limit 100%  limit 3.162
+056_tennis_ball
+   plan        held 100%  broke   0%  dropped   0%  other   0%  thumb  2.00
+   B_astra     held 100%  broke   0%  dropped   0%  other   0%  thumb  2.82
+   loop_astra  held  79%  broke   4%  dropped  17%  other   0%  thumb 16.24  grew  96%  at limit  50%  limit 25.0
+   B_truth     held 100%  broke   0%  dropped   0%  other   0%  thumb  2.85
+   loop_truth  held  79%  broke   4%  dropped  17%  other   0%  thumb  8.48  grew  96%  at limit  42%  limit 24.495
+061_foam_brick
+   plan        held 100%  broke   0%  dropped   0%  other   0%  thumb  2.00
+   B_astra     held  92%  broke   0%  dropped   8%  other   0%  thumb  1.37
+   loop_astra  held 100%  broke   0%  dropped   0%  other   0%  thumb  4.38  grew 100%  at limit 100%  limit 4.383
+   B_truth     held 100%  broke   0%  dropped   0%  other   0%  thumb  1.37
+   loop_truth  held  62%  broke  12%  dropped  25%  other   0%  thumb 24.50  grew 100%  at limit 100%  limit 24.495
+005_tomato_soup_can
+   plan        held   0%  broke   0%  dropped  96%  other   4%  thumb  2.00
+   B_astra     held 100%  broke   0%  dropped   0%  other   0%  thumb 17.12
+   loop_astra  held  83%  broke   0%  dropped  17%  other   0%  thumb 25.00  grew 100%  at limit 100%  limit 25.0
+   B_truth     held 100%  broke   0%  dropped   0%  other   0%  thumb 17.12
+   loop_truth  held  92%  broke   0%  dropped   8%  other   0%  thumb 25.00  grew 100%  at limit 100%  limit 25.0
+bread_cinnamon_roll_rigid
+   plan        held   4%  broke   0%  dropped  96%  other   0%  thumb  2.00
+   B_astra     held   0%  broke   0%  dropped  96%  other   4%  thumb  0.58
+   loop_astra  held   0%  broke   0%  dropped  96%  other   4%  thumb  1.33  grew 100%  at limit 100%  limit 1.333
+   B_truth     held   4%  broke   0%  dropped  96%  other   0%  thumb  1.67
+   loop_truth  held   8%  broke   8%  dropped  83%  other   0%  thumb  6.71  grew 100%  at limit 100%  limit 6.708
+bread_braid_rigid
+   plan        held  42%  broke   0%  dropped  54%  other   4%  thumb  2.00
+   B_astra     held  12%  broke   0%  dropped  83%  other   4%  thumb  0.97
+   loop_astra  held  38%  broke   0%  dropped  58%  other   4%  thumb  2.21  grew 100%  at limit 100%  limit 2.21
+   B_truth     held  12%  broke   0%  dropped  83%  other   4%  thumb  1.23
+   loop_truth  held  25%  broke  33%  dropped  38%  other   4%  thumb  6.71  grew 100%  at limit 100%  limit 6.708
+bread_kaiser_rigid
+   plan        held  12%  broke   0%  dropped  88%  other   0%  thumb  2.00
+   B_astra     held   0%  broke   0%  dropped 100%  other   0%  thumb  1.06
+   loop_astra  held  12%  broke   0%  dropped  88%  other   0%  thumb  2.42  grew 100%  at limit 100%  limit 2.416
+   B_truth     held   4%  broke   0%  dropped  96%  other   0%  thumb  1.37
+   loop_truth  held  12%  broke  21%  dropped  67%  other   0%  thumb  6.71  grew 100%  at limit 100%  limit 6.708
+ALL {'plan': '107/288 = 37%', 'B_astra': '100/288 = 35%', 'loop_astra': '80/288 = 28%', 'B_truth': '131/288 = 45%', 'loop_truth': '110/288 = 38%'}
+== holdout: held-and-not-broken / broke / dropped / other; final thumb force; loop: share that grew, share at the limit
+018_plum
+   plan        held   0%  broke 100%  dropped   0%  other   0%  thumb  2.00
+   B_astra     held  29%  broke  69%  dropped   2%  other   0%  thumb  1.26
+   loop_astra  held   6%  broke  94%  dropped   0%  other   0%  thumb  2.87  grew  81%  at limit  65%  limit 2.874
+   B_truth     held  17%  broke   0%  dropped  67%  other  17%  thumb  0.44
+   loop_truth  held  15%  broke  58%  dropped  25%  other   2%  thumb  1.00  grew 100%  at limit 100%  limit 1.0
+lightbulb
+   plan        held  35%  broke  50%  dropped   0%  other  15%  thumb  2.00
+   B_astra     held  73%  broke  10%  dropped   0%  other  17%  thumb  1.14
+   loop_astra  held  62%  broke  21%  dropped   0%  other  17%  thumb  1.14  grew  42%  at limit  29%  limit 2.593
+   B_truth     held  77%  broke   0%  dropped   2%  other  21%  thumb  0.76
+   loop_truth  held  69%  broke  15%  dropped   0%  other  17%  thumb  1.24  grew  69%  at limit  35%  limit 1.732
+goose_egg_lying
+   plan        held   4%  broke   0%  dropped  75%  other  21%  thumb  2.00
+   B_astra     held  21%  broke   0%  dropped  62%  other  17%  thumb  2.72
+   loop_astra  held  75%  broke   0%  dropped  19%  other   6%  thumb  6.19  grew 100%  at limit  98%  limit 6.188
+   B_truth     held  77%  broke   0%  dropped  17%  other   6%  thumb  7.36
+   loop_truth  held   6%  broke   0%  dropped  73%  other  21%  thumb 25.00  grew 100%  at limit 100%  limit 25.0
+bread_semmel_rigid
+   plan        held  10%  broke   0%  dropped  88%  other   2%  thumb  2.00
+   B_astra     held   0%  broke   0%  dropped  98%  other   2%  thumb  1.37
+   loop_astra  held  15%  broke   0%  dropped  83%  other   2%  thumb  3.12  grew 100%  at limit 100%  limit 3.117
+   B_truth     held   0%  broke   0%  dropped  98%  other   2%  thumb  1.27
+   loop_truth  held  10%  broke  19%  dropped  69%  other   2%  thumb  6.71  grew 100%  at limit 100%  limit 6.708
+ALL {'plan': '24/192 = 12%', 'B_astra': '59/192 = 31%', 'loop_astra': '76/192 = 40%', 'B_truth': '82/192 = 43%', 'loop_truth': '48/192 = 25%'}
