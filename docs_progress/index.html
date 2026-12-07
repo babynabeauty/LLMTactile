@@ -91,6 +91,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif}
 .demo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;margin-top:16px}
+.scene svg,#gax{display:block;width:100%;height:auto}
+.glog{margin:0;padding-left:1.2em;font-size:14.5px;display:grid;gap:6px}
+#gsteps button.done{border-color:var(--sl);color:var(--sl)}
+#gsteps button.pri.done{color:#fff}
 .ctrl{display:grid;gap:12px;align-content:start}
 .ctrl label{font-size:14px;color:var(--mut)}
 select{padding:9px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);width:100%}
@@ -157,7 +161,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
   <p class="note" style="margin-top:12px">两半目前各自在仿真里验证：抓取程序的零样本结果用固定的力，力的结果来自数据采集时的抓取；二者接起来的端到端成功率还没有测。</p>
  </div>
 </header>
-<nav><div class="scroll"><a href="#arch">整体流程</a><a href="#ideas">力原语的三条原则</a><a href="#demo">删失更新演示</a><a href="#results">阶段性结果</a></div></nav>
+<nav><div class="scroll"><a href="#arch">整体流程</a><a href="#ideas">力原语的三条原则</a><a href="#demo">抓取演示</a><a href="#results">阶段性结果</a></div></nav>
 
 <section class="band" id="arch">
  <div class="wrap">
@@ -217,23 +221,23 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
 
 <section class="band" id="demo" style="background:var(--pan)">
  <div class="wrap">
-  <h2>演示：每抓一次，阈值分布怎样收紧</h2>
-  <p>这是 <code>probe_and_estimate</code> 的核心。一个区域的损坏阈值未知：用某个力抓了没坏，就排除阈值低于它的可能；压坏了，就排除高于它的可能。"安全力"是压坏概率为 5% 时的力，分力器用的就是这样的机会约束。</p>
+  <h2>演示：一次抓取里，力是怎么定出来的</h2>
+  <p>手从两侧夹住物体：右边拇指，左边食指和中指，拇指的力等于另外两指之和。力小了，摩擦托不住重量，物体滑落；拇指的力超过物体能承受的力，就压坏。真实的质量、摩擦和"多大力会坏"手都看不到，只能先估计。选一个物体，按 ①–④ 依次点，最后和固定力（拇指 2 N、两指各 1 N，抓取程序原来的默认值）对照。</p>
   <div class="demo">
-   <div><div class="fig" style="background:var(--bg)"><svg id="dsvg" role="img" aria-label="损坏阈值的先验与后验分布，横轴为对数力"></svg></div>
-    <p class="cap">横轴：损坏阈值（牛，对数刻度）。灰色虚线：先验；蓝色：后验；黑线：这次的力；蓝色点线：安全力。轴下方 ○ 为安全通过、✕ 为压坏，标在所用的力上。</p></div>
+   <div>
+    <div class="scene" style="background:var(--bg)"><svg id="gsc" viewBox="0 30 400 260" role="img" aria-label="抓取示意图：手从两侧夹住物体"></svg></div>
+    <div style="background:var(--bg);margin-top:8px"><svg id="gax" viewBox="0 0 640 150" role="img" aria-label="力的数轴：防滑所需的力、压坏阈值的信念和选定的力"></svg></div>
+    <p class="cap">下方数轴是拇指的力（牛，对数刻度）。灰色区：估计会滑落；蓝色曲线：对"多大力会坏"的信念；蓝色竖线：压坏概率 5% 的上限；黑色三角：分力器选定的力。点"显示真实值"后，红线是真实的压坏阈值，深灰线是真实防滑所需的力。</p>
+   </div>
    <div class="ctrl">
-    <div><label for="prior">先验来自</label>
-     <select id="prior"><option value="grp">只知道类别（宽）</option><option value="vlm">加上 Astra 和轻捏（窄，可能有偏）</option></select></div>
-    <div><label for="force">这次用的力：<b id="fval"></b></label><input id="force" type="range" min="0" max="1000" value="380"></div>
-    <div class="row"><button class="pri" id="grab">以这个力抓一次</button><button id="reset">重来</button><button id="reveal" aria-pressed="false">显示真实阈值</button></div>
-    <div class="readout">
-     <div><b id="pbreak"></b><span>这个力下压坏的概率</span></div>
-     <div><b id="fsafe"></b><span>安全力（压坏 5%）</span></div>
-     <div><b id="nobs"></b><span>已抓次数</span></div>
+    <div><label for="gobj">物体</label>
+     <select id="gobj"><option value="straw">草莓（怕压）</option><option value="cup">茶杯（又重又脆）</option><option value="can">汤罐（怕滑）</option></select></div>
+    <div class="row" id="gsteps">
+     <button data-s="1">① Astra 看图</button><button data-s="2">② 轻捏</button><button data-s="3">③ 分力</button><button class="pri" data-s="4">④ 抓起</button>
     </div>
-    <p class="note" id="hist"></p>
-    <p class="note">示意用的单个区域，真实阈值设为 5.2 N；仿真中是多个区域、共享物体尺度的分层模型（<code>risk_mvp/censor_bayes.py</code>）。演示里压坏后仍可继续抓，只为看更新。</p>
+    <div class="row"><button id="gfix">对照：固定力抓起</button><button id="gtruth" aria-pressed="false">显示真实值</button><button id="greset">重来</button></div>
+    <ol class="glog" id="glog" aria-live="polite"></ol>
+    <p class="note">示意：用两侧夹持的简化力学（提起时按 1.5 倍重量算），物体参数取自仿真设定（质量、强度范围）。分力器假设摩擦系数 0.5，防滑留 2 倍余量；托不住和不压坏不能兼顾时，优先保证拿住。</p>
    </div>
   </div>
  </div>
@@ -324,49 +328,108 @@ $('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 document.querySelector('.step').addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1);});
 show(0);
 
-// ---- censored Bayes demo
-const LO=Math.log(.3),HI=Math.log(30),NG=300,TRUE=5.2;
-const xs=Array.from({length:NG},(_,i)=>LO+(HI-LO)*i/(NG-1));
-const PRI={grp:{m:Math.log(3),s:.9},vlm:{m:Math.log(7.5),s:.4}};
-let hist=[],showTrue=false;
-const fOf=v=>Math.exp(Math.log(.5)+(Math.log(20)-Math.log(.5))*v/1000);
-const prior=()=>{const p=PRI[$('prior').value];const d=xs.map(x=>Math.exp(-((x-p.m)**2)/(2*p.s*p.s)));const z=d.reduce((a,b)=>a+b,0);return d.map(v=>v/z);};
-const post=()=>{let d=prior();for(const h of hist){const lf=Math.log(h.f);d=d.map((v,i)=>h.broke?(xs[i]<=lf?v:0):(xs[i]>lf?v:0));}
- const z=d.reduce((a,b)=>a+b,0);return z>0?d.map(v=>v/z):prior();};
-const cdfAt=(d,f)=>{const lf=Math.log(f);let c=0;for(let i=0;i<NG;i++)if(xs[i]<=lf)c+=d[i];return c;};
-const quant=(d,q)=>{let c=0;for(let i=0;i<NG;i++){c+=d[i];if(c>=q)return Math.exp(xs[i]);}return Math.exp(HI);};
-const ds=$('dsvg');
-const fmt=f=>f<10?f.toFixed(1)+' N':f.toFixed(0)+' N';
-const drawDemo=()=>{
- const W=ds.clientWidth,H=ds.clientHeight,ink=css('--ink'),mut=css('--mut'),sl=css('--sl'),red=css('--red'),rule=css('--rule');
- if(!W||!H)return;
- const m={l:16,r:16,t:24,b:44},iw=W-m.l-m.r,ih=H-m.t-m.b;
- const pr=prior(),po=post(),F=fOf(+$('force').value);
- const mx=Math.max(...pr,...po)*1.08;
- const X=x=>m.l+iw*(x-LO)/(HI-LO),Y=v=>m.t+ih*(1-v/mx);
- const path=d=>d.map((v,i)=>`${i?'L':'M'}${X(xs[i]).toFixed(1)},${Y(v).toFixed(1)}`).join('');
- const lab=(x,y,t,c)=>{const r=x>W*.72;return `<text x="${r?x-5:x+5}" y="${y}" text-anchor="${r?'end':'start'}" font-size="13" fill="${c}">${t}</text>`;};
- let s=`<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="${ink}"/>`;
- (W<520?[.5,2,10]:[.5,1,2,5,10,20]).forEach(t=>{const x=X(Math.log(t));s+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t+ih}" stroke="${rule}"/><text x="${x}" y="${m.t+ih+18}" text-anchor="middle" font-size="13" fill="${mut}">${t} N</text>`;});
- s+=`<path d="${path(po)}L${X(HI)},${m.t+ih}L${X(LO)},${m.t+ih}Z" fill="${sl}" fill-opacity=".22"/><path d="${path(po)}" fill="none" stroke="${sl}" stroke-width="2.5"/>`;
- s+=`<path d="${path(pr)}" fill="none" stroke="${mut}" stroke-width="1.8" stroke-dasharray="5 4"/>`;
- const fs=quant(po,.05),xf=X(Math.log(F)),x5=X(Math.log(fs));
- s+=`<line x1="${x5}" x2="${x5}" y1="${m.t}" y2="${m.t+ih}" stroke="${sl}" stroke-width="1.5" stroke-dasharray="2 3"/>`+lab(x5,m.t-8,'安全力',sl);
- s+=`<line x1="${xf}" x2="${xf}" y1="${m.t}" y2="${m.t+ih}" stroke="${ink}" stroke-width="2"/>`+lab(xf,m.t+ih-8,'这次的力',ink);
- if(showTrue){const xt=X(Math.log(TRUE));s+=`<line x1="${xt}" x2="${xt}" y1="${m.t}" y2="${m.t+ih}" stroke="${red}" stroke-width="2"/>`+lab(xt,m.t+ih*.45,'真实 '+TRUE+' N',red);}
- hist.forEach(h=>{const x=X(Math.log(h.f)),y=m.t+ih+33;s+=h.broke?`<path d="M${x-5},${y-5}L${x+5},${y+5}M${x+5},${y-5}L${x-5},${y+5}" stroke="${red}" stroke-width="2.5"/>`:`<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="${sl}" stroke-width="2.5"/>`;});
- ds.innerHTML=s;
- $('fval').textContent=fmt(F);$('pbreak').textContent=(100*cdfAt(po,F)).toFixed(0)+'%';$('fsafe').textContent=fmt(fs);$('nobs').textContent=hist.length+' 次';
- $('hist').textContent=hist.length?'记录：'+hist.map((h,i)=>`第${i+1}次 ${fmt(h.f)} ${h.broke?'压坏':'安全'}`).join('，'):'还没有抓过。可以先选"加上 Astra 和轻捏"，看先验偏了时，几次安全的结果怎样把它拉回来。';
-};
-$('force').addEventListener('input',drawDemo);
-$('prior').addEventListener('change',drawDemo);
-$('grab').addEventListener('click',()=>{const f=fOf(+$('force').value);hist.push({f,broke:f>=TRUE});drawDemo();});
-$('reset').addEventListener('click',()=>{hist=[];drawDemo();});
-$('reveal').addEventListener('click',e=>{showTrue=!showTrue;e.currentTarget.setAttribute('aria-pressed',showTrue);e.currentTarget.textContent=showTrue?'隐藏真实阈值':'显示真实阈值';drawDemo();});
-new ResizeObserver(drawDemo).observe(ds);
-new MutationObserver(drawDemo).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',drawDemo);
+// ---- grasp demo
+const G9=9.81,K=1.5,MUH=.5,Z5=1.645;
+const OBJ={
+ straw:{name:'草莓',m:.018,mu:.7,T:1.1,mh:.02,pr:[Math.log(1),.5],po:[Math.log(1.15),.25],
+  astra:'草莓，软水果，容易压伤；安全力约 0.5–2 N，重约 20 g。',probe:'水果的刚度和强度相关（ρ≈0.8）：读数偏软，信念收窄，5% 上限从 0.44 N 升到 0.76 N。',
+  shape:'straw',w:64,h:72},
+ cup:{name:'茶杯',m:.12,mu:.6,T:3.0,mh:.12,pr:[Math.log(3.2),.45],po:[Math.log(3.1),.42],
+  astra:'陶瓷茶杯，薄壁；安全力约 2–5 N，重约 120 g。',probe:'陶瓷的刚度几乎不反映强度（ρ≈0.2）：信念基本不变。',
+  shape:'cup',w:86,h:70},
+ can:{name:'汤罐',m:.349,mu:.6,T:50,mh:.35,pr:[Math.log(50),.4],po:[Math.log(50),.4],
+  astra:'金属罐头，坚硬但重，约 350 g；手捏不坏，风险在滑落。',probe:'罐头的刚度不反映强度（ρ≈0.1）：信念不变。',
+  shape:'can',w:76,h:112}};
+const Phi=x=>.5*(1+Math.tanh(.7978845608*(x+.044715*x*x*x)));
+let gs={o:'straw',step:0,belief:null,G:null,res:null,fix:null,truth:false,log:[]};
+const N=f=>f<1?f.toFixed(2)+' N':f<10?f.toFixed(1)+' N':f.toFixed(0)+' N';
+const slipTrue=o=>K*o.m*G9/(2*o.mu);
+const outcome=(o,G)=>G>=o.T?'crush':G<slipTrue(o)?'slip':'held';
+const RES={held:'拿住',slip:'滑落',crush:'压坏'};
+function allocate(o,b){
+ const hard=K*o.mh*G9/(2*MUH),soft=2*hard,q=Math.exp(b[0]-Z5*b[1]);
+ if(soft<=q)return{G:soft,why:`防滑所需（含 2 倍余量）${N(soft)}，低于压坏 5% 上限 ${N(q)}：用 ${N(soft)}。`};
+ if(hard<=q)return{G:q,why:`带余量的防滑力 ${N(soft)} 超过压坏 5% 上限 ${N(q)}：让出部分余量，用 ${N(q)}。`};
+ const p=Phi((Math.log(hard)-b[0])/b[1]);
+ return{G:hard,why:`不留余量也要 ${N(hard)}，已超过压坏 5% 上限 ${N(q)}：优先拿住，用 ${N(hard)}，并报告压坏风险约 ${Math.round(p*100)}%。`};
+}
+function act(s){
+ const o=OBJ[gs.o];
+ if(s===1){gs.step=1;gs.belief=o.pr;gs.G=null;gs.res=null;gs.fix=null;gs.log=['① Astra：'+o.astra+' 形成压坏阈值的先验。'];}
+ if(s===2){if(gs.step<1)act(1);gs.step=2;gs.belief=o.po;gs.G=null;gs.res=null;gs.log=gs.log.slice(0,1).concat('② 轻捏：'+o.probe);}
+ if(s===3){if(gs.step<1)act(1);const a=allocate(o,gs.belief);gs.step=3;gs.G=a.G;gs.res=null;
+  gs.log=gs.log.filter(x=>!/^[③④]/.test(x)).concat(`③ 分力${gs.belief===o.pr&&o.pr!==o.po?'（没有轻捏，只用先验）':''}：`+a.why+` 拇指 ${N(a.G)}，食指、中指各 ${N(a.G/2)}。`);}
+ if(s===4){if(gs.step<3)act(3);gs.step=4;gs.res=outcome(o,gs.G);
+  gs.log=gs.log.filter(x=>!/^④/.test(x)).concat(`④ 抓起：${RES[gs.res]}。`+explain(o,gs.G,gs.res));}
+ drawG();
+}
+function explain(o,G,r){
+ if(r==='crush')return`拇指 ${N(G)} 超过了真实的压坏阈值 ${N(o.T)}。`;
+ if(r==='slip')return`托住它（提起时）至少要 ${N(slipTrue(o))}，只用了 ${N(G)}。`;
+ return`在防滑所需 ${N(slipTrue(o))} 和压坏阈值 ${N(o.T)} 之间。`;
+}
+const gsc=$('gsc'),gax=$('gax');
+function drawG(){
+ const o=OBJ[gs.o],ink=css('--ink'),mut=css('--mut'),sl=css('--sl'),red=css('--red'),rule=css('--rule'),pan=css('--pan'),bg=css('--bg');
+ // scene
+ const cx=200,cy=185,w=o.w,h=o.h,r=gs.res||gs.fix,lift=r?-60:0,objLift=r==='slip'?18:lift;
+ const G=gs.fix?2:gs.G;
+ let body='';
+ if(o.shape==='straw')body=`<path d="M${-w/2},${-h/2+8} Q0,${-h/2-6} ${w/2},${-h/2+8} Q${w/2+4},${h/6} 0,${h/2} Q${-w/2-4},${h/6} ${-w/2},${-h/2+8}Z" fill="#d9483b"/><path d="M-14,${-h/2+2} L0,${-h/2-12} L14,${-h/2+2}" fill="none" stroke="#3c8a3a" stroke-width="5" stroke-linejoin="round"/>`+[[-12,-10],[10,-6],[-4,8],[14,12],[-16,14],[2,-20]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1.6" ry="2.4" fill="#f6d36b"/>`).join('');
+ if(o.shape==='cup')body=`<path d="M${-w/2},${-h/2} L${w/2},${-h/2} L${w/2-8},${h/2} L${-w/2+8},${h/2}Z" fill="${pan}" stroke="${mut}" stroke-width="2"/><path d="M${-w/2+3},${-h/2+12} H${w/2-3}" stroke="${mut}" stroke-width="1.5"/>`;
+ if(o.shape==='can')body=`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="6" fill="#b3b9be" stroke="${mut}" stroke-width="2"/><rect x="${-w/2}" y="${-h/4}" width="${w}" height="${h/2}" fill="#c8402f"/>`;
+ const crush=r==='crush';
+ const cracks=crush?`<path d="M${w/2-2},-10 l-14,6 l8,8 l-12,6 M${w/2-2},8 l-10,-2" stroke="${red}" stroke-width="2.5" fill="none"/>`:'';
+ const objT=`translate(${cx},${cy+objLift}) ${crush?'scale(.86,1)':''} ${r==='slip'?'rotate(-8)':''}`;
+ const ex=crush?w*.43:w/2;   // contact x
+ const arm=(x0,y,dir,f,lab)=>{const L=74,x1=x0+dir*L;const al=f?Math.max(14,Math.min(44,14+10*Math.log10(f*10))):0;
+  return `<rect x="${Math.min(x0,x1)}" y="${y-9}" width="${L}" height="18" rx="9" fill="${css('--ink')}" fill-opacity=".82"/>`+
+   (f?`<path d="M${x0+dir*(al+4)},${y-24} L${x0+dir*4},${y-24}" stroke="${sl}" stroke-width="3" marker-end="url(#ah)"/><text x="${x0+dir*(al/2+4)}" y="${y-31}" text-anchor="middle" font-size="12" fill="${ink}">${lab} ${N(f)}</text>`:'');};
+ const tY=cy+lift;
+ let s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${sl}"/></marker></defs>`;
+ s+=`<line x1="20" x2="380" y1="${cy+h/2+1}" y2="${cy+h/2+1}" stroke="${rule}" stroke-width="3"/>`;
+ s+=`<g style="transition:transform .7s ease" transform="${objT}">${body}${cracks}</g>`;
+ s+=`<g style="transition:transform .7s ease" transform="translate(0,${lift})">`+
+   `<rect x="${cx-ex-82}" y="${cy-h/2-62}" width="${2*ex+164}" height="20" rx="6" fill="${ink}" fill-opacity=".82"/>`+
+   `<rect x="${cx+ex+64}" y="${cy-h/2-46}" width="18" height="${h/2+46}" fill="${ink}" fill-opacity=".82"/>`+
+   `<rect x="${cx-ex-82}" y="${cy-h/2-46}" width="18" height="${h/2+60}" fill="${ink}" fill-opacity=".82"/>`+
+   arm(cx+ex,cy,1,G,'拇指')+arm(cx-ex,cy-14,-1,G?G/2:0,'食指')+arm(cx-ex,cy+14,-1,0,'')+
+   (G?`<text x="${cx-ex-48}" y="${cy+44}" text-anchor="middle" font-size="12" fill="${ink}">中指 ${N(G/2)}</text>`:'')+`</g>`;
+ s+=`<text x="${cx}" y="${cy+h/2+30}" text-anchor="middle" font-size="14" fill="${mut}">${o.name}${r?'：':''}<tspan font-weight="700" font-size="17" fill="${r==='held'?sl:red}">${r?(gs.fix?'固定力，':'')+RES[r]:''}</tspan></text>`;
+ gsc.innerHTML=s;
+ // axis
+ const narrow=(gax.parentNode.clientWidth||640)<560,W=narrow?400:640;gax.setAttribute('viewBox',`0 0 ${W} 150`);
+ const L0=Math.log(.1),L1=Math.log(100),ml=20,mr=20,X=f=>ml+(W-ml-mr)*(Math.log(f)-L0)/(L1-L0),yb=110;
+ let a=`<line x1="${ml}" x2="${W-mr}" y1="${yb}" y2="${yb}" stroke="${ink}"/>`;
+ (narrow?[.1,1,10,100]:[.1,.3,1,3,10,30,100]).forEach(t=>{a+=`<line x1="${X(t)}" x2="${X(t)}" y1="${yb}" y2="${yb+5}" stroke="${ink}"/><text x="${X(t)}" y="${yb+20}" text-anchor="middle" font-size="12" fill="${mut}">${t} N</text>`;});
+ if(gs.step>=1){
+  const hard=K*o.mh*G9/(2*MUH);
+  a+=`<rect x="${ml}" y="30" width="${X(hard)-ml}" height="${yb-30}" fill="${mut}" fill-opacity=".16"/><text x="${ml+6}" y="44" font-size="12" fill="${mut}">估计会滑（&lt; ${N(hard)}）</text>`;
+  const b=gs.belief,pts=[];let mx=0;
+  for(let i=0;i<=160;i++){const lf=L0+(L1-L0)*i/160,v=Math.exp(-((lf-b[0])**2)/(2*b[1]*b[1]))/b[1];pts.push([X(Math.exp(lf)),v]);mx=Math.max(mx,v);}
+  const sc=v=>yb-v/(1/.25)*62;
+  a+=`<path d="M${pts.map(([x,v])=>x.toFixed(1)+','+sc(v).toFixed(1)).join('L')}" fill="${sl}" fill-opacity=".2" stroke="${sl}" stroke-width="2"/>`;
+  const q=Math.exp(b[0]-Z5*b[1]);
+  a+=`<line x1="${X(q)}" x2="${X(q)}" y1="30" y2="${yb}" stroke="${sl}" stroke-width="2" stroke-dasharray="3 3"/><text x="${X(q)+4}" y="${q>20?58:30+12}" font-size="12" fill="${sl}" ${X(q)>W*.7?`text-anchor="end" dx="-8"`:''}>压坏 5% 上限 ${N(q)}</text>`;
+ }
+ if(gs.truth){a+=`<line x1="${X(o.T)}" x2="${X(o.T)}" y1="26" y2="${yb}" stroke="${red}" stroke-width="2"/><text x="${X(o.T)>W*.75?X(o.T)-4:X(o.T)+4}" y="${yb-6}" ${X(o.T)>W*.75?'text-anchor="end"':''} font-size="12" fill="${red}">真实阈值 ${N(o.T)}</text>`+
+  `<line x1="${X(slipTrue(o))}" x2="${X(slipTrue(o))}" y1="26" y2="${yb}" stroke="${ink}" stroke-width="2"/><text x="${X(slipTrue(o))+4}" y="24" font-size="12" fill="${ink}">真实防滑 ${N(slipTrue(o))}</text>`;}
+ const mark=(f,c,lab)=>`<path d="M${X(f)},${yb-1} l-7,-12 h14z" fill="${c}"/><text x="${X(f)}" y="${yb+36}" text-anchor="middle" font-size="12" font-weight="600" fill="${c}">${lab}</text>`;
+ if(gs.G&&!gs.fix)a+=mark(gs.G,ink,'分力器 '+N(gs.G));
+ if(gs.fix)a+=mark(2,red,'固定 2 N');
+ gax.innerHTML=a;
+ $('glog').innerHTML=gs.log.map(x=>`<li>${x}</li>`).join('')||'<li class="note">还没开始：先点 ① Astra 看图。</li>';
+ document.querySelectorAll('#gsteps button').forEach(b=>b.classList.toggle('done',+b.dataset.s<=gs.step));
+}
+$('gsteps').addEventListener('click',e=>{const b=e.target.closest('button');if(b){gs.fix=null;act(+b.dataset.s);}});
+$('gfix').addEventListener('click',()=>{const o=OBJ[gs.o];gs.fix=outcome(o,2);gs.res=null;
+ gs.log=gs.log.filter(x=>!/^对照/.test(x)).concat(`对照（固定力，拇指 2 N、两指各 1 N）：${RES[gs.fix]}。`+explain(o,2,gs.fix));drawG();});
+$('gtruth').addEventListener('click',e=>{gs.truth=!gs.truth;e.currentTarget.setAttribute('aria-pressed',gs.truth);e.currentTarget.textContent=gs.truth?'隐藏真实值':'显示真实值';drawG();});
+const greset=()=>{gs={o:$('gobj').value,step:0,belief:null,G:null,res:null,fix:null,truth:gs.truth,log:[]};drawG();};
+$('greset').addEventListener('click',greset);new ResizeObserver(()=>drawG()).observe(gax.parentNode);$('gobj').addEventListener('change',greset);
+new MutationObserver(drawG).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',drawG);
+drawG();
 
 // ---- results
 const V1=[['两指捏',6,6],['三指拿',7,12],['整手包裹',0,12]];
