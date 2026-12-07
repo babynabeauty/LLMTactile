@@ -180,11 +180,11 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
   <div class="kick">LLMTactile · ICML 2027 研究进展 · 2026-12-07 · UR7e + XHand (Genesis)</div>
   <h1>给 Robot Use Agent 补上力控闭环：零样本抓取新物体，不滑落、不压坏</h1>
   <p class="hero-lead">
-   <b>核心 Idea：</b>单靠程序化 RUA（类似 PyRUA-Dex）能根据几何形状把手精准送到位，但回答不了“碰到物体后该用多大力”——力小了滑落，力大了压坏。我们将抓取彻底解耦为两大模块：<b>前半段</b>用编码 Agent 离线学出冻结 Python 程序 <code>policy.py</code> 解决几何到位与零样本泛化；<b>后半段</b>封装为锁定原语，由 <b>Astra 先验 + 轻捏试探 → CensorBayes 删失信念更新 → SOCP 分力器</b> 决定每根手指的力，目标是<b>第一次抓新物体就成功（提起 5 cm、保持 2 秒、不滑、不坏）</b>。
+   <b>核心 Idea：</b>单靠程序化 RUA（类似 PyRUA-Dex）能根据几何形状把手精准送到位，但回答不了“碰到物体后该用多大力”——力小了滑落，力大了压坏。我们将抓取拆成两个模块：<b>抓取程序</b>由编码 Agent 离线学出冻结 Python 程序 <code>policy.py</code>，解决手到位与零样本泛化；<b>力原语</b>封装为锁定原语，由 <b>Astra 先验 + 轻捏试探 → CensorBayes 删失信念更新 → SOCP 分力器</b> 决定每根手指的力，目标是<b>第一次抓新物体就成功（提起 5 cm、保持 2 秒、不滑、不坏）</b>。
   </p>
   <div class="kpi-row">
-   <div class="kpi"><b>模块 A · RUA 程序化抓取（前端）</b><span>留出 4 物体零样本拿住率 <em>38% → 66%</em>（仅改 1 个文件，约 35 min 收敛，部署 0 大模型调用）</span></div>
-   <div class="kpi"><b>模块 B · CensorBayes + 分力器（后端）</b><span>早期组首次压坏率 <em>33.7% → 2.1%</em>；易碎组 <em>14.8% → 7.0%</em>；删失历史更新误差 <em>0.01</em></span></div>
+   <div class="kpi"><b>模块 A · RUA 抓取程序</b><span>留出 4 物体零样本拿住率 <em>30% → 66%</em>（固定模板 → 编码 Agent；仅改 1 个文件，约 35 min 收敛，部署 0 大模型调用）</span></div>
+   <div class="kpi"><b>模块 B · CensorBayes + 分力器（力原语）</b><span>Astra 先验 + 轻捏试探 → 信念 → SOCP 分力器，决定每根手指用多大力；实验结果待验证，暂不列出。</span></div>
   </div>
  </div>
 </header>
@@ -197,7 +197,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
    <!-- Clickable Module A -->
    <div class="pipe-group mod-a active" id="card-rua" onclick="openModule('rua', true)" role="button" tabindex="0">
     <div class="pg-head">
-     <div class="pg-title"><span class="tag ag">模块 A</span> RUA 程序化抓取（前端到位）</div>
+     <div class="pg-title"><span class="tag ag">模块 A</span> RUA 抓取程序（手到位）</div>
      <span class="pg-cta">查看做法 · 训练 · 实验 ↓</span>
     </div>
     <div class="steps-3">
@@ -211,7 +211,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
      </figure>
      <figure class="step-card">
       <div class="ph"><img src="img/f_teacup_close_v0.jpg" alt="合拢轻触"><span class="no">3</span></div>
-      <figcaption><span class="tag ag">touch_close</span><b>合拢，碰到就停</b>手指慢速合拢，每根手指触发轻触阈值即停，交接给后端力控。</figcaption>
+      <figcaption><span class="tag ag">touch_close</span><b>合拢，碰到就停</b>手指慢速合拢，每根手指触发轻触阈值即停，交给力原语。</figcaption>
      </figure>
     </div>
    </div>
@@ -219,8 +219,8 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
    <!-- Clickable Module B -->
    <div class="pipe-group mod-b" id="card-force" onclick="openModule('force', true)" role="button" tabindex="0">
     <div class="pg-head">
-     <div class="pg-title"><span class="tag lk">模块 B</span> CensorBayes + 分力器（后端力控）</div>
-     <span class="pg-cta">查看做法 · 训练 · 实验 ↓</span>
+     <div class="pg-title"><span class="tag lk">模块 B</span> CensorBayes + 分力器（力原语：用多大力）</div>
+     <span class="pg-cta">查看做法 · 训练 ↓</span>
     </div>
     <div class="steps-2">
      <figure class="step-card">
@@ -246,7 +246,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
 <div class="tab-bar" id="detail-workspace">
  <div class="tab-inner" role="tablist">
   <button class="tab-btn active" data-tab="rua" onclick="openModule('rua', false)" role="tab">模块 A：RUA 抓取（做法 · 训练 · 实验）</button>
-  <button class="tab-btn" data-tab="force" onclick="openModule('force', false)" role="tab">模块 B：CensorBayes + 分力器（做法 · 训练 · 实验）</button>
+  <button class="tab-btn" data-tab="force" onclick="openModule('force', false)" role="tab">模块 B：CensorBayes + 分力器（做法 · 训练）</button>
   <button class="tab-btn" data-tab="status" onclick="openModule('status', false)" role="tab">当前进度与待决事项</button>
  </div>
 </div>
@@ -301,18 +301,16 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
       <thead><tr><th>抓取程序</th><th class="n">训练(新摆放)</th><th class="n">留出(4物体)</th><th class="n">横放鸡蛋</th></tr></thead>
       <tbody>
        <tr><td>固定模板</td><td class="n">48%</td><td class="n">30%</td><td class="n">6%</td></tr>
-       <tr><td>训练集最常成功</td><td class="n">49%</td><td class="n">38%</td><td class="n">35%</td></tr>
-       <tr><td>上一轮 Agent（4 物体，无约束）</td><td class="n">88%</td><td class="n">49%</td><td class="n">17%</td></tr>
-       <tr><td><b>本轮 Agent（9 物体 + 防认物约束）</b></td><td class="n">78%</td><td class="n us">66%</td><td class="n us">75%</td></tr>
+       <tr><td><b>编码 Agent 学的抓取程序</b></td><td class="n">78%</td><td class="n us">66%</td><td class="n us">75%</td></tr>
       </tbody>
      </table>
     </div>
-    <p class="so"><b>核心结论：</b>加上防认物约束后，训练分从 88% 降到 78%，但留出新物体从 49% 跃升至 <b>66%</b>（横放鸡蛋 17% → 75%），证明学到的是通用形状规则。剩余失败集中在重物（汤罐 0%、鹅蛋 4%）：手已到位合拢，提起时因默认 2 N 力不够而滑落——这正是需要 <b>模块 B</b> 接管的原因。</p>
+    <p class="so"><b>核心结论：</b>留出新物体上比固定模板高 36 个百分点（30% → <b>66%</b>，横放鸡蛋 6% → 75%），没有一个物体变差；规则只看形状、不认物体。剩余失败集中在重物（汤罐 0%、鹅蛋 4%）：手已到位合拢，提起时因默认 2 N 力不够而滑落——这正是需要 <b>模块 B</b> 接管的原因。</p>
    </div>
    <div class="card">
     <h3>4 个留出物体逐项对比（每个 48 次随机摆放）</h3>
     <div class="ho" id="holdout"></div>
-    <div class="tot">合计（192 次）：固定模板 30% → 最常成功 38% → <b style="color:var(--ag)">编码 Agent 66%</b>（无一物体退化）。</div>
+    <div class="tot">合计（192 次）：固定模板 30% → <b style="color:var(--ag)">编码 Agent 66%</b>（无一物体退化）。</div>
    </div>
   </div>
  </div>
@@ -424,39 +422,6 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
    </div>
   </div>
 
-  <div class="sub-h"><span class="tag lk">实验结果</span><h3>3. 模块 B 实验：首次压坏率 &amp; 信念/试探消融</h3></div>
-  <div class="grid-2">
-   <div>
-    <h3>3.1 首次抓取压坏率（数据采集 scale=1）</h3>
-    <p class="note">暂未统计掉落率；“知道真实阈值”会贴着阈值用力，故不代表绝对下界。</p>
-    <div class="tw">
-     <table>
-      <thead><tr><th>物体组</th><th class="n">平均分力</th><th class="n">按触觉</th><th class="n">Astra 先验</th><th class="n">真实阈值</th></tr></thead>
-      <tbody>
-       <tr><td>早期一批（纸杯/玻璃/网球/泡沫/蛋/罐）</td><td class="n">33.7%</td><td class="n">32.0%</td><td class="n us-r">2.1%</td><td class="n">5.4%</td></tr>
-       <tr><td>易碎组（纸杯/玻璃/茶杯/灯泡）</td><td class="n">14.8%</td><td class="n">10.3%</td><td class="n us-r">7.0%</td><td class="n">11.8%</td></tr>
-      </tbody>
-     </table>
-    </div>
-    <p class="so red"><b>结论：</b>Astra 先验配合 SOCP 分力器显著压低了第一次抓取的压坏率（早期组 33.7% → 2.1%）。</p>
-   </div>
-
-   <div>
-    <h3>3.2 信念模型与轻捏试探消融（中位对数误差 |log(θ̂/θ)|，越低越好）</h3>
-    <div class="tw">
-     <table>
-      <thead><tr><th>验证问题</th><th>关键对比结果</th></tr></thead>
-      <tbody>
-       <tr><td><b>历史删失更新</b><br><span class="note">离线合成 9 次后</span></td><td>旧 CensorFormer 0.14–0.57 → <b style="color:var(--lk)">CensorBayes 0.01</b>（真实数据整体误差 0.46 → 0.29）</td></tr>
-       <tr><td><b>轻捏试探增益</b><br><span class="note">李子首次抓</span></td><td>无试探 (ρ=0): 0.52 → <b style="color:var(--lk)">强相关试探 (ρ=0.9): 0.21–0.32</b></td></tr>
-       <tr><td><b>小样本先验对比</b><br><span class="note">每类仅 3 训练物体</span></td><td>CensorBayes 神经网络 0.39（李子）/ 0.30（芝麻圈） vs <b style="color:var(--lk)">删失线性规则 0.21 / 0.20</b></td></tr>
-       <tr><td><b>删失 vs 真实标签</b><br><span class="note">线性规则拟合</span></td><td>仅用“坏/没坏”删失记录 <b>0.21</b> ≈ 用真实阈值拟合 <b>0.22</b></td></tr>
-      </tbody>
-     </table>
-    </div>
-    <p class="so red"><b>关键洞察：</b>① 精确删失更新可靠，只靠“坏/没坏”就能学好先验；② 每类只有 3 个训练物体时神经网络先验会过拟合，现阶段用<b>线性删失先验 + 精确贝叶斯更新</b>效果最好。</p>
-   </div>
-  </div>
  </div>
 </section>
 
@@ -468,9 +433,8 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
    <div class="card">
     <h3>各模块状态</h3>
     <table><tbody>
-     <tr><td><span class="tag ok">已验证</span></td><td><b>模块 A（RUA 前端）</b>：<code>risk_mvp/frontend/policy.py</code> 冻结，留出集 66%。</td></tr>
-     <tr><td><span class="tag ok">已验证</span></td><td><b>模块 B（CensorBayes &amp; 线性删失）</b>：67 项单元测试全过，精确更新无误。</td></tr>
-     <tr><td><span class="tag warn">待联调</span></td><td><b>前后端端到端闭环</b>：模块 A + 模块 B 尚未接起来联合测“提起 + 不滑 + 不坏”。</td></tr>
+     <tr><td><span class="tag ok">已验证</span></td><td><b>模块 A（RUA 抓取程序）</b>：<code>risk_mvp/frontend/policy.py</code> 冻结，留出集 66%。</td></tr>
+     <tr><td><span class="tag warn">待联调</span></td><td><b>两个模块的端到端闭环</b>：模块 A + 模块 B 尚未接起来联合测“提起 + 不滑 + 不坏”。</td></tr>
      <tr><td><span class="tag lk">待修正</span></td><td><b>去掉真实质量特权</b>：分力器目前读仿真真实质量，需改为 Astra 估计质量与摩擦。</td></tr>
      <tr><td><span class="tag lk">待决策</span></td><td><b>物理轻捏动作</b>：刚体试探目前为合成传感器读数，尚未在仿真中执行物理轻捏。</td></tr>
     </tbody></table>
@@ -517,9 +481,9 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 const TRAIN=[['012_strawberry','草莓'],['015_peach','桃'],['014_lemon','柠檬'],['paper_cup','纸杯'],['glass_cup','玻璃杯'],['teacup','茶杯'],['056_tennis_ball','网球'],['061_foam_brick','泡沫砖'],['005_tomato_soup_can','汤罐']];
 $('trainobjs').innerHTML=TRAIN.map(([f,n])=>`<figure><img src="img/obj_${f}.jpg" alt="${n}" loading="lazy"><figcaption>${n}</figcaption></figure>`).join('');
 
-const HO=[['018_plum','李子',[88,85,98]],['lightbulb','灯泡',[23,29,85]],['goose_egg_lying','横放鹅蛋',[2,2,4]],['egg_lying','横放鸡蛋',[6,35,75]]];
-const HL=['固定模板','最常成功','编码 agent'];
-$('holdout').innerHTML=HO.map(([f,n,v])=>`<img src="img/obj_${f}.jpg" alt="${n}" loading="lazy"><div><div class="nm">${n}</div><div class="hb">${v.map((x,i)=>`<span>${HL[i]}</span><span class="t"><i class="${i===2?'us':''}" style="width:${x}%"></i></span><span class="v">${x}%</span>`).join('')}</div></div>`).join('');
+const HO=[['018_plum','李子',[88,98]],['lightbulb','灯泡',[23,85]],['goose_egg_lying','横放鹅蛋',[2,4]],['egg_lying','横放鸡蛋',[6,75]]];
+const HL=['固定模板','编码 agent'];
+$('holdout').innerHTML=HO.map(([f,n,v])=>`<img src="img/obj_${f}.jpg" alt="${n}" loading="lazy"><div><div class="nm">${n}</div><div class="hb">${v.map((x,i)=>`<span>${HL[i]}</span><span class="t"><i class="${i===1?'us':''}" style="width:${x}%"></i></span><span class="v">${x}%</span>`).join('')}</div></div>`).join('');
 
 // ---- Interactive Force Demo (Module B)
 const G9=9.81,K=1.5,MUH=.5,Z5=1.645;
