@@ -39,8 +39,13 @@ from risk_mvp.grasp import library as L
 
 ROOT = Path(__file__).resolve().parents[2]
 # objects with room above the template in the grasp-selection sweep (task B: template held rate < best)
-SPLITS = dict(train=('012_strawberry', 'glass_cup', 'teacup', 'paper_cup'),
-              holdout=('lightbulb', 'egg_lying'))
+# from task 2026-12-06-grasp-F: the 12 rigid objects of the risk line's three rigid groups (multi_data.SPLIT, the same
+# train / test split as the grasp-selection line, risk_mvp/grasp/eval.py) + the small hen egg lying on the table.
+# Tasks D and E used train=(strawberry, glass_cup, teacup, paper_cup), holdout=(lightbulb, egg_lying).
+SPLITS = dict(train=('012_strawberry', '015_peach', '014_lemon',              # soft fruit
+                     'paper_cup', 'glass_cup', 'teacup',                       # fragile
+                     '056_tennis_ball', '061_foam_brick', '005_tomato_soup_can'),  # hard
+              holdout=('018_plum', 'lightbulb', 'goose_egg_lying', 'egg_lying'))
 SPLIT_SEED = dict(train=0, holdout=1000)
 MAX_ATTEMPTS = 3
 RETRYABLE = ('ik_unreachable', 'table', 'pre_touch', 'never_touched')
@@ -154,6 +159,12 @@ class SimRunner:
                                         after_reset=after_reset)
             out.update({e: rows[e] for e in envs})
         return out
+
+
+def first_observations(oid: str, lays: Sequence[dict], runner, seed: int) -> List[dict]:
+    """The observation each layout's first attempt gets in evaluate_object (same rng), without running a grasp."""
+    return [api.observe(runner.centers[l['layout']], L.world_verts(runner.hull, l['yaw_deg']),
+                        rng_for(seed, oid, l['layout'], 'obs', 0), attempt=0) for l in lays]
 
 
 def evaluate_object(oid: str, policy, lays: Sequence[dict], runner, seed: int, log: Callable = print) -> List[dict]:

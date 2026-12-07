@@ -1,0 +1,126 @@
+# Frontend 训练记录
+
+仅使用 train；不访问留出集。截止：2026-12-06 21:34 CST。
+只修改 policy.py；分析、快照和记录写在 outputs/risk_mvp/frontend/。
+选择标准：两个种子完整 24 摆放均改善；每物体相对同种子模板退步不超过 15 个百分点；每个形状分支覆盖至少两个训练物体；各指目标力不超过 3 N。
+
+## 轮次
+
+- R00：固定模板，种子 0，每物体 24 摆放；reach 100%，touch 59.72%，held/first-held 49.54%。主要失败：lost_close 63/216。结果：dev/run00_template。
+
+- template_seed1：补齐固定模板同种子对照；种子 1，每物体 24 摆放，n=216；reach 100.00%，touch 60.65%，held 50.46%，first_held 50.46%。结果：dev/template_seed1。
+  各物体 held：005_tomato_soup_can 0.00%；012_strawberry 58.33%；014_lemon 91.67%；015_peach 95.83%；056_tennis_ball 66.67%；061_foam_brick 45.83%；glass_cup 25.00%；paper_cup 66.67%；teacup 4.17%。
+
+- run01_center：所有形状统一使用点云包围盒重定中心，抵消中心测量噪声；快速筛选，未确认保留；种子 0，每物体 12 摆放，n=108；reach 100.00%，touch 59.26%，held 54.63%，first_held 54.63%。结果：dev/run01_center。
+  各物体 held：005_tomato_soup_can 0.00%；012_strawberry 100.00%；014_lemon 91.67%；015_peach 100.00%；056_tennis_ball 100.00%；061_foam_brick 58.33%；glass_cup 0.00%；paper_cup 41.67%；teacup 0.00%。
+
+- run02_tilt：统一重定中心并使用 -20 度倾角；完整种子0筛选，杯类接触未解决，未保留；种子 0，每物体 24 摆放，n=216；reach 100.00%，touch 67.59%，held 52.31%，first_held 52.31%。结果：dev/run02_tilt。
+  各物体 held：005_tomato_soup_can 0.00%；012_strawberry 95.83%；014_lemon 91.67%；015_peach 95.83%；056_tennis_ball 100.00%；061_foam_brick 37.50%；glass_cup 0.00%；paper_cup 50.00%；teacup 0.00%。
+
+- run03_height：统一向抓取轴内侧及下方偏移5mm；高宽比>1.4提高25mm。杯类改善但草莓严重退步，拒绝保留；种子 0，每物体 24 摆放，n=216；reach 98.15%，touch 70.37%，held 53.24%，first_held 53.24%。结果：dev/run03_height。
+  各物体 held：005_tomato_soup_can 0.00%；012_strawberry 0.00%；014_lemon 75.00%；015_peach 100.00%；056_tennis_ball 100.00%；061_foam_brick 4.17%；glass_cup 100.00%；paper_cup 100.00%；teacup 0.00%。
+
+- run04_scaled：把5mm偏移改为高度55–80mm间连续渐变；各饱和/过渡区间覆盖多个物体，保留高宽比共享规则，待种子1确认；种子 0，每物体 24 摆放，n=216；reach 100.00%，touch 89.81%，held 70.37%，first_held 70.37%。结果：dev/run04_scaled。
+  各物体 held：005_tomato_soup_can 0.00%；012_strawberry 95.83%；014_lemon 95.83%；015_peach 100.00%；056_tennis_ball 100.00%；061_foam_brick 41.67%；glass_cup 100.00%；paper_cup 100.00%；teacup 0.00%。
+
+- run04_scaled_seed1：完整种子1确认；与种子0共同决定是否保留；种子 1，每物体 24 摆放，n=216；reach 100.00%，touch 89.81%，held 70.37%，first_held 70.37%。结果：dev/run04_scaled_seed1。
+  各物体 held：005_tomato_soup_can 0.00%；012_strawberry 87.50%；014_lemon 95.83%；015_peach 100.00%；056_tennis_ball 95.83%；061_foam_brick 54.17%；glass_cup 100.00%；paper_cup 95.83%；teacup 4.17%。
+
+- R04 保留检查：种子0/1均为70.37%，分别优于模板49.54%/50.46%；各训练物体相对同种子模板的退步均不超过15个百分点。存档 dev/best_validated.py（后续更优验证版可替换）。显式高宽比分支仅覆盖 glass_cup、005_tomato_soup_can，各24/24；高度偏移的零区间覆盖草莓24、柠檬3，过渡区间覆盖桃24、柠檬21、茶杯24、网球24、泡沫砖24，饱和区间覆盖纸杯/玻璃杯/汤罐各24。
+
+- run05_wrap：统一包裹手型，保持默认2/1/1N目标力；只改变手型以检验额外支撑；种子 0，每物体 24 摆放，n=216；reach 100.00%，touch 85.65%，held 67.13%，first_held 67.13%。结果：dev/run05_wrap。
+  各物体 held：005_tomato_soup_can 0.00%；012_strawberry 95.83%；014_lemon 83.33%；015_peach 100.00%；056_tennis_ball 100.00%；061_foam_brick 29.17%；glass_cup 100.00%；paper_cup 95.83%；teacup 0.00%。
+
+- run06_shape：圆形上截面鲁棒拟合中心；细长截面用窄轴、较短侧接近和-30度包裹；共享形状规则，默认力不变；种子0通过，待种子1；种子 0，每物体 24 摆放，n=216；reach 100.00%，touch 98.61%，held 81.48%，first_held 81.48%。结果：dev/run06_shape。
+  各物体 held：005_tomato_soup_can 0.00%；012_strawberry 91.67%；014_lemon 100.00%；015_peach 100.00%；056_tennis_ball 100.00%；061_foam_brick 100.00%；glass_cup 100.00%；paper_cup 100.00%；teacup 41.67%。
+
+- run06_shape_seed1：完整种子1确认形状规则；种子 1，每物体 24 摆放，n=216；reach 100.00%，touch 97.69%，held 81.48%，first_held 81.48%。结果：dev/run06_shape_seed1。
+  各物体 held：005_tomato_soup_can 0.00%；012_strawberry 100.00%；014_lemon 100.00%；015_peach 100.00%；056_tennis_ball 95.83%；061_foam_brick 100.00%；glass_cup 100.00%；paper_cup 100.00%；teacup 37.50%。
+
+- R06 保留检查：种子0/1均81.48%，均优于R04的70.37%；所有物体满足相对模板不下降超过15个百分点。当前双种子最佳更新为R06。逐行分支覆盖见 dev/run06_branch_audit.txt；圆形上截面中心拟合覆盖纸杯、玻璃杯、茶杯、汤罐各24个观测；细长分支覆盖草莓/柠檬/茶杯/泡沫砖各24、桃1；较短侧翻转覆盖草莓12、柠檬8、茶杯14、泡沫砖12。
+
+- run07_tall_tilt：仅评估高窄分支覆盖的玻璃杯和汤罐；改为-20度包裹没有提升held，不保留；种子 0，每物体 24 摆放，n=48；reach 100.00%，touch 100.00%，held 50.00%，first_held 50.00%。结果：dev/run07_tall_tilt。
+  各物体 held：005_tomato_soup_can 0.00%；glass_cup 100.00%。
+
+- run08_width_tilt：细长形状倾角按最小宽度连续缩放，60mm对应-30度；总体与R06持平，茶杯未改善，选择更简单的R06；种子 0，每物体 24 摆放，n=216；reach 100.00%，touch 99.07%，held 81.48%，first_held 81.48%。结果：dev/run08_width_tilt。
+  各物体 held：005_tomato_soup_can 0.00%；012_strawberry 95.83%；014_lemon 100.00%；015_peach 100.00%；056_tennis_ball 100.00%；061_foam_brick 100.00%；glass_cup 100.00%；paper_cup 100.00%；teacup 37.50%。
+
+- run09_tall_pinch：高窄分支改为两指，总目标力仍4N；玻璃杯明显退步且汤罐未改善，拒绝保留；种子 0，每物体 24 摆放，n=48；reach 100.00%，touch 77.08%，held 4.17%，first_held 4.17%。结果：dev/run09_tall_pinch。
+  各物体 held：005_tomato_soup_can 0.00%；glass_cup 8.33%。
+
+- run10_tall_side：高窄分支改为-45度侧向包裹，仍无拿住收益；不保留，停止针对该分支搜索；种子 0，每物体 24 摆放，n=48；reach 100.00%，touch 100.00%，held 50.00%，first_held 50.00%。结果：dev/run10_tall_side。
+  各物体 held：005_tomato_soup_can 0.00%；glass_cup 100.00%。
+
+- run11_less_tilt：细长分支倾角从-30减至-20度，总体下降，拒绝保留；种子 0，每物体 24 摆放，n=216；reach 100.00%，touch 98.61%，held 77.78%，first_held 77.78%。结果：dev/run11_less_tilt。
+  各物体 held：005_tomato_soup_can 0.00%；012_strawberry 95.83%；014_lemon 100.00%；015_peach 100.00%；056_tennis_ball 100.00%；061_foam_brick 100.00%；glass_cup 100.00%；paper_cup 95.83%；teacup 8.33%。
+
+- run12_ablate_cap：消融：移除圆形上截面对主体中心的修正，其他规则相同；总体79.63%，茶杯25%，弱于R06；仅训练种子0证据，不视为泛化结论；种子 0，每物体 24 摆放，n=216；reach 100.00%，touch 98.15%，held 79.63%，first_held 79.63%。结果：dev/run12_ablate_cap。
+  各物体 held：005_tomato_soup_can 0.00%；012_strawberry 91.67%；014_lemon 100.00%；015_peach 100.00%；056_tennis_ball 100.00%；061_foam_brick 100.00%；glass_cup 100.00%；paper_cup 100.00%；teacup 25.00%。
+
+- run13_ablate_axis：消融：移除细长截面窄轴、较短侧接近和倾斜包裹，保留主体中心拟合；总体71.30%，泡沫砖45.83%、茶杯4.17%；该组合规则贡献较大，不能区分组合中各因素；种子 0，每物体 24 摆放，n=216；reach 100.00%，touch 91.20%，held 71.30%，first_held 71.30%。结果：dev/run13_ablate_axis。
+  各物体 held：005_tomato_soup_can 0.00%；012_strawberry 95.83%；014_lemon 95.83%；015_peach 100.00%；056_tennis_ball 100.00%；061_foam_brick 45.83%；glass_cup 100.00%；paper_cup 100.00%；teacup 4.17%。
+
+- final：恢复双种子最优R06后的最终默认种子完整评测；held与原R06一致，接触阶段计数有1次变化，反映仿真重复运行的小幅波动；种子 0，每物体 24 摆放，n=216；reach 100.00%，touch 99.07%，held 81.48%，first_held 81.48%。结果：dev/final。
+  各物体 held：005_tomato_soup_can 0.00%；012_strawberry 91.67%；014_lemon 100.00%；015_peach 100.00%；056_tennis_ball 100.00%；061_foam_brick 100.00%；glass_cup 100.00%；paper_cup 100.00%；teacup 41.67%。
+
+## 最终总结
+
+已恢复并保留 R06：点云包围盒抵消测量中心噪声；圆形上截面用鲁棒圆拟合找主体中心；水平细长截面沿窄轴、从较短一侧用 −30° 包裹抓取，其余使用三指；高度偏移随测得高度连续变化，高宽比超过 1.4 的形状提高接触位置 25 mm。没有重试，目标力保持默认 thumb=2 N、index=1 N、middle=1 N。策略不读取物体名称、不保存状态、不直接读文件或联网，仅使用允许的 library_pose 辅助接口。
+
+最终源码 MD5：`44459fe5dcddb4540939237a03966b86`。`dev/final` 是恢复最终源码后的默认种子完整重跑；`dev/run06_shape_seed1` 是同一份源码的种子 1 完整结果。两个结果保存的源码与当前 policy.py 逐字一致，锁定文件哈希与对应模板一致。
+
+| 版本 | 种子 | 每物体摆放 | reach | touch | held | first held |
+|---|---:|---:|---:|---:|---:|---:|
+| 模板 | 0 | 24 | 100.00% | 59.72% | 49.54% | 49.54% |
+| 最终 final | 0 | 24 | 100.00% | 99.07% | 81.48% | 81.48% |
+| 模板 | 1 | 24 | 100.00% | 60.65% | 50.46% | 50.46% |
+| 最终 R06 | 1 | 24 | 100.00% | 97.69% | 81.48% | 81.48% |
+
+| 训练物体 | 模板 seed0 | 最终 seed0 | 模板 seed1 | 最终 seed1 |
+|---|---:|---:|---:|---:|
+| 005_tomato_soup_can | 0.00% | 0.00% | 0.00% | 0.00% |
+| 012_strawberry | 70.83% | 91.67% | 58.33% | 100.00% |
+| 014_lemon | 87.50% | 100.00% | 91.67% | 100.00% |
+| 015_peach | 75.00% | 100.00% | 95.83% | 100.00% |
+| 056_tennis_ball | 83.33% | 100.00% | 66.67% | 95.83% |
+| 061_foam_brick | 41.67% | 100.00% | 45.83% | 100.00% |
+| glass_cup | 4.17% | 100.00% | 25.00% | 100.00% |
+| paper_cup | 75.00% | 100.00% | 66.67% | 100.00% |
+| teacup | 8.33% | 41.67% | 4.17% | 37.50% |
+
+两个种子整体均优于模板；每个训练物体相对同种子模板的 held 降幅都不超过 15 个百分点。全部目标力不超过 2 N（低于 3 N 上限）；216 个默认种子观测全部通过 api.validate。Git 跟踪文件仅 policy.py 有改动；分析脚本、记录和结果仅写在允许的 outputs/risk_mvp/frontend/。未运行留出评价、未设置留出环境变量，也未查找留出物体。
+
+### 最终所有显式分支覆盖（默认种子，每物体24个首次观测）
+
+通过 AST 插桩执行真实 plan，统计 if 和条件表达式的真/假分支，未另写一套近似判定。完整机器可读数据见 branch_coverage.json；连续偏移区间另外统计。
+
+| policy.py 行与条件 | 真分支：物体及观测数 | 假分支：物体及观测数 |
+|---|---|---|
+| `14: len(xy) >= 12` | 012_strawberry：24/24；015_peach：24/24；014_lemon：24/24；paper_cup：24/24；glass_cup：24/24；teacup：24/24；056_tennis_ball：24/24；061_foam_brick：24/24；005_tomato_soup_can：24/24 | 无 |
+| `23: np.median(residual) < 0.002 and abs(np.median(radii) - widths.min() / 2) < 0.15 * widths.min()` | paper_cup：24/24；glass_cup：24/24；teacup：24/24；005_tomato_soup_can：24/24 | 012_strawberry：24/24；015_peach：24/24；014_lemon：24/24；056_tennis_ball：24/24；061_foam_brick：24/24 |
+| `28: elongated` | 012_strawberry：24/24；015_peach：1/24；014_lemon：24/24；teacup：24/24；061_foam_brick：24/24 | 015_peach：23/24；paper_cup：24/24；glass_cup：24/24；056_tennis_ball：24/24；005_tomato_soup_can：24/24 |
+| `33: support.max() + support.min() > 0` | 012_strawberry：12/24；014_lemon：8/24；teacup：14/24；061_foam_brick：12/24 | 012_strawberry：12/24；015_peach：1/24；014_lemon：16/24；teacup：10/24；061_foam_brick：12/24 |
+| `40: elongated` | 012_strawberry：24/24；015_peach：1/24；014_lemon：24/24；teacup：24/24；061_foam_brick：24/24 | 015_peach：23/24；paper_cup：24/24；glass_cup：24/24；056_tennis_ball：24/24；005_tomato_soup_can：24/24 |
+| `41: elongated` | 012_strawberry：24/24；015_peach：1/24；014_lemon：24/24；teacup：24/24；061_foam_brick：24/24 | 015_peach：23/24；paper_cup：24/24；glass_cup：24/24；056_tennis_ball：24/24；005_tomato_soup_can：24/24 |
+| `45: obs['height'] / widths.min() > 1.4` | glass_cup：24/24；005_tomato_soup_can：24/24 | 012_strawberry：24/24；015_peach：24/24；014_lemon：24/24；paper_cup：24/24；teacup：24/24；056_tennis_ball：24/24；061_foam_brick：24/24 |
+
+所有实际采用的特殊规则的真分支均覆盖至少两个训练物体。`len(xy)>=12` 是数值拟合的样本数保护，训练中全部通过；样本不足的回退路径没有训练观测覆盖，不能声称已验证稀疏点云。
+
+| 连续偏移区间 | 覆盖物体及观测数 |
+|---|---|
+| zero_height_shift | 012_strawberry：24/24；014_lemon：3/24 |
+| transition_height_shift | 015_peach：24/24；014_lemon：21/24；teacup：24/24；056_tennis_ball：24/24；061_foam_brick：24/24 |
+| saturated_height_shift | paper_cup：24/24；glass_cup：24/24；005_tomato_soup_can：24/24 |
+
+三个区间分别为 height≤55 mm、55<height<80 mm、height≥80 mm；区间交界处偏移连续，所有区间均覆盖至少两个物体。圆拟合内部使用固定五次鲁棒重估及 max(2 mm, 80%残差分位数) 筛点，作用于所有进入样本数保护的物体，并非按名称或类别选择。
+
+### 消融与未解决问题
+
+- 移除圆形主体中心修正：seed0 held 79.63%，低于 R06 的81.48%；茶杯从41.67%降至25.00%。差距较小，只有单种子消融证据，不能声称贡献已充分确证。
+- 移除细长截面的定向包裹组合：seed0 held 71.30%，泡沫砖45.83%、茶杯4.17%。该消融同时移除了窄轴、朝向选择及包裹倾角，不能据此分别归因。
+- 汤罐仍为0%；茶杯仍常在提起时丢失接触。高窄形状的额外倾角和两指布局未解决问题，未通过提高目标力来换取成绩。接触布局、负载和摩擦的具体作用尚未区分。
+- 无有效重试收益：剩余失败主要在提起或保持阶段，不属于允许的安全重试情形。
+- 分支覆盖检查只能排除明显的单物体分支；几何阈值仍是训练校准启发式，两种种子和每物体24次的样本量不能证明泛化。未观察任何留出或真实场景结果；本轮结果不等同于完整论文贡献。
+- 使用正常库姿态、接近、合拢与提起流程，没有有意穿透物体或利用评价漏洞；仍需真实接触与视觉检查验证仿真到现实差异。
+
+结束本轮工作，未因剩余时间继续针对单一物体细调。完成核验时间：2026-12-06 20:39:48 CST（早于21:34截止）。

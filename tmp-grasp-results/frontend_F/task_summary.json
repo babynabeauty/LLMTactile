@@ -1,0 +1,1282 @@
+{
+  "agent_holdout": {
+    "all": {
+      "n": 192,
+      "reach": 1.0,
+      "touch": 0.9114583333333334,
+      "held": 0.65625,
+      "first_held": 0.65625,
+      "mean_attempts": 1.0,
+      "outcomes": {
+        "held": 126,
+        "lost_lift": 38,
+        "lost_hold": 11,
+        "lost_close": 11,
+        "never_touched": 6
+      },
+      "first_outcomes": {
+        "held": 126,
+        "lost_lift": 38,
+        "lost_hold": 11,
+        "lost_close": 11,
+        "never_touched": 6
+      }
+    },
+    "per_object": {
+      "018_plum": {
+        "n": 48,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 0.9791666666666666,
+        "first_held": 0.9791666666666666,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 47,
+          "lost_hold": 1
+        },
+        "first_outcomes": {
+          "held": 47,
+          "lost_hold": 1
+        }
+      },
+      "egg_lying": {
+        "n": 48,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 0.75,
+        "first_held": 0.75,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 36,
+          "lost_hold": 6,
+          "lost_lift": 6
+        },
+        "first_outcomes": {
+          "held": 36,
+          "lost_hold": 6,
+          "lost_lift": 6
+        }
+      },
+      "goose_egg_lying": {
+        "n": 48,
+        "reach": 1.0,
+        "touch": 0.7916666666666666,
+        "held": 0.041666666666666664,
+        "first_held": 0.041666666666666664,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_lift": 32,
+          "never_touched": 6,
+          "lost_hold": 4,
+          "lost_close": 4,
+          "held": 2
+        },
+        "first_outcomes": {
+          "lost_lift": 32,
+          "never_touched": 6,
+          "lost_hold": 4,
+          "lost_close": 4,
+          "held": 2
+        }
+      },
+      "lightbulb": {
+        "n": 48,
+        "reach": 1.0,
+        "touch": 0.8541666666666666,
+        "held": 0.8541666666666666,
+        "first_held": 0.8541666666666666,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 41,
+          "lost_close": 7
+        },
+        "first_outcomes": {
+          "held": 41,
+          "lost_close": 7
+        }
+      }
+    }
+  },
+  "agent_E_train_seed7": {
+    "all": {
+      "n": 216,
+      "reach": 1.0,
+      "touch": 0.8842592592592593,
+      "held": 0.875,
+      "first_held": 0.875,
+      "mean_attempts": 1.0,
+      "outcomes": {
+        "held": 189,
+        "lost_close": 25,
+        "lost_hold": 1,
+        "lost_lift": 1
+      },
+      "first_outcomes": {
+        "held": 189,
+        "lost_close": 25,
+        "lost_hold": 1,
+        "lost_lift": 1
+      }
+    },
+    "per_object": {
+      "005_tomato_soup_can": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.041666666666666664,
+        "held": 0.0,
+        "first_held": 0.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_close": 23,
+          "lost_lift": 1
+        },
+        "first_outcomes": {
+          "lost_close": 23,
+          "lost_lift": 1
+        }
+      },
+      "012_strawberry": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 1.0,
+        "first_held": 1.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 24
+        },
+        "first_outcomes": {
+          "held": 24
+        }
+      },
+      "014_lemon": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 1.0,
+        "first_held": 1.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 24
+        },
+        "first_outcomes": {
+          "held": 24
+        }
+      },
+      "015_peach": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 0.9583333333333334,
+        "first_held": 0.9583333333333334,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 23,
+          "lost_hold": 1
+        },
+        "first_outcomes": {
+          "held": 23,
+          "lost_hold": 1
+        }
+      },
+      "056_tennis_ball": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 1.0,
+        "first_held": 1.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 24
+        },
+        "first_outcomes": {
+          "held": 24
+        }
+      },
+      "061_foam_brick": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 1.0,
+        "first_held": 1.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 24
+        },
+        "first_outcomes": {
+          "held": 24
+        }
+      },
+      "glass_cup": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 1.0,
+        "first_held": 1.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 24
+        },
+        "first_outcomes": {
+          "held": 24
+        }
+      },
+      "paper_cup": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.9166666666666666,
+        "held": 0.9166666666666666,
+        "first_held": 0.9166666666666666,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 22,
+          "lost_close": 2
+        },
+        "first_outcomes": {
+          "held": 22,
+          "lost_close": 2
+        }
+      },
+      "teacup": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 1.0,
+        "first_held": 1.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 24
+        },
+        "first_outcomes": {
+          "held": 24
+        }
+      }
+    }
+  },
+  "agent_train": {
+    "all": {
+      "n": 216,
+      "reach": 1.0,
+      "touch": 0.9861111111111112,
+      "held": 0.8148148148148148,
+      "first_held": 0.8148148148148148,
+      "mean_attempts": 1.0,
+      "outcomes": {
+        "held": 176,
+        "lost_lift": 35,
+        "lost_close": 3,
+        "lost_hold": 2
+      },
+      "first_outcomes": {
+        "held": 176,
+        "lost_lift": 35,
+        "lost_close": 3,
+        "lost_hold": 2
+      }
+    },
+    "per_object": {
+      "005_tomato_soup_can": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.9166666666666666,
+        "held": 0.0,
+        "first_held": 0.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_lift": 22,
+          "lost_close": 2
+        },
+        "first_outcomes": {
+          "lost_lift": 22,
+          "lost_close": 2
+        }
+      },
+      "012_strawberry": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 0.9166666666666666,
+        "first_held": 0.9166666666666666,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 22,
+          "lost_hold": 2
+        },
+        "first_outcomes": {
+          "held": 22,
+          "lost_hold": 2
+        }
+      },
+      "014_lemon": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 1.0,
+        "first_held": 1.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 24
+        },
+        "first_outcomes": {
+          "held": 24
+        }
+      },
+      "015_peach": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 1.0,
+        "first_held": 1.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 24
+        },
+        "first_outcomes": {
+          "held": 24
+        }
+      },
+      "056_tennis_ball": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 1.0,
+        "first_held": 1.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 24
+        },
+        "first_outcomes": {
+          "held": 24
+        }
+      },
+      "061_foam_brick": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 1.0,
+        "first_held": 1.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 24
+        },
+        "first_outcomes": {
+          "held": 24
+        }
+      },
+      "glass_cup": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 1.0,
+        "first_held": 1.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 24
+        },
+        "first_outcomes": {
+          "held": 24
+        }
+      },
+      "paper_cup": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 1.0,
+        "first_held": 1.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 24
+        },
+        "first_outcomes": {
+          "held": 24
+        }
+      },
+      "teacup": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.9583333333333334,
+        "held": 0.4166666666666667,
+        "first_held": 0.4166666666666667,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_lift": 13,
+          "held": 10,
+          "lost_close": 1
+        },
+        "first_outcomes": {
+          "lost_lift": 13,
+          "held": 10,
+          "lost_close": 1
+        }
+      }
+    }
+  },
+  "agent_train_seed7": {
+    "all": {
+      "n": 216,
+      "reach": 1.0,
+      "touch": 0.9768518518518519,
+      "held": 0.7824074074074074,
+      "first_held": 0.7824074074074074,
+      "mean_attempts": 1.0,
+      "outcomes": {
+        "held": 169,
+        "lost_lift": 39,
+        "lost_close": 5,
+        "lost_hold": 3
+      },
+      "first_outcomes": {
+        "held": 169,
+        "lost_lift": 39,
+        "lost_close": 5,
+        "lost_hold": 3
+      }
+    },
+    "per_object": {
+      "005_tomato_soup_can": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.9166666666666666,
+        "held": 0.0,
+        "first_held": 0.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_lift": 22,
+          "lost_close": 2
+        },
+        "first_outcomes": {
+          "lost_lift": 22,
+          "lost_close": 2
+        }
+      },
+      "012_strawberry": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 0.9166666666666666,
+        "first_held": 0.9166666666666666,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 22,
+          "lost_hold": 2
+        },
+        "first_outcomes": {
+          "held": 22,
+          "lost_hold": 2
+        }
+      },
+      "014_lemon": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 1.0,
+        "first_held": 1.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 24
+        },
+        "first_outcomes": {
+          "held": 24
+        }
+      },
+      "015_peach": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 0.9166666666666666,
+        "first_held": 0.9166666666666666,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 22,
+          "lost_hold": 1,
+          "lost_lift": 1
+        },
+        "first_outcomes": {
+          "held": 22,
+          "lost_hold": 1,
+          "lost_lift": 1
+        }
+      },
+      "056_tennis_ball": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 1.0,
+        "first_held": 1.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 24
+        },
+        "first_outcomes": {
+          "held": 24
+        }
+      },
+      "061_foam_brick": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 1.0,
+        "first_held": 1.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 24
+        },
+        "first_outcomes": {
+          "held": 24
+        }
+      },
+      "glass_cup": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 1.0,
+        "first_held": 1.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 24
+        },
+        "first_outcomes": {
+          "held": 24
+        }
+      },
+      "paper_cup": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.9166666666666666,
+        "held": 0.9166666666666666,
+        "first_held": 0.9166666666666666,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 22,
+          "lost_close": 2
+        },
+        "first_outcomes": {
+          "held": 22,
+          "lost_close": 2
+        }
+      },
+      "teacup": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.9583333333333334,
+        "held": 0.2916666666666667,
+        "first_held": 0.2916666666666667,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_lift": 16,
+          "held": 7,
+          "lost_close": 1
+        },
+        "first_outcomes": {
+          "lost_lift": 16,
+          "held": 7,
+          "lost_close": 1
+        }
+      }
+    }
+  },
+  "agent_E_holdout": {
+    "all": {
+      "n": 192,
+      "reach": 1.0,
+      "touch": 0.6614583333333334,
+      "held": 0.4947916666666667,
+      "first_held": 0.4947916666666667,
+      "mean_attempts": 1.0,
+      "outcomes": {
+        "held": 95,
+        "never_touched": 53,
+        "lost_lift": 20,
+        "lost_hold": 12,
+        "lost_close": 12
+      },
+      "first_outcomes": {
+        "held": 95,
+        "never_touched": 53,
+        "lost_lift": 20,
+        "lost_hold": 12,
+        "lost_close": 12
+      }
+    },
+    "per_object": {
+      "018_plum": {
+        "n": 48,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 0.9791666666666666,
+        "first_held": 0.9791666666666666,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 47,
+          "lost_hold": 1
+        },
+        "first_outcomes": {
+          "held": 47,
+          "lost_hold": 1
+        }
+      },
+      "egg_lying": {
+        "n": 48,
+        "reach": 1.0,
+        "touch": 0.16666666666666666,
+        "held": 0.16666666666666666,
+        "first_held": 0.16666666666666666,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "never_touched": 40,
+          "held": 8
+        },
+        "first_outcomes": {
+          "never_touched": 40,
+          "held": 8
+        }
+      },
+      "goose_egg_lying": {
+        "n": 48,
+        "reach": 1.0,
+        "touch": 0.625,
+        "held": 0.0,
+        "first_held": 0.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_lift": 20,
+          "never_touched": 13,
+          "lost_hold": 10,
+          "lost_close": 5
+        },
+        "first_outcomes": {
+          "lost_lift": 20,
+          "never_touched": 13,
+          "lost_hold": 10,
+          "lost_close": 5
+        }
+      },
+      "lightbulb": {
+        "n": 48,
+        "reach": 1.0,
+        "touch": 0.8541666666666666,
+        "held": 0.8333333333333334,
+        "first_held": 0.8333333333333334,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 40,
+          "lost_close": 7,
+          "lost_hold": 1
+        },
+        "first_outcomes": {
+          "held": 40,
+          "lost_close": 7,
+          "lost_hold": 1
+        }
+      }
+    }
+  },
+  "template_holdout": {
+    "all": {
+      "n": 192,
+      "reach": 0.9947916666666666,
+      "touch": 0.4947916666666667,
+      "held": 0.296875,
+      "first_held": 0.296875,
+      "mean_attempts": 1.0,
+      "outcomes": {
+        "held": 57,
+        "never_touched": 50,
+        "lost_close": 46,
+        "lost_lift": 36,
+        "lost_hold": 2,
+        "table": 1
+      },
+      "first_outcomes": {
+        "held": 57,
+        "never_touched": 50,
+        "lost_close": 46,
+        "lost_lift": 36,
+        "lost_hold": 2,
+        "table": 1
+      }
+    },
+    "per_object": {
+      "018_plum": {
+        "n": 48,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 0.875,
+        "first_held": 0.875,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 42,
+          "lost_lift": 5,
+          "lost_hold": 1
+        },
+        "first_outcomes": {
+          "held": 42,
+          "lost_lift": 5,
+          "lost_hold": 1
+        }
+      },
+      "egg_lying": {
+        "n": 48,
+        "reach": 0.9791666666666666,
+        "touch": 0.22916666666666666,
+        "held": 0.0625,
+        "first_held": 0.0625,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "never_touched": 35,
+          "lost_lift": 8,
+          "held": 3,
+          "table": 1,
+          "lost_close": 1
+        },
+        "first_outcomes": {
+          "never_touched": 35,
+          "lost_lift": 8,
+          "held": 3,
+          "table": 1,
+          "lost_close": 1
+        }
+      },
+      "goose_egg_lying": {
+        "n": 48,
+        "reach": 1.0,
+        "touch": 0.5208333333333334,
+        "held": 0.020833333333333332,
+        "first_held": 0.020833333333333332,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_lift": 23,
+          "lost_close": 12,
+          "never_touched": 11,
+          "lost_hold": 1,
+          "held": 1
+        },
+        "first_outcomes": {
+          "lost_lift": 23,
+          "lost_close": 12,
+          "never_touched": 11,
+          "lost_hold": 1,
+          "held": 1
+        }
+      },
+      "lightbulb": {
+        "n": 48,
+        "reach": 1.0,
+        "touch": 0.22916666666666666,
+        "held": 0.22916666666666666,
+        "first_held": 0.22916666666666666,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_close": 33,
+          "held": 11,
+          "never_touched": 4
+        },
+        "first_outcomes": {
+          "lost_close": 33,
+          "held": 11,
+          "never_touched": 4
+        }
+      }
+    }
+  },
+  "template_train_seed7": {
+    "all": {
+      "n": 216,
+      "reach": 1.0,
+      "touch": 0.6111111111111112,
+      "held": 0.47685185185185186,
+      "first_held": 0.47685185185185186,
+      "mean_attempts": 1.0,
+      "outcomes": {
+        "held": 103,
+        "lost_close": 63,
+        "lost_lift": 19,
+        "never_touched": 12,
+        "pre_touch": 9,
+        "lost_hold": 8,
+        "no_lift": 2
+      },
+      "first_outcomes": {
+        "held": 103,
+        "lost_close": 63,
+        "lost_lift": 19,
+        "never_touched": 12,
+        "pre_touch": 9,
+        "lost_hold": 8,
+        "no_lift": 2
+      }
+    },
+    "per_object": {
+      "005_tomato_soup_can": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.0,
+        "held": 0.0,
+        "first_held": 0.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_close": 19,
+          "pre_touch": 5
+        },
+        "first_outcomes": {
+          "lost_close": 19,
+          "pre_touch": 5
+        }
+      },
+      "012_strawberry": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.8333333333333334,
+        "held": 0.5833333333333334,
+        "first_held": 0.5833333333333334,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 14,
+          "never_touched": 4,
+          "lost_hold": 3,
+          "lost_lift": 3
+        },
+        "first_outcomes": {
+          "held": 14,
+          "never_touched": 4,
+          "lost_hold": 3,
+          "lost_lift": 3
+        }
+      },
+      "014_lemon": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 0.8333333333333334,
+        "first_held": 0.8333333333333334,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 20,
+          "lost_lift": 4
+        },
+        "first_outcomes": {
+          "held": 20,
+          "lost_lift": 4
+        }
+      },
+      "015_peach": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 0.875,
+        "first_held": 0.875,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 21,
+          "lost_hold": 2,
+          "lost_lift": 1
+        },
+        "first_outcomes": {
+          "held": 21,
+          "lost_hold": 2,
+          "lost_lift": 1
+        }
+      },
+      "056_tennis_ball": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 0.7916666666666666,
+        "first_held": 0.7916666666666666,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 19,
+          "lost_hold": 2,
+          "lost_lift": 2,
+          "no_lift": 1
+        },
+        "first_outcomes": {
+          "held": 19,
+          "lost_hold": 2,
+          "lost_lift": 2,
+          "no_lift": 1
+        }
+      },
+      "061_foam_brick": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.6666666666666666,
+        "held": 0.375,
+        "first_held": 0.375,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 9,
+          "lost_lift": 6,
+          "lost_close": 5,
+          "never_touched": 3,
+          "lost_hold": 1
+        },
+        "first_outcomes": {
+          "held": 9,
+          "lost_lift": 6,
+          "lost_close": 5,
+          "never_touched": 3,
+          "lost_hold": 1
+        }
+      },
+      "glass_cup": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.125,
+        "held": 0.125,
+        "first_held": 0.125,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_close": 18,
+          "held": 3,
+          "never_touched": 3
+        },
+        "first_outcomes": {
+          "lost_close": 18,
+          "held": 3,
+          "never_touched": 3
+        }
+      },
+      "paper_cup": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.7083333333333334,
+        "held": 0.6666666666666666,
+        "first_held": 0.6666666666666666,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 16,
+          "lost_close": 7,
+          "no_lift": 1
+        },
+        "first_outcomes": {
+          "held": 16,
+          "lost_close": 7,
+          "no_lift": 1
+        }
+      },
+      "teacup": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.16666666666666666,
+        "held": 0.041666666666666664,
+        "first_held": 0.041666666666666664,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_close": 14,
+          "pre_touch": 4,
+          "lost_lift": 3,
+          "never_touched": 2,
+          "held": 1
+        },
+        "first_outcomes": {
+          "lost_close": 14,
+          "pre_touch": 4,
+          "lost_lift": 3,
+          "never_touched": 2,
+          "held": 1
+        }
+      }
+    }
+  },
+  "frequent_holdout": {
+    "all": {
+      "n": 192,
+      "reach": 1.0,
+      "touch": 0.765625,
+      "held": 0.3802083333333333,
+      "first_held": 0.3802083333333333,
+      "mean_attempts": 1.0,
+      "outcomes": {
+        "held": 73,
+        "lost_lift": 57,
+        "lost_close": 35,
+        "lost_hold": 17,
+        "never_touched": 10
+      },
+      "first_outcomes": {
+        "held": 73,
+        "lost_lift": 57,
+        "lost_close": 35,
+        "lost_hold": 17,
+        "never_touched": 10
+      }
+    },
+    "per_object": {
+      "018_plum": {
+        "n": 48,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 0.8541666666666666,
+        "first_held": 0.8541666666666666,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 41,
+          "lost_lift": 4,
+          "lost_hold": 3
+        },
+        "first_outcomes": {
+          "held": 41,
+          "lost_lift": 4,
+          "lost_hold": 3
+        }
+      },
+      "egg_lying": {
+        "n": 48,
+        "reach": 1.0,
+        "touch": 0.9791666666666666,
+        "held": 0.3541666666666667,
+        "first_held": 0.3541666666666667,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 17,
+          "lost_lift": 17,
+          "lost_hold": 13,
+          "never_touched": 1
+        },
+        "first_outcomes": {
+          "held": 17,
+          "lost_lift": 17,
+          "lost_hold": 13,
+          "never_touched": 1
+        }
+      },
+      "goose_egg_lying": {
+        "n": 48,
+        "reach": 1.0,
+        "touch": 0.7916666666666666,
+        "held": 0.020833333333333332,
+        "first_held": 0.020833333333333332,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_lift": 36,
+          "never_touched": 9,
+          "lost_close": 1,
+          "held": 1,
+          "lost_hold": 1
+        },
+        "first_outcomes": {
+          "lost_lift": 36,
+          "never_touched": 9,
+          "lost_close": 1,
+          "held": 1,
+          "lost_hold": 1
+        }
+      },
+      "lightbulb": {
+        "n": 48,
+        "reach": 1.0,
+        "touch": 0.2916666666666667,
+        "held": 0.2916666666666667,
+        "first_held": 0.2916666666666667,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_close": 34,
+          "held": 14
+        },
+        "first_outcomes": {
+          "lost_close": 34,
+          "held": 14
+        }
+      }
+    }
+  },
+  "frequent_train_seed7": {
+    "all": {
+      "n": 216,
+      "reach": 1.0,
+      "touch": 0.6944444444444444,
+      "held": 0.4861111111111111,
+      "first_held": 0.4861111111111111,
+      "mean_attempts": 1.0,
+      "outcomes": {
+        "held": 105,
+        "lost_close": 45,
+        "lost_lift": 32,
+        "lost_hold": 12,
+        "never_touched": 11,
+        "pre_touch": 10,
+        "no_lift": 1
+      },
+      "first_outcomes": {
+        "held": 105,
+        "lost_close": 45,
+        "lost_lift": 32,
+        "lost_hold": 12,
+        "never_touched": 11,
+        "pre_touch": 10,
+        "no_lift": 1
+      }
+    },
+    "per_object": {
+      "005_tomato_soup_can": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.0,
+        "held": 0.0,
+        "first_held": 0.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_close": 19,
+          "pre_touch": 5
+        },
+        "first_outcomes": {
+          "lost_close": 19,
+          "pre_touch": 5
+        }
+      },
+      "012_strawberry": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.9583333333333334,
+        "held": 0.6666666666666666,
+        "first_held": 0.6666666666666666,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 16,
+          "lost_hold": 5,
+          "lost_lift": 2,
+          "lost_close": 1
+        },
+        "first_outcomes": {
+          "held": 16,
+          "lost_hold": 5,
+          "lost_lift": 2,
+          "lost_close": 1
+        }
+      },
+      "014_lemon": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 0.875,
+        "first_held": 0.875,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 21,
+          "lost_lift": 2,
+          "lost_hold": 1
+        },
+        "first_outcomes": {
+          "held": 21,
+          "lost_lift": 2,
+          "lost_hold": 1
+        }
+      },
+      "015_peach": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 0.9166666666666666,
+        "first_held": 0.9166666666666666,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 22,
+          "lost_hold": 1,
+          "lost_lift": 1
+        },
+        "first_outcomes": {
+          "held": 22,
+          "lost_hold": 1,
+          "lost_lift": 1
+        }
+      },
+      "056_tennis_ball": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 1.0,
+        "held": 0.7916666666666666,
+        "first_held": 0.7916666666666666,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 19,
+          "lost_lift": 4,
+          "lost_hold": 1
+        },
+        "first_outcomes": {
+          "held": 19,
+          "lost_lift": 4,
+          "lost_hold": 1
+        }
+      },
+      "061_foam_brick": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.7083333333333334,
+        "held": 0.2916666666666667,
+        "first_held": 0.2916666666666667,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_lift": 7,
+          "held": 7,
+          "never_touched": 4,
+          "lost_hold": 3,
+          "lost_close": 3
+        },
+        "first_outcomes": {
+          "lost_lift": 7,
+          "held": 7,
+          "never_touched": 4,
+          "lost_hold": 3,
+          "lost_close": 3
+        }
+      },
+      "glass_cup": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.125,
+        "held": 0.125,
+        "first_held": 0.125,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_close": 14,
+          "never_touched": 7,
+          "held": 3
+        },
+        "first_outcomes": {
+          "lost_close": 14,
+          "never_touched": 7,
+          "held": 3
+        }
+      },
+      "paper_cup": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.7083333333333334,
+        "held": 0.7083333333333334,
+        "first_held": 0.7083333333333334,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "held": 17,
+          "lost_close": 7
+        },
+        "first_outcomes": {
+          "held": 17,
+          "lost_close": 7
+        }
+      },
+      "teacup": {
+        "n": 24,
+        "reach": 1.0,
+        "touch": 0.75,
+        "held": 0.0,
+        "first_held": 0.0,
+        "mean_attempts": 1.0,
+        "outcomes": {
+          "lost_lift": 16,
+          "pre_touch": 5,
+          "no_lift": 1,
+          "lost_close": 1,
+          "lost_hold": 1
+        },
+        "first_outcomes": {
+          "lost_lift": 16,
+          "pre_touch": 5,
+          "no_lift": 1,
+          "lost_close": 1,
+          "lost_hold": 1
+        }
+      }
+    }
+  }
+}
