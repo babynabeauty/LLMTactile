@@ -15,7 +15,7 @@
 
 1. 先 `git pull`，然后严格按顺序执行下面的步骤。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；如果涉及风险模型线正在运行的文件，等那边跑完再 pull。
 2. 每一步的输出都用 `tee` 写进日志，日志目录是 `outputs/risk_mvp/task_logs_grasp`。某一步失败时，**不要修改代码**：记下失败的步骤，继续执行其他步骤，最后照常上传。
-3. **这次会调用 Codex，消耗订阅额度**（预计 1.5 小时；整个任务约 1.5–2.5 小时）。第 1 步开始前和第 2 步结束后，各记一次 Codex 的额度用量，写进 `outputs/risk_mvp/task_logs_grasp/quota.txt`。
+3. **这次会调用 Codex，消耗订阅额度**（预计 1.5 小时；整个任务约 1.5–2.3 小时）。第 1 步开始前和第 2 步结束后，各记一次 Codex 的额度用量，写进 `outputs/risk_mvp/task_logs_grasp/quota.txt`。
 4. Codex 用 `--sandbox danger-full-access`（同任务 F）。越界由第 2 步的检查把关。第 1 步试跑不通过时**停下来问用户**。
 5. 第 0 步定下的 `FRONTEND_HOLD_K` 要在**同一个终端**里一直有效（第 0–3 步都靠它），换终端时重新 `export`。
 6. 第 2 步（Codex）结束后**直接接着**跑第 3、4 步，不要停下来等。
@@ -121,9 +121,9 @@ diff -u risk_mvp/frontend/policies/agent_F.py risk_mvp/frontend/policy.py > $P/p
 
 `2_git_diff_stat.txt` 里应该只有 `risk_mvp/frontend/policy.py`；`2_holdout_runs.txt` 应该是空的；`2_hold_k_used.txt` 里只有一种 k。不满足时照常继续，但在最后告诉用户。
 
-#### 3. 评价（约 35 分钟，只用仿真）
+#### 3. 评价（约 25 分钟，只用仿真）
 
-三个策略都用同样给够的力（`FRONTEND_HOLD_K` 仍有效）。最后另加一组默认力的对照（3g）。
+三个策略都用同样给够的力（`FRONTEND_HOLD_K` 仍有效）。
 
 ```bash
 P=outputs/risk_mvp/frontend_G; L=outputs/risk_mvp/task_logs_grasp; POL=$P/policy_agent.py
@@ -149,19 +149,6 @@ for d in ('agent_train_seed7', 'agent_holdout', 'agent_extra'):
 " 2>&1 | tee $L/3f_forces.txt
 ```
 
-**3g. 默认力对照（约 10 分钟）**：新程序和任务 F 的程序按计划里的默认力（`--hold plan`，拇指 2 N、另两指各 1 N）再跑一次训练新种子和留出物体。目的：看新程序选的姿态在力不够时是不是更不容易滑。如果它给够力时变好、默认力下反而变差，说明它学到的姿态更依赖大力，后面力模块要兼顾"不滑"和"不压坏"会更难。
-
-```bash
-P=outputs/risk_mvp/frontend_G; L=outputs/risk_mvp/task_logs_grasp
-for pol in agent agent_F; do
-  F=$([ $pol = agent ] && echo $P/policy_agent.py || echo risk_mvp/frontend/policies/$pol.py)
-  .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $F --hold plan --split train --seed 7 --out $P/${pol}_train_seed7_plan 2>&1 | tee $L/3g_${pol}_train_seed7_plan.log
-  FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $F --hold plan --split holdout --layouts 48 --out $P/${pol}_holdout_plan 2>&1 | tee $L/3g_${pol}_holdout_plan.log
-done
-.venv/bin/python risk_mvp/frontend/eval_stages.py compare agent_F=$P/agent_F_train_seed7_plan agent=$P/agent_train_seed7_plan agent_F=$P/agent_F_holdout_plan agent=$P/agent_holdout_plan --out $P/compare_plan 2>&1 | tee $L/3g_compare_plan.log
-cp $P/compare_plan/compare.md $P/compare_plan/compare.md.txt
-```
-
 #### 4. 还原工作区（agent 改过的 policy.py 已经复制到 `frontend_G/`）
 
 ```bash
@@ -182,7 +169,6 @@ DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_G $
 - `frontend_G/policy_agent.py(.txt)`、`policy_agent_vs_F.diff.txt`：agent 最终的程序，以及它相对任务 F 程序的改动；`agent_notes.md.txt`：每一轮的改动和结果、每个分支触发的训练物体、总结；
 - `frontend_G/*_train_seed7`、`*_holdout`、`*_extra`：三个策略在训练物体新种子、留出物体（每个 48 个摆放）、横放小鸡蛋（48 个摆放）上的结果；`compare/`：对比图、总表和按物体的表；
 - `task_logs_grasp/3f_forces.txt`：每个物体实际用的拇指力（中位数、最大值），以及计划里有没有自己设力；
-- `frontend_G/*_plan`、`compare_plan/`：新程序和任务 F 的程序在默认力下的对照；
 - `task_logs_grasp/`：Codex 完整过程、额度、越界检查。
 
 ### 我会看什么
@@ -194,9 +180,8 @@ DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_G $
    - 重点看芝麻圈（留出的面包）：训练里第一次有面包，它是否能用到没见过的面包上。
 4. **按类别**：四类各自的训练、留出拿住率，看哪一类还差。
 5. **它写出的规则**：每个分支是否覆盖了多个物体、是不是按形状说得通，尤其是新加的面包规则。
-6. **默认力对照**（`compare_plan/`）：新程序在默认力下不应比任务 F 的程序差。如果给够力时变好、默认力下变差，说明姿态更依赖大力，要在下一轮加约束（例如同时看默认力下的拿住率）。
-7. **力**：`3f_forces.txt` 里计划没有自己设力（最大值等于默认的 2 N）；各物体实际用的拇指力留给后面的力模块参考。
-8. **成本**：额度和 token，和任务 F 比。
+6. **力**：`3f_forces.txt` 里计划没有自己设力（最大值等于默认的 2 N）；各物体实际用的拇指力留给后面的力模块参考。
+7. **成本**：额度和 token，和任务 F 比。
 
 ---
 
