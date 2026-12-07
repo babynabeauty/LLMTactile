@@ -139,7 +139,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
  <div class="wrap">
   <span class="tab">研究进展 · 2026-12-07</span>
   <h1>给 Robot Use Agent 补上抓取的最后一步：<br>零样本抓新物体，不滑落，也不压坏</h1>
-  <p class="lead">借用 RUA（Robot Use Agent，如 PyRUA-Dex）的做法写抓取程序：让 Codex 在仿真里（UR7e + XHand）反复试抓，每个物体随机摆放、只给带噪声的测量；评价器按"靠近 → 碰到 → 拿住"分阶段打分，Codex 盯着最差的阶段改 <code>policy.py</code>，不到 40 分钟就收敛，冻结后就是一段普通 Python，抓新物体时不再调用大模型。这个程序管的是"手怎么到位"；手碰到物体以后用多大的力，它回答不了：力小了滑落，力大了压坏，取决于看不见的质量、摩擦和强度。</p>
+  <p class="lead">借用 RUA（PyRUA-Dex）的做法写抓取程序：让编码 agent（我们用的是 Codex）在仿真里反复试抓，每个物体随机摆放、只给带噪声的测量；评价器按"靠近 → 碰到 → 拿住"分阶段打分，编码 agent 盯着最差的阶段改 <code>policy.py</code>，在 9 个训练物体（每个 24 个随机摆放）上约 35 分钟收敛，冻结后就是一段普通 Python，抓新物体时不再调用大模型。这个程序管的是"手怎么到位"；手碰到物体以后用多大的力，它回答不了：力小了滑落，力大了压坏，取决于看不见的质量、摩擦和强度。</p>
   <p class="lead" style="margin-bottom:4px">我们补上的是力这一步，做成程序抓取时调用的锁定原语，分四步：</p>
   <ol class="lead steps4">
    <li><b>Astra 看图</b>给先验：物体的强度类别、安全力范围；水果这类会局部压伤的物体，再标出薄弱区域。</li>
