@@ -1,0 +1,26 @@
+| split | policy | layouts | reach | touch | held | held at 1st attempt | attempts |
+|---|---|---|---|---|---|---|---|
+| train | plan | 288 | 100% | 99% | 37% | 37% | 1.00 |
+| train | moduleB | 288 | 100% | 86% | 22% | 22% | 1.00 |
+| holdout | plan | 192 | 100% | 91% | 12% | 12% | 1.00 |
+| holdout | moduleB | 192 | 100% | 68% | 12% | 12% | 1.00 |
+
+| split | object | plan | moduleB |
+|---|---|---|---|
+| train | 012_strawberry | 0% | 62% |
+| train | 015_peach | 0% | 8% |
+| train | 014_lemon | 96% | 50% |
+| train | paper_cup | 0% | 12% |
+| train | glass_cup | 67% | 21% |
+| train | teacup | 25% | 0% |
+| train | 056_tennis_ball | 100% | 79% |
+| train | 061_foam_brick | 100% | 29% |
+| train | 005_tomato_soup_can | 0% | 0% |
+| train | bread_cinnamon_roll_rigid | 4% | 0% |
+| train | bread_braid_rigid | 42% | 4% |
+| train | bread_kaiser_rigid | 12% | 0% |
+| holdout | 018_plum | 0% | 10% |
+| holdout | lightbulb | 35% | 31% |
+| holdout | goose_egg_lying | 4% | 6% |
+| holdout | bread_semmel_rigid | 10% | 0% |
+WROTE /home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/frontend_H/compare/compare.png /home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/frontend_H/compare/compare.md

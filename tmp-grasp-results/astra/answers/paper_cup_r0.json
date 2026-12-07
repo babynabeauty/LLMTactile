@@ -1,0 +1,17 @@
+{
+ "object": "paper_cup",
+ "repeat": 0,
+ "answer": {
+  "name": "empty disposable paper cup",
+  "material": "thin coated paperboard",
+  "mass_g": 4.7,
+  "safe_force_N": [
+   0.5,
+   1.6
+  ],
+  "confidence": 0.62
+ },
+ "error": null,
+ "raw": "{\"name\":\"empty disposable paper cup\",\"material\":\"thin coated paperboard\",\"mass_g\":4.7,\"safe_force_N\":[0.5,1.6],\"confidence\":0.62}",
+ "prompt": "You are helping a robot hand pick up an object without letting it slip and without crushing or bruising it.\n\nThe image shows ONE object from four directions (2x2 grid, the camera circles the object, 35 degrees above the\ntable). Its measured bounding box as it stands on the table is 69 x 69 x 82 mm (length x width x height).\n\nJudge from what you see (shape, material, wall thickness, colour, texture) and from the size:\n1. its mass in grams;\n2. the fingertip force (newtons, one fingertip pressing on it) it can take without being damaged (crushed, dented,\n   bruised, cracked), as a range [low, high]; a sturdy object that no robot fingertip could damage may get a high\n   range.\nDecide from what you see; do not default to round middle values.\n\nAnswer with JSON only, no other text, exactly this shape:\n{\"name\": \"<what the object is>\", \"material\": \"<material>\", \"mass_g\": <number>,\n  \"safe_force_N\": [<low>, <high>], \"confidence\": <0-1>}"
+}
