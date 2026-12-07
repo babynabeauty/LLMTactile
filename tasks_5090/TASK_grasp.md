@@ -5,7 +5,7 @@
 
 ---
 
-## 当前任务：2026-12-07-grasp-I
+## 当前任务：2026-12-07-grasp-J
 
 - 发布者：云端 Claude 会话（抓取线）
 - 执行者：5090 上的 agent（或你本人）
@@ -15,42 +15,33 @@
 
 1. 先 `git pull`，然后严格按顺序执行下面的步骤。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；如果涉及风险模型线正在运行的文件，等那边跑完再 pull。
 2. 每一步的输出都用 `tee` 写进日志，日志目录是 `outputs/risk_mvp/task_logs_grasp`。某一步失败时，**不要修改代码**：记下失败的步骤，继续执行其他步骤，最后照常上传。第 1 步的第一个评价就报错时，停下来把日志给用户。
-3. **不调用 Codex**。Astra 的估计直接用任务 H 的 `outputs/risk_mvp/frontend_H/astra_props.json`。
+3. **不调用 Codex**。输入直接用任务 I 的 `outputs/risk_mvp/frontend_I/astra_props.json` 和 `truth_props.json`。
 4. 最后只运行一次上传，结果上传到 `tmp-grasp-results/`（`DEST=tmp-grasp-results`）。
-5. 上传成功后告诉用户"任务 2026-12-07-grasp-I 已完成"。
+5. 上传成功后告诉用户"任务 2026-12-07-grasp-J 已完成"。
 
-### 目的（约 15 分钟）
+### 目的（约 20 分钟）
 
-任务 H 里模块 B（Astra 估计 → 信念 → 分力器）没有赢过固定默认力（训练 22% 对 37%，留出 12% 对 12%）。失败有三个来源：
+任务 I 里模块 B 第 2 版在留出物体上从 12%（固定默认力）升到 31%（Astra）/ 43%（真值），用真值时几乎不再压坏。剩下的主要失败是**两头冲突的物体**：桃、李子、草莓、玻璃杯、茶杯这几个物体上，托住要的力超过不压坏的上限。力被压到上限后它们大多掉落；默认力 2 N 时它们又大多被压坏。一个事先定死的力两头顾不到。
 
-1. 分力器的托住裕量太小：μ̂ = 0.5、×2 只相当于任务 G 里 k ≈ 3–4，而任务 G 测出要 k = 8；
-2. 每指上限 8 N 托不住汤罐；
-3. 用刚碰到时测的接触点求解，常把某根手指压到 0.1 N，那根手指随后脱开。
+这次加**闭环**（`moduleb.SlipLoop`）：
 
-另外，Astra 在一些物体上估错很多：玻璃杯和茶杯的强度高估 5–10 倍，桃和李子的质量高估约 3 倍。
+- **起点**：任务 I 的力（不压坏的上限内）；
+- **滑动检测**：提起和保持时，每个控制步检测物体相对手是否在滑动。仿真里直接读物体在手腕坐标系里的位置，代表实物上触觉或视觉能测到的滑动。连续 3 步的平均速度 > 3 mm/s 就算滑；
+- **加力**：一滑就把所有手指的力 ×1.05（每步），比例不变。滑停了就不再加，力不往回降；
+- **上限**：信念的中位数（损坏概率 50%；任务 I 的起点是 5%）。起点本来就更高时（汤罐等重物）以起点为准，每指 ≤ 25 N。
 
-这次先修模块 B 的执行（第 2 版，`risk_mvp/frontend/moduleb.py`）。输入和信念不变，力按手型自己的比例分（三指 2:1:1，捏 1:1），整个抓取过程固定不变：
+这样，不需要大力的物体保持小力（不压坏）；需要的物体只加到刚好不滑。和任务 I 一样跑两种输入：
 
-- **托住**：拇指 = 8 × 估计质量 × g / (2 × 0.8)，即任务 G 的 k = 8 规则。摩擦用固定的 0.8（仿真里每个摆放是 0.6–1.0，模块看不到）；
-- **不压坏**：信念下损坏概率 ≤ 5% 的最大力（对数正态，中位数 = Astra 范围的几何平均，σ = 0.5）。托住需要的力超过它时，整体按比例降到它；
-- 每指至少 0.3 N（保持接触），最多 25 N。
+- **闭环 + Astra**；
+- **闭环 + 真值**（参照，只用来拆分原因）。
 
-然后在同一个模块 B 上跑两种输入，把"模块本身"和"Astra 估计"分开：
+对照组：任务 H 的固定默认力、任务 I 的开环 B + Astra 和 B + 真值。种子、摆放和隐藏阈值都相同，不重跑。
 
-- **B + Astra**：任务 H 里 Astra 的估计；
-- **B + 真值**（参照）：真实质量（目录值）和物体类别的损坏阈值范围，只用来拆分原因，不是部署条件。
+代码改动（云端已完成，40 个测试通过）：
 
-对照组是任务 H 的固定默认力（同样的种子、摆放和隐藏阈值，不重跑）。
-
-预期怎么读：
-- B + 真值明显好于默认力，说明模块思路成立；这时 B + Astra 和它的差距，就是 Astra 估计的代价，下一步改 Astra。
-- B + 真值也上不去，说明问题在力模块本身。软水果、玻璃杯、茶杯上，按真值"托住要的力"本来就超过"不压坏的力"，这些物体可能两头都难。按物体看就知道。
-
-代码改动（云端已完成，39 个测试通过）：
-
-- `moduleb.py`：第 2 版（见上），不再用接触点和 `allocator`，也不再每 4 步重算；
-- `harness.py`：`hold='moduleB'` 时整个抓取用模块给的力，每次尝试记录 `force_module`（`need_thumb_N` 托住要的拇指力、`cap_N` 不压坏的上限、`limited_by_damage`）；
-- `astra_props.py truth`：写出真值文件（格式同 Astra 的），只给参照用。
+- `moduleb.py`：`SlipLoop`；
+- `harness.py`：`hold='moduleB_loop'`。每次尝试的 `force_module` 里多记：闭环上限、滑动的步数、加力的次数、是否加到上限、最后的力；
+- `eval_stages.py`：`--hold moduleB_loop`（同样需要 `--astra`）。
 
 ### 步骤
 
@@ -59,49 +50,51 @@ cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
 git pull --no-rebase --no-edit github main
 L=outputs/risk_mvp/task_logs_grasp
 mkdir -p $L && rm -f $L/*
-rm -rf outputs/risk_mvp/frontend_I && mkdir -p outputs/risk_mvp/frontend_I
-ls outputs/risk_mvp/frontend_H/astra_props.json outputs/risk_mvp/frontend_H/plan_train_seed7/results.json outputs/risk_mvp/frontend_H/plan_holdout/results.json 2>&1 | tee $L/0_inputs.txt
+rm -rf outputs/risk_mvp/frontend_J && mkdir -p outputs/risk_mvp/frontend_J
+ls outputs/risk_mvp/frontend_I/astra_props.json outputs/risk_mvp/frontend_I/truth_props.json outputs/risk_mvp/frontend_I/B_*/results.json outputs/risk_mvp/frontend_H/plan_*/results.json 2>&1 | tee $L/0_inputs.txt
 .venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py risk_mvp/tests/test_grasp.py 2>&1 | tee $L/0_tests.log
 ```
 
-#### 1. 两种输入 × 训练 / 留出（约 12 分钟，只用仿真）
+#### 1. 闭环 × 两种输入 × 训练 / 留出（约 15 分钟，只用仿真）
 
 ```bash
-L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_I; H=outputs/risk_mvp/frontend_H
+L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_J; I=outputs/risk_mvp/frontend_I; H=outputs/risk_mvp/frontend_H
 POL=risk_mvp/frontend/policies/agent_G.py
-cp $H/astra_props.json $P/astra_props.json
-.venv/bin/python risk_mvp/frontend/astra_props.py truth --props $P/truth_props.json 2>&1 | tee $L/1_truth.log
 for src in astra truth; do
-  .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split train --seed 7 --hold moduleB --damage --astra $P/${src}_props.json --out $P/B_${src}_train_seed7 2>&1 | tee $L/1a_B_${src}_train_seed7.log
-  FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split holdout --layouts 48 --hold moduleB --damage --astra $P/${src}_props.json --out $P/B_${src}_holdout 2>&1 | tee $L/1b_B_${src}_holdout.log
+  .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split train --seed 7 --hold moduleB_loop --damage --astra $I/${src}_props.json --out $P/loop_${src}_train_seed7 2>&1 | tee $L/1a_loop_${src}_train_seed7.log
+  FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split holdout --layouts 48 --hold moduleB_loop --damage --astra $I/${src}_props.json --out $P/loop_${src}_holdout 2>&1 | tee $L/1b_loop_${src}_holdout.log
 done
-.venv/bin/python risk_mvp/frontend/eval_stages.py compare plan=$H/plan_train_seed7 B_astra=$P/B_astra_train_seed7 B_truth=$P/B_truth_train_seed7 plan=$H/plan_holdout B_astra=$P/B_astra_holdout B_truth=$P/B_truth_holdout --out $P/compare 2>&1 | tee $L/1c_compare.log
-cp $P/compare/compare.md $P/compare/compare.md.txt
+for sp in train_seed7 holdout; do
+  .venv/bin/python risk_mvp/frontend/eval_stages.py compare plan=$H/plan_$sp B_astra=$I/B_astra_$sp loop_astra=$P/loop_astra_$sp B_truth=$I/B_truth_$sp loop_truth=$P/loop_truth_$sp --out $P/compare_$sp 2>&1 | tee $L/1c_compare_$sp.log
+  cp $P/compare_$sp/compare.md $P/compare_$sp/compare.md.txt
+done
 ```
 
 #### 2. 按物体的表（1 分钟）
 
 ```bash
-L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_I; H=outputs/risk_mvp/frontend_H
+L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_J; I=outputs/risk_mvp/frontend_I; H=outputs/risk_mvp/frontend_H
 .venv/bin/python -c "
 import json, numpy as np
-runs = dict(plan='$H/plan_', B_astra='$P/B_astra_', B_truth='$P/B_truth_')
+runs = dict(plan='$H/plan_', B_astra='$I/B_astra_', loop_astra='$P/loop_astra_', B_truth='$I/B_truth_', loop_truth='$P/loop_truth_')
 for sp in ('train_seed7', 'holdout'):
     R = {k: json.load(open(v+sp+'/results.json')) for k, v in runs.items()}
     tot = {k: [0, 0] for k in R}
-    print(f'== {sp}: held-and-not-broken / broke / dropped / other, per condition; thumb force; share limited by damage')
+    print(f'== {sp}: held-and-not-broken / broke / dropped / other; final thumb force; loop: share that grew, share at the limit')
     for o in R['plan']['objects']:
-        line = f'{o:27s}'
+        print(o)
         for k, r in R.items():
             last = [x['attempts'][-1] for x in r['records'] if x['object'] == o]
             oc = [t['outcome'] for t in last]; n = len(oc)
             drop = sum(c in ('lost_lift', 'lost_hold', 'no_lift') for c in oc)
             held, broke = oc.count('held'), oc.count('broke')
             tot[k][0] += held; tot[k][1] += n
-            th = np.median([t['forces_used']['thumb'] for t in last if t.get('forces_used')])
-            lim = [t['force_module']['limited_by_damage'] for t in last if t.get('force_module')]
-            line += f' | {k} {held/n:4.0%} {broke/n:4.0%} {drop/n:4.0%} {(n-held-broke-drop)/n:4.0%} thumb {th:5.2f}' + (f' lim {np.mean(lim):4.0%}' if lim else '')
-        print(line)
+            fm = [t.get('force_module') or {} for t in last]
+            th = np.median([f['final_forces']['thumb'] if 'final_forces' in f else t['forces_used']['thumb'] for f, t in zip(fm, last) if t.get('forces_used')])
+            extra = ''
+            if any('grows' in f for f in fm):
+                extra = f'  grew {np.mean([f.get(\"grows\", 0) > 0 for f in fm]):4.0%}  at limit {np.mean([f.get(\"at_limit\", False) for f in fm]):4.0%}  limit {fm[0].get(\"loop_limit_thumb_N\")}'
+            print(f'   {k:11s} held {held/n:4.0%}  broke {broke/n:4.0%}  dropped {drop/n:4.0%}  other {(n-held-broke-drop)/n:4.0%}  thumb {th:5.2f}{extra}')
     print('ALL', {k: f'{h}/{n} = {h/n:.0%}' for k, (h, n) in tot.items()})
 " 2>&1 | tee $L/2_per_object.txt
 git status --porcelain | tee $L/2_git_after.txt
@@ -111,25 +104,42 @@ git status --porcelain | tee $L/2_git_after.txt
 
 ```bash
 P=outputs/risk_mvp
-DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_I
+DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_J
 ```
 
 ### 记录了什么
 
-- `frontend_I/astra_props.json`、`truth_props.json`：两种输入；
-- `frontend_I/B_{astra,truth}_{train_seed7,holdout}`：模块 B 第 2 版在训练物体（种子 7，各 24 个摆放）和留出物体（各 48 个摆放）上的结果。每次尝试有用的力、托住要的力、不压坏的上限、是否被上限压低、隐藏阈值、最大指力；
-- `compare/`：和任务 H 的固定默认力的对比图、总表、按物体的表；
-- `task_logs_grasp/2_per_object.txt`：每个物体在三种条件下拿住 / 压坏 / 掉落 / 其他的比例和拇指力。
+- `frontend_J/loop_{astra,truth}_{train_seed7,holdout}`：闭环在训练物体（种子 7，各 24 个摆放）和留出物体（各 48 个摆放）上的结果。每次尝试有起点力、闭环上限、滑动步数、加力次数、最后的力、隐藏阈值、最大指力；
+- `compare_train_seed7/`、`compare_holdout/`：五种条件的对比图、总表、按物体的表；
+- `task_logs_grasp/2_per_object.txt`：每个物体在五种条件下拿住 / 压坏 / 掉落 / 其他的比例和最后的拇指力。
 
 ### 我会看什么
 
-1. **B + 真值 对 默认力**：模块思路本身能不能赢（训练 288、留出 192 个摆放）；
-2. **B + Astra 对 B + 真值**：Astra 估计的代价，以及差在哪些物体上（对照任务 H 的 `2c_astra_vs_truth.txt`）；
-3. **两头冲突的物体**（`lim` 高的：软水果、玻璃杯、茶杯）：力被压到上限以后，是掉落多还是压坏多。这决定下一步是改 Astra，还是需要触觉在抓取过程中修正。
-
----
+1. **闭环对开环**（同一种输入）：总成功率，尤其是两头冲突的物体（桃、李子、草莓、玻璃杯、茶杯）是不是从"掉落"变成"拿住"，而不是变成"压坏"；
+2. **不需要加力的物体有没有变差**（汤罐、网球、泡沫砖、纸杯、灯泡）：闭环只该在滑的时候加力；
+3. **闭环 + Astra 对 闭环 + 真值**：闭环能不能补上一部分 Astra 估计的误差（估低时靠滑动加力补回来；估高时闭环不降力，补不了）；
+4. 加到上限还掉的比例：说明中位数上限还不够，或者滑动检测太慢。
 
 ## 已完成任务（记录，不要再执行）
+
+### 2026-12-07-grasp-I（已完成）
+
+结果在 `tmp-grasp-results/frontend_I/`。不用 Codex。模块 B 第 2 版：按手型比例分力；托住按 k = 8、μ̂ = 0.8；上限取信念下损坏概率 5% 的力；每指 0.3–25 N。
+
+| 拿住且没压坏 | 固定默认力（任务 H） | B + Astra | B + 真值（参照） |
+|---|---|---|---|
+| 训练 12 个（288） | 37% | 35% | 45% |
+| 留出 4 个（192） | 12% | 31% | 43% |
+| 训练，不算面包（216） | 43% | 45% | 58% |
+
+- **用真值几乎不再压坏**（训练 7/288，留出 0）：汤罐 0 → 100%、鹅蛋 4 → 77%、灯泡 35 → 77%、纸杯 0 → 67%；
+- **面包在所有条件下都掉**：姿态问题，不是力的问题；
+- **B + Astra 比 B + 真值低 10–12 个百分点**：
+  - 玻璃杯、茶杯、柠檬的强度估高，被压坏；
+  - 桃的质量估高，被压坏；
+  - 鹅蛋、草莓的强度估低，掉落。
+  - 其中一部分是 Astra 按真实物体估，而仿真设定不同：YCB 塑料水果很轻，玻璃和瓷器的损坏范围是我们定的。
+- **两头冲突的物体**（桃、李子、草莓、玻璃杯、茶杯）：按真值，托住要的力也超过不压坏的上限，压在上限时大多掉落。
 
 ### 2026-12-07-grasp-H（已完成）
 

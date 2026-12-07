@@ -51,9 +51,9 @@ def cmd_run(a):
     out.mkdir(parents=True, exist_ok=True)
     policy = H.load_policy(a.policy)
     astra = None
-    if a.hold == 'moduleB':
+    if a.hold.startswith('moduleB'):
         if not a.astra:
-            sys.exit('--hold moduleB needs --astra <astra_props.json>')
+            sys.exit('--hold moduleB(_loop) needs --astra <astra_props.json>')
         astra = json.loads(Path(a.astra).read_text())
         missing = [o for o in objects if o not in astra]
         if missing:

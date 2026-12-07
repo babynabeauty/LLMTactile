@@ -61,10 +61,11 @@ SCORED_BY_TASK = ('holdout', 'extra')     # splits only the task script runs (FR
 # default ratio (tripod / wrap 2:1:1, pinch 1:1); a larger force in the plan is kept. 'plan': the plan's forces.
 # 'moduleB' (end to end): the force module (moduleb.py, version 2 since task I: Astra's mass and strength estimate
 # -> belief -> forces in the finger set's ratio, set for the whole episode); no true mass, friction or threshold.
+# 'moduleB_loop' (task J): the same start forces, raised while the object slips in the hand (moduleb.SlipLoop).
 # Damage (damage=True in SimRunner, end-to-end runs): every layout gets a hidden damage threshold under one fingertip,
 # log-uniform in its category's range (objects.CATEGORIES, as the risk line's uniform objects); a finger whose normal
 # force stays above it for 3 ticks (damage.DamageJudge) breaks the object: outcome 'broke', not held.
-HOLD_MODES = ('sufficient', 'plan', 'moduleB')
+HOLD_MODES = ('sufficient', 'plan', 'moduleB', 'moduleB_loop')
 HOLD_K = 4.
 G = 9.81
 MAX_ATTEMPTS = 3
@@ -161,7 +162,7 @@ class SimRunner:
         from risk_mvp import objects as O
         from risk_mvp.scene import GraspScene
         assert hold in HOLD_MODES, hold
-        assert hold != 'moduleB' or astra is not None, 'moduleB needs the Astra estimate'
+        assert not hold.startswith('moduleB') or astra is not None, 'moduleB needs the Astra estimate'
         self.hold, self.hold_k, self.damage, self.astra = hold, float(hold_k), bool(damage), astra
         O.download([oid])                          # installs a generated / repository object (rigid breads) once
         self.sc = GraspScene(oid, len(lays), backend=backend)
@@ -190,15 +191,19 @@ class SimRunner:
                             for e, p in enumerate(full)])
             fingers = L.FINGER_SETS[fs]['fingers']
             fm = None
-            if self.hold == 'moduleB':
+            if self.hold.startswith('moduleB'):
                 from risk_mvp.frontend.moduleb import finger_forces
                 fm = finger_forces(L.FINGER_SETS[fs]['targets'], self.astra)
             used = [hold_forces(p['forces'], fs, mass[e], mu[e], self.hold_k) if self.hold == 'sufficient'
                     else dict(fm['forces']) if fm is not None else dict(p['forces']) for e, p in enumerate(full)]
             targets = {f: np.array([u[f] for u in used], float) for f in fingers}
+            loop = None
+            if self.hold == 'moduleB_loop':
+                from risk_mvp.frontend.moduleb import SlipLoop, belief_cap_hi
+                loop = SlipLoop(fingers, targets, envs, fm['forces'], belief_cap_hi(self.astra['safe_force_N']))
             on_tick, judge = None, None
-            if self.damage:
-                on_tick, judge = self._tick_hook(fingers)
+            if self.damage or loop is not None:
+                on_tick, judge = self._tick_hook(fingers, loop)
             rows, _ = run_grasp_episode(sc, L.template(fs), rel, np.array([p['quat'] for p in full]),
                                         fingers=fingers, targets=targets,
                                         placement_yaw_deg=np.array([l['yaw_deg'] for l in self.lays]),
@@ -211,18 +216,30 @@ class SimRunner:
                                max_finger_N={f: round(float(judge.max_raw[e, i]), 3) for i, f in enumerate(fingers)})
                 if fm is not None:
                     row['force_module'] = {k: v for k, v in fm.items() if k != 'forces'}
+                if loop is not None:
+                    row['force_module'].update(loop.summary(e))
                 out[e] = row
         return out
 
-    def _tick_hook(self, fingers):
-        """on_tick for run_grasp_episode: the damage judge (damage=True)."""
+    def _tick_hook(self, fingers, loop=None):
+        """on_tick for run_grasp_episode: the damage judge (damage=True) and the slip loop (moduleB_loop)."""
         from risk_mvp.damage import DamageJudge
+        from risk_mvp.scene import quat_to_mat
+        sc = self.sc
         self.thr = np.array([l['threshold_N'] for l in self.lays])
-        judge = DamageJudge(np.tile(self.thr[:, None], (1, len(fingers))))
+        judge = DamageJudge(np.tile(self.thr[:, None], (1, len(fingers)))) if self.damage else None
         tick = [0]
 
         def on_tick(c, phase, all_touch_tick):
-            judge.update(np.stack([c[f]['fn'] for f in fingers], 1), tick[0])
+            if loop is not None:
+                if phase in ('lift', 'hold'):
+                    p, _ = sc.object_pose()
+                    wp, wq = sc.wrist_pose()
+                    loop.update(phase, np.einsum('eji,ej->ei', quat_to_mat(wq), p-wp))
+                else:
+                    loop.update(phase, None)
+            if judge is not None:
+                judge.update(np.stack([c[f]['fn'] for f in fingers], 1), tick[0])
             tick[0] += 1
         return on_tick, judge
 

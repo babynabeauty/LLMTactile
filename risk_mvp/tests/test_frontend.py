@@ -302,3 +302,23 @@ def test_astra_combine_and_parse():
     assert m['mass_kg'] == pytest.approx(.04) and m['answers'] == 3
     assert m['safe_force_N'][0] == pytest.approx((1*1*4)**(1/3)) and m['safe_force_N'][1] == pytest.approx((4*4*16)**(1/3))
     assert set(AP.all_objects()) == set(H.SPLITS['train']) | set(H.SPLITS['holdout']) | set(H.SPLITS['extra'])
+
+
+def test_slip_loop_raises_force_only_while_slipping_and_up_to_limit():
+    from risk_mvp.frontend import moduleb as MB
+    fingers, E = ('thumb', 'index', 'middle'), 3
+    targets = {f: np.full(E, v) for f, v in dict(thumb=.5, index=.25, middle=.25).items()}
+    loop = MB.SlipLoop(fingers, targets, envs=[0, 1], start=dict(thumb=.5), cap_hi=1.)
+    pos = np.zeros((E, 3))
+    loop.update('close', None)
+    for t in range(40):
+        pos[0, 2] -= .001                    # env 0 slides 1 mm per tick (60 mm/s); env 1 still; env 2 not ours
+        pos[2, 2] -= .001
+        loop.update('lift', pos.copy())
+    assert targets['thumb'][0] == pytest.approx(1.) and targets['index'][0] == pytest.approx(.5)   # ratio kept
+    assert targets['thumb'][1] == .5 and targets['thumb'][2] == .5
+    s = loop.summary(0)
+    assert s['at_limit'] and s['grows'] > 0 and loop.summary(1)['slip_ticks'] == 0
+    heavy = MB.SlipLoop(fingers, {f: np.full(1, 17.) for f in fingers}, [0], dict(thumb=17.), cap_hi=1.)
+    assert heavy.limit == 17.                # never below the open-loop start
+    assert MB.belief_cap_hi([.5, 2.]) == pytest.approx(1.)
