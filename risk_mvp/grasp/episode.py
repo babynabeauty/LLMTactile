@@ -17,6 +17,9 @@ criterion), generalised in three ways and nothing else:
     per env, the pre-grasp point relative to the wrist target (default 12 cm straight above, as before), per-env
     force targets, a hook called right after the reset (per-env friction and mass) and the object's displacement
     before the close (approach_shift_mm). With the defaults the episode is exactly the one above.
+  - (end-to-end, task grasp-H) optional on_tick(c, phase, all_touch_tick) hook, called on every force-controlled
+    tick (close, lift, hold) after the contacts are read and before the finger goals are computed: it may change
+    the per-env force targets in place (the force module) and judge damage from the contact forces.
 pregrasp_search.run_episode itself is not touched; grasp/regress.py checks that the two give the same result on
 the template pose.
 """
@@ -48,12 +51,13 @@ def _cpu(x):
 
 def run_grasp_episode(sc, spec: dict, rel_offsets: np.ndarray, quats: np.ndarray, fingers=ALL_FINGERS,
                       targets: dict = None, placement_yaw_deg=0., on_phase_end=None, centers=None,
-                      approach=None, after_reset=None):
+                      approach=None, after_reset=None, on_tick=None):
     """Run every env of `sc` (risk_mvp.scene.GraspScene) once.
     spec: the finger set's template (open/closed hand, grip gain). rel_offsets (E,3): wrist target relative to the
     object centre; quats (E,4) wxyz wrist orientation. targets: finger -> normal force (N), a number or (E,).
     placement_yaw_deg: a number or (E,); centers (E,3): object centres (default: the demo position);
     approach (E,3): pre-grasp point minus wrist target (default 12 cm up); after_reset(sc): called after the reset.
+    on_tick(c, phase, all_touch_tick): see the module docstring; targets must then be (E,) arrays it can edit.
     Returns (rows, log)."""
     from risk_mvp.force_ctrl import BatchForceController, FINGER_JOINTS
     from risk_mvp.scene import quat_to_mat
@@ -128,6 +132,7 @@ def run_grasp_episode(sc, spec: dict, rel_offsets: np.ndarray, quats: np.ndarray
 
     all_touch_tick = np.full(E, -1)
     tick_no = [0]
+    phase_now = ['close']
 
     def hand_tick():
         c = sc.finger_contacts()
@@ -137,6 +142,8 @@ def run_grasp_episode(sc, spec: dict, rel_offsets: np.ndarray, quats: np.ndarray
         touching = np.all([ctrl[f].in_contact | (c[f]['has'] & (c[f]['fn'] > .05)) for f in fingers], 0)
         newly = touching & (all_touch_tick < 0)
         all_touch_tick[newly] = tick_no[0]
+        if on_tick is not None:
+            on_tick(c, phase_now[0], all_touch_tick)
         ramp = np.where(all_touch_tick < 0, 0., np.clip((tick_no[0]-all_touch_tick)/RAMP_TICKS, 0, 1))
         tick_no[0] += 1
         for f in fingers:
@@ -163,8 +170,10 @@ def run_grasp_episode(sc, spec: dict, rel_offsets: np.ndarray, quats: np.ndarray
     obj_before, _ = sc.object_pose()
     close_shift = np.linalg.norm(obj_before-obj_pre_close, axis=1)
     q_lift, _ = sc.ik(align+sag+np.array([0, 0, .05]), quat)
+    phase_now[0] = 'lift'
     move_arm(sc.target[:, :6].copy(), q_lift, PHASE_TICKS['lift'], 'lift', hand_fn=hand_tick)
     hold, rel = [], []
+    phase_now[0] = 'hold'
     for _ in range(PHASE_TICKS['hold']):
         tgt, c = hand_tick()
         step(tgt, 'hold', c)

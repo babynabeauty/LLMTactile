@@ -44,11 +44,13 @@ ROOT = Path(__file__).resolve().parents[2]
 # Tasks D and E used train=(strawberry, glass_cup, teacup, paper_cup), holdout=(lightbulb, egg_lying).
 # the risk line's four groups, 3 training + 1 held-out object each; the breads as rigid stand-ins (grasp/__init__.py).
 # extra: the lying hen egg, held out in task F, kept as a hard extra case outside the four groups.
+# Task H: the held-out bread is the semmel (31.6 mm high, like the training breads); the sesame ring (21 mm, task G)
+# was below what the hand reaches on the bare table (no finger touched it in 47 of 48 layouts).
 SPLITS = dict(train=('012_strawberry', '015_peach', '014_lemon',              # soft fruit (local damage)
                      'paper_cup', 'glass_cup', 'teacup',                       # fragile
                      '056_tennis_ball', '061_foam_brick', '005_tomato_soup_can',  # hard
                      'bread_cinnamon_roll_rigid', 'bread_braid_rigid', 'bread_kaiser_rigid'),  # bread (rigid)
-              holdout=('018_plum', 'lightbulb', 'goose_egg_lying', 'bread_sesame_ring_rigid'),
+              holdout=('018_plum', 'lightbulb', 'goose_egg_lying', 'bread_semmel_rigid'),
               extra=('egg_lying',))
 SPLIT_SEED = dict(train=0, holdout=1000, extra=2000)
 SCORED_BY_TASK = ('holdout', 'extra')     # splits only the task script runs (FRONTEND_HOLDOUT=1)
@@ -57,7 +59,12 @@ SCORED_BY_TASK = ('holdout', 'extra')     # splits only the task script runs (FR
 # how much force is safe is the force pipeline's job, not the grasp program's. thumb >= HOLD_K m g / (2 mu) (the
 # thumb opposes the other fingers: two friction contacts of mu F each), the other fingers in the finger set's
 # default ratio (tripod / wrap 2:1:1, pinch 1:1); a larger force in the plan is kept. 'plan': the plan's forces.
-HOLD_MODES = ('sufficient', 'plan')
+# 'moduleB' (task H, end to end): the force module (moduleb.py: Astra's mass and strength estimate -> belief ->
+# allocator) sets the forces once every pressing finger touches; no true mass, friction or threshold.
+# Damage (damage=True in SimRunner, end-to-end runs): every layout gets a hidden damage threshold under one fingertip,
+# log-uniform in its category's range (objects.CATEGORIES, as the risk line's uniform objects); a finger whose normal
+# force stays above it for 3 ticks (damage.DamageJudge) breaks the object: outcome 'broke', not held.
+HOLD_MODES = ('sufficient', 'plan', 'moduleB')
 HOLD_K = 4.
 G = 9.81
 MAX_ATTEMPTS = 3
@@ -65,7 +72,7 @@ RETRYABLE = ('ik_unreachable', 'table', 'pre_touch', 'never_touched')
 SHIFT_OK_MM = 3.
 YAW_DEG, XY_SHIFT_M, MU, MASS_FACTOR = (0., 360.), .01, (.6, 1.), (.8, 1.2)
 OUTCOMES = ('held', 'invalid_plan', 'policy_error', 'ik_unreachable', 'table', 'pre_touch', 'never_touched',
-            'lost_close', 'lost_lift', 'lost_hold', 'no_lift')
+            'lost_close', 'lost_lift', 'lost_hold', 'no_lift', 'broke')
 STAGES = ('reach', 'touch', 'held')
 LOCKED = ('risk_mvp/frontend/api.py', 'risk_mvp/frontend/harness.py', 'risk_mvp/frontend/eval_stages.py',
           'risk_mvp/grasp/episode.py', 'risk_mvp/grasp/library.py')
@@ -76,12 +83,20 @@ def rng_for(seed: int, oid: str, layout: int, *tags) -> np.random.Generator:
                                   *[zlib.crc32(str(t).encode()) for t in tags]])
 
 
+def threshold_range(oid: str):
+    from risk_mvp import objects as O
+    return O.CATEGORIES[O.CATALOG[oid]['category']]
+
+
 def layouts(oid: str, n: int, seed: int) -> List[dict]:
     out = []
+    lo, hi = threshold_range(oid)
     for i in range(n):
         r = rng_for(seed, oid, i, 'layout')
-        out.append(dict(layout=i, yaw_deg=float(r.uniform(*YAW_DEG)), shift_xy=r.uniform(-XY_SHIFT_M, XY_SHIFT_M, 2),
-                        mu=float(r.uniform(*MU)), mass_factor=float(r.uniform(*MASS_FACTOR))))
+        lay = dict(layout=i, yaw_deg=float(r.uniform(*YAW_DEG)), shift_xy=r.uniform(-XY_SHIFT_M, XY_SHIFT_M, 2),
+                   mu=float(r.uniform(*MU)), mass_factor=float(r.uniform(*MASS_FACTOR)))
+        lay['threshold_N'] = float(np.exp(rng_for(seed, oid, i, 'threshold').uniform(np.log(lo), np.log(hi))))
+        out.append(lay)
     return out
 
 
@@ -103,6 +118,8 @@ def file_md5(path) -> str:
 
 
 def outcome_of(row: dict) -> str:
+    if row.get('broke'):
+        return 'broke'
     if L.held(row):
         return 'held'
     o = L.outcome(row)
@@ -138,11 +155,14 @@ class SimRunner:
     """One GraspScene per object, E = number of layouts; one episode per finger set used in an attempt."""
 
     def __init__(self, oid: str, lays: Sequence[dict], backend: str = 'gpu', hold: str = 'sufficient',
-                 hold_k: float = HOLD_K):
+                 hold_k: float = HOLD_K, damage: bool = False, astra: Optional[dict] = None):
+        """damage: judge damage against each layout's hidden threshold. astra: this object's Astra estimate
+        {'mass_kg', 'safe_force_N'} (hold='moduleB')."""
         from risk_mvp import objects as O
         from risk_mvp.scene import GraspScene
         assert hold in HOLD_MODES, hold
-        self.hold, self.hold_k = hold, float(hold_k)
+        assert hold != 'moduleB' or astra is not None, 'moduleB needs the Astra estimate'
+        self.hold, self.hold_k, self.damage, self.astra = hold, float(hold_k), bool(damage), astra
         O.download([oid])                          # installs a generated / repository object (rigid breads) once
         self.sc = GraspScene(oid, len(lays), backend=backend)
         self.hull = np.asarray(self.sc.info['mesh'].convex_hull.vertices, float)
@@ -171,14 +191,47 @@ class SimRunner:
             fingers = L.FINGER_SETS[fs]['fingers']
             used = [hold_forces(p['forces'], fs, mass[e], mu[e], self.hold_k) if self.hold == 'sufficient'
                     else dict(p['forces']) for e, p in enumerate(full)]
-            targets = {f: np.array([u[f] for u in used]) for f in fingers}
+            targets = {f: np.array([u[f] for u in used], float) for f in fingers}
+            on_tick, judge, fm = None, None, None
+            if self.damage or self.hold == 'moduleB':
+                on_tick, judge, fm = self._tick_hook(fingers, envs, targets)
             rows, _ = run_grasp_episode(sc, L.template(fs), rel, np.array([p['quat'] for p in full]),
                                         fingers=fingers, targets=targets,
                                         placement_yaw_deg=np.array([l['yaw_deg'] for l in self.lays]),
                                         centers=self.centers, approach=np.array([p['approach'] for p in full]),
-                                        after_reset=after_reset)
-            out.update({e: dict(rows[e], forces_used=used[e]) for e in envs})
+                                        after_reset=after_reset, on_tick=on_tick)
+            for e in envs:
+                row = dict(rows[e], forces_used=used[e] if fm is None else {f: round(float(targets[f][e]), 3)
+                                                                             for f in fingers})
+                if judge is not None:
+                    row.update(broke=bool(judge.broken[e]), damage_event=judge.event[e], threshold_N=float(self.thr[e]),
+                               max_finger_N={f: round(float(judge.max_raw[e, i]), 3) for i, f in enumerate(fingers)})
+                if fm is not None:
+                    row['force_module'] = fm.summary(e)
+                out[e] = row
         return out
+
+    def _tick_hook(self, fingers, envs, targets):
+        """on_tick for run_grasp_episode: the force module (hold='moduleB') and the damage judge (damage=True)."""
+        from risk_mvp.damage import DamageJudge
+        sc, E = self.sc, len(self.lays)
+        self.thr = np.array([l['threshold_N'] for l in self.lays])
+        judge = DamageJudge(np.tile(self.thr[:, None], (1, len(fingers)))) if self.damage else None
+        fm = None
+        if self.hold == 'moduleB':
+            from risk_mvp.frontend.moduleb import ForceModule
+            com = np.asarray(sc.info['mesh'].convex_hull.center_mass, float)
+            fm = ForceModule(fingers, self.astra, envs, targets, com_obj=com)
+        tick = [0]
+
+        def on_tick(c, phase, all_touch_tick):
+            if fm is not None:
+                center, R = sc.object_pose()
+                fm.on_tick(c, center, R, all_touch_tick)
+            if judge is not None:
+                judge.update(np.stack([c[f]['fn'] for f in fingers], 1), tick[0])
+            tick[0] += 1
+        return on_tick, judge, fm
 
 
 def hold_forces(forces: dict, finger_set: str, mass_kg: float, mu: float, k: float = HOLD_K) -> dict:
@@ -229,6 +282,8 @@ def evaluate_object(oid: str, policy, lays: Sequence[dict], runner, seed: int, l
             oc = outcome_of(row)
             recs[e]['attempts'].append(dict(attempt=a, outcome=oc, plan=plan_json(p), lift_m=round(row['lift_m'], 4),
                                             forces_used=row.get('forces_used', p['forces']),
+                                            **{k: row[k] for k in ('broke', 'threshold_N', 'max_finger_N',
+                                                                   'force_module', 'damage_event') if k in row},
                                             **{k: v for k, v in attempt_report(a, p, oc, row).items()
                                                if k not in ('attempt', 'outcome', 'plan')}))
             if oc != 'held' and retryable(oc, row):

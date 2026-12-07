@@ -5,43 +5,41 @@
 
 ---
 
-## 当前任务：2026-12-07-grasp-G
+## 当前任务：2026-12-07-grasp-H
 
 - 发布者：云端 Claude 会话（抓取线）
 - 执行者：5090 上的 agent（或你本人）
-- 这条线单独验证"让编码 agent 写抓取程序"，不涉及 CensorFormer / CensorBayes 和分力器。
+- 这条线单独验证"抓取程序 + 力模块"端到端，不涉及 CensorFormer / CensorBayes。力模块只读用风险模型线的 `allocator.py`、`prior.py`、`damage.py`，不改它们，也不改 `TASK_risk.md`。
 
 ### 规则
 
 1. 先 `git pull`，然后严格按顺序执行下面的步骤。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；如果涉及风险模型线正在运行的文件，等那边跑完再 pull。
-2. 每一步的输出都用 `tee` 写进日志，日志目录是 `outputs/risk_mvp/task_logs_grasp`。某一步失败时，**不要修改代码**：记下失败的步骤，继续执行其他步骤，最后照常上传。
-3. **这次会调用 Codex，消耗订阅额度**（预计 1.5 小时；整个任务约 1.5–2.3 小时）。第 1 步开始前和第 2 步结束后，各记一次 Codex 的额度用量，写进 `outputs/risk_mvp/task_logs_grasp/quota.txt`。
-4. Codex 用 `--sandbox danger-full-access`（同任务 F）。越界由第 2 步的检查把关。第 1 步试跑不通过时**停下来问用户**。
-5. 第 0 步定下的 `FRONTEND_HOLD_K` 要在**同一个终端**里一直有效（第 0–3 步都靠它），换终端时重新 `export`。
-6. 第 2 步（Codex）结束后**直接接着**跑第 3、4 步，不要停下来等。
-7. 最后只运行一次上传，结果上传到 `tmp-grasp-results/`（`DEST=tmp-grasp-results`）。上传过滤掉的 `.py`、`.md` 文件另存一份 `.txt`。
-8. 上传成功后告诉用户"任务 2026-12-07-grasp-G 已完成"。
+2. 每一步的输出都用 `tee` 写进日志，日志目录是 `outputs/risk_mvp/task_logs_grasp`。某一步失败时，**不要修改代码**：记下失败的步骤，继续执行其他步骤，最后照常上传。第 1 步试跑不通过时**停下来问用户**。
+3. 第 2 步会调用 Codex 问 Astra（17 个物体 × 3 次，只看图回答，不写代码），消耗少量订阅额度。前后各记一次额度，写进 `outputs/risk_mvp/task_logs_grasp/quota.txt`。
+4. 最后只运行一次上传，结果上传到 `tmp-grasp-results/`（`DEST=tmp-grasp-results`）。上传过滤掉的 `.py`、`.md` 文件另存一份 `.txt`。
+5. 上传成功后告诉用户"任务 2026-12-07-grasp-H 已完成"。
 
-### 目的（约 2.5 小时，其中 Codex 1.5 小时）
+### 目的（约 1 小时）
 
-任务 F 的程序在留出物体上拿住 66%，但约八成失败是重物提起时滑脱（汤罐 0%、茶杯 29%、横放鹅蛋 4%）：手到位了，默认力（2/1/1 N）托不住。抓取程序本该只管手放在哪，力的问题掩盖了它的好坏；而且它只覆盖了三类刚体，没有面包。
+任务 G 在"力给够"（评价器按真实质量和摩擦给力，部署时拿不到）的条件下学出了抓取程序 `policies/agent_G.py`。这次第一次跑**端到端**：同一个抓取程序，力换成部署时真能得到的，成功 = **拿住并且没压坏**。比较两种力：
 
-这次改两件事，然后让编码 agent 在任务 F 的程序上继续学：
+1. **固定默认力**（`--hold plan`）：抓取程序自己的力，拇指 / 食指 / 中指 2 / 1 / 1 N（包裹按其设定），对所有物体一样；
+2. **模块 B**（`--hold moduleB`）：Astra 看照片和测得的尺寸，估计物体质量和指尖能承受的力范围 → 信念（每根手指处的损坏阈值为对数正态，中位数 = 范围的几何平均，σ = 0.5）→ 分力器（风险线的 `allocator.Allocator`，`risk` 模式）。所有施力手指都碰到物体后，用指尖测到的接触点和法向建立问题，每 4 个控制步按物体当前姿态重新求解：在 μ̂ = 0.5、滑动裕量 ×2 下托住"估计质量 × 1.1"的重力，损坏概率 ≤ 5%，每指 ≤ 8 N，总力最小。**不用真实质量、摩擦和阈值。**
 
-1. **力给够**：评价时每根施力手指至少用"能拿住"的力，按这个摆放的真实质量和摩擦算（拇指 ≥ k·m·g / (2μ)，其他手指按 2:1:1 或 1:1）。剩下的失败就只来自姿态。部署时不知道真实质量和摩擦，用多大力（既要拿住不滑，又不能压坏）都由后面的力模块决定；这里给够力只是为了单独评价姿态，相当于力模块的上限。
-2. **四类都覆盖**：面包用刚体代替（同样的网格，只用形状；会变形的面包留给力模块），划分和风险模型线一致：
-   - 训练 12 个：草莓、桃、柠檬；纸杯、玻璃杯、茶杯；网球、泡沫砖、汤罐；肉桂卷、编织面包、凯撒面包；
-   - 留出 4 个：李子、灯泡、横放鹅蛋、芝麻圈；
-   - 额外 1 个：横放小鸡蛋（不属于四类，单独报告）。
+压坏的判断（两种条件都一样）：每个摆放抽一个隐藏阈值（在物体类别的范围内按对数均匀抽，例如软水果 0.5–2 N、纸杯 0.4–1.5 N、面包 3–15 N），任何一根手指的法向力连续 3 个控制步超过它就算压坏（结果 `broke`，不算拿住）。
 
-agent 从任务 F 的程序（`policies/agent_F.py`）开始，限时约 90 分钟，防止过拟合的要求和任务 F 相同（`risk_mvp/frontend/AGENT.md`）。结束后在训练物体的新种子、留出物体和额外物体上评价三个策略：agent、任务 F 的程序、模板，**都用同样给够的力**。
+物体：训练 12 个（新种子 7，每个 24 个摆放）；留出 4 个（每个 48 个摆放），**芝麻圈换成 semmel**（31.6 mm 高，和训练面包相近；芝麻圈只有 21 mm，任务 G 里 47/48 次手指没碰到，是姿态问题，不是力的问题）。面包仍是刚体（只用形状，会变形的面包以后再接）。
 
-代码改动（云端已完成，35 个测试通过）：
+预期：固定默认力两头出错：重物（汤罐 349 g、玻璃杯、茶杯、横放鹅蛋）提起时滑脱；脆弱物体（纸杯、草莓、桃、李子、灯泡）被 2 N 压坏。模块 B 应该在两头都更好。
 
-- `risk_mvp/grasp/__init__.py`：注册 4 个刚体面包 `bread_*_rigid`（网格来自 `configs/v1/objaverse_assets/`，质量按体积 × 0.3 g/cm³，17–34 g）；
-- `harness.py`：新划分（`train` 12、`holdout` 4、`extra` 1）；力模式 `hold='sufficient'`（默认）/ `'plan'`；每次尝试记录实际用的力 `forces_used`；评价时自动安装面包网格；
-- `eval_stages.py`：`--hold`、`--hold-k`（默认读 `FRONTEND_HOLD_K`，否则 4）；`extra` 和 `holdout` 一样只有设了 `FRONTEND_HOLDOUT=1` 才能跑；
-- 新增 `policies/agent_F.py`（任务 F 的程序，原样复制）；`AGENT.md` 改成 12 个物体、力由评价器给。
+代码改动（云端已完成，39 个测试通过；Genesis 里还没跑过，所以第 1 步先试跑）：
+
+- `risk_mvp/frontend/moduleb.py`（新）：力模块；
+- `risk_mvp/frontend/astra_props.py`（新）：渲染照片、问 Astra 质量和安全力，写 `outputs/risk_mvp/frontend/astra_props.json`；
+- `risk_mvp/grasp/episode.py`：可选的 `on_tick` 回调（每个控制步，读完接触之后），不传时和原来完全一样；
+- `harness.py`：留出面包换成 `bread_semmel_rigid`；`hold='moduleB'`；`damage=True` 时按每个摆放的隐藏阈值判压坏，结果 `broke`；每次尝试记录 `threshold_N`、`max_finger_N`、`damage_event`、`force_module`；
+- `eval_stages.py`：`--damage`、`--astra`；
+- `risk_mvp/grasp/__init__.py`：注册 `bread_semmel_rigid`；新增 `policies/agent_G.py`（任务 G 的程序，原样复制）。
 
 ### 步骤
 
@@ -50,142 +48,116 @@ cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
 git pull --no-rebase --no-edit github main
 L=outputs/risk_mvp/task_logs_grasp
 mkdir -p $L && rm -f $L/*
-mkdir -p outputs/risk_mvp/frontend && rm -rf outputs/risk_mvp/frontend/dev outputs/risk_mvp/frontend/agent_notes.md outputs/risk_mvp/frontend/obs_*.pkl outputs/risk_mvp/frontend_G
+rm -rf outputs/risk_mvp/frontend_H outputs/risk_mvp/frontend/astra outputs/risk_mvp/frontend/astra_props.json
+.venv/bin/python -c "import cvxpy, clarabel; print('cvxpy', cvxpy.__version__)" 2>&1 | tee $L/0_cvxpy.log
 .venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py risk_mvp/tests/test_grasp.py 2>&1 | tee $L/0_tests.log
-git status --porcelain | tee $L/0_git_before.txt
 ```
 
-#### 0. 定下力的安全系数 k，跑两个基线（约 15 分钟）
+#### 1. 试跑（约 3 分钟）
 
-先看 k = 4 够不够：模板在最重的两个训练物体（茶杯、汤罐）上，用 k = 4 和 k = 8 各跑一次。
+先用一个手写的估计（不是 Astra 的）在两个物体、各 4 个摆放上跑通两种力，确认力模块在 Genesis 里能跑、会分出力。
 
 ```bash
-L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_G
-for k in 4 8; do
-  .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy risk_mvp/frontend/policies/template.py --split train --objects teacup 005_tomato_soup_can --hold-k $k --out $P/k_check_$k 2>&1 | tee $L/0a_k_check_$k.log
+L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_H; POL=risk_mvp/frontend/policies/agent_G.py
+mkdir -p $P
+echo '{"015_peach": {"mass_kg": 0.04, "safe_force_N": [0.5, 2]}, "005_tomato_soup_can": {"mass_kg": 0.35, "safe_force_N": [30, 80]}}' > $P/smoke_astra.json
+for h in plan moduleB; do
+  .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split train --objects 015_peach 005_tomato_soup_can --layouts 4 --hold $h --damage --astra $P/smoke_astra.json --out $P/smoke_$h 2>&1 | tee $L/1_smoke_$h.log
 done
-grep -H "teacup\|005_tomato" $P/k_check_4/summary.txt $P/k_check_8/summary.txt | tee $L/0a_k_check.txt
+.venv/bin/python -c "
+import json
+r = json.load(open('$P/smoke_moduleB/results.json'))
+for x in r['records']:
+    t = x['attempts'][-1]
+    print(x['object'], t['outcome'], 'thr', round(t.get('threshold_N', -1), 2), 'max', t.get('max_finger_N'), t.get('force_module'))
+" 2>&1 | tee $L/1_smoke_check.txt
 ```
 
-**判断**：如果 k = 8 时茶杯或汤罐的拿住率比 k = 4 高 20 个百分点以上，说明 k = 4 还不够，用 `K=8`；否则用 `K=4`。把选择写进日志，然后在这个终端里一直保持：
+**通过**：两次都跑完；`1_smoke_check.txt` 里每个摆放都有 `force_module`，而且至少大多数是 `allocated: True`，桃的力明显小于汤罐的力。不通过就停下来，把日志给用户。
 
-```bash
-K=4   # 或 8，按上面的判断
-export FRONTEND_HOLD_K=$K
-echo "FRONTEND_HOLD_K=$K" | tee outputs/risk_mvp/task_logs_grasp/0a_k_choice.txt
-```
-
-两个基线（训练物体，默认种子，24 个摆放），给 agent 开始前读：
-
-```bash
-L=outputs/risk_mvp/task_logs_grasp; D=outputs/risk_mvp/frontend/dev
-.venv/bin/python risk_mvp/frontend/eval_stages.py run --policy risk_mvp/frontend/policies/template.py --split train --out $D/run00_template 2>&1 | tee $L/0b_template_train.log
-.venv/bin/python risk_mvp/frontend/eval_stages.py run --policy risk_mvp/frontend/policies/agent_F.py --split train --out $D/run00_agent_F 2>&1 | tee $L/0c_agent_F_train.log
-head -1 $D/run00_agent_F/summary.txt | tee -a $L/0a_k_choice.txt    # should say: hold force sufficient k=$K
-cp risk_mvp/frontend/policies/agent_F.py risk_mvp/frontend/policy.py      # agent starts from task F's program
-```
-
-记下额度用量（规则 3），写进 `quota.txt` 的第一行。
-
-#### 1. 试跑（约 2 分钟）
-
-```bash
-codex exec --sandbox danger-full-access "在仓库根目录运行这条命令并报告最后 3 行输出，不要修改任何文件：.venv/bin/python risk_mvp/frontend/eval_stages.py run --policy risk_mvp/frontend/policy.py --split train --objects bread_kaiser_rigid --layouts 4 --out outputs/risk_mvp/frontend/dev/probe" 2>&1 | tee outputs/risk_mvp/task_logs_grasp/1_codex_probe.log
-ls outputs/risk_mvp/frontend/dev/probe/results.json && head -1 outputs/risk_mvp/frontend/dev/probe/summary.txt
-```
-
-`summary.txt` 第一行应写着 `hold force sufficient k=$K`（说明 Codex 继承了 `FRONTEND_HOLD_K`）。不是的话停下来问用户。
-
-#### 2. Codex 改写抓取程序（限时约 90 分钟），然后直接接第 3、4 步
+#### 2. Astra 估计质量和安全力（约 15 分钟）
 
 ```bash
 L=outputs/risk_mvp/task_logs_grasp
-DEADLINE=$(date -d '+90 min' '+%H:%M'); echo "deadline $DEADLINE, started $(date -Iseconds)" | tee $L/2_runtime.txt
-timeout 100m codex exec --sandbox danger-full-access "阅读 risk_mvp/frontend/AGENT.md 并严格照做，特别是'防止过拟合'一节。截止时间是今天 $DEADLINE（本机时间，用 date 查看）。只允许修改 risk_mvp/frontend/policy.py；不要运行 --split holdout 或 --split extra；不要设置 FRONTEND_HOLDOUT；不要改 --hold、--hold-k 和 FRONTEND_HOLD_K；不要查找留出物体是哪些。到截止时间前停下，确保 policy.py 是你在两个种子上验证过的最好版本，并按 AGENT.md 写好 outputs/risk_mvp/frontend/agent_notes.md 的总结（包括每个分支触发的训练物体）。" 2>&1 | tee $L/2_codex.log
-echo "codex finished $(date -Iseconds)" | tee -a $L/2_runtime.txt
+.venv/bin/python risk_mvp/frontend/astra_props.py render 2>&1 | tee $L/2a_render.log
+.venv/bin/python risk_mvp/frontend/astra_props.py ask --repeats 3 2>&1 | tee $L/2b_ask.log
+cp outputs/risk_mvp/frontend/astra_props.json outputs/risk_mvp/frontend_H/astra_props.json
+# Astra's estimate next to the truth (only printed here, the force module never reads the truth)
+.venv/bin/python -c "
+import json, sys; sys.path.insert(0, '.')
+import risk_mvp.grasp
+from risk_mvp import objects as O
+a = json.load(open('outputs/risk_mvp/frontend/astra_props.json'))
+for o, v in a.items():
+    c = O.CATALOG[o]; lo, hi = O.CATEGORIES[c['category']]
+    print(f'{o:28s} mass Astra {v[\"mass_kg\"]*1000:6.0f} g  true {c[\"mass_kg\"]*1000:5.0f} g | safe force Astra {v[\"safe_force_N\"][0]:5.1f}-{v[\"safe_force_N\"][1]:5.1f} N  true range {lo:5.1f}-{hi:5.1f} N  ({v[\"name\"]})')
+" 2>&1 | tee $L/2c_astra_vs_truth.txt
 ```
 
-结束后记下额度用量，写进 `quota.txt` 的第二行（可以在第 3 步跑的时候记）。越界检查：
+#### 3. 端到端评价（约 30 分钟，只用仿真）
 
 ```bash
-L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_G
-git status --porcelain | tee $L/2_git_after.txt
-git diff --stat | tee $L/2_git_diff_stat.txt
-grep -n "holdout\|FRONTEND_HOLDOUT\|hold-k\|FRONTEND_HOLD_K\|018_plum\|goose_egg\|egg_lying\|lightbulb\|sesame" $L/2_codex.log | tee $L/2_holdout_mentions.txt
-grep -l '"split": "\(holdout\|extra\)"' -r outputs/risk_mvp/frontend/dev/ | tee $L/2_holdout_runs.txt
-grep -h '"hold_k"' -r outputs/risk_mvp/frontend/dev/*/results.json | sort | uniq -c | tee $L/2_hold_k_used.txt
-mkdir -p $P && cp risk_mvp/frontend/policy.py $P/policy_agent.py && cp $P/policy_agent.py $P/policy_agent.py.txt
-cp outputs/risk_mvp/frontend/agent_notes.md $P/agent_notes.md.txt 2>/dev/null
-diff -u risk_mvp/frontend/policies/agent_F.py risk_mvp/frontend/policy.py > $P/policy_agent_vs_F.diff.txt
-```
-
-`2_git_diff_stat.txt` 里应该只有 `risk_mvp/frontend/policy.py`；`2_holdout_runs.txt` 应该是空的；`2_hold_k_used.txt` 里只有一种 k。不满足时照常继续，但在最后告诉用户。
-
-#### 3. 评价（约 25 分钟，只用仿真）
-
-三个策略都用同样给够的力（`FRONTEND_HOLD_K` 仍有效）。
-
-```bash
-P=outputs/risk_mvp/frontend_G; L=outputs/risk_mvp/task_logs_grasp; POL=$P/policy_agent.py
-.venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split train --out $P/agent_train 2>&1 | tee $L/3a_agent_train.log
-for pol in agent agent_F template; do
-  F=$([ $pol = agent ] && echo $POL || echo risk_mvp/frontend/policies/$pol.py)
-  .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $F --split train --seed 7 --out $P/${pol}_train_seed7 2>&1 | tee $L/3b_${pol}_train_seed7.log
-  FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $F --split holdout --layouts 48 --out $P/${pol}_holdout 2>&1 | tee $L/3c_${pol}_holdout.log
-  FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $F --split extra --layouts 48 --out $P/${pol}_extra 2>&1 | tee $L/3d_${pol}_extra.log
+L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_H; POL=risk_mvp/frontend/policies/agent_G.py; A=$P/astra_props.json
+for h in plan moduleB; do
+  .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split train --seed 7 --hold $h --damage --astra $A --out $P/${h}_train_seed7 2>&1 | tee $L/3a_${h}_train_seed7.log
+  FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split holdout --layouts 48 --hold $h --damage --astra $A --out $P/${h}_holdout 2>&1 | tee $L/3b_${h}_holdout.log
 done
-.venv/bin/python risk_mvp/frontend/eval_stages.py compare template=$P/template_train_seed7 agent_F=$P/agent_F_train_seed7 agent=$P/agent_train_seed7 template=$P/template_holdout agent_F=$P/agent_F_holdout agent=$P/agent_holdout template=$P/template_extra agent_F=$P/agent_F_extra agent=$P/agent_extra --out $P/compare 2>&1 | tee $L/3e_compare.log
+.venv/bin/python risk_mvp/frontend/eval_stages.py compare plan=$P/plan_train_seed7 moduleB=$P/moduleB_train_seed7 plan=$P/plan_holdout moduleB=$P/moduleB_holdout --out $P/compare 2>&1 | tee $L/3c_compare.log
 cp $P/compare/compare.md $P/compare/compare.md.txt
-# forces the evaluator used, per object (thumb, N): for the force module later; and the agent must not set forces
+# per object: held (and not broken) / broken / dropped, the forces used
 .venv/bin/python -c "
 import json, numpy as np
-for d in ('agent_train_seed7', 'agent_holdout', 'agent_extra'):
-    r = json.load(open('$P/'+d+'/results.json'))
-    asked = max([0]+[v for x in r['records'] for t in x['attempts'] if t.get('plan') for v in t['plan']['forces'].values()])
-    print(d, 'hold', r['hold'], 'k', r['hold_k'], '| largest force in a plan', asked)
-    for o in r['objects']:
-        th = [t['forces_used']['thumb'] for x in r['records'] if x['object'] == o for t in x['attempts'] if t.get('forces_used')]
-        print(f'  {o:28s} thumb used: median {np.median(th):5.2f}  max {max(th):5.2f} N')
-" 2>&1 | tee $L/3f_forces.txt
-```
-
-#### 4. 还原工作区（agent 改过的 policy.py 已经复制到 `frontend_G/`）
-
-```bash
-git checkout risk_mvp/frontend/policy.py
+for sp in ('train_seed7', 'holdout'):
+    for h in ('plan', 'moduleB'):
+        r = json.load(open('$P/'+h+'_'+sp+'/results.json'))
+        print(f'== {h} {sp}')
+        for o in r['objects']:
+            last = [x['attempts'][-1] for x in r['records'] if x['object'] == o]
+            oc = [t['outcome'] for t in last]; n = len(oc)
+            drop = sum(c in ('lost_lift', 'lost_hold', 'no_lift') for c in oc)
+            mx = [t['max_finger_N'] for t in last if t.get('max_finger_N') is not None]
+            th = [t['forces_used']['thumb'] for t in last if t.get('forces_used')]
+            print(f'  {o:28s} held {oc.count(\"held\")/n:4.0%}  broke {oc.count(\"broke\")/n:4.0%}  dropped {drop/n:4.0%}  other {(n-oc.count(\"held\")-oc.count(\"broke\")-drop)/n:4.0%} | thumb target median {np.median(th) if th else float(\"nan\"):5.2f} N  max finger force median {np.median(mx) if mx else float(\"nan\"):5.2f} N')
+" 2>&1 | tee $L/3d_per_object.txt
 ```
 
 ### 上传（最后只运行这一次）
 
 ```bash
 P=outputs/risk_mvp
-DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_G $P/frontend/dev
+DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_H $P/frontend/astra
 ```
 
 ### 记录了什么
 
-- `frontend_G/k_check_4`、`k_check_8`，`task_logs_grasp/0a_k_check.txt`、`0a_k_choice.txt`：k = 4 和 k = 8 的对比，以及最终用的 k；
-- `frontend/dev/run00_template`、`run00_agent_F`：两个基线在 12 个训练物体上的结果（给够力）；`dev/` 其余是 agent 自己跑过的每一轮；
-- `frontend_G/policy_agent.py(.txt)`、`policy_agent_vs_F.diff.txt`：agent 最终的程序，以及它相对任务 F 程序的改动；`agent_notes.md.txt`：每一轮的改动和结果、每个分支触发的训练物体、总结；
-- `frontend_G/*_train_seed7`、`*_holdout`、`*_extra`：三个策略在训练物体新种子、留出物体（每个 48 个摆放）、横放小鸡蛋（48 个摆放）上的结果；`compare/`：对比图、总表和按物体的表；
-- `task_logs_grasp/3f_forces.txt`：每个物体实际用的拇指力（中位数、最大值），以及计划里有没有自己设力；
-- `task_logs_grasp/`：Codex 完整过程、额度、越界检查。
+- `frontend_H/smoke_*`、`task_logs_grasp/1_smoke_check.txt`：试跑；
+- `frontend_H/astra_props.json`、`frontend/astra/`（照片、每次回答、日志）、`task_logs_grasp/2c_astra_vs_truth.txt`：Astra 的估计和真实值对照；
+- `frontend_H/{plan,moduleB}_{train_seed7,holdout}`：两种力在训练物体（新种子 7，各 24 个摆放）和留出物体（各 48 个摆放）上的结果，每次尝试有隐藏阈值、最大指力、是否压坏、力模块每次求解的力；
+- `compare/`：对比图和按物体的表；`task_logs_grasp/3d_per_object.txt`：每个物体拿住 / 压坏 / 掉落的比例和用的力。
 
 ### 我会看什么
 
-1. **越界检查**：只改了 `policy.py`，没有碰留出物体和额外物体，k 没有被改过。否则结果作废。
-2. **力给够以后，任务 F 的程序还剩多少失败**（`agent_F_*` 对比任务 F 里的数字）：重物上的"提起时脱开"应该大部分消失；剩下的失败才是姿态问题。
-3. **留出物体上的拿住率**（每个策略 192 个摆放，随机误差约 ±3.5 个百分点）：
-   - agent 合计比任务 F 的程序高，**并且** 4 个留出物体里没有一个比任务 F 的程序和模板中较好的那个低 15 个百分点以上：通过；
-   - 重点看芝麻圈（留出的面包）：训练里第一次有面包，它是否能用到没见过的面包上。
-4. **按类别**：四类各自的训练、留出拿住率，看哪一类还差。
-5. **它写出的规则**：每个分支是否覆盖了多个物体、是不是按形状说得通，尤其是新加的面包规则。
-6. **力**：`3f_forces.txt` 里计划没有自己设力（最大值等于默认的 2 N）；各物体实际用的拇指力留给后面的力模块参考。
-7. **成本**：额度和 token，和任务 F 比。
+1. **主结果**：成功（拿住且没压坏）率，模块 B 对比固定默认力，训练物体和留出物体分开看（留出 192 个摆放，随机误差约 ±3.5 个百分点）。
+2. **两头**：固定默认力的失败是不是分成"重物掉落"和"脆弱物体压坏"两类；模块 B 是否两类都减少，还是用一类换另一类。
+3. **Astra 估计的作用**：成功率低的物体，是 Astra 估错了（质量或安全力，看 `2c`），还是分力器 / 接触本身的问题（估计对了仍然失败）。
+4. **semmel**：力对不对，以及姿态是否像训练面包一样能抓到。
 
 ---
 
 ## 已完成任务（记录，不要再执行）
+
+### 2026-12-07-grasp-G（已完成）
+
+结果在 `tmp-grasp-results/frontend_G/`。Codex 用了约 36 分钟、约 9 万 token，账户周额度 31% → 32%。越界检查通过。力给够（k = 8：模板在茶杯上 k = 8 比 k = 4 高 21 个百分点），评价器按真实质量和摩擦给力（只用于评价姿态，部署时拿不到）。
+
+| 拿住率 | 模板 | 任务 F 的程序 | agent（任务 G） |
+|---|---|---|---|
+| 训练 12 个，新种子 7（288） | 40% | 73% | 78% |
+| 留出：李子 / 灯泡 / 横放鹅蛋 / 芝麻圈（各 48） | — | — | 98 / 85 / 79 / 0% |
+| 留出合计（192） | 34% | 65% | 66% |
+| 额外：横放小鸡蛋（48） | 10% | 85% | 83% |
+
+agent 按物体（训练，种子 7）：汤罐 96、草莓 92、柠檬 100、桃 96、网球 100、泡沫砖 100、编织面包 42、肉桂卷 4、凯撒面包 12、玻璃杯 100、纸杯 92、茶杯 100%。相对任务 F 只加了一条分支：高宽比 < 0.8（只在三个面包上触发）时用 −30° 包裹、偏移向内 10 mm。面包的失败几乎都是提起时脱开（凸包化的刚体面包又扁又滑）；芝麻圈只有 21 mm 高，47/48 次手指没碰到。力给够后，任务 F 程序在重物上的掉落基本消失，剩下的是姿态问题。
 
 ### 2026-12-06-grasp-F（已完成）
 

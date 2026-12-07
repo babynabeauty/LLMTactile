@@ -20,7 +20,7 @@ def _register_extra_objects():
     # hull volume x 0.3 g/cm^3 (bread crumb), rounded. Ids end in _rigid so they never mix with the FEM objects.
     O.CATEGORIES.setdefault('bread', (3., 15.))    # unused by the grasp line; ~ soft_collect's F_thr (median 7 N)
     for name, mass in (('bread_cinnamon_roll', .034), ('bread_braid', .025), ('bread_kaiser', .028),
-                       ('bread_sesame_ring', .019)):
+                       ('bread_sesame_ring', .019), ('bread_semmel', .026)):
         O.CATALOG.setdefault(name+'_rigid', dict(category='bread', mass_kg=mass, cue='crease', group='deformable',
                                                  conditions=('plain',), mass_mode='catalog',
                                                  source='repo:objaverse_assets/'+name))

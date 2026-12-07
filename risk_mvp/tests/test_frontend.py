@@ -91,6 +91,8 @@ def test_outcomes_and_stages():
     assert H.outcome_of(row(pre_touch=True)) == 'pre_touch'
     assert H.outcome_of(row(first_loss=('thumb', 'never touched'), hold_contact_frac=dict(thumb=0.))) == 'never_touched'
     assert H.outcome_of(row(lift_m=.01)) == 'no_lift'
+    assert H.outcome_of(row(broke=True)) == 'broke'                # broken counts as not held, even if lifted
+    assert H.stages_of('broke') == dict(reach=True, touch=True, held=False)
     assert H.stages_of('held') == dict(reach=True, touch=True, held=True)
     assert H.stages_of('lost_lift') == dict(reach=True, touch=True, held=False)
     assert H.stages_of('pre_touch') == dict(reach=True, touch=False, held=False)
@@ -200,7 +202,8 @@ def test_splits_disjoint_and_known():
 
 def test_rigid_breads_install_and_load(tmp_path):
     from risk_mvp import objects as O
-    for oid in ('bread_cinnamon_roll_rigid', 'bread_braid_rigid', 'bread_kaiser_rigid', 'bread_sesame_ring_rigid'):
+    for oid in ('bread_cinnamon_roll_rigid', 'bread_braid_rigid', 'bread_kaiser_rigid', 'bread_sesame_ring_rigid',
+                'bread_semmel_rigid'):
         O.download([oid], root=tmp_path)
         info = O.load(oid, root=tmp_path)
         ext = np.asarray(info['extent_m'])
@@ -259,3 +262,65 @@ def test_first_observations_match_evaluation():
     H.evaluate_object('teacup', Rec, lays, fr, 0, lambda *a: None)
     for a, b in zip(H.first_observations('teacup', lays, fr, 0), seen):
         assert np.allclose(a['center'], b['center']) and np.allclose(a['points'], b['points'])
+
+
+def test_layout_thresholds_in_category_range():
+    for oid in ('015_peach', 'bread_semmel_rigid', 'glass_cup'):
+        lo, hi = H.threshold_range(oid)
+        th = [l['threshold_N'] for l in H.layouts(oid, 40, 3)]
+        assert all(lo <= t <= hi for t in th) and len(set(th)) == 40
+        assert th == [l['threshold_N'] for l in H.layouts(oid, 40, 3)]
+
+
+def _ring_contacts(E=2, r=.03):
+    """thumb on -x, index and middle on +x of a 30 mm ball at the origin, inward normals (world = object frame)."""
+    pts = dict(thumb=np.array([-r, 0, 0]), index=np.array([r, .01, 0]), middle=np.array([r, -.01, 0]))
+    c = {}
+    for f, p in pts.items():
+        n = -p/np.linalg.norm(p)
+        c[f] = dict(point=np.tile(p, (E, 1)), normal=np.tile(n, (E, 1)), fn=np.ones(E), has=np.ones(E, bool))
+    return c
+
+
+def test_force_module_sets_targets_from_belief():
+    pytest.importorskip('cvxpy')
+    from risk_mvp.frontend import moduleb as MB
+    fingers, E = ('thumb', 'index', 'middle'), 2
+    c, center, R = _ring_contacts(E), np.zeros((E, 3)), np.tile(np.eye(3), (E, 1, 1))
+    out = {}
+    for mass in (.05, .3):
+        targets = {f: np.full(E, 9.) for f in fingers}
+        fm = MB.ForceModule(fingers, dict(mass_kg=mass, safe_force_N=[4., 12.]), [0], targets)
+        fm.on_tick(c, center, R, np.array([-1, -1]))                       # nobody touches yet: nothing changes
+        assert all(np.all(targets[f] == 9.) for f in fingers)
+        fm.on_tick(c, center, R, np.array([0, 0]))
+        assert all(targets[f][1] == 9. for f in fingers)                   # env 1 is not this module's
+        assert all(.1 <= targets[f][0] <= MB.FMAX_N for f in fingers)
+        assert fm.summary(0)['allocated'] and not fm.summary(1)['allocated']
+        out[mass] = sum(targets[f][0] for f in fingers)
+    assert out[.3] > out[.05]                                              # heavier -> more squeeze
+
+
+def test_force_module_fragile_belief_squeezes_less():
+    pytest.importorskip('cvxpy')
+    from risk_mvp.frontend import moduleb as MB
+    fingers, E = ('thumb', 'index', 'middle'), 1
+    c, center, R = _ring_contacts(E), np.zeros((E, 3)), np.eye(3)[None]
+    tot = {}
+    for rng in ([.5, 1.5], [10., 30.]):
+        targets = {f: np.full(E, 1.) for f in fingers}
+        fm = MB.ForceModule(fingers, dict(mass_kg=.02, safe_force_N=rng), [0], targets)
+        fm.on_tick(c, center, R, np.array([0]))
+        tot[rng[0]] = max(targets[f][0] for f in fingers)
+    assert tot[.5] <= tot[10.] + 1e-6
+
+
+def test_astra_combine_and_parse():
+    from risk_mvp.frontend import astra_props as AP
+    a = AP.parse('x {"name": "roll", "material": "bread", "mass_g": 30, "safe_force_N": [4, 1], "confidence": 0.5}')
+    assert a['safe_force_N'] == [1., 4.]
+    b = dict(a, mass_g=50., safe_force_N=[4., 16.])
+    m = AP.combine([a, None, b, dict(a, mass_g=40.)])
+    assert m['mass_kg'] == pytest.approx(.04) and m['answers'] == 3
+    assert m['safe_force_N'][0] == pytest.approx((1*1*4)**(1/3)) and m['safe_force_N'][1] == pytest.approx((4*4*16)**(1/3))
+    assert set(AP.all_objects()) == set(H.SPLITS['train']) | set(H.SPLITS['holdout']) | set(H.SPLITS['extra'])
