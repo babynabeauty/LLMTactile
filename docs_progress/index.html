@@ -280,19 +280,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
   <h2>阶段性结果</h2>
   <div class="res">
    <section>
-    <h3>1. 触觉闭环修正有效</h3>
-    <p class="note">触觉残差 PPO：一个共享小模型，在 6 组质量 / 摩擦 / 力上限下修正三种手型，每种手型 12 回合。空心为零残差基线，实心为最终模型。</p>
-    <div id="v1"></div>
-    <p class="so">合计 30 / 36，基线 13 / 36。接触之后靠触觉调整是有效的，这部分进入锁定的力原语。</p>
-   </section>
-   <section>
-    <h3>2. 让大模型逐个物体"选"抓法，超不过统计</h3>
-    <p class="note">从 108 个参数化抓法中选首选，8 个留出测试案例上的平均成功率（"拿起"标准）。</p>
-    <div class="bars" id="gsel"></div>
-    <p class="so">给全经验后 Astra 追平"训练集最常成功"（竖线 0.65），图像本身没有带来增益。剩下的差距要靠试抓和反馈：于是改为让编码 agent 学一个抓取程序。</p>
-   </section>
-   <section>
-    <h3>3. 编码 agent 学的抓取程序：零样本更好，且不认物体</h3>
+    <h3>1. 零样本抓新物体：抓取程序在没见过的物体上更好</h3>
     <p class="note">拿住率。训练物体换一批新摆放（9 个 × 24），留出物体 4 个 × 48；力都固定为默认力。</p>
     <div class="tw"><table><thead><tr><th>抓取程序</th><th class="n">训练（新摆放）</th><th class="n">留出</th><th class="n">横放鸡蛋</th></tr></thead><tbody>
      <tr><td>固定模板</td><td class="n">48%</td><td class="n">30%</td><td class="n">6%</td></tr>
@@ -300,17 +288,18 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
      <tr><td>上一轮 agent（4 个训练物体）</td><td class="n">88%</td><td class="n">49%</td><td class="n">17%</td></tr>
      <tr><td>本轮 agent（9 个，带约束）</td><td class="n">78%</td><td class="n us">66%</td><td class="n us">75%</td></tr>
     </tbody></table></div>
-    <p class="so">训练物体多一些、规则被要求覆盖多个物体后，训练分数低了，留出反而更高：学到的是形状规则，不是物体名单。一次学习约 35 分钟、约 9 万 token。</p>
+    <p class="so">训练物体多一些、规则被要求覆盖多个物体后，训练分数低了，留出反而更高：学到的是形状规则，不是物体名单。一次学习约 35 分钟、约 9 万 token。剩下的失败集中在力上：汤罐 0%、鹅蛋 ≤ 4%，茶杯多是提起时滑脱。</p>
    </section>
    <section>
-    <h3>4. 力：Astra 先验加分力器，第一次抓少压坏</h3>
+    <h3>2. 不压坏：Astra 先验加分力器</h3>
     <p class="note">数据采集时每次抓取随机用一种分力方式，统计第一次抓（力尺度 1）的压坏率。</p>
     <div class="tw"><table><thead><tr><th>物体组</th><th class="n">平均分力</th><th class="n">按触觉</th><th class="n">Astra 先验</th><th class="n">知道真实阈值</th></tr></thead><tbody>
      <tr><td>早期一批（纸杯、玻璃杯、网球、泡沫块、鸡蛋、罐头）</td><td class="n">33.7%</td><td class="n">32.0%</td><td class="n us">2.1%</td><td class="n">5.4%</td></tr>
      <tr><td>易碎组（纸杯、玻璃杯、茶杯、灯泡）</td><td class="n">14.8%</td><td class="n">10.3%</td><td class="n us">7.0%</td><td class="n">11.8%</td></tr>
     </tbody></table></div>
-    <p class="so">压坏明显减少；但这里没统计掉落率，"不滑落"一侧还要和抓取程序接起来测。"知道真实阈值"会贴着阈值用力，不是上限。</p>
+    <p class="so">第一次抓的压坏明显减少。"知道真实阈值"会贴着阈值用力，所以不是上限。</p>
    </section>
+   <p class="note" style="grid-column:1/-1;margin:0"><b>尚未验证：</b>抓取程序和分力器还没接起来做端到端测试，"抓起、不滑落、不压坏"三项还没有一起测过；上表也没统计掉落率。</p>
   </div>
  </div>
 </section>
@@ -402,10 +391,6 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',dr
 drawG();
 
 // ---- results
-const V1=[['两指捏',6,6],['三指拿',7,12],['整手包裹',0,12]];
-$('v1').innerHTML='<div class="db">'+V1.map(([n,a,b])=>`<span>${n}</span><span class="t"><s style="left:${a/12*100}%;width:${(b-a)/12*100}%"></s><i style="left:${a/12*100}%"></i><u style="left:${b/12*100}%"></u></span><span class="v">${a} → <b>${b}</b> / 12</span>`).join('')+'</div>';
-const GS=[['随机',.15,0],['几何启发式',.42,0],['固定模板',.45,0],['Astra 只看图',.31,1],['Astra + 部分经验',.33,1],['Astra + 完整经验',.64,1],['训练集最常成功',.65,0],['每案例最优（上限）',.82,2]];
-$('gsel').innerHTML=GS.map(([n,v,k])=>`<span>${n}</span><span class="t"><i class="${k===1?'us':k===2?'top':''}" style="width:${v*100}%"></i><em style="left:65%"></em></span><span class="v">${v.toFixed(2)}</span>`).join('');
 }
 </script>
 </body>
