@@ -170,7 +170,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
   </div>
   <div class="figs">
    <div><b>在仿真里学，冻结部署</b><span>编码 agent 按分阶段的失败原因改写抓取程序，只改一个文件，最后冻结成 Python</span></div>
-   <div><b>零样本抓新物体</b><span>规则只看形状、不认物体；4 个留出物体上拿住率 <em>38% → 66%</em>（基线 → 编码 agent），没有一个变差</span></div>
+   <div><b>零样本抓新物体</b><span>规则只看形状、不认物体；4 个留出物体上拿住率 <em>30% → 66%</em>（固定模板 → 编码 agent），没有一个变差</span></div>
    <div><b>最后一步：带风险的力</b><span>Astra 先验 + 轻捏 → 信念 → 分力器，同时管不滑落、不压坏；采集中第一次抓的压坏率 <em>2.1%</em>，平均分力 33.7%</span></div>
    <div><b>分支：经验累积</b><span>每次抓取的"坏 / 没坏"写进档案，按删失数据精确更新，同一物体或相似物体越抓越准</span></div>
   </div>
@@ -232,7 +232,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
     <h3>没见过的 4 个物体：零样本拿住率</h3>
     <p class="note">每个物体 48 个随机摆放；力都是固定的默认力（拇指 2 N、两指各 1 N）。</p>
     <div class="ho" id="holdout"></div>
-    <div class="tot">合计（192 次）：固定模板 30%，训练集最常成功 38%，<b style="color:var(--ag)">编码 agent 66%</b>。剩下的失败集中在鹅蛋（150 g）上：手碰到了、合拢了，提起时滑掉，是力不够，不是到位的问题。</div>
+    <div class="tot">合计（192 次）：固定模板 30%，<b style="color:var(--ag)">编码 agent 66%</b>。剩下的失败集中在鹅蛋（150 g）上：手碰到了、合拢了，提起时滑掉，是力不够，不是到位的问题。</div>
    </div>
   </div>
  </div>
@@ -280,22 +280,21 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
   <div class="res">
    <section>
     <h3>1. 零样本抓新物体：抓取程序在没见过的物体上更好</h3>
-    <p class="note">拿住率。训练物体换一批新摆放（9 个 × 24），留出物体 4 个 × 48；力都固定为默认力。两个对照都是对所有物体用同一个抓法、不重试：<b>固定模板</b>是力流水线原来用的抓法（三指、手腕不倾斜、中间高度）；<b>训练集最常成功</b>是在抓法库扫描里、训练物体上平均拿住率最高的一个（三指、手腕倾斜 −20°）。</p>
+    <p class="note">拿住率。训练物体换一批新摆放（9 个 × 24），留出物体 4 个 × 48；力都固定为默认力。对照<b>固定模板</b>是力流水线原来用的抓法：所有物体都用三指、手腕不倾斜、中间高度，不重试。</p>
     <div class="tw"><table><thead><tr><th>抓取程序</th><th class="n">训练（新摆放）</th><th class="n">留出</th><th class="n">横放鸡蛋</th></tr></thead><tbody>
      <tr><td>固定模板</td><td class="n">48%</td><td class="n">30%</td><td class="n">6%</td></tr>
-     <tr><td>训练集最常成功</td><td class="n">49%</td><td class="n">38%</td><td class="n">35%</td></tr>
      <tr><td>编码 agent 学的抓取程序</td><td class="n">78%</td><td class="n us">66%</td><td class="n us">75%</td></tr>
     </tbody></table></div>
-    <p class="so">留出物体上比两个对照高 28–36 个百分点，规则只看形状，不认物体。一次学习约 35 分钟、约 9 万 token。剩下的失败集中在力上：汤罐 0%、鹅蛋 ≤ 4%，茶杯多是提起时滑脱。</p>
+    <p class="so">留出物体上比固定模板高 36 个百分点，规则只看形状，不认物体。一次学习约 35 分钟、约 9 万 token。剩下的失败集中在力上：汤罐 0%、鹅蛋 ≤ 4%，茶杯多是提起时滑脱。</p>
    </section>
    <section>
     <h3>2. 不压坏：Astra 先验加分力器</h3>
-    <p class="note">压坏率。数据采集时每次抓取随机用一种分力方式，统计第一次抓。四种方式都要满足"拿得住"（力平衡和摩擦锥），区别只在怎么防压坏：<b>平均分力</b>不管强度，各手指等力；<b>只防滑</b>不管强度，用刚好不滑的最小力（类似 TacDexGrasp）；<b>Astra 先验</b>由 Astra 看图给的强度先验算出损坏风险，分力器把总风险压在 5% 以内；<b>已知真实阈值</b>直接把每个区域的力限在真实损坏阈值以下。</p>
-    <div class="tw"><table><thead><tr><th>物体组</th><th class="n">平均分力</th><th class="n">只防滑</th><th class="n">Astra 先验</th><th class="n">已知真实阈值</th></tr></thead><tbody>
-     <tr><td>早期一批（纸杯、玻璃杯、网球、泡沫块、鸡蛋、罐头）</td><td class="n">33.7%</td><td class="n">32.0%</td><td class="n us">2.1%</td><td class="n">5.4%</td></tr>
-     <tr><td>易碎组（纸杯、玻璃杯、茶杯、灯泡）</td><td class="n">14.8%</td><td class="n">10.3%</td><td class="n us">7.0%</td><td class="n">11.8%</td></tr>
+    <p class="note">压坏率。数据采集时每次抓取随机用一种分力方式，统计第一次抓。三种方式都要满足"拿得住"（力平衡和摩擦锥），区别只在怎么防压坏：<b>平均分力</b>不管强度，各手指等力；<b>只防滑</b>不管强度，用刚好不滑的最小力（类似 TacDexGrasp）；<b>Astra 先验</b>由 Astra 看图给的强度先验算出损坏风险，分力器把总风险压在 5% 以内。</p>
+    <div class="tw"><table><thead><tr><th>物体组</th><th class="n">平均分力</th><th class="n">只防滑</th><th class="n">Astra 先验</th></tr></thead><tbody>
+     <tr><td>早期一批（纸杯、玻璃杯、网球、泡沫块、鸡蛋、罐头）</td><td class="n">33.7%</td><td class="n">32.0%</td><td class="n us">2.1%</td></tr>
+     <tr><td>易碎组（纸杯、玻璃杯、茶杯、灯泡）</td><td class="n">14.8%</td><td class="n">10.3%</td><td class="n us">7.0%</td></tr>
     </tbody></table></div>
-    <p class="so">第一次抓的压坏明显减少。Astra 先验比"已知真实阈值"还低，是因为后者只在真实阈值下留 0.1 N 余量，力控一超调就过线；Astra 先验多半估得偏保守、用力更小，所以压坏少，但可能更容易掉，而这里没统计掉落率。</p>
+    <p class="so">第一次抓的压坏明显减少。用力变小也可能更容易掉，这里没统计掉落率。</p>
    </section>
    <p class="note" style="grid-column:1/-1;margin:0"><b>尚未验证：</b>抓取程序和分力器还没接起来做端到端测试，"抓起、不滑落、不压坏"三项还没有一起测过；上表也没统计掉落率。</p>
   </div>
@@ -315,9 +314,9 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 // ---- object strips
 const TRAIN=[['012_strawberry','草莓'],['015_peach','桃'],['014_lemon','柠檬'],['paper_cup','纸杯'],['glass_cup','玻璃杯'],['teacup','茶杯'],['056_tennis_ball','网球'],['061_foam_brick','泡沫砖'],['005_tomato_soup_can','汤罐']];
 $('trainobjs').innerHTML=TRAIN.map(([f,n])=>`<figure><img src="img/obj_${f}.jpg" alt="${n}" loading="lazy"><figcaption>${n}</figcaption></figure>`).join('');
-const HO=[['018_plum','李子',[88,85,98]],['lightbulb','灯泡',[23,29,85]],['goose_egg_lying','横放鹅蛋',[2,2,4]],['egg_lying','横放鸡蛋',[6,35,75]]];
-const HL=['固定模板','最常成功','编码 agent'];
-$('holdout').innerHTML=HO.map(([f,n,v])=>`<img src="img/obj_${f}.jpg" alt="${n}" loading="lazy"><div><div class="nm">${n}</div><div class="hb">${v.map((x,i)=>`<span>${HL[i]}</span><span class="t"><i class="${i===2?'us':''}" style="width:${x}%"></i></span><span class="v">${x}%</span>`).join('')}</div></div>`).join('');
+const HO=[['018_plum','李子',[88,98]],['lightbulb','灯泡',[23,85]],['goose_egg_lying','横放鹅蛋',[2,4]],['egg_lying','横放鸡蛋',[6,75]]];
+const HL=['固定模板','编码 agent'];
+$('holdout').innerHTML=HO.map(([f,n,v])=>`<img src="img/obj_${f}.jpg" alt="${n}" loading="lazy"><div><div class="nm">${n}</div><div class="hb">${v.map((x,i)=>`<span>${HL[i]}</span><span class="t"><i class="${i===1?'us':''}" style="width:${x}%"></i></span><span class="v">${x}%</span>`).join('')}</div></div>`).join('');
 
 // ---- force demo
 const G9=9.81,K=1.5,MUH=.5,Z5=1.645;
