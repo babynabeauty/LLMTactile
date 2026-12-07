@@ -157,11 +157,11 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
   <p class="note" style="margin-top:12px">两半目前各自在仿真里验证：抓取程序的零样本结果用固定的力，力的结果来自数据采集时的抓取；二者接起来的端到端成功率还没有测。</p>
  </div>
 </header>
-<nav><div class="scroll"><a href="#arch">RUA 流程</a><a href="#ideas">后端的三条原则</a><a href="#demo">删失更新演示</a><a href="#results">阶段性结果</a></div></nav>
+<nav><div class="scroll"><a href="#arch">整体流程</a><a href="#ideas">力原语的三条原则</a><a href="#demo">删失更新演示</a><a href="#results">阶段性结果</a></div></nav>
 
 <section class="band" id="arch">
  <div class="wrap">
-  <h2>RUA 流程：离线由 agent 写前端，部署时冻结的程序调用锁死的技能</h2>
+  <h2>整体流程：编码 agent 在仿真里学抓取程序，部署时程序调用锁定的力原语</h2>
   <p>上面一条是离线阶段，agent 在仿真里的改写循环；下面一条是部署时的一次抓取。两条用同一套四阶段打分连起来：agent 离线优化的，正是部署时每一段的通过率。点"下一步"逐步看，也可以直接点圆点。</p>
   <div class="arch">
    <div>
@@ -169,7 +169,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
      <div class="lh"><b>离线 · 在仿真里写程序</b><span>随机摆放 · 带噪声测量 · 只用训练物体</span></div>
      <div class="flow">
       <div class="nd" id="a-agent"><b>编码 agent</b><small>Codex，读结果和笔记</small></div><div class="ar"><span>→</span></div>
-      <div class="nd" id="a-pol"><b>改前端程序</b><small><code>policy.py</code>，唯一可改</small></div><div class="ar"><span>→</span></div>
+      <div class="nd" id="a-pol"><b>改抓取程序</b><small><code>policy.py</code>，唯一可改</small></div><div class="ar"><span>→</span></div>
       <div class="nd" id="a-eval"><b>批量评价</b><small>每物体 24 个随机摆放，约 1.5 分钟</small></div><div class="ar"><span>→</span></div>
       <div class="nd" id="a-score"><b>四阶段打分</b><small>各阶段通过率和失败原因</small></div><div class="ar"><span>→</span></div>
       <div class="nd" id="a-freeze"><b>冻结</b><small>换种子、换物体检验</small></div>
@@ -182,7 +182,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
      <div class="lh"><b>部署 · 一次抓取</b><span>纯 Python，不让大模型写代码或选动作</span></div>
      <div class="flow">
       <div class="nd" id="b-meas"><b>测量</b><small>相机：中心、表面点</small></div><div class="ar"><span>→</span></div>
-      <div class="nd" id="b-front"><b>前端程序</b><small>手型、手腕位姿、靠近、重试</small><span class="sg">S1 靠近</span></div><div class="ar"><span>→</span></div>
+      <div class="nd" id="b-front"><b>抓取程序</b><small>手型、手腕位姿、靠近、重试</small><span class="sg">S1 靠近</span></div><div class="ar"><span>→</span></div>
       <div class="nd" id="b-touch"><span class="lk">锁定</span><b>touch_<wbr>close</b><small>慢慢合拢，碰到就停</small><span class="sg">S2 碰到</span></div><div class="ar"><span>→</span></div>
       <div class="nd" id="b-probe"><span class="lk">锁定</span><b>probe_<wbr>and_<wbr>estimate</b><small>轻捏 + Astra 先验 → CensorBayes</small></div><div class="ar"><span>→</span></div>
       <div class="nd" id="b-grasp"><span class="lk">锁定</span><b>grasp_<wbr>and_<wbr>lift</b><small>机会约束分力，提起保持</small><span class="sg">S3 分力可行</span><span class="sg">S4 拿住</span></div><div class="ar"><span>→</span></div>
@@ -191,7 +191,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
      <div class="back backB" id="loopB"><span>同一物体再抓时，档案回到风险估计</span></div>
      <div class="loopnote">↺ 档案回到 probe_and_estimate：同一物体越抓越准</div>
     </div>
-    <p class="scope">目前的规模：第 1–5 步正在做小规模验证，后端暂用"合拢 → 提起 → 保持"，按 S1 靠近 / S2 碰到 / S4 拿住三段打分；轻捏探测、CensorBayes 和分力器在另一条实验线上单独验证，都通过后再接成上图的完整流程。</p>
+    <p class="scope">目前的规模：第 1–5 步正在做小规模验证，力这一步暂用固定的"合拢 → 提起 → 保持"，按 S1 靠近 / S2 碰到 / S4 拿住三段打分；轻捏探测、CensorBayes 和分力器在另一条实验线上单独验证，都通过后再接成上图的完整流程。</p>
    </div>
    <aside class="step" aria-live="polite" tabindex="-1">
     <div class="no" id="sno"></div>
@@ -206,7 +206,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
 
 <section class="band" id="ideas" style="padding-top:0">
  <div class="wrap">
-  <h2>锁死的后端技能，建立在三条原则上</h2>
+  <h2>锁定的力原语，建立在三条原则上</h2>
   <div class="cols">
    <div><h3>外部知识只当先验</h3><p>Astra 看图说"这里像压伤"、轻捏读到的刚度，都可能错。它们只进入先验网络，输出阈值分布相对类别先验的偏移和宽度；没见过的物体，集成网络的可信度下降，自动退回类别先验。</p></div>
    <div><h3>结果按删失数据精确更新</h3><p>机器人永远看不到真实阈值，只知道"在 F 牛下没坏"（阈值 &gt; F）或"在 (L, U] 之间压坏"。这一步在力网格上用贝叶斯规则精确计算，网络只学先验，所以有了历史以后不会比纯贝叶斯差。</p></div>
@@ -247,19 +247,19 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
     <h3>1. 触觉闭环修正有效</h3>
     <p class="note">触觉残差 PPO：一个共享小模型，在 6 组质量 / 摩擦 / 力上限下修正三种手型，每种手型 12 回合。空心为零残差基线，实心为最终模型。</p>
     <div id="v1"></div>
-    <p class="so">合计 30 / 36，基线 13 / 36。接触之后靠触觉调整是有效的，这部分进入锁死的后端技能。</p>
+    <p class="so">合计 30 / 36，基线 13 / 36。接触之后靠触觉调整是有效的，这部分进入锁定的力原语。</p>
    </section>
    <section>
     <h3>2. 让大模型逐个物体"选"抓法，超不过统计</h3>
     <p class="note">从 108 个参数化抓法中选首选，8 个留出测试案例上的平均成功率（"拿起"标准）。</p>
     <div class="bars" id="gsel"></div>
-    <p class="so">给全经验后 Astra 追平"训练集最常成功"（竖线 0.65），图像本身没有带来增益。剩下的差距是逐个物体的，需要试抓和反馈：于是改为由 agent 写带判断和重试的前端程序。</p>
+    <p class="so">给全经验后 Astra 追平"训练集最常成功"（竖线 0.65），图像本身没有带来增益。剩下的差距是逐个物体的，需要试抓和反馈：于是改为由 agent 写带判断和重试的抓取程序。</p>
    </section>
    <section>
-    <h3>3. 前端基线：够得到，碰不好</h3>
+    <h3>3. 抓取程序的基线：够得到，碰不好</h3>
     <p class="note">评价器的第一次运行：每个物体 24 个随机摆放，带噪声测量，最后一次尝试到达各阶段的比例。</p>
     <div class="tw"><table><thead><tr><th>策略</th><th>物体</th><th class="n">靠近</th><th class="n">碰到</th><th class="n">拿住</th></tr></thead><tbody id="fd"></tbody></table></div>
-    <p class="so">失败几乎都在拇指：合拢中丢失（玻璃杯、茶杯、灯泡），或始终没碰到（草莓、横放的小鸡蛋）；固定的抓取方向也跟不上随机的摆放角度。这是 agent 改写前端的目标。</p>
+    <p class="so">失败几乎都在拇指：合拢中丢失（玻璃杯、茶杯、灯泡），或始终没碰到（草莓、横放的小鸡蛋）；固定的抓取方向也跟不上随机的摆放角度。这是 agent 改写抓取程序的目标。</p>
    </section>
    <section>
     <h3>4. 风险估计：学习先验 × 精确更新</h3>
@@ -272,7 +272,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
 </section>
 
 <footer class="band"><div class="wrap">
- <p>代码：<code>babynabeauty/LLMTactile</code>。前端与评价器 <code>risk_mvp/frontend/</code>（agent 说明 <code>AGENT.md</code>），风险模型 <code>risk_mvp/censor_bayes.py</code>，分力器 <code>risk_mvp/allocator.py</code>，轻捏探测 <code>risk_mvp/probe.py</code>，抓法库 <code>risk_mvp/grasp/</code>。思路参考 PyRUA-Dex（arXiv 2611.33144）：编码 agent 在仿真里写出程序化的灵巧操作策略。</p>
+ <p>代码：<code>babynabeauty/LLMTactile</code>。抓取程序与评价器 <code>risk_mvp/frontend/</code>（agent 说明 <code>AGENT.md</code>），风险模型 <code>risk_mvp/censor_bayes.py</code>，分力器 <code>risk_mvp/allocator.py</code>，轻捏探测 <code>risk_mvp/probe.py</code>，抓法库 <code>risk_mvp/grasp/</code>。思路参考 PyRUA-Dex（arXiv 2611.33144）：编码 agent 在仿真里写出程序化的灵巧操作策略。</p>
  <p>标注"约值"的数字读自图片，其余来自任务日志和总结文档。仿真中刚体不会形变，轻捏读数来自按材料设定的传感器模型；真机验证尚未开始。</p>
 </div></footer>
 
@@ -283,12 +283,12 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 
 // ---- RUA steps
 const STEPS=[
- {t:'把后端封装成锁死的技能',on:['b-touch','b-probe','b-grasp'],b:[
+ {t:'把力这一步封装成锁定原语',on:['b-touch','b-probe','b-grasp'],b:[
   '<b>touch_close</b>：手指慢慢合拢，碰到就停，返回哪几根手指碰到了。',
   '<b>probe_and_estimate</b>：轻捏读刚度，和 Astra 的外观判断一起进入先验网络，再用这个物体的档案做精确的删失贝叶斯更新，得到每个区域的压坏概率曲线。',
   '<b>grasp_and_lift</b>：机会约束分力并提起。失败时返回具体原因：托不住（手指放歪，摩擦锥内无解），或压在薄弱区（超出损坏预算）。',
-  '这三个技能不让 agent 改，保证它只在"手怎么到位"上找答案。'],f:'risk_mvp/allocator.py · censor_bayes.py · probe.py · force_ctrl.py'},
- {t:'前端只看真机能测到的东西',on:['b-meas','b-front','a-pol'],b:[
+  '这三个原语不让 agent 改，保证它只在"手怎么到位"上找答案。'],f:'risk_mvp/allocator.py · censor_bayes.py · probe.py · force_ctrl.py'},
+ {t:'抓取程序只看真机能测到的东西',on:['b-meas','b-front','a-pol'],b:[
   '输入：物体中心（噪声 3 mm）、表面点（噪声 1.5 mm）、高度；不知道物体是什么，也不知道质量和摩擦。',
   '输出一个计划：手型（捏取 / 三指 / 包裹）、手腕位姿、靠近方向、各手指的力，都在安全范围内。',
   '失败且物体没被推动时可以退回来重试，最多 3 次；这在真机上同样做得到。'],f:'risk_mvp/frontend/api.py'},
@@ -296,16 +296,16 @@ const STEPS=[
   '每个物体随机摆放：角度 0–360°、位移 1 cm 内、摩擦 0.6–1.0、质量 ±20%，固定种子可复现。',
   '每个摆放报告走到了哪一段：S1 靠近 → S2 碰到 → S3 分力可行 → S4 提起后拿住，以及第一个失败的名字（没碰到、合拢中丢失、撞桌、提起时脱开……）。',
   '一次完整评价约 1.5 分钟，agent 一小时能改二三十轮。'],f:'risk_mvp/frontend/harness.py · eval_stages.py'},
- {t:'agent 盯着最低分改前端',on:['a-agent','a-pol','a-eval','a-score','loopA'],b:[
+ {t:'agent 盯着最低分改抓取程序',on:['a-agent','a-pol','a-eval','a-score','loopA'],b:[
   'Codex 读各阶段通过率和失败原因，找最低的那一段，只改 policy.py，再跑。',
   '一个改动在默认种子上变好后，要换一批摆放确认；每一轮写进笔记。',
   '改了其他文件、或者跑了留出物体，这次结果作废。'],f:'risk_mvp/frontend/AGENT.md'},
  {t:'冻结，换物体检验',on:['a-freeze','a-down','b-front'],b:[
   '时间到后冻结最好的版本；由任务脚本（不是 agent）在训练物体的新摆放和没见过的物体上评价。',
   '和两个基线比：固定模板，以及训练集上最常成功的抓法。',
-  '冻结的前端是一段人能读懂的 Python 规则，真机上出问题可以直接看是哪条不适用。'],f:'tasks_5090/TASK_grasp.md'},
+  '冻结的抓取程序是一段人能读懂的 Python 规则，真机上出问题可以直接看是哪条不适用。'],f:'tasks_5090/TASK_grasp.md'},
  {t:'部署：纯 Python 的风险闭环',on:['b-meas','b-front','b-touch','b-probe','b-grasp','b-arch','loopB'],b:[
-  '每次抓取：测量 → 冻结的前端 → 碰到 → 轻捏和风险估计 → 机会约束分力 → 提起保持。',
+  '每次抓取：测量 → 冻结的抓取程序 → 碰到 → 轻捏和风险估计 → 机会约束分力 → 提起保持。',
   '结果按删失记录写进档案：安全通过（阈值 > F）、在区间内压坏、掉落。',
   '同一物体再抓时，档案回到风险估计，阈值判断越来越准；大模型只在开头提供一次先验。'],f:'risk_mvp/episode.py · damage.py'}];
 const ALL=['a-agent','a-pol','a-eval','a-score','a-freeze','b-meas','b-front','b-touch','b-probe','b-grasp','b-arch'];
