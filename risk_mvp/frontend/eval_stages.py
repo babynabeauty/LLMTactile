@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT))
 from risk_mvp.frontend import harness as H  # noqa: E402
 
 COLORS = dict(agent='#257de0', template='#f47230', frequent='#00b894')
-EXTRA = ('#f2a600', '#008a17')
+EXTRA = ('#f2a600', '#008a17', '#8e44ad')
 INK, MUTED, GRID = '#1f1f1f', '#6b6b6b', '#e6e6e6'
 
 

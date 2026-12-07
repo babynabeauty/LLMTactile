@@ -9,7 +9,10 @@ is the median mass and the geometric mean of each bound over the repeats.
   python risk_mvp/frontend/astra_props.py ask --out outputs/risk_mvp/frontend/astra       # codex exec
 Writes photos/<oid>.png, answers/<oid>_r<k>.json and outputs/risk_mvp/frontend/astra_props.json
 ({oid: {mass_kg, safe_force_N: [lo, hi], name, material, answers}}), which eval_stages.py --astra reads.
-Nothing here reads the object's catalogue mass or category.
+Nothing in render / ask reads the object's catalogue mass or category. `truth` (task grasp-I, reference run only)
+writes the same file format from the truth instead: catalogue mass and the category's damage range.
+
+  python risk_mvp/frontend/astra_props.py truth --props outputs/risk_mvp/frontend_I/truth_props.json
 """
 from __future__ import annotations
 
@@ -129,9 +132,22 @@ def cmd_ask(a, ids):
     print('WROTE', a.props)
 
 
+def truth_props(ids) -> dict:
+    from risk_mvp import objects as O
+    return {o: dict(mass_kg=float(O.CATALOG[o]['mass_kg']), safe_force_N=[float(x) for x in
+                                                                          O.CATEGORIES[O.CATALOG[o]['category']]],
+                    name=o, material=O.CATALOG[o]['category'], answers=0) for o in ids}
+
+
+def cmd_truth(a, ids):
+    a.props.parent.mkdir(parents=True, exist_ok=True)
+    a.props.write_text(json.dumps(truth_props(ids), indent=1)+'\n')
+    print('WROTE', a.props)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=('render', 'ask'))
+    ap.add_argument('cmd', choices=('render', 'ask', 'truth'))
     ap.add_argument('--out', type=Path, default=ROOT/'outputs/risk_mvp/frontend/astra')
     ap.add_argument('--props', type=Path, default=ROOT/'outputs/risk_mvp/frontend/astra_props.json')
     ap.add_argument('--objects', nargs='*')
@@ -145,6 +161,8 @@ def main():
     ap.add_argument('--redo', action='store_true')
     a = ap.parse_args()
     ids = a.objects or all_objects()
+    if a.cmd == 'truth':
+        return cmd_truth(a, ids)
     from risk_mvp import objects as O
     O.download(ids)
     (cmd_render if a.cmd == 'render' else cmd_ask)(a, ids)

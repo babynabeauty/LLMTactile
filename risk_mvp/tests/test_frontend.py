@@ -272,47 +272,25 @@ def test_layout_thresholds_in_category_range():
         assert th == [l['threshold_N'] for l in H.layouts(oid, 40, 3)]
 
 
-def _ring_contacts(E=2, r=.03):
-    """thumb on -x, index and middle on +x of a 30 mm ball at the origin, inward normals (world = object frame)."""
-    pts = dict(thumb=np.array([-r, 0, 0]), index=np.array([r, .01, 0]), middle=np.array([r, -.01, 0]))
-    c = {}
-    for f, p in pts.items():
-        n = -p/np.linalg.norm(p)
-        c[f] = dict(point=np.tile(p, (E, 1)), normal=np.tile(n, (E, 1)), fn=np.ones(E), has=np.ones(E, bool))
-    return c
-
-
-def test_force_module_sets_targets_from_belief():
-    pytest.importorskip('cvxpy')
+def test_force_module_v2_hold_and_cap():
     from risk_mvp.frontend import moduleb as MB
-    fingers, E = ('thumb', 'index', 'middle'), 2
-    c, center, R = _ring_contacts(E), np.zeros((E, 3)), np.tile(np.eye(3), (E, 1, 1))
-    out = {}
-    for mass in (.05, .3):
-        targets = {f: np.full(E, 9.) for f in fingers}
-        fm = MB.ForceModule(fingers, dict(mass_kg=mass, safe_force_N=[4., 12.]), [0], targets)
-        fm.on_tick(c, center, R, np.array([-1, -1]))                       # nobody touches yet: nothing changes
-        assert all(np.all(targets[f] == 9.) for f in fingers)
-        fm.on_tick(c, center, R, np.array([0, 0]))
-        assert all(targets[f][1] == 9. for f in fingers)                   # env 1 is not this module's
-        assert all(.1 <= targets[f][0] <= MB.FMAX_N for f in fingers)
-        assert fm.summary(0)['allocated'] and not fm.summary(1)['allocated']
-        out[mass] = sum(targets[f][0] for f in fingers)
-    assert out[.3] > out[.05]                                              # heavier -> more squeeze
+    tri = dict(thumb=2., index=1., middle=1.)
+    can = MB.finger_forces(tri, dict(mass_kg=.349, safe_force_N=[30., 80.]))
+    need = MB.K_SLIP*.349*MB.G/(2*MB.MU_HAT)
+    assert can['forces']['thumb'] == pytest.approx(min(need, MB.FMAX_N), abs=1e-3) and not can['limited_by_damage']
+    assert can['forces']['index'] == pytest.approx(can['forces']['middle'])
+    peach = MB.finger_forces(tri, dict(mass_kg=.033, safe_force_N=[.5, 2.]))
+    assert peach['limited_by_damage'] and peach['forces']['thumb'] == pytest.approx(peach['cap_N'], abs=1e-3)
+    assert peach['cap_N'] == pytest.approx(np.exp(-1.6449*MB.SIGMA), rel=1e-3)        # median 1 N, 5 % quantile
+    assert all(v >= MB.MIN_N for v in peach['forces'].values())
+    light = MB.finger_forces(dict(thumb=2., index=2.), dict(mass_kg=.005, safe_force_N=[10., 20.]))
+    assert light['forces'] == dict(thumb=MB.MIN_N, index=MB.MIN_N)
 
 
-def test_force_module_fragile_belief_squeezes_less():
-    pytest.importorskip('cvxpy')
-    from risk_mvp.frontend import moduleb as MB
-    fingers, E = ('thumb', 'index', 'middle'), 1
-    c, center, R = _ring_contacts(E), np.zeros((E, 3)), np.eye(3)[None]
-    tot = {}
-    for rng in ([.5, 1.5], [10., 30.]):
-        targets = {f: np.full(E, 1.) for f in fingers}
-        fm = MB.ForceModule(fingers, dict(mass_kg=.02, safe_force_N=rng), [0], targets)
-        fm.on_tick(c, center, R, np.array([0]))
-        tot[rng[0]] = max(targets[f][0] for f in fingers)
-    assert tot[.5] <= tot[10.] + 1e-6
+def test_astra_truth_props():
+    from risk_mvp.frontend import astra_props as AP
+    t = AP.truth_props(['015_peach', 'bread_semmel_rigid'])
+    assert t['015_peach']['safe_force_N'] == [.5, 2.] and t['bread_semmel_rigid']['mass_kg'] == pytest.approx(.026)
 
 
 def test_astra_combine_and_parse():
