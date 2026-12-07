@@ -3,330 +3,533 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LLMTactile 研究进展</title>
+<title>LLMTactile · 方法与进展</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
-/* VOICE a group-meeting page: say what we did, show it in the simulator
-   IDEA the simulator's own frames carry the page: a dark band in the simulator's navy, one real grasp split into who-does-what, objects as thumbnails beside their numbers
-   COLOUR sim navy #0d1824 for image bands, white ground, ink #121212, blue #2f74b5 for what the coding agent learns, red #d23b2a for the locked force primitives and for failures
-   TYPE Source Serif 4 600 titles, Inter + PingFang/YaHei text
-   LAYOUT hero text left / held-object mosaic right; storyboard of five frames; object strips with numbers; demo = frames + force axis */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f161d);--ink:light-dark(#121212,#e8edf1);--mut:light-dark(#5b6670,#9aa8b1);--rule:light-dark(#d9e0e5,#26333d);--pan:light-dark(#eef3f6,#16212a);
- --navy:#0d1824;--on:#e9eff4;--onm:#9fb3c4;--ag:light-dark(#2f74b5,#6fb0ea);--lk:light-dark(#d23b2a,#ff6b5a)}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f161d);
+  --ink:light-dark(#121212,#e8edf1);
+  --mut:light-dark(#5b6670,#9aa8b1);
+  --rule:light-dark(#d9e0e5,#26333d);
+  --pan:light-dark(#f3f6f8,#16212a);
+  --codebg:light-dark(#f6f8fa,#101922);
+  --navy:#0d1824;--on:#e9eff4;--onm:#9fb3c4;
+  --ag:light-dark(#2563a6,#6fb0ea);
+  --ag-soft:light-dark(rgba(37,99,166,.08),rgba(111,176,234,.12));
+  --lk:light-dark(#c93626,#ff6b5a);
+  --lk-soft:light-dark(rgba(201,54,38,.08),rgba(255,107,90,.12));
+  --ok:light-dark(#1d7a46,#4cc38a);
+  --warn:light-dark(#b26a00,#f0a830);
+}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:56px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip}
-h1,h2{font-family:"Source Serif 4","Songti SC","Noto Serif SC",serif;font-weight:600;letter-spacing:-.01em;line-height:1.18;text-wrap:balance;margin:0}
-h1{font-size:clamp(26px,2.75vw,36px);word-break:keep-all;overflow-wrap:anywhere}
-h2{font-size:clamp(23px,2.6vw,31px);margin-bottom:8px}
-h3{font-size:17px;margin:0 0 6px}
-p{margin:0 0 12px;max-width:74ch}
-code{font:13.5px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.62 Inter,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4","Songti SC","Noto Serif SC",serif;font-weight:600;letter-spacing:-.01em;line-height:1.22;margin:0}
+h1{font-size:clamp(26px,2.8vw,36px)}
+h2{font-size:clamp(21px,2.2vw,27px);margin-bottom:8px}
+h3{font-size:16px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:82ch}
+code{font:13px ui-monospace,Menlo,Consolas,monospace;background:var(--codebg);padding:1px 5px;border-radius:3px}
+.dark code{background:rgba(255,255,255,.12);color:#fff}
 img{display:block;width:100%;height:auto}
-.band{padding:clamp(30px,4.2vw,60px) max(5vw,16px)}
+.band{padding:clamp(26px,3.6vw,48px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .dark{background:var(--navy);color:var(--on)}
-.dark .note{color:var(--onm)}
 .note{font-size:13px;color:var(--mut)}
-.kick{font:600 13px Inter,sans-serif;letter-spacing:.04em;color:#7fb7e8;margin-bottom:10px}
-/* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:36px;align-items:start}
-.hero .lead{font-size:16.5px;color:#d7e1ea}
-.hero .lead b,.steps4 b{color:#fff}
-.hero code{color:#fff}
-.steps4{padding-left:1.3em;margin:0 0 12px;font-size:16px;color:#d7e1ea}
-.steps4 li{margin-bottom:5px}
-.mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.mosaic figure{margin:0;position:relative}
-.mosaic figcaption{position:absolute;left:6px;bottom:5px;font-size:12px;background:rgba(13,24,36,.8);color:#fff;padding:1px 6px}
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #2b3d50;margin-top:26px}
-.figs div{padding:14px 16px 4px 0}
-.figs b{display:block;font:600 18px/1.3 "Source Serif 4","Songti SC",serif;color:#fff;margin-bottom:3px}
-.figs span{font-size:14px;color:var(--onm)}
-.figs em{font-style:normal;color:#fff;font-weight:600}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
-nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
-nav a{flex:none;padding:12px 10px;color:var(--ink);text-decoration:none;font-size:14px;border-bottom:2px solid transparent}
-nav a:hover,nav a:focus-visible{border-color:var(--ag);outline:none}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:2px;color:#fff;white-space:nowrap}
-.tag.ag{background:var(--ag)}.tag.lk{background:var(--lk)}.tag.ms{background:#5b6670}
-/* storyboard */
-.story{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px}
-.story figure{margin:0;background:var(--pan)}
-.story .ph{position:relative}
-.story .no{position:absolute;left:0;top:0;background:var(--navy);color:#fff;font:600 13px Inter;padding:3px 9px}
-.story figcaption{padding:10px 12px 12px;font-size:14px;line-height:1.5}
-.story figcaption b{display:block;font-size:15px;margin:6px 0 3px}
-.archive{margin-top:10px;background:var(--pan);padding:12px 14px;font-size:14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-/* learn */
-.loop{display:flex;align-items:stretch;margin:18px 0 6px}
-.loop .n{flex:1 1 0;border:1.5px solid var(--rule);padding:10px 12px;font-size:14px;background:var(--bg)}
-.loop .n b{display:block;font-size:15px}
-.loop .n.hl{border-color:var(--ag)}
-.loop .a{flex:none;width:24px;display:grid;place-items:center;color:var(--mut)}
-.back{font-size:13.5px;color:var(--ag);font-weight:600;margin:0}
-.objs{display:grid;gap:8px;margin-top:8px;grid-template-columns:repeat(9,minmax(0,1fr))}
-.objs figure{margin:0}
-.objs figcaption{font-size:12.5px;color:var(--mut);margin-top:3px;text-align:center}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:36px;margin-top:28px;align-items:start}
-.ho{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px 14px;align-items:center;margin-top:8px}
+.dark .note{color:var(--onm)}
+.kick{font:600 12.5px Inter,sans-serif;letter-spacing:.05em;color:#7fb7e8;margin-bottom:10px;text-transform:uppercase}
+
+/* Hero (Idea Summary only, no training images) */
+.hero-lead{font-size:16.5px;color:#d7e1ea;margin-top:14px;max-width:86ch}
+.hero-lead b{color:#fff}
+.kpi-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-top:1px solid #26394c;margin-top:22px;padding-top:18px}
+.kpi b{display:block;font:600 15.5px Inter,sans-serif;color:#fff;margin-bottom:4px}
+.kpi span{font-size:13.5px;color:var(--onm)}
+.kpi em{font-style:normal;color:#fff;font-weight:600}
+
+/* Interactive Pipeline (Method Overview) */
+.pipe-hint{font-size:13.5px;color:var(--mut);margin-bottom:16px}
+.pipe-groups{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:stretch}
+.pipe-group{border:2px solid var(--rule);border-radius:8px;padding:14px;background:var(--bg);cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .15s;display:flex;flex-direction:column}
+.pipe-group.mod-a{border-color:color-mix(in srgb,var(--ag) 45%,var(--rule))}
+.pipe-group.mod-b{border-color:color-mix(in srgb,var(--lk) 45%,var(--rule))}
+.pipe-group:hover{transform:translateY(-2px)}
+.pipe-group.mod-a:hover,.pipe-group.mod-a.active{border-color:var(--ag);box-shadow:0 6px 20px -8px rgba(37,99,166,.35);background:var(--ag-soft)}
+.pipe-group.mod-b:hover,.pipe-group.mod-b.active{border-color:var(--lk);box-shadow:0 6px 20px -8px rgba(201,54,38,.35);background:var(--lk-soft)}
+.pg-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.pg-title{font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px}
+.pg-cta{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid currentColor}
+.mod-a .pg-title,.mod-a .pg-cta{color:var(--ag)}
+.mod-b .pg-title,.mod-b .pg-cta{color:var(--lk)}
+
+.steps-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1}
+.steps-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1}
+.step-card{margin:0;background:var(--bg);border:1px solid var(--rule);border-radius:5px;overflow:hidden;display:flex;flex-direction:column}
+.step-card .ph{position:relative}
+.step-card .no{position:absolute;left:0;top:0;background:var(--navy);color:#fff;font:600 12px Inter;padding:2px 8px}
+.step-card figcaption{padding:8px 10px 10px;font-size:13px;line-height:1.48;flex:1}
+.step-card figcaption b{display:block;font-size:14px;margin:4px 0 2px}
+.archive-bar{margin-top:12px;background:var(--pan);border-left:3px solid var(--lk);padding:10px 14px;font-size:13.5px;border-radius:0 4px 4px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* Sticky Module Switcher */
+.tab-bar{position:sticky;top:0;z-index:10;background:var(--bg);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.tab-inner{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);display:flex;gap:8px;overflow-x:auto;align-items:center}
+.tab-btn{appearance:none;background:none;border:none;border-bottom:3px solid transparent;padding:13px 14px;font:600 14.5px Inter,"PingFang SC",sans-serif;color:var(--mut);cursor:pointer;white-space:nowrap;transition:color .15s,border-color .15s}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active[data-tab="rua"]{color:var(--ag);border-bottom-color:var(--ag)}
+.tab-btn.active[data-tab="force"]{color:var(--lk);border-bottom-color:var(--lk)}
+.tab-btn.active[data-tab="status"]{color:var(--ink);border-bottom-color:var(--ink)}
+
+/* Panels */
+.panel{display:none}
+.panel.active{display:block}
+.sub-h{display:flex;align-items:center;gap:10px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.sub-h:first-child{margin-top:0}
+.sub-h h3{margin:0;font-size:18px}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:3px;color:#fff;white-space:nowrap}
+.tag.ag{background:var(--ag)}.tag.lk{background:var(--lk)}.tag.ms{background:#5b6670}.tag.ok{background:var(--ok)}.tag.warn{background:var(--warn)}
+
+/* RUA Training Loop & Cards */
+.loop{display:flex;align-items:stretch;margin:14px 0 16px}
+.loop .n{flex:1 1 0;border:1.5px solid var(--rule);padding:10px 12px;font-size:13.5px;background:var(--pan);border-radius:5px}
+.loop .n b{display:block;font-size:14.5px;margin-bottom:2px}
+.loop .n.hl{border-color:var(--ag);background:var(--ag-soft)}
+.loop .a{flex:none;width:22px;display:grid;place-items:center;color:var(--mut);font-weight:700}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.card{background:var(--pan);border:1px solid var(--rule);border-radius:6px;padding:16px 18px}
+.card.top-ag{border-top:3px solid var(--ag)}
+.card.top-lk{border-top:3px solid var(--lk)}
+.rules{margin:6px 0 0;padding-left:1.25em;font-size:14px}
+.rules li{margin-bottom:6px}
+
+/* Holdout bars & compact train gallery */
+.ho{display:grid;grid-template-columns:108px minmax(0,1fr);gap:12px 14px;align-items:center;margin-top:10px}
 .ho .nm{font-size:14px;font-weight:600;margin-bottom:4px}
-.hb{display:grid;grid-template-columns:5.6em minmax(0,1fr) 3em;gap:3px 8px;align-items:center;font-size:12.5px}
-.hb .t{height:10px;background:var(--bg);position:relative}
+.hb{display:grid;grid-template-columns:5.2em minmax(0,1fr) 2.8em;gap:3px 8px;align-items:center;font-size:12.5px}
+.hb .t{height:10px;background:var(--bg);position:relative;border-radius:2px;overflow:hidden}
 .hb .t i{position:absolute;left:0;top:0;bottom:0;background:var(--mut)}
 .hb .t i.us{background:var(--ag)}
 .hb .v{text-align:right;font-variant-numeric:tabular-nums}
-.tot{border-top:2px solid var(--ink);margin-top:14px;padding-top:8px;font-size:15px}
-.rules{margin:8px 0 0;padding-left:1.2em;font-size:15px}
-.rules li{margin-bottom:5px}
-/* demo */
-.demo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;margin-top:16px}
-.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.frames figure{margin:0;position:relative}
-.frames figcaption{position:absolute;left:0;top:0;background:rgba(13,24,36,.82);color:#fff;font-size:12px;padding:1px 7px}
-.verdict{margin:8px 0 0;font-size:15px}
-.verdict b.ok{color:var(--ag)}.verdict b.bad{color:var(--lk)}
-.ctrl{display:grid;gap:12px;align-content:start}
-.ctrl label{font-size:14px;color:var(--mut)}
-select{padding:9px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);width:100%;font:16px Inter,"PingFang SC",sans-serif}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-button{min-height:44px;padding:0 15px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;font:15px Inter,"PingFang SC",sans-serif}
-button.pri{background:var(--ag);border-color:var(--ag);color:#fff}
-button.done{border-color:var(--ag);color:var(--ag)}
-button.pri.done{color:#fff}
-button:focus-visible,select:focus-visible{outline:2px solid var(--lk);outline-offset:2px}
-.glog{margin:0;padding-left:1.2em;font-size:14.5px;display:grid;gap:6px}
-#gax{display:block;width:100%;height:auto}
-svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif}
-/* principles + results */
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:14px}
-.cols>div{border-top:2px solid var(--ink);padding-top:12px}
-.cols p{font-size:15px}
-.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 34px;margin-top:16px}
-.res>section{border-top:2px solid var(--ink);padding-top:12px}
-.res .so{font-size:15px;border-left:3px solid var(--ag);padding-left:10px;margin-top:10px}
-.bars{display:grid;grid-template-columns:max-content minmax(0,1fr) 3.4em;gap:6px 10px;align-items:center;font-size:14px;margin:10px 0}
-.bars .t{height:16px;background:var(--pan);position:relative}
-.bars .t i{position:absolute;left:0;top:0;bottom:0;background:var(--mut)}
-.bars .t i.us{background:var(--ag)}
-.bars .t i.top{background:color-mix(in srgb,var(--mut) 45%,transparent)}
-.bars .t em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
-.bars .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.db{display:grid;grid-template-columns:5em minmax(0,1fr) 6.5em;gap:8px 10px;align-items:center;font-size:14px;margin:10px 0}
-.db .t{position:relative;height:18px;border-bottom:1px solid var(--rule)}
-.db .t s{position:absolute;top:8px;height:2px;background:var(--ag);text-decoration:none}
-.db .t i,.db .t u{position:absolute;top:3px;width:12px;height:12px;border-radius:50%;margin-left:-6px;text-decoration:none}
-.db .t i{border:2px solid var(--mut);background:var(--bg)}
-.db .t u{background:var(--ag)}
-.db .v{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot{border-top:2px solid var(--ink);margin-top:12px;padding-top:8px;font-size:14px}
+
+details.train-fold{margin-top:16px;border:1px solid var(--rule);border-radius:6px;padding:10px 14px;background:var(--bg)}
+details.train-fold summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ag)}
+.objs{display:grid;gap:8px;margin-top:12px;grid-template-columns:repeat(9,minmax(0,1fr))}
+.objs figure{margin:0}
+.objs figcaption{font-size:12px;color:var(--mut);margin-top:3px;text-align:center}
+
+/* Equations */
+.eq{background:var(--codebg);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;font:12.5px/1.65 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;margin:8px 0;color:var(--ink)}
+.eq .cm{color:var(--mut)}
+.eq b{color:var(--lk)}
+
+/* Tables */
 .tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14.5px}
+table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
-th{font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink)}
+th{font-size:12.5px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 td.us{color:var(--ag);font-weight:700}
+td.us-r{color:var(--lk);font-weight:700}
+.so{font-size:14px;border-left:3px solid var(--ag);padding-left:10px;margin-top:10px}
+.so.red{border-left-color:var(--lk)}
+
+/* Interactive Force Demo */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;margin-top:12px}
+.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.frames figure{margin:0;position:relative}
+.frames figcaption{position:absolute;left:0;top:0;background:rgba(13,24,36,.82);color:#fff;font-size:11.5px;padding:1px 6px}
+.verdict{margin:8px 0 0;font-size:14px}
+.verdict b.ok{color:var(--ag)}.verdict b.bad{color:var(--lk)}
+.ctrl{display:grid;gap:10px;align-content:start}
+.ctrl label{font-size:13px;color:var(--mut)}
+select{padding:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);width:100%;font:14.5px Inter,"PingFang SC",sans-serif;border-radius:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button.act{min-height:38px;padding:0 13px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;font:13.5px Inter,"PingFang SC",sans-serif;border-radius:4px}
+button.act.pri{background:var(--lk);border-color:var(--lk);color:#fff}
+button.act.done{border-color:var(--lk);color:var(--lk)}
+button.act.pri.done{color:#fff}
+.glog{margin:0;padding-left:1.2em;font-size:13.5px;display:grid;gap:5px}
+#gax{display:block;width:100%;height:auto}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif}
+
 footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
-@media(max-width:1000px){.hero,.demo,.split{grid-template-columns:minmax(0,1fr)}.story{grid-template-columns:repeat(3,minmax(0,1fr))}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:720px){.cols,.res{grid-template-columns:minmax(0,1fr)}.story{grid-template-columns:repeat(2,minmax(0,1fr))}
- .objs{grid-template-columns:repeat(3,minmax(0,1fr))}.loop{flex-direction:column}.loop .a{width:auto;height:18px}.loop .a span{display:none}.loop .a::before{content:"↓"}
- .frames{grid-template-columns:repeat(2,minmax(0,1fr))}.ho{grid-template-columns:96px minmax(0,1fr)}}
-@media(max-width:480px){.figs{grid-template-columns:minmax(0,1fr)}.story{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(max-width:1024px){
+  .pipe-groups,.grid-2,.grid-3,.demo{grid-template-columns:minmax(0,1fr)}
+  .kpi-row{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:720px){
+  .steps-3,.steps-2{grid-template-columns:minmax(0,1fr)}
+  .objs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .loop{flex-direction:column}.loop .a{width:auto;height:18px}.loop .a span{display:none}.loop .a::before{content:"↓"}
+  .frames{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
+
+<!-- ==================== TOP: IDEA SUMMARY ==================== -->
 <header class="band dark">
  <div class="wrap">
-  <div class="kick">研究进展 · 2026-12-07 · UR7e + XHand，Genesis 仿真</div>
-  <div class="hero">
-   <div>
-    <h1>给 Robot Use Agent 补上抓取的最后一步：<br>零样本抓新物体，<wbr>不滑落，<wbr>也不压坏</h1>
-    <p class="lead" style="margin-top:16px">借用 RUA（PyRUA-Dex）的做法写抓取程序：让编码 agent 在仿真里反复试抓，每个物体随机摆放、只给带噪声的测量；评价器按"靠近 → 碰到 → 拿住"分阶段打分，编码 agent 盯着最差的阶段改 <code>policy.py</code>，在 9 个训练物体（每个 24 个随机摆放）上约 35 分钟收敛，冻结后就是一段普通 Python，抓新物体时不再调用大模型。这个程序管的是"手怎么到位"；手碰到物体以后用多大的力，它回答不了：力小了滑落，力大了压坏，取决于看不见的质量、摩擦和强度。</p>
-    <p class="lead" style="margin-bottom:4px">我们补上的是力这一步，做成程序抓取时调用的锁定原语，分四步：</p>
-    <ol class="steps4">
-     <li><b>Astra 看图</b>给先验：物体的强度类别、安全力范围；水果这类会局部压伤的物体，再标出薄弱区域。</li>
-     <li><b>轻捏试探</b>：抓之前轻轻捏一下读刚度。刚度和强度相关的材料（纸杯、水果）能据此修正先验。</li>
-     <li><b>信念</b>：把先验和试探读数合成"多大力会坏"的分布（对数阈值；物体整体强度加区域偏移的分层模型），算出每根手指在某个力下压坏的概率。</li>
-     <li><b>分力器</b>：每个控制步解一次锥规划，在"托住重量、不出摩擦锥（不滑）、总压坏概率不超过 5%、电机上限"下求总力最小；托不住时优先保证拿住。</li>
-    </ol>
-    <p class="lead">抓取程序本身不变，换一个新物体只是换了 Astra 的先验和试探读数，所以能零样本地抓。抓完的"坏 / 没坏"按删失数据写进档案，再抓同一或相似物体时用来更新信念（经验累积，作为分支）。</p>
-   </div>
-   <div>
-    <div class="mosaic">
-     <figure><img src="img/obj_012_strawberry.jpg" alt="仿真中手抓起草莓"><figcaption>草莓</figcaption></figure>
-     <figure><img src="img/obj_teacup.jpg" alt="仿真中手抓起茶杯"><figcaption>茶杯</figcaption></figure>
-     <figure><img src="img/obj_lightbulb.jpg" alt="仿真中手抓起灯泡"><figcaption>灯泡</figcaption></figure>
-     <figure><img src="img/obj_glass_cup.jpg" alt="仿真中手抓起玻璃杯"><figcaption>玻璃杯</figcaption></figure>
-     <figure><img src="img/obj_056_tennis_ball.jpg" alt="仿真中手抓起网球"><figcaption>网球</figcaption></figure>
-     <figure><img src="img/obj_egg_lying.jpg" alt="仿真中手抓起横放的鸡蛋"><figcaption>横放鸡蛋</figcaption></figure>
-     <figure><img src="img/obj_015_peach.jpg" alt="仿真中手抓起桃"><figcaption>桃</figcaption></figure>
-     <figure><img src="img/obj_paper_cup.jpg" alt="仿真中手抓起纸杯"><figcaption>纸杯</figcaption></figure>
-     <figure><img src="img/obj_018_plum.jpg" alt="仿真中手抓起李子"><figcaption>李子</figcaption></figure>
-    </div>
-    <p class="note" style="margin-top:8px">Genesis 仿真里的抓取截图：UR7e 机械臂 + XHand 灵巧手，13 个刚体物体中的 9 个。</p>
-   </div>
+  <div class="kick">LLMTactile · ICML 2027 研究进展 · 2026-12-07 · UR7e + XHand (Genesis)</div>
+  <h1>给 Robot Use Agent 补上力控闭环：零样本抓取新物体，不滑落、不压坏</h1>
+  <p class="hero-lead">
+   <b>核心 Idea：</b>单靠程序化 RUA（类似 PyRUA-Dex）能根据几何形状把手精准送到位，但回答不了“碰到物体后该用多大力”——力小了滑落，力大了压坏。我们将抓取彻底解耦为两大模块：<b>前半段</b>用编码 Agent 离线学出冻结 Python 程序 <code>policy.py</code> 解决几何到位与零样本泛化；<b>后半段</b>封装为锁定原语，由 <b>Astra 先验 + 轻捏试探 → CensorBayes 删失信念更新 → SOCP 分力器</b> 决定每根手指的力，目标是<b>第一次抓新物体就成功（提起 5 cm、保持 2 秒、不滑、不坏）</b>。
+  </p>
+  <div class="kpi-row">
+   <div class="kpi"><b>模块 A · RUA 程序化抓取（前端）</b><span>留出 4 物体零样本拿住率 <em>38% → 66%</em>（仅改 1 个文件，约 35 min 收敛，部署 0 大模型调用）</span></div>
+   <div class="kpi"><b>模块 B · CensorBayes + 分力器（后端）</b><span>早期组首次压坏率 <em>33.7% → 2.1%</em>；易碎组 <em>14.8% → 7.0%</em>；删失历史更新误差 <em>0.01</em></span></div>
   </div>
-  <div class="figs">
-   <div><b>在仿真里学，冻结部署</b><span>编码 agent 按分阶段的失败原因改写抓取程序，只改一个文件，最后冻结成 Python</span></div>
-   <div><b>零样本抓新物体</b><span>规则只看形状、不认物体；4 个留出物体上拿住率 <em>30% → 66%</em>（固定模板 → 编码 agent），没有一个变差</span></div>
-   <div><b>最后一步：带风险的力</b><span>Astra 先验 + 轻捏 → 信念 → 分力器，同时管不滑落、不压坏；采集中第一次抓的压坏率 <em>2.1%</em>，平均分力 33.7%</span></div>
-   <div><b>分支：经验累积</b><span>每次抓取的"坏 / 没坏"写进档案，按删失数据精确更新，同一物体或相似物体越抓越准</span></div>
-  </div>
-  <p class="note" style="margin-top:10px">两半目前各自在仿真里验证：抓取程序的零样本结果用固定的力，力的结果来自数据采集时的抓取；二者接起来的端到端成功率还没有测。</p>
  </div>
 </header>
-<nav><div class="scroll"><a href="#flow">一次抓取，谁负责哪一步</a><a href="#learn">抓取程序怎么学出来</a><a href="#demo">力是怎么定出来的</a><a href="#ideas">力原语的三条原则</a><a href="#results">实验结果</a></div></nav>
 
-<section class="band" id="flow">
+<!-- ==================== OVERALL PIPELINE (CLICKABLE) ==================== -->
+<section class="band" id="overview">
  <div class="wrap">
-  <h2>一次抓取，谁负责哪一步</h2>
-  <p>下面是仿真里的一次茶杯抓取。<span class="tag ag">蓝色</span> 是编码 agent 学出来的抓取程序负责的部分，<span class="tag lk">红色</span> 是锁定的力原语，程序只调用、不改。</p>
-  <div class="story">
-   <figure><div class="ph"><img src="img/f_teacup_start_v0.jpg" alt="茶杯放在桌上"><span class="no">1</span></div>
-    <figcaption><span class="tag ms">测量</span><b>看到物体</b>相机给出物体中心和表面点，带噪声；不知道是什么物体、多重、多滑。Astra 看同一张图给出强度先验。</figcaption></figure>
-   <figure><div class="ph"><img src="img/f_teacup_descend_v0.jpg" alt="手下降靠近茶杯"><span class="no">2</span></div>
-    <figcaption><span class="tag ag">抓取程序</span><b>决定怎么到位</b>按形状选手型（三指 / 包裹）、手腕朝向和高度；茶杯上截面接近圆、带把手，就用圆拟合找杯身，从把手另一侧包裹。</figcaption></figure>
-   <figure><div class="ph"><img src="img/f_teacup_close_v0.jpg" alt="手指合拢碰到茶杯"><span class="no">3</span></div>
-    <figcaption><span class="tag lk">touch_close</span><b>合拢，碰到就停</b>手指慢慢合拢，每根手指碰到物体就停，返回哪几根手指碰到了。</figcaption></figure>
-   <figure><div class="ph"><img src="img/f_teacup_close_v1.jpg" alt="另一视角：手指贴住茶杯"><span class="no">4</span></div>
-    <figcaption><span class="tag lk">probe_and_estimate</span><b>轻捏，估计多大力会坏</b>轻捏读刚度，和 Astra 先验合成信念，得到每根手指在不同力下压坏的概率。</figcaption></figure>
-   <figure><div class="ph"><img src="img/f_teacup_hold_v0.jpg" alt="手提起茶杯并保持"><span class="no">5</span></div>
-    <figcaption><span class="tag lk">grasp_and_lift</span><b>分力，提起保持</b>分力器在"不滑、压坏概率 ≤ 5%"下给每根手指定力，提起 5 cm、保持 2 秒。</figcaption></figure>
+  <h2>总体流程</h2>
+  <div class="pipe-groups">
+   <!-- Clickable Module A -->
+   <div class="pipe-group mod-a active" id="card-rua" onclick="openModule('rua', true)" role="button" tabindex="0">
+    <div class="pg-head">
+     <div class="pg-title"><span class="tag ag">模块 A</span> RUA 程序化抓取（前端到位）</div>
+     <span class="pg-cta">查看做法 · 训练 · 实验 ↓</span>
+    </div>
+    <div class="steps-3">
+     <figure class="step-card">
+      <div class="ph"><img src="img/f_teacup_start_v0.jpg" alt="看到物体"><span class="no">1</span></div>
+      <figcaption><span class="tag ms">感知</span><b>测几何 + 看图</b>相机输出带噪声表面点；Astra 看同一张图给出强度类别与安全力先验。</figcaption>
+     </figure>
+     <figure class="step-card">
+      <div class="ph"><img src="img/f_teacup_descend_v0.jpg" alt="手腕到位"><span class="no">2</span></div>
+      <figcaption><span class="tag ag">policy.py</span><b>选型与到位</b>冻结代码按形状选手型（三指/包裹）与手腕位姿（圆拟合避开把手）。</figcaption>
+     </figure>
+     <figure class="step-card">
+      <div class="ph"><img src="img/f_teacup_close_v0.jpg" alt="合拢轻触"><span class="no">3</span></div>
+      <figcaption><span class="tag ag">touch_close</span><b>合拢，碰到就停</b>手指慢速合拢，每根手指触发轻触阈值即停，交接给后端力控。</figcaption>
+     </figure>
+    </div>
+   </div>
+
+   <!-- Clickable Module B -->
+   <div class="pipe-group mod-b" id="card-force" onclick="openModule('force', true)" role="button" tabindex="0">
+    <div class="pg-head">
+     <div class="pg-title"><span class="tag lk">模块 B</span> CensorBayes + 分力器（后端力控）</div>
+     <span class="pg-cta">查看做法 · 训练 · 实验 ↓</span>
+    </div>
+    <div class="steps-2">
+     <figure class="step-card">
+      <div class="ph"><img src="img/f_teacup_close_v1.jpg" alt="轻捏试探"><span class="no">4</span></div>
+      <figcaption><span class="tag lk">CensorBayes</span><b>轻捏 + 信念更新</b>轻捏读刚度，结合先验与历史删失记录，输出各指压坏概率曲线。</figcaption>
+     </figure>
+     <figure class="step-card">
+      <div class="ph"><img src="img/f_teacup_hold_v0.jpg" alt="分力抬升"><span class="no">5</span></div>
+      <figcaption><span class="tag lk">SOCP 分力器</span><b>分力提起保持</b>在“不滑、总压坏概率 ≤ 5%”下分配多指力，提起 5 cm 保持 2 秒。</figcaption>
+     </figure>
+    </div>
+   </div>
   </div>
-  <div class="archive"><span class="tag ms">档案</span><span>结果按删失数据记下：在 F 牛下没坏（阈值 &gt; F）、在 (L, U] 之间压坏、或掉落；再抓同一或相似物体时，回到第 4 步更新信念。</span></div>
-  <p class="note" style="margin-top:10px">画面是现有仿真的真实帧，这次抓取用的是固定的默认力；第 4、5 步的轻捏和分力是要接入的原语，在另一条实验线上单独验证。</p>
+
+  <div class="archive-bar">
+   <div><span class="tag ms">经验档案（闭环分支）</span> 每次抓取后由 <code>DamageJudge</code> 记下删失结果：在 <i>F</i> 下没坏（<code>θ &gt; F</code>）或在 <code>(L, U]</code> 压坏；再抓同一/相似物体时回填第 4 步做精确贝叶斯更新。</div>
+   <span class="note">注：上方截图为现有仿真真实帧（固定默认力），两半端到端联调尚未执行。</span>
+  </div>
  </div>
 </section>
 
-<section class="band" id="learn" style="background:var(--pan)">
+<!-- ==================== MODULE TABS ==================== -->
+<div class="tab-bar" id="detail-workspace">
+ <div class="tab-inner" role="tablist">
+  <button class="tab-btn active" data-tab="rua" onclick="openModule('rua', false)" role="tab">模块 A：RUA 抓取（做法 · 训练 · 实验）</button>
+  <button class="tab-btn" data-tab="force" onclick="openModule('force', false)" role="tab">模块 B：CensorBayes + 分力器（做法 · 训练 · 实验）</button>
+  <button class="tab-btn" data-tab="status" onclick="openModule('status', false)" role="tab">当前进度与待决事项</button>
+ </div>
+</div>
+
+<!-- ==================== PANEL A: RUA GRASPING ==================== -->
+<section class="band panel active" id="panel-rua">
  <div class="wrap">
-  <h2>抓取程序怎么学出来：编码 agent 盯着最差的阶段改</h2>
+  <div class="sub-h"><span class="tag ag">做法与训练</span><h3>1. 编码 Agent 怎么“训练”出冻结抓取程序 <code>policy.py</code></h3></div>
+  <p>借鉴 PyRUA-Dex，不训练神经网络、不采集遥操作示教，而是把<b>离线代码迭代</b>当作训练过程：编码 Agent 在仿真中批量试抓，盯着通过率最低的阶段修改唯一文件 <code>risk_mvp/frontend/policy.py</code>，收敛后彻底冻结，部署时零大模型调用。</p>
+
   <div class="loop">
-   <div class="n hl"><b>编码 agent</b>读评价结果和自己的笔记</div><div class="a"><span>→</span></div>
-   <div class="n hl"><b>改 <code>policy.py</code></b>唯一能改的文件；规则只能看形状</div><div class="a"><span>→</span></div>
-   <div class="n"><b>批量试抓</b>9 个物体 × 24 个随机摆放（角度、位置、摩擦、质量都随机），约 3 分钟</div><div class="a"><span>→</span></div>
-   <div class="n"><b>分阶段打分</b>靠近 → 碰到 → 拿住，每次失败都有名字</div><div class="a"><span>→</span></div>
-   <div class="n"><b>冻结</b>换种子、换物体检验</div>
+   <div class="n hl"><b>① 读分阶段报告</b>查看哪一步失败最多及死因</div><div class="a"><span>→</span></div>
+   <div class="n hl"><b>② 改 <code>policy.py</code></b>唯一允许修改的文件，只看形状</div><div class="a"><span>→</span></div>
+   <div class="n"><b>③ 批量仿真试抓</b>9 物体 × 24 随机摆放（~3 min）</div><div class="a"><span>→</span></div>
+   <div class="n"><b>④ 分阶段打分</b>靠近 → 碰到 → 拿住</div><div class="a"><span>→</span></div>
+   <div class="n"><b>⑤ 冻结程序</b>换新物体零样本评测</div>
   </div>
-  <p class="back">↺ 找通过率最低的阶段 → 改 → 换一批摆放确认 → 再跑</p>
-  <h3 style="margin-top:22px">训练物体（9 个，三类）</h3>
-  <div class="objs" id="trainobjs"></div>
-  <div class="split">
-   <div>
-    <h3>防止"认物体"的三条约束</h3>
+  <p class="note" style="margin-bottom:18px">单次完整训练耗时约 <b>35 分钟</b>、消耗约 <b>9 万 token</b>；每次评估对物体的位置、朝向、摩擦、质量全部随机化，感知只给带噪声的表面点。</p>
+
+  <div class="grid-2">
+   <div class="card top-ag">
+    <h3>防“死记硬背认物体”的三条硬约束</h3>
     <ol class="rules">
-     <li>规则只能依赖形状特征：尺寸、高宽比、截面是否接近圆、有没有突出部分。</li>
-     <li>每条特殊规则至少在两个训练物体上触发，否则等于认出了某个物体（agent 用插桩统计每个分支）。</li>
-     <li>任何一个训练物体都不能比固定模板低 15 个百分点以上；手指的力不超过 3 N。</li>
+     <li><b>纯几何输入</b>：规则只能依赖尺寸、高宽比、截面圆度、有无突出部，不能用物体名或类别标签。</li>
+     <li><b>分支覆盖率检查</b>：每条特殊分支规则必须至少在 <b>2 个训练物体</b> 上触发（通过代码插桩统计），杜绝按尺寸硬编码认物体。</li>
+     <li><b>下限与力约束</b>：任何单个训练物体不能比固定模板低 15 个百分点以上；默认手指力不超过 3 N。</li>
     </ol>
-    <h3 style="margin-top:16px">它学出的规则（约 45 行）</h3>
+   </div>
+   <div class="card top-ag">
+    <h3>最终学出的约 45 行通用几何规则</h3>
     <ul class="rules">
-     <li>用表面点的包围盒重新定中心；上截面接近圆时，用圆拟合找主体，避开把手。</li>
-     <li>水平截面细长：手腕对准窄的方向，从较短一侧用倾斜 −30° 的整手包裹；其余三指。</li>
-     <li>手腕高度随物体高度连续调整，又高又窄的再抬高 25 mm。</li>
+     <li><b>重定中心与避把手</b>：用表面点包围盒重新定中心；当上截面接近圆时用圆拟合找杯身主体，从把手另一侧抓取。</li>
+     <li><b>按截面选手型</b>：水平截面细长时，手腕对准窄轴，从较短一侧用倾斜 −30° 的整手包裹；其余用三指。</li>
+     <li><b>自适应手腕高度</b>：手腕高度随物体高度连续调整，又高又窄的物体额外抬高 25 mm。</li>
     </ul>
    </div>
-   <div>
-    <h3>没见过的 4 个物体：零样本拿住率</h3>
-    <p class="note">每个物体 48 个随机摆放；力都是固定的默认力（拇指 2 N、两指各 1 N）。</p>
-    <div class="ho" id="holdout"></div>
-    <div class="tot">合计（192 次）：固定模板 30%，<b style="color:var(--ag)">编码 agent 66%</b>。剩下的失败集中在鹅蛋（150 g）上：手碰到了、合拢了，提起时滑掉，是力不够，不是到位的问题。</div>
-   </div>
   </div>
- </div>
-</section>
 
-<section class="band" id="demo">
- <div class="wrap">
-  <h2>力是怎么定出来的</h2>
-  <p>左边是仿真里用固定的默认力（拇指 2 N）抓的真实画面，右边按 ①–④ 走一遍力原语，看它会给出多大的力。汤罐在默认力下提起时滑落；草莓在仿真里拿住了，但按设定它 0.5–2 N 就会压伤（刚体仿真里看不到压伤，由损坏判定记下）。</p>
-  <div class="demo">
+  <!-- Collapsible training objects (moved out of top!) -->
+  <details class="train-fold">
+   <summary>展开查看 9 个训练物体（覆盖局部损坏 / 整体易碎 / 整体坚硬三类）</summary>
+   <div class="objs" id="trainobjs"></div>
+  </details>
+
+  <div class="sub-h"><span class="tag ag">实验结果</span><h3>2. 模块 A 实验：留出 4 个新物体的零样本拿住率</h3></div>
+  <p class="note">训练物体换新摆放（9×24），留出物体（4×48）；全程使用固定默认力（拇指 2 N、两指各 1 N），用于隔离评估“手到位”的能力。</p>
+
+  <div class="grid-2" style="margin-top:12px">
    <div>
-    <div class="frames" id="gframes"></div>
-    <p class="verdict" id="gverdict"></p>
-    <div style="margin-top:10px"><svg id="gax" viewBox="0 0 640 150" role="img" aria-label="拇指力的数轴：估计会滑的范围、压坏阈值的信念和分力器选定的力"></svg></div>
-    <p class="note">数轴是拇指的力（牛，对数刻度）。灰色区：估计会滑；蓝色曲线：对"多大力会坏"的信念；蓝色虚线：压坏概率 5% 的上限；黑色三角：分力器选定的力；红色三角：默认的 2 N。"显示真实值"后，红线是真实压坏阈值，黑线是真实防滑所需的力。</p>
-   </div>
-   <div class="ctrl">
-    <div><label for="gobj">物体</label>
-     <select id="gobj"><option value="straw">草莓（怕压）</option><option value="cup">茶杯（又重又脆）</option><option value="can">汤罐（怕滑）</option></select></div>
-    <div class="row" id="gsteps">
-     <button data-s="1">① Astra 看图</button><button data-s="2">② 轻捏</button><button data-s="3">③ 分力</button><button class="pri" data-s="4">④ 抓起</button>
+    <div class="tw">
+     <table>
+      <thead><tr><th>抓取程序</th><th class="n">训练(新摆放)</th><th class="n">留出(4物体)</th><th class="n">横放鸡蛋</th></tr></thead>
+      <tbody>
+       <tr><td>固定模板</td><td class="n">48%</td><td class="n">30%</td><td class="n">6%</td></tr>
+       <tr><td>训练集最常成功</td><td class="n">49%</td><td class="n">38%</td><td class="n">35%</td></tr>
+       <tr><td>上一轮 Agent（4 物体，无约束）</td><td class="n">88%</td><td class="n">49%</td><td class="n">17%</td></tr>
+       <tr><td><b>本轮 Agent（9 物体 + 防认物约束）</b></td><td class="n">78%</td><td class="n us">66%</td><td class="n us">75%</td></tr>
+      </tbody>
+     </table>
     </div>
-    <div class="row"><button id="gtruth" aria-pressed="false">显示真实值</button><button id="greset">重来</button></div>
-    <ol class="glog" id="glog" aria-live="polite"></ol>
-    <p class="note">右边的数按简化的两侧夹持计算（提起时按 1.5 倍重量，摩擦系数估计 0.5，防滑留 2 倍余量），物体的质量和强度范围取自仿真设定；分力器给出的力还没有在仿真里跑。</p>
+    <p class="so"><b>核心结论：</b>加上防认物约束后，训练分从 88% 降到 78%，但留出新物体从 49% 跃升至 <b>66%</b>（横放鸡蛋 17% → 75%），证明学到的是通用形状规则。剩余失败集中在重物（汤罐 0%、鹅蛋 4%）：手已到位合拢，提起时因默认 2 N 力不够而滑落——这正是需要 <b>模块 B</b> 接管的原因。</p>
+   </div>
+   <div class="card">
+    <h3>4 个留出物体逐项对比（每个 48 次随机摆放）</h3>
+    <div class="ho" id="holdout"></div>
+    <div class="tot">合计（192 次）：固定模板 30% → 最常成功 38% → <b style="color:var(--ag)">编码 Agent 66%</b>（无一物体退化）。</div>
    </div>
   </div>
  </div>
 </section>
 
-<section class="band" id="ideas" style="background:var(--pan)">
+<!-- ==================== PANEL B: CENSORBAYES + ALLOCATOR ==================== -->
+<section class="band panel" id="panel-force">
  <div class="wrap">
-  <h2>力原语的三条原则</h2>
-  <div class="cols">
-   <div><h3>外部知识只当先验</h3><p>Astra 看图的判断、轻捏读到的刚度，都可能错。它们只决定先验，信念还要被实际抓取的结果修正；没见过的材料，退回类别先验。</p></div>
-   <div><h3>结果按删失数据精确更新</h3><p>机器人永远看不到真实阈值，只知道"在 F 牛下没坏"或"在 (L, U] 之间压坏"。这一步在力网格上用贝叶斯规则精确计算，有了历史以后不会出错。</p></div>
-   <div><h3>打滑可挽回，压坏不可挽回</h3><p>压坏概率的预算是硬约束，防滑余量是带惩罚的软约束：两者冲突时先让出余量；连不留余量都托不住时，优先拿住并报告风险。</p></div>
+  <div class="sub-h"><span class="tag lk">模型与更新</span><h3>1. CensorBayes：神经网络只学先验，历史更新走可微精确贝叶斯</h3></div>
+  <p>对应代码 <code>risk_mvp/censor_bayes.py</code>。旧版 <code>CensorFormer</code> 直接用 Transformer 读历史记录，导致历史更新学不准；新版 <b>CensorBayes</b> 将“先验预测”与“删失更新”彻底解耦：</p>
+
+  <div class="grid-3" style="margin-top:12px">
+   <div class="card top-lk">
+    <h3>① 分层概率模型 + PriorNet</h3>
+    <p style="font-size:13.5px">每个区域 <i>r</i> 的对数破损阈值拆为<b>物体共享尺度 <i>s</i></b> 与<b>区域偏移 <i>d<sub>r</sub></i></b>：</p>
+    <div class="eq">
+log θ_r = s + d_r
+s   ~ N(μ_s, σ_s)
+d_r ~ N(μ_d_r, σ_d_r)
+
+<span class="cm"># 残差修正类别组先验 (零初始化)</span>
+μ_s   = log m_g + a
+σ_s   = σ_obj_g · exp(b)
+μ_d_r = c_r
+σ_d_r = 2σ_reg_g · exp(e_r)
+    </div>
+    <ul class="rules">
+     <li><b>输入</b>：仅读抓取前区域卡片（Astra 特征 + 轻捏刚度），历史统计列（最后 5 维）强制置零。</li>
+     <li><b>结构</b>：2 层 TransformerEncoder（128 维、4 头）+ <b>线性直连 skip</b>（直接拟合刚度→强度近线性关系）；输出头零初始化，未训练即等价于组先验。</li>
+    </ul>
+   </div>
+
+   <div class="card top-lk">
+    <h3>② 可微精确删失更新（160 点网格）</h3>
+    <p style="font-size:13.5px">在 <code>X ∈ [log 0.02, log 150]</code> 的 160 点对数力网格上，对每条历史删失记录做精确更新（软边界 <code>EDGE=0.05</code>）：</p>
+    <div class="eq">
+<span class="cm"># 没坏 (右删失: θ > L)</span>
+L_r(x) *= Φ((x - log L) / 0.05)
+
+<span class="cm"># 压坏 (区间删失: L &lt; θ ≤ U)</span>
+L_r(x) *= Φ((x-log L)/0.05) - Φ((x-log U)/0.05)
+
+<span class="cm"># 经共享尺度 s 实现跨区域证据传递</span>
+ev_r(s) = Σ_x p(d_r|s) · L_r(x)
+tot(s)  = Π_r ev_r(s)
+<b>post_r(x) ∝ [Σ_s p(s)·tot(s)/ev_r(s)·p(d_r|s)]·L_r(x)</b>
+    </div>
+    <p class="note">因为共享 <i>s</i>，一个区域压坏会同步拉低同一物体其他区域的后验阈值；最终导出累积风险 <code>H_r(f) = -log P(θ_r > f)</code>。</p>
+   </div>
+
+   <div class="card top-lk">
+    <h3>③ 怎么训练 + 集成与 OOD 回退</h3>
+    <p style="font-size:13.5px"><b>训练方式（只用删失结果，绝不看真实阈值）</b>：</p>
+    <div class="eq">
+<span class="cm"># 每步随机抽 0~10 条历史档案 aL</span>
+lp   = posterior(PriorNet(cards), aL)
+ll   = logsumexp(lp + target_loglik, -1)
+<b>Loss = -mean(ll) + λ·(a²+b²+mean(c_r²+e_r²))</b>
+    </div>
+    <ul class="rules">
+     <li><b>端到端反传</b>：梯度直接穿过解析网格后验回传到 <code>PriorNet</code>（AdamW, lr=5e-4, OneCycleLR, 3000 steps, λ=0.01）。</li>
+     <li><b>集成 + 熟悉度回退</b>：按物体 Bootstrap 训练 <i>M</i>=5 个成员取总方差；按新物体到最近训练物体的距离 <i>d</i> 算信任权重 <code>w = 1/(1+(d/τ)⁴)</code>，陌生材料自动退回组先验。</li>
+    </ul>
+   </div>
+  </div>
+
+  <div class="sub-h"><span class="tag lk">分力控制</span><h3>2. SOCP 分力器（<code>allocator.py</code>）与交互演示</h3></div>
+  <div class="grid-2">
+   <div class="card">
+    <h3>每个控制步求解一次二阶锥规划（SOCP）</h3>
+    <div class="eq">
+min  Σ_r ‖F_r‖
+s.t. 1. <b>力平衡</b>：托住物体重力与提起惯性（需物体质量）
+     2. <b>摩擦锥</b>：‖F_t‖ ≤ μ̂·F_n（软约束留 2× 防滑余量）
+     3. <b>损坏预算</b>：Σ_r H_r(F_r) ≤ -log(1 - 0.05)（总压坏 ≤ 5%）
+     4. <b>电机上限</b>：F_r ≤ F_motor_max
+    </div>
+    <p style="font-size:13.5px;margin-top:8px"><b>冲突降级策略（滑可挽回、碎不可逆）</b>：5% 压坏预算为硬约束，2× 防滑余量为软约束；冲突时先让出防滑余量；若不留余量仍托不住，则优先拿住并上报高风险。<br><span class="note">已知待修：目前采集时分力器用了仿真真实质量且 μ̂=0.5，下一步改为 Astra 估计质量与摩擦。</span></p>
+   </div>
+   <div class="card">
+    <h3>公平对比基线：删失线性规则（<code>RestrictedPrior</code>）</h3>
+    <p style="font-size:13.5px">为了检验“小样本下是否需要神经网络”，在 <code>censor_bayes.py</code> 中实现了用<b>完全相同删失 NLL 损失</b>训练的线性先验 <code>bayes_lin_cens</code>：</p>
+    <div class="eq">
+log median_r = μ_g + w_g · [touch(3维), log Astra_r]
+    </div>
+    <p style="font-size:13.5px">同样绝不看真实阈值，只从“坏 / 没坏”的删失记录拟合权重，再接完全相同的精确贝叶斯网格更新与 SOCP 分力器。</p>
+   </div>
+  </div>
+
+  <!-- Interactive Force Demo inside Module B -->
+  <div class="card" style="margin-top:18px;background:var(--bg)">
+   <h3>交互演示：默认 2 N vs 风险分力器（点击 ①–④ 逐步观察）</h3>
+   <div class="demo">
+    <div>
+     <div class="frames" id="gframes"></div>
+     <p class="verdict" id="gverdict"></p>
+     <div style="margin-top:8px"><svg id="gax" viewBox="0 0 640 150" role="img" aria-label="拇指力数轴"></svg></div>
+     <p class="note">对数刻度。灰区：估计会滑；蓝曲线：阈值信念；蓝虚线：5% 上限；黑三角：分力器；红三角：默认 2 N。</p>
+    </div>
+    <div class="ctrl">
+     <div><label for="gobj">切换物体</label>
+      <select id="gobj"><option value="straw">草莓（怕压，刚度与强度强相关 ρ≈0.8）</option><option value="cup">茶杯（又重又脆，刚度弱相关 ρ≈0.2）</option><option value="can">汤罐（重且怕滑，ρ≈0.1）</option></select></div>
+     <div class="row" id="gsteps">
+      <button class="act" data-s="1">① Astra 看图</button><button class="act" data-s="2">② 轻捏试探</button><button class="act" data-s="3">③ SOCP 分力</button><button class="act pri" data-s="4">④ 抓起对比</button>
+     </div>
+     <div class="row"><button class="act" id="gtruth" aria-pressed="false">显示真实值</button><button class="act" id="greset">重来</button></div>
+     <ol class="glog" id="glog" aria-live="polite"></ol>
+    </div>
+   </div>
+  </div>
+
+  <div class="sub-h"><span class="tag lk">实验结果</span><h3>3. 模块 B 实验：首次压坏率 &amp; 信念/试探消融</h3></div>
+  <div class="grid-2">
+   <div>
+    <h3>3.1 首次抓取压坏率（数据采集 scale=1）</h3>
+    <p class="note">暂未统计掉落率；“知道真实阈值”会贴着阈值用力，故不代表绝对下界。</p>
+    <div class="tw">
+     <table>
+      <thead><tr><th>物体组</th><th class="n">平均分力</th><th class="n">按触觉</th><th class="n">Astra 先验</th><th class="n">真实阈值</th></tr></thead>
+      <tbody>
+       <tr><td>早期一批（纸杯/玻璃/网球/泡沫/蛋/罐）</td><td class="n">33.7%</td><td class="n">32.0%</td><td class="n us-r">2.1%</td><td class="n">5.4%</td></tr>
+       <tr><td>易碎组（纸杯/玻璃/茶杯/灯泡）</td><td class="n">14.8%</td><td class="n">10.3%</td><td class="n us-r">7.0%</td><td class="n">11.8%</td></tr>
+      </tbody>
+     </table>
+    </div>
+    <p class="so red"><b>结论：</b>Astra 先验配合 SOCP 分力器显著压低了第一次抓取的压坏率（早期组 33.7% → 2.1%）。</p>
+   </div>
+
+   <div>
+    <h3>3.2 信念模型与轻捏试探消融（中位对数误差 |log(θ̂/θ)|，越低越好）</h3>
+    <div class="tw">
+     <table>
+      <thead><tr><th>验证问题</th><th>关键对比结果</th></tr></thead>
+      <tbody>
+       <tr><td><b>历史删失更新</b><br><span class="note">离线合成 9 次后</span></td><td>旧 CensorFormer 0.14–0.57 → <b style="color:var(--lk)">CensorBayes 0.01</b>（真实数据整体误差 0.46 → 0.29）</td></tr>
+       <tr><td><b>轻捏试探增益</b><br><span class="note">李子首次抓</span></td><td>无试探 (ρ=0): 0.52 → <b style="color:var(--lk)">强相关试探 (ρ=0.9): 0.21–0.32</b></td></tr>
+       <tr><td><b>小样本先验对比</b><br><span class="note">每类仅 3 训练物体</span></td><td>CensorBayes 神经网络 0.39（李子）/ 0.30（芝麻圈） vs <b style="color:var(--lk)">删失线性规则 0.21 / 0.20</b></td></tr>
+       <tr><td><b>删失 vs 真实标签</b><br><span class="note">线性规则拟合</span></td><td>仅用“坏/没坏”删失记录 <b>0.21</b> ≈ 用真实阈值拟合 <b>0.22</b></td></tr>
+      </tbody>
+     </table>
+    </div>
+    <p class="so red"><b>关键洞察：</b>① 精确删失更新可靠，只靠“坏/没坏”就能学好先验；② 每类只有 3 个训练物体时神经网络先验会过拟合，现阶段用<b>线性删失先验 + 精确贝叶斯更新</b>效果最好。</p>
+   </div>
   </div>
  </div>
 </section>
 
-<section class="band" id="results">
+<!-- ==================== PANEL C: STATUS & NEXT STEPS ==================== -->
+<section class="band panel" id="panel-status">
  <div class="wrap">
-  <h2>实验结果</h2>
-  <div class="res">
-   <section>
-    <h3>1. 零样本抓新物体：抓取程序在没见过的物体上更好</h3>
-    <p class="note">拿住率。训练物体换一批新摆放（9 个 × 24），留出物体 4 个 × 48；力都固定为默认力。对照<b>固定模板</b>是力流水线原来用的抓法：所有物体都用三指、手腕不倾斜、中间高度，不重试。</p>
-    <div class="tw"><table><thead><tr><th>抓取程序</th><th class="n">训练（新摆放）</th><th class="n">留出</th><th class="n">横放鸡蛋</th></tr></thead><tbody>
-     <tr><td>固定模板</td><td class="n">48%</td><td class="n">30%</td><td class="n">6%</td></tr>
-     <tr><td>编码 agent 学的抓取程序</td><td class="n">78%</td><td class="n us">66%</td><td class="n us">75%</td></tr>
-    </tbody></table></div>
-    <p class="so">留出物体上比固定模板高 36 个百分点，规则只看形状，不认物体。一次学习约 35 分钟、约 9 万 token。剩下的失败集中在力上：汤罐 0%、鹅蛋 ≤ 4%，茶杯多是提起时滑脱。</p>
-   </section>
-   <section>
-    <h3>2. 不压坏：Astra 先验加分力器</h3>
-    <p class="note">压坏率。数据采集时每次抓取随机用一种分力方式，统计第一次抓。三种方式都要满足"拿得住"（力平衡和摩擦锥），区别只在怎么防压坏：<b>平均分力</b>不管强度，各手指等力；<b>只防滑</b>不管强度，用刚好不滑的最小力（类似 TacDexGrasp）；<b>Astra 先验</b>由 Astra 看图给的强度先验算出损坏风险，分力器把总风险压在 5% 以内。</p>
-    <div class="tw"><table><thead><tr><th>物体组</th><th class="n">平均分力</th><th class="n">只防滑</th><th class="n">Astra 先验</th></tr></thead><tbody>
-     <tr><td>早期一批（纸杯、玻璃杯、网球、泡沫块、鸡蛋、罐头）</td><td class="n">33.7%</td><td class="n">32.0%</td><td class="n us">2.1%</td></tr>
-     <tr><td>易碎组（纸杯、玻璃杯、茶杯、灯泡）</td><td class="n">14.8%</td><td class="n">10.3%</td><td class="n us">7.0%</td></tr>
-    </tbody></table></div>
-    <p class="so">第一次抓的压坏明显减少。用力变小也可能更容易掉，这里没统计掉落率。</p>
-   </section>
-   <p class="note" style="grid-column:1/-1;margin:0"><b>尚未验证：</b>抓取程序和分力器还没接起来做端到端测试，"抓起、不滑落、不压坏"三项还没有一起测过；上表也没统计掉落率。</p>
+  <div class="sub-h"><span class="tag ms">进度看板</span><h3>当前完成状态与下一步计划（截至 2026-12-07）</h3></div>
+  <div class="grid-2">
+   <div class="card">
+    <h3>各模块状态</h3>
+    <table><tbody>
+     <tr><td><span class="tag ok">已验证</span></td><td><b>模块 A（RUA 前端）</b>：<code>risk_mvp/frontend/policy.py</code> 冻结，留出集 66%。</td></tr>
+     <tr><td><span class="tag ok">已验证</span></td><td><b>模块 B（CensorBayes &amp; 线性删失）</b>：67 项单元测试全过，精确更新无误。</td></tr>
+     <tr><td><span class="tag warn">待联调</span></td><td><b>前后端端到端闭环</b>：模块 A + 模块 B 尚未接起来联合测“提起 + 不滑 + 不坏”。</td></tr>
+     <tr><td><span class="tag lk">待修正</span></td><td><b>去掉真实质量特权</b>：分力器目前读仿真真实质量，需改为 Astra 估计质量与摩擦。</td></tr>
+     <tr><td><span class="tag lk">待决策</span></td><td><b>物理轻捏动作</b>：刚体试探目前为合成传感器读数，尚未在仿真中执行物理轻捏。</td></tr>
+    </tbody></table>
+   </div>
+   <div class="card">
+    <h3>下一步端到端方案（仅比系统 A vs 系统 B）</h3>
+    <p style="font-size:14px">主指标统一为<b>端到端抓取成功率</b>（提起 5 cm、保持 2 秒、不滑落、不压坏），同步报告失败死因（滑落 vs 压坏）：</p>
+    <ul class="rules">
+     <li><b>系统 A（Baseline）</b>：直接用 Astra 先验（含估计质量与摩擦），不加试探与小模型。</li>
+     <li><b>系统 B（Ours）</b>：Astra + 轻捏试探 + <b>线性删失小模型</b> → 精确贝叶斯更新 → SOCP 分力器（可选接入 Exp-Force 跨物体经验检索作为 B'）。</li>
+     <li><b>待拍板 3 件事</b>：① 按文献校准软水果等类别真实阈值；② 是否在仿真里补做物理轻捏动作；③ 是否扩充测试物体种类。</li>
+    </ul>
+   </div>
   </div>
  </div>
 </section>
 
 <footer class="band"><div class="wrap">
- <p>代码：<code>babynabeauty/LLMTactile</code>。抓取程序与评价器 <code>risk_mvp/frontend/</code>（agent 说明 <code>AGENT.md</code>），信念 <code>risk_mvp/bayes_prior.py</code>、<code>censor_bayes.py</code>，分力器 <code>risk_mvp/allocator.py</code>，轻捏 <code>risk_mvp/probe.py</code>，Astra 查询 <code>risk_mvp/vlm_query.py</code>。思路参考 PyRUA-Dex（arXiv 2611.33144）。</p>
- <p>图片均来自 Genesis 仿真。仿真中刚体不会形变，压坏由损坏判定记录；轻捏读数目前来自按材料设定的传感器模型；真机验证尚未开始。</p>
+ <p>仓库：<code>babynabeauty/LLMTactile</code> · 模块 A <code>risk_mvp/frontend/</code> · 模块 B <code>risk_mvp/censor_bayes.py</code> / <code>allocator.py</code> / <code>probe.py</code> / <code>vlm_query.py</code>。</p>
 </div></footer>
 
 <script>
-{
+// ---- Module Tab & Pipeline Click Navigation
+function openModule(name, shouldScroll) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  document.getElementById('card-rua')?.classList.toggle('active', name === 'rua');
+  document.getElementById('card-force')?.classList.toggle('active', name === 'force');
+  if (name === 'force') setTimeout(drawG, 20);
+  if (shouldScroll) {
+    document.getElementById('detail-workspace').scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
+}
+['card-rua', 'card-force'].forEach(id => {
+  document.getElementById(id)?.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModule(id === 'card-rua' ? 'rua' : 'force', true); }
+  });
+});
+
+// ---- Populate RUA Training & Holdout visuals
 const $=id=>document.getElementById(id);
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
-// ---- object strips
 const TRAIN=[['012_strawberry','草莓'],['015_peach','桃'],['014_lemon','柠檬'],['paper_cup','纸杯'],['glass_cup','玻璃杯'],['teacup','茶杯'],['056_tennis_ball','网球'],['061_foam_brick','泡沫砖'],['005_tomato_soup_can','汤罐']];
 $('trainobjs').innerHTML=TRAIN.map(([f,n])=>`<figure><img src="img/obj_${f}.jpg" alt="${n}" loading="lazy"><figcaption>${n}</figcaption></figure>`).join('');
-const HO=[['018_plum','李子',[88,98]],['lightbulb','灯泡',[23,85]],['goose_egg_lying','横放鹅蛋',[2,4]],['egg_lying','横放鸡蛋',[6,75]]];
-const HL=['固定模板','编码 agent'];
-$('holdout').innerHTML=HO.map(([f,n,v])=>`<img src="img/obj_${f}.jpg" alt="${n}" loading="lazy"><div><div class="nm">${n}</div><div class="hb">${v.map((x,i)=>`<span>${HL[i]}</span><span class="t"><i class="${i===1?'us':''}" style="width:${x}%"></i></span><span class="v">${x}%</span>`).join('')}</div></div>`).join('');
 
-// ---- force demo
+const HO=[['018_plum','李子',[88,85,98]],['lightbulb','灯泡',[23,29,85]],['goose_egg_lying','横放鹅蛋',[2,2,4]],['egg_lying','横放鸡蛋',[6,35,75]]];
+const HL=['固定模板','最常成功','编码 agent'];
+$('holdout').innerHTML=HO.map(([f,n,v])=>`<img src="img/obj_${f}.jpg" alt="${n}" loading="lazy"><div><div class="nm">${n}</div><div class="hb">${v.map((x,i)=>`<span>${HL[i]}</span><span class="t"><i class="${i===2?'us':''}" style="width:${x}%"></i></span><span class="v">${x}%</span>`).join('')}</div></div>`).join('');
+
+// ---- Interactive Force Demo (Module B)
 const G9=9.81,K=1.5,MUH=.5,Z5=1.645;
 const OBJ={
  straw:{f:'012_strawberry',name:'草莓',m:.018,mu:.7,T:1.1,mh:.02,pr:[Math.log(1),.5],po:[Math.log(1.15),.25],sim:'held',
-  astra:'草莓，软水果，容易压伤；安全力约 0.5–2 N，重约 20 g。',probe:'水果的刚度和强度相关（ρ≈0.8）：读数偏软，信念收窄，5% 上限从 0.44 N 升到 0.76 N。'},
+  astra:'草莓，软水果，易压伤；安全力约 0.5–2 N，重约 20 g。',probe:'水果刚度与强度强相关（ρ≈0.8）：读数偏软，信念收窄，5% 上限从 0.44 N 升至 0.76 N。'},
  cup:{f:'teacup',name:'茶杯',m:.12,mu:.6,T:3.0,mh:.12,pr:[Math.log(3.2),.45],po:[Math.log(3.1),.42],sim:'held',
-  astra:'陶瓷茶杯，薄壁；安全力约 2–5 N，重约 120 g。',probe:'陶瓷的刚度几乎不反映强度（ρ≈0.2）：信念基本不变。'},
+  astra:'陶瓷茶杯，薄壁；安全力约 2–5 N，重约 120 g。',probe:'陶瓷刚度几乎不反映强度（ρ≈0.2）：信念基本不变。'},
  can:{f:'005_tomato_soup_can',name:'汤罐',m:.349,mu:.6,T:50,mh:.35,pr:[Math.log(50),.4],po:[Math.log(50),.4],sim:'slip',
-  astra:'金属罐头，坚硬但重，约 350 g；手捏不坏，风险在滑落。',probe:'罐头的刚度不反映强度（ρ≈0.1）：信念不变。'}};
+  astra:'金属罐头，坚硬但重（~350 g）；捏不坏，主要风险是滑落。',probe:'罐头刚度不反映强度（ρ≈0.1）：信念不变。'}};
 const PH=[['start','开始'],['close','合拢'],['lift','提起'],['hold','保持']];
 const Phi=x=>.5*(1+Math.tanh(.7978845608*(x+.044715*x*x*x)));
 const N=f=>f<1?f.toFixed(2)+' N':f<10?f.toFixed(1)+' N':f.toFixed(0)+' N';
@@ -334,40 +537,43 @@ const slipTrue=o=>K*o.m*G9/(2*o.mu);
 const outcome=(o,G)=>G>=o.T?'crush':G<slipTrue(o)?'slip':'held';
 const RES={held:'拿住',slip:'滑落',crush:'压坏'};
 let gs={o:'straw',step:0,belief:null,G:null,truth:false,log:[]};
+
 function allocate(o,b){
  const hard=K*o.mh*G9/(2*MUH),soft=2*hard,q=Math.exp(b[0]-Z5*b[1]);
- if(soft<=q)return{G:soft,why:`防滑所需（含 2 倍余量）${N(soft)}，低于压坏 5% 上限 ${N(q)}：用 ${N(soft)}。`};
- if(hard<=q)return{G:q,why:`带余量的防滑力 ${N(soft)} 超过压坏 5% 上限 ${N(q)}：让出部分余量，用 ${N(q)}。`};
+ if(soft<=q)return{G:soft,why:`含 2× 余量的防滑力 ${N(soft)} ≤ 5% 压坏上限 ${N(q)}：取 ${N(soft)}。`};
+ if(hard<=q)return{G:q,why:`2× 余量防滑力 ${N(soft)} 超上限 ${N(q)}：让出部分余量，取 ${N(q)}。`};
  const p=Phi((Math.log(hard)-b[0])/b[1]);
- return{G:hard,why:`不留余量也要 ${N(hard)}，已超过压坏 5% 上限 ${N(q)}：优先拿住，用 ${N(hard)}，并报告压坏风险约 ${Math.round(p*100)}%。`};
+ return{G:hard,why:`无余量防滑力 ${N(hard)} 已超 5% 上限 ${N(q)}：优先拿住，取 ${N(hard)}（压坏风险 ~${Math.round(p*100)}%）。`};
 }
-const explain=(o,G,r)=>r==='crush'?`拇指 ${N(G)} 超过了真实压坏阈值 ${N(o.T)}`:r==='slip'?`提起时至少要 ${N(slipTrue(o))}，只用了 ${N(G)}`:`在防滑所需 ${N(slipTrue(o))} 和压坏阈值 ${N(o.T)} 之间`;
+const explain=(o,G,r)=>r==='crush'?`拇指 ${N(G)} > 真实阈值 ${N(o.T)}`:r==='slip'?`防滑至少需 ${N(slipTrue(o))}，仅用 ${N(G)}`:`落在 [${N(slipTrue(o))}, ${N(o.T)}] 安全区间内`;
+
 function act(s){
  const o=OBJ[gs.o];
- if(s===1){gs.step=1;gs.belief=o.pr;gs.G=null;gs.log=['① Astra：'+o.astra+' 形成压坏阈值的先验。'];}
+ if(s===1){gs.step=1;gs.belief=o.pr;gs.G=null;gs.log=['① Astra：'+o.astra];}
  if(s===2){if(gs.step<1)act(1);gs.step=2;gs.belief=o.po;gs.G=null;gs.log=gs.log.slice(0,1).concat('② 轻捏：'+o.probe);}
  if(s===3){if(gs.step<1)act(1);const noProbe=gs.step<2&&o.pr!==o.po;const a=allocate(o,gs.belief);gs.step=3;gs.G=a.G;
-  gs.log=gs.log.filter(x=>!/^[③④]/.test(x)).concat(`③ 分力${noProbe?'（没有轻捏，只用先验）':''}：`+a.why+` 拇指 ${N(a.G)}，食指、中指各 ${N(a.G/2)}。`);}
+  gs.log=gs.log.filter(x=>!/^[③④]/.test(x)).concat(`③ 分力${noProbe?'（未轻捏）':''}：`+a.why+` 拇指 ${N(a.G)}，两指各 ${N(a.G/2)}。`);}
  if(s===4){if(gs.step<3)act(3);gs.step=4;const r=outcome(o,gs.G),fx=outcome(o,2);
-  gs.log=gs.log.filter(x=>!/^④/.test(x)).concat(`④ 按估计算：分力器的力${RES[r]}（${explain(o,gs.G,r)}）；默认 2 N 则${RES[fx]}（${explain(o,2,fx)}）。`);}
+  gs.log=gs.log.filter(x=>!/^④/.test(x)).concat(`④ 结果对比：分力器 ${RES[r]}（${explain(o,gs.G,r)}）；默认 2 N ${RES[fx]}（${explain(o,2,fx)}）。`);}
  drawG();
 }
+
 function drawG(){
  const o=OBJ[gs.o],ink=css('--ink'),mut=css('--mut'),ag=css('--ag'),lk=css('--lk');
  $('gframes').innerHTML=PH.map(([p,l])=>`<figure><img src="img/f_${o.f}_${p}_v0.jpg" alt="${o.name}：${l}"><figcaption>${l}</figcaption></figure>`).join('');
- $('gverdict').innerHTML=`仿真里用默认力抓${o.name}：<b class="${o.sim==='held'?'ok':'bad'}">${o.sim==='held'?'拿住':'提起时滑落'}</b>${o.f==='012_strawberry'?'。但拇指 2 N 已在草莓 0.5–2 N 的压伤范围里':''}`;
+ $('gverdict').innerHTML=`仿真默认 2 N 抓取${o.name}：<b class="${o.sim==='held'?'ok':'bad'}">${o.sim==='held'?'拿住':'提起时滑落'}</b>${o.f==='012_strawberry'?'（但 2 N 已落入草莓 0.5–2 N 压伤区间）':''}`;
  const gax=$('gax'),narrow=(gax.parentNode.clientWidth||640)<560,W=narrow?400:640;gax.setAttribute('viewBox',`0 0 ${W} 150`);
  const L0=Math.log(.1),L1=Math.log(100),ml=20,mr=20,X=f=>ml+(W-ml-mr)*(Math.log(f)-L0)/(L1-L0),yb=110;
  let a=`<line x1="${ml}" x2="${W-mr}" y1="${yb}" y2="${yb}" stroke="${ink}"/>`;
  (narrow?[.1,1,10,100]:[.1,.3,1,3,10,30,100]).forEach(t=>{a+=`<line x1="${X(t)}" x2="${X(t)}" y1="${yb}" y2="${yb+5}" stroke="${ink}"/><text x="${X(t)}" y="${yb+20}" text-anchor="middle" font-size="12" fill="${mut}">${t} N</text>`;});
  if(gs.step>=1){
   const hard=K*o.mh*G9/(2*MUH);
-  a+=`<rect x="${ml}" y="30" width="${X(hard)-ml}" height="${yb-30}" fill="${mut}" fill-opacity=".16"/><text x="${ml+6}" y="44" font-size="12" fill="${mut}">估计会滑（&lt; ${N(hard)}）</text>`;
+  a+=`<rect x="${ml}" y="30" width="${X(hard)-ml}" height="${yb-30}" fill="${mut}" fill-opacity=".16"/><text x="${ml+6}" y="44" font-size="12" fill="${mut}">估计会滑 (&lt; ${N(hard)})</text>`;
   const b=gs.belief,pts=[];
   for(let i=0;i<=160;i++){const lf=L0+(L1-L0)*i/160;pts.push([X(Math.exp(lf)),Math.exp(-((lf-b[0])**2)/(2*b[1]*b[1]))/b[1]]);}
   a+=`<path d="M${pts.map(([x,v])=>x.toFixed(1)+','+(yb-v*15.5).toFixed(1)).join('L')}" fill="${ag}" fill-opacity=".2" stroke="${ag}" stroke-width="2"/>`;
   const q=Math.exp(b[0]-Z5*b[1]),r=X(q)>W*.7;
-  a+=`<line x1="${X(q)}" x2="${X(q)}" y1="30" y2="${yb}" stroke="${ag}" stroke-width="2" stroke-dasharray="3 3"/><text x="${r?X(q)-4:X(q)+4}" y="${r?60:42}" ${r?'text-anchor="end"':''} font-size="12" fill="${ag}">压坏 5% 上限 ${N(q)}</text>`;
+  a+=`<line x1="${X(q)}" x2="${X(q)}" y1="30" y2="${yb}" stroke="${ag}" stroke-width="2" stroke-dasharray="3 3"/><text x="${r?X(q)-4:X(q)+4}" y="${r?60:42}" ${r?'text-anchor="end"':''} font-size="12" fill="${ag}">5% 上限 ${N(q)}</text>`;
  }
  if(gs.truth){const rt=X(o.T)>W*.75;a+=`<line x1="${X(o.T)}" x2="${X(o.T)}" y1="26" y2="${yb}" stroke="${lk}" stroke-width="2"/><text x="${rt?X(o.T)-4:X(o.T)+4}" y="${yb-6}" ${rt?'text-anchor="end"':''} font-size="12" fill="${lk}">真实阈值 ${N(o.T)}</text>`+
   `<line x1="${X(slipTrue(o))}" x2="${X(slipTrue(o))}" y1="22" y2="${yb}" stroke="${ink}" stroke-width="2"/><text x="${X(slipTrue(o))+4}" y="22" font-size="12" fill="${ink}">真实防滑 ${N(slipTrue(o))}</text>`;}
@@ -375,20 +581,16 @@ function drawG(){
  a+=mark(2,lk,'默认 2 N',gs.G&&Math.abs(Math.log(gs.G/2))<.6?13:0);
  if(gs.G)a+=mark(gs.G,ink,'分力器 '+N(gs.G),0);
  gax.innerHTML=a;
- $('glog').innerHTML=gs.log.map(x=>`<li>${x}</li>`).join('')||'<li class="note">先点 ① Astra 看图。</li>';
+ $('glog').innerHTML=gs.log.map(x=>`<li>${x}</li>`).join('')||'<li class="note">点击 ① Astra 看图 开始演示。</li>';
  document.querySelectorAll('#gsteps button').forEach(b=>b.classList.toggle('done',+b.dataset.s<=gs.step));
 }
+
 $('gsteps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)act(+b.dataset.s);});
 $('gtruth').addEventListener('click',e=>{gs.truth=!gs.truth;e.currentTarget.setAttribute('aria-pressed',gs.truth);e.currentTarget.textContent=gs.truth?'隐藏真实值':'显示真实值';drawG();});
 const greset=()=>{gs={o:$('gobj').value,step:0,belief:null,G:null,truth:gs.truth,log:[]};drawG();};
 $('greset').addEventListener('click',greset);$('gobj').addEventListener('change',greset);
 new ResizeObserver(()=>drawG()).observe($('gax').parentNode);
-new MutationObserver(drawG).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',drawG);
 drawG();
-
-// ---- results
-}
 </script>
 </body>
 </html>
