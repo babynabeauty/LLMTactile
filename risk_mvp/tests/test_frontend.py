@@ -188,17 +188,53 @@ def test_compare_writes_figure(tmp_path):
 
 
 def test_splits_disjoint_and_known():
-    from risk_mvp.objects import CATALOG
-    tr, ho = set(H.SPLITS['train']), set(H.SPLITS['holdout'])
-    assert len(tr) == 9 and len(ho) == 4 and not tr & ho
-    assert all(o in CATALOG for o in tr | ho)
+    from risk_mvp.objects import CATALOG, load
+    tr, ho, ex = set(H.SPLITS['train']), set(H.SPLITS['holdout']), set(H.SPLITS['extra'])
+    assert len(tr) == 12 and len(ho) == 4 and not tr & ho and not (tr | ho) & ex
+    assert all(o in CATALOG for o in tr | ho | ex)
+    groups = [CATALOG[o]['group'] for o in H.SPLITS['train']]
+    assert sorted(set(groups)) == ['deformable', 'fragile', 'hard', 'local'] and all(groups.count(g) == 3 for g in set(groups))
+    assert sorted(CATALOG[o]['group'] for o in ho) == ['deformable', 'fragile', 'hard', 'local']
+    assert set(H.SPLIT_SEED) == set(H.SPLITS) and set(H.SCORED_BY_TASK) == {'holdout', 'extra'}
+
+
+def test_rigid_breads_install_and_load(tmp_path):
+    from risk_mvp import objects as O
+    for oid in ('bread_cinnamon_roll_rigid', 'bread_braid_rigid', 'bread_kaiser_rigid', 'bread_sesame_ring_rigid'):
+        O.download([oid], root=tmp_path)
+        info = O.load(oid, root=tmp_path)
+        ext = np.asarray(info['extent_m'])
+        assert .015 < ext[2] < .06 and .05 < ext[:2].max() < .1, (oid, ext)
+        assert .01 < info['mass_kg'] < .05 and info['strength_range_N'] == O.CATEGORIES['bread']
+
+
+def test_hold_forces_scale_with_mass_and_friction():
+    light = H.hold_forces(dict(thumb=2., index=1., middle=1.), 'tripod', .02, .8)
+    assert light == dict(thumb=2., index=1., middle=1.)                  # the plan already holds a light object
+    can = H.hold_forces(dict(thumb=2., index=1., middle=1.), 'tripod', .349, .6)
+    need = H.HOLD_K*.349*H.G/(2*.6)
+    assert np.isclose(can['thumb'], need, atol=1e-3) and np.isclose(can['index'], need/2, atol=1e-3)
+    pinch = H.hold_forces(dict(thumb=2., index=2.), 'pinch', .349, .6)
+    assert np.isclose(pinch['index'], pinch['thumb'])
+    assert H.hold_forces(dict(thumb=20., index=1., middle=1.), 'tripod', .349, .6)['thumb'] == 20.  # larger plan kept
+
+
+def test_attempt_records_forces_used():
+    lays = H.layouts('teacup', 2, 0)
+    used = dict(thumb=5., index=2.5, middle=2.5)
+    recs = H.evaluate_object('teacup', RetryPolicy, lays, FakeRunner(lays, lambda e, p: row(forces_used=used)), 0,
+                             lambda *a: None)
+    assert all(t['forces_used'] == used for r in recs for t in r['attempts'])
+    recs = H.evaluate_object('teacup', RetryPolicy, lays, FakeRunner(lays, lambda e, p: row()), 0, lambda *a: None)
+    assert all(t['forces_used'] == t['plan']['forces'] for r in recs for t in r['attempts'])
 
 
 def test_holdout_guard(monkeypatch):
     from risk_mvp.frontend import eval_stages as ES
     monkeypatch.delenv('FRONTEND_HOLDOUT', raising=False)
-    with pytest.raises(SystemExit):
-        ES.cmd_run(type('A', (), dict(split='holdout', objects=None))())
+    for split in ('holdout', 'extra'):
+        with pytest.raises(SystemExit):
+            ES.cmd_run(type('A', (), dict(split=split, objects=None))())
 
 
 def test_locked_files_exist():

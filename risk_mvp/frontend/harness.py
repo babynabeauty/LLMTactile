@@ -42,11 +42,24 @@ ROOT = Path(__file__).resolve().parents[2]
 # from task 2026-12-06-grasp-F: the 12 rigid objects of the risk line's three rigid groups (multi_data.SPLIT, the same
 # train / test split as the grasp-selection line, risk_mvp/grasp/eval.py) + the small hen egg lying on the table.
 # Tasks D and E used train=(strawberry, glass_cup, teacup, paper_cup), holdout=(lightbulb, egg_lying).
-SPLITS = dict(train=('012_strawberry', '015_peach', '014_lemon',              # soft fruit
+# the risk line's four groups, 3 training + 1 held-out object each; the breads as rigid stand-ins (grasp/__init__.py).
+# extra: the lying hen egg, held out in task F, kept as a hard extra case outside the four groups.
+SPLITS = dict(train=('012_strawberry', '015_peach', '014_lemon',              # soft fruit (local damage)
                      'paper_cup', 'glass_cup', 'teacup',                       # fragile
-                     '056_tennis_ball', '061_foam_brick', '005_tomato_soup_can'),  # hard
-              holdout=('018_plum', 'lightbulb', 'goose_egg_lying', 'egg_lying'))
-SPLIT_SEED = dict(train=0, holdout=1000)
+                     '056_tennis_ball', '061_foam_brick', '005_tomato_soup_can',  # hard
+                     'bread_cinnamon_roll_rigid', 'bread_braid_rigid', 'bread_kaiser_rigid'),  # bread (rigid)
+              holdout=('018_plum', 'lightbulb', 'goose_egg_lying', 'bread_sesame_ring_rigid'),
+              extra=('egg_lying',))
+SPLIT_SEED = dict(train=0, holdout=1000, extra=2000)
+SCORED_BY_TASK = ('holdout', 'extra')     # splits only the task script runs (FRONTEND_HOLDOUT=1)
+# Hold force. 'sufficient' (default since task G): every pressing finger gets at least the force that holds this
+# layout's object, from its true mass and friction, so a failure is the grasp's placement, not too little force;
+# how much force is safe is the force pipeline's job, not the grasp program's. thumb >= HOLD_K m g / (2 mu) (the
+# thumb opposes the other fingers: two friction contacts of mu F each), the other fingers in the finger set's
+# default ratio (tripod / wrap 2:1:1, pinch 1:1); a larger force in the plan is kept. 'plan': the plan's forces.
+HOLD_MODES = ('sufficient', 'plan')
+HOLD_K = 4.
+G = 9.81
 MAX_ATTEMPTS = 3
 RETRYABLE = ('ik_unreachable', 'table', 'pre_touch', 'never_touched')
 SHIFT_OK_MM = 3.
@@ -124,8 +137,13 @@ def attempt_report(attempt: int, plan: dict, outcome: str, row: dict) -> dict:
 class SimRunner:
     """One GraspScene per object, E = number of layouts; one episode per finger set used in an attempt."""
 
-    def __init__(self, oid: str, lays: Sequence[dict], backend: str = 'gpu'):
+    def __init__(self, oid: str, lays: Sequence[dict], backend: str = 'gpu', hold: str = 'sufficient',
+                 hold_k: float = HOLD_K):
+        from risk_mvp import objects as O
         from risk_mvp.scene import GraspScene
+        assert hold in HOLD_MODES, hold
+        self.hold, self.hold_k = hold, float(hold_k)
+        O.download([oid])                          # installs a generated / repository object (rigid breads) once
         self.sc = GraspScene(oid, len(lays), backend=backend)
         self.hull = np.asarray(self.sc.info['mesh'].convex_hull.vertices, float)
         self.lays = list(lays)
@@ -151,14 +169,23 @@ class SimRunner:
             rel = np.array([p['center_meas']+p['offset']-self.centers[e] if e in envs else fill['offset']
                             for e, p in enumerate(full)])
             fingers = L.FINGER_SETS[fs]['fingers']
-            targets = {f: np.array([p['forces'][f] for p in full]) for f in fingers}
+            used = [hold_forces(p['forces'], fs, mass[e], mu[e], self.hold_k) if self.hold == 'sufficient'
+                    else dict(p['forces']) for e, p in enumerate(full)]
+            targets = {f: np.array([u[f] for u in used]) for f in fingers}
             rows, _ = run_grasp_episode(sc, L.template(fs), rel, np.array([p['quat'] for p in full]),
                                         fingers=fingers, targets=targets,
                                         placement_yaw_deg=np.array([l['yaw_deg'] for l in self.lays]),
                                         centers=self.centers, approach=np.array([p['approach'] for p in full]),
                                         after_reset=after_reset)
-            out.update({e: rows[e] for e in envs})
+            out.update({e: dict(rows[e], forces_used=used[e]) for e in envs})
         return out
+
+
+def hold_forces(forces: dict, finger_set: str, mass_kg: float, mu: float, k: float = HOLD_K) -> dict:
+    """The plan's forces raised to at least what holds mass_kg at friction mu (see HOLD_MODES)."""
+    default = L.FINGER_SETS[finger_set]['targets']
+    need = k*mass_kg*G/(2*mu)
+    return {f: round(max(float(v), need*default[f]/default['thumb']), 3) for f, v in forces.items()}
 
 
 def first_observations(oid: str, lays: Sequence[dict], runner, seed: int) -> List[dict]:
@@ -201,6 +228,7 @@ def evaluate_object(oid: str, policy, lays: Sequence[dict], runner, seed: int, l
             row = rows[e]
             oc = outcome_of(row)
             recs[e]['attempts'].append(dict(attempt=a, outcome=oc, plan=plan_json(p), lift_m=round(row['lift_m'], 4),
+                                            forces_used=row.get('forces_used', p['forces']),
                                             **{k: v for k, v in attempt_report(a, p, oc, row).items()
                                                if k not in ('attempt', 'outcome', 'plan')}))
             if oc != 'held' and retryable(oc, row):

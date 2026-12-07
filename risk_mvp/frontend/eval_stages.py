@@ -4,8 +4,10 @@
   python risk_mvp/frontend/eval_stages.py run --policy risk_mvp/frontend/policy.py --split train \\
       --out outputs/risk_mvp/frontend/dev/run01
   python risk_mvp/frontend/eval_stages.py run --policy ... --split train --objects teacup --layouts 8 --out ...
-  # held-out objects: only the task script runs these (FRONTEND_HOLDOUT=1)
+  # held-out objects (and the extra lying egg): only the task script runs these (FRONTEND_HOLDOUT=1)
   FRONTEND_HOLDOUT=1 python risk_mvp/frontend/eval_stages.py run --policy ... --split holdout --out ...
+  # hold force: by default every finger gets at least the force that holds the object (--hold sufficient, safety
+  # factor --hold-k or $FRONTEND_HOLD_K); --hold plan uses the plan's own forces (tasks D-F)
   # first-attempt observations of the training layouts, no grasp (to check which objects trigger a policy branch)
   python risk_mvp/frontend/eval_stages.py obs --out outputs/risk_mvp/frontend/obs_train_seed0.pkl
   # figure and table of several runs (label=dir)
@@ -37,7 +39,7 @@ INK, MUTED, GRID = '#1f1f1f', '#6b6b6b', '#e6e6e6'
 
 
 def cmd_run(a):
-    if a.split == 'holdout' and os.environ.get('FRONTEND_HOLDOUT') != '1':
+    if a.split in H.SCORED_BY_TASK and os.environ.get('FRONTEND_HOLDOUT') != '1':
         sys.exit('the held-out objects are scored only by the task script (set FRONTEND_HOLDOUT=1 there)')
     objects = a.objects or list(H.SPLITS[a.split])
     if a.objects and not set(a.objects) <= set(H.SPLITS[a.split]):
@@ -51,7 +53,7 @@ def cmd_run(a):
     for oid in objects:
         t1 = time.time()
         lays = H.layouts(oid, a.layouts, seed)
-        runner = H.SimRunner(oid, lays, backend=a.backend)
+        runner = H.SimRunner(oid, lays, backend=a.backend, hold=a.hold, hold_k=a.hold_k)
         recs = H.evaluate_object(oid, policy, lays, runner, seed)
         records += recs
         timing[oid] = round(time.time()-t1, 1)
@@ -62,11 +64,13 @@ def cmd_run(a):
     text = H.format_summary(s)
     print(text)
     res = dict(split=a.split, seed=seed, layouts_per_object=a.layouts, objects=objects, policy=str(a.policy),
+               hold=a.hold, hold_k=a.hold_k,
                policy_md5=H.file_md5(a.policy), policy_source=Path(a.policy).read_text(),
                locked_md5={p: H.file_md5(ROOT/p) for p in H.LOCKED}, wall_s=round(time.time()-t0, 1),
                seconds_per_object=timing, summary=s, records=records)
     (out/'results.json').write_text(json.dumps(res, indent=1, default=lambda o: np.asarray(o).tolist())+'\n')
-    (out/'summary.txt').write_text(f'{a.policy} on {a.split} (seed {seed}, {a.layouts} layouts per object)\n'
+    (out/'summary.txt').write_text(f'{a.policy} on {a.split} (seed {seed}, {a.layouts} layouts per object, '
+                                   f'hold force {a.hold}' + (f' k={a.hold_k:g}' if a.hold == 'sufficient' else '') + ')\n'
                                    + text+'\n')
     print('WROTE', out/'results.json')
 
@@ -164,6 +168,11 @@ def main():
     r.add_argument('--seed', type=int, default=None, help='default: the split\'s fixed seed')
     r.add_argument('--out', required=True)
     r.add_argument('--backend', default='gpu')
+    r.add_argument('--hold', choices=H.HOLD_MODES, default='sufficient',
+                   help="sufficient: every finger at least the force that holds the object (true mass and friction); "
+                        "plan: the plan's forces (tasks D-F)")
+    r.add_argument('--hold-k', type=float, default=float(os.environ.get('FRONTEND_HOLD_K', H.HOLD_K)),
+                   help='safety factor of the sufficient hold force (default: $FRONTEND_HOLD_K, else harness.HOLD_K)')
     o = sub.add_parser('obs', help='first-attempt observations of the training layouts (pickle), no grasp')
     o.add_argument('--layouts', type=int, default=24)
     o.add_argument('--seed', type=int, default=None)
