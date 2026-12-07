@@ -1,0 +1,14 @@
+risk_mvp/frontend/policies/template.py on train (seed 7, 24 layouts per object, hold force sufficient k=8)
+ALL                n=288  reach 89%  touch 52%  held 40%  (first attempt held 40%, attempts 1.00)  last outcome: held 115, lost_close 54, never_touched 41, table 33, lost_lift 23, pre_touch 9, lost_hold 8, no_lift 5
+005_tomato_soup_can n= 24  reach 100%  touch 0%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: lost_close 19, pre_touch 5
+012_strawberry     n= 24  reach 100%  touch 79%  held 58%  (first attempt held 58%, attempts 1.00)  last outcome: held 14, never_touched 4, lost_hold 3, lost_lift 2, lost_close 1
+014_lemon          n= 24  reach 100%  touch 100%  held 83%  (first attempt held 83%, attempts 1.00)  last outcome: held 20, lost_lift 4
+015_peach          n= 24  reach 100%  touch 100%  held 88%  (first attempt held 88%, attempts 1.00)  last outcome: held 21, lost_hold 2, lost_lift 1
+056_tennis_ball    n= 24  reach 100%  touch 100%  held 96%  (first attempt held 96%, attempts 1.00)  last outcome: held 23, lost_lift 1
+061_foam_brick     n= 24  reach 100%  touch 67%  held 38%  (first attempt held 38%, attempts 1.00)  last outcome: held 9, lost_lift 6, lost_close 5, never_touched 3, lost_hold 1
+bread_braid_rigid  n= 24  reach 29%  touch 0%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: table 17, never_touched 7
+bread_cinnamon_roll_rigid n= 24  reach 100%  touch 25%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: never_touched 16, lost_lift 6, lost_close 2
+bread_kaiser_rigid n= 24  reach 33%  touch 0%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: table 16, never_touched 8
+glass_cup          n= 24  reach 100%  touch 21%  held 21%  (first attempt held 21%, attempts 1.00)  last outcome: lost_close 18, held 5, never_touched 1
+paper_cup          n= 24  reach 100%  touch 71%  held 67%  (first attempt held 67%, attempts 1.00)  last outcome: held 16, lost_close 7, no_lift 1
+teacup             n= 24  reach 100%  touch 67%  held 29%  (first attempt held 29%, attempts 1.00)  last outcome: held 7, pre_touch 4, no_lift 4, lost_lift 3, never_touched 2, lost_close 2, lost_hold 2

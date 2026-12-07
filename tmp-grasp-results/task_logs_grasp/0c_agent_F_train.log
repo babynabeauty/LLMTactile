@@ -1,0 +1,34 @@
+[38;5;226m[Genesis] [20:46:31] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:46:31] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:46:31] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:46:31] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:46:31] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:46:31] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:46:31] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:46:31] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+  012_strawberry: held 92% of 24, 22 s
+  015_peach: held 100% of 24, 25 s
+  014_lemon: held 100% of 24, 15 s
+  paper_cup: held 96% of 24, 16 s
+  glass_cup: held 100% of 24, 15 s
+  teacup: held 96% of 24, 15 s
+  056_tennis_ball: held 100% of 24, 14 s
+  061_foam_brick: held 100% of 24, 14 s
+  005_tomato_soup_can: held 92% of 24, 16 s
+  bread_cinnamon_roll_rigid: held 0% of 24, 17 s
+  bread_braid_rigid: held 21% of 24, 14 s
+  bread_kaiser_rigid: held 0% of 24, 11 s
+ALL                n=288  reach 93%  touch 87%  held 75%  (first attempt held 75%, attempts 1.00)  last outcome: held 215, lost_lift 33, table 21, lost_close 10, never_touched 7, lost_hold 2
+005_tomato_soup_can n= 24  reach 100%  touch 96%  held 92%  (first attempt held 92%, attempts 1.00)  last outcome: held 22, lost_close 1, lost_lift 1
+012_strawberry     n= 24  reach 100%  touch 100%  held 92%  (first attempt held 92%, attempts 1.00)  last outcome: held 22, lost_hold 2
+014_lemon          n= 24  reach 100%  touch 100%  held 100%  (first attempt held 100%, attempts 1.00)  last outcome: held 24
+015_peach          n= 24  reach 100%  touch 100%  held 100%  (first attempt held 100%, attempts 1.00)  last outcome: held 24
+056_tennis_ball    n= 24  reach 100%  touch 100%  held 100%  (first attempt held 100%, attempts 1.00)  last outcome: held 24
+061_foam_brick     n= 24  reach 100%  touch 100%  held 100%  (first attempt held 100%, attempts 1.00)  last outcome: held 24
+bread_braid_rigid  n= 24  reach 100%  touch 100%  held 21%  (first attempt held 21%, attempts 1.00)  last outcome: lost_lift 19, held 5
+bread_cinnamon_roll_rigid n= 24  reach 100%  touch 50%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: lost_lift 12, lost_close 8, never_touched 4
+bread_kaiser_rigid n= 24  reach 12%  touch 0%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: table 21, never_touched 3
+glass_cup          n= 24  reach 100%  touch 100%  held 100%  (first attempt held 100%, attempts 1.00)  last outcome: held 24
+paper_cup          n= 24  reach 100%  touch 96%  held 96%  (first attempt held 96%, attempts 1.00)  last outcome: held 23, lost_close 1
+teacup             n= 24  reach 100%  touch 100%  held 96%  (first attempt held 96%, attempts 1.00)  last outcome: held 23, lost_lift 1
+WROTE outputs/risk_mvp/frontend/dev/run00_agent_F/results.json

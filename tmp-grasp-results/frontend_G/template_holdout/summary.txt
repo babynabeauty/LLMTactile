@@ -1,0 +1,6 @@
+risk_mvp/frontend/policies/template.py on holdout (seed 1000, 48 layouts per object, hold force sufficient k=8)
+ALL                n=192  reach 75%  touch 49%  held 34%  (first attempt held 34%, attempts 1.00)  last outcome: held 65, table 48, lost_close 35, lost_lift 24, never_touched 15, lost_hold 4, no_lift 1
+018_plum           n= 48  reach 100%  touch 100%  held 88%  (first attempt held 88%, attempts 1.00)  last outcome: held 42, lost_lift 5, lost_hold 1
+bread_sesame_ring_rigid n= 48  reach 0%  touch 0%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: table 48
+goose_egg_lying    n= 48  reach 100%  touch 71%  held 23%  (first attempt held 23%, attempts 1.00)  last outcome: lost_lift 19, never_touched 11, held 11, lost_hold 3, lost_close 3, no_lift 1
+lightbulb          n= 48  reach 100%  touch 25%  held 25%  (first attempt held 25%, attempts 1.00)  last outcome: lost_close 32, held 12, never_touched 4
