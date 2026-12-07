@@ -1,199 +1,101 @@
-  061_foam_brick r2: {'name': 'foam brick', 'material': 'soft polymer foam', 'mass_g': 28.0, 'safe_force_N': [3.0, 9.0], 'confidence': 0.78} 
-  061_foam_brick r0: {'name': 'foam brick', 'material': 'soft polymer foam', 'mass_g': 28.0, 'safe_force_N': [2.0, 7.0], 'confidence': 0.78} 
-  005_tomato_soup_can r0: {'name': 'tomato soup can', 'material': 'thin steel can with paper label', 'mass_g': 349.0, 'safe_force_N': [30.0, 70.0], 'confidence': 0.78} 
-  bread_cinnamon_roll_rigid r0: {'name': 'cinnamon roll', 'material': 'baked bread dough with cinnamon and powdered sugar', 'mass_g': 64.0, 'safe_force_N': [0.7, 2.3], 'confidence': 0.6} 
-  005_tomato_soup_can r2: {'name': 'tomato soup can', 'material': 'thin tin-plated steel with paper label', 'mass_g': 349.0, 'safe_force_N': [22.0, 58.0], 'confidence': 0.78} 
-  005_tomato_soup_can r1: {'name': 'tomato soup can', 'material': 'thin tin-plated steel with paper label', 'mass_g': 349.0, 'safe_force_N': [28.0, 65.0], 'confidence': 0.76} 
-  bread_cinnamon_roll_rigid r1: {'name': 'cinnamon roll', 'material': 'baked bread dough with cinnamon filling and powdered sugar', 'mass_g': 58.0, 'safe_force_N': [0.8, 2.7], 'confidence': 0.56} 
-  bread_braid_rigid r0: {'name': 'Small seeded braided bread roll', 'material': 'Baked bread with a firm crust and soft porous crumb', 'mass_g': 31.0, 'safe_force_N': [1.3, 3.8], 'confidence': 0.56} 
-  bread_cinnamon_roll_rigid r2: {'name': 'cinnamon roll', 'material': 'baked bread with a browned crust and sugar dusting', 'mass_g': 47.0, 'safe_force_N': [0.7, 2.3], 'confidence': 0.54} 
-  bread_braid_rigid r1: {'name': 'Poppy-seed braided bread roll', 'material': 'Baked bread with a firm crust and soft porous crumb', 'mass_g': 29.0, 'safe_force_N': [1.2, 3.6], 'confidence': 0.55} 
-  bread_braid_rigid r2: {'name': 'Small seeded braided bread roll', 'material': 'Baked bread with a firm seeded crust and soft crumb', 'mass_g': 28.0, 'safe_force_N': [1.3, 4.2], 'confidence': 0.58} 
-  bread_kaiser_rigid r1: {'name': 'Kaiser bread roll', 'material': 'Baked bread with a firm crust and porous crumb', 'mass_g': 31.0, 'safe_force_N': [1.5, 4.2], 'confidence': 0.56} 
-  bread_kaiser_rigid r2: {'name': 'Kaiser bread roll', 'material': 'Baked bread with a firm crust and porous crumb', 'mass_g': 29.0, 'safe_force_N': [1.5, 4.5], 'confidence': 0.56} 
-  bread_kaiser_rigid r0: {'name': 'Kaiser bread roll', 'material': 'Baked bread with a firm crust and soft porous crumb', 'mass_g': 32.0, 'safe_force_N': [1.3, 3.6], 'confidence': 0.6} 
-  018_plum r0: {'name': 'plum', 'material': 'thin fruit skin over soft, juicy flesh and a hard pit', 'mass_g': 81.0, 'safe_force_N': [2.5, 6.0], 'confidence': 0.64} 
-  lightbulb r0: {'name': 'incandescent light bulb', 'material': 'thin glass envelope with metal screw base', 'mass_g': 31.0, 'safe_force_N': [1.2, 4.5], 'confidence': 0.56} 
-  018_plum r2: {'name': 'plum', 'material': 'thin fruit skin over soft, juicy flesh and a hard pit', 'mass_g': 81.0, 'safe_force_N': [1.6, 4.3], 'confidence': 0.58} 
-  018_plum r1: {'name': 'plum', 'material': 'thin fruit skin over soft, juicy flesh and a hard pit', 'mass_g': 82.0, 'safe_force_N': [1.3, 4.2], 'confidence': 0.61} 
-  lightbulb r1: {'name': 'incandescent light bulb', 'material': 'thin glass envelope with metal screw base', 'mass_g': 29.0, 'safe_force_N': [1.5, 5.0], 'confidence': 0.64} 
-  lightbulb r2: {'name': 'incandescent light bulb', 'material': 'thin glass envelope with metal screw base', 'mass_g': 27.0, 'safe_force_N': [1.5, 5.0], 'confidence': 0.62} 
-  goose_egg_lying r1: {'name': 'goose egg', 'material': 'brittle calcium carbonate shell with liquid contents', 'mass_g': 132.0, 'safe_force_N': [4.0, 12.0], 'confidence': 0.57} 
-  goose_egg_lying r0: {'name': 'goose egg', 'material': 'thin calcium carbonate shell with liquid contents', 'mass_g': 132.0, 'safe_force_N': [4.0, 13.0], 'confidence': 0.62} 
-  goose_egg_lying r2: {'name': 'goose egg', 'material': 'thin calcium carbonate shell with liquid contents', 'mass_g': 128.0, 'safe_force_N': [2.5, 9.0], 'confidence': 0.56} 
-  bread_semmel_rigid r0: {'name': 'crusty bread roll', 'material': 'baked bread with a firm crust and porous crumb', 'mass_g': 33.0, 'safe_force_N': [1.8, 5.5], 'confidence': 0.57} 
-  bread_semmel_rigid r1: {'name': 'crusty bread roll', 'material': 'baked bread with a brittle crust and porous soft crumb', 'mass_g': 29.0, 'safe_force_N': [1.8, 5.5], 'confidence': 0.53} 
-  bread_semmel_rigid r2: {'name': 'crusty bread roll', 'material': 'baked bread with a brittle crust and porous crumb', 'mass_g': 33.0, 'safe_force_N': [1.8, 5.2], 'confidence': 0.54} 
-  egg_lying r0: {'name': 'chicken egg', 'material': 'brittle calcium carbonate shell with liquid contents', 'mass_g': 51.0, 'safe_force_N': [2.0, 7.0], 'confidence': 0.73} 
-  egg_lying r1: {'name': 'chicken egg', 'material': 'thin calcium carbonate shell with liquid contents', 'mass_g': 51.0, 'safe_force_N': [2.0, 7.0], 'confidence': 0.76} 
-  egg_lying r2: {'name': 'egg', 'material': 'brittle calcium carbonate shell with liquid contents', 'mass_g': 51.5, 'safe_force_N': [2.0, 7.0], 'confidence': 0.72} 
-012_strawberry               mass   34.0 g  safe force 0.3-1.1 N  (strawberry)
-015_peach                    mass  114.0 g  safe force 1.4-4.1 N  (peach)
-014_lemon                    mass   96.0 g  safe force 5.2-14.5 N  (lemon)
-paper_cup                    mass    4.7 g  safe force 0.4-1.5 N  (empty disposable paper cup)
-glass_cup                    mass   92.0 g  safe force 12.0-33.0 N  (tapered glass cup)
-teacup                       mass  148.0 g  safe force 20.1-57.0 N  (teacup)
-056_tennis_ball              mass   57.5 g  safe force 26.2-73.3 N  (tennis ball)
-061_foam_brick               mass   28.0 g  safe force 2.5-7.8 N  (foam toy brick)
-005_tomato_soup_can          mass  349.0 g  safe force 26.4-64.1 N  (tomato soup can)
-bread_cinnamon_roll_rigid    mass   58.0 g  safe force 0.7-2.4 N  (cinnamon roll)
-bread_braid_rigid            mass   29.0 g  safe force 1.3-3.9 N  (Small seeded braided bread roll)
-bread_kaiser_rigid           mass   31.0 g  safe force 1.4-4.1 N  (Kaiser bread roll)
-018_plum                     mass   81.0 g  safe force 1.7-4.8 N  (plum)
-lightbulb                    mass   29.0 g  safe force 1.4-4.8 N  (incandescent light bulb)
-goose_egg_lying              mass  132.0 g  safe force 3.4-11.2 N  (goose egg)
-bread_semmel_rigid           mass   33.0 g  safe force 1.8-5.4 N  (crusty bread roll)
-egg_lying                    mass   51.0 g  safe force 2.0-7.0 N  (chicken egg)
-WROTE /home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/frontend/astra_props.json
-012_strawberry mass Astra g 34.0 true g 18.0 safe Astra N [0.3, 1.1323713482401965] true range N [0.5, 2.0] strawberry
-015_peach mass Astra g 114.0 true g 33.0 safe Astra N [1.4227573217960252, 4.08245526957202] true range N [0.5, 2.0] peach
-014_lemon mass Astra g 96.0 true g 29.0 safe Astra N [5.1924941018511035, 14.489489013467796] true range N [2.0, 5.0] lemon
-paper_cup mass Astra g 4.7 true g 10.0 safe Astra N [0.4308869380063768, 1.4930044627268992] true range N [0.4, 1.5] empty disposable paper cup
-glass_cup mass Astra g 92.0 true g 150.0 safe Astra N [12.0, 32.97028239846846] true range N [1.5, 4.0] tapered glass cup
-teacup mass Astra g 148.0 true g 120.0 safe Astra N [20.08298850246509, 56.959651346601326] true range N [2.0, 5.0] teacup
-056_tennis_ball mass Astra g 57.5 true g 58.0 safe Astra N [26.20741394208897, 73.29486044391183] true range N [15.0, 40.0] tennis ball
-061_foam_brick mass Astra g 28.0 true g 28.0 safe Astra N [2.4662120743304703, 7.788741152776655] true range N [15.0, 40.0] foam toy brick
-005_tomato_soup_can mass Astra g 349.0 true g 349.0 safe Astra N [26.43832816568619, 64.1425857428283] true range N [30.0, 80.0] tomato soup can
-bread_cinnamon_roll_rigid mass Astra g 58.0 true g 34.0 safe Astra N [0.7318611420045943, 2.4262738197270193] true range N [3.0, 15.0] cinnamon roll
-bread_braid_rigid mass Astra g 29.0 true g 25.0 safe Astra N [1.2657734546176698, 3.8587365548277743] true range N [3.0, 15.0] Small seeded braided bread roll
-bread_kaiser_rigid mass Astra g 31.0 true g 28.0 safe Astra N [1.430129252991615, 4.08245526957202] true range N [3.0, 15.0] Kaiser bread roll
-018_plum mass Astra g 81.0 true g 25.0 safe Astra N [1.7324782106818057, 4.767488624344725] true range N [0.5, 2.0] plum
-lightbulb mass Astra g 29.0 true g 30.0 safe Astra N [1.3924766500838337, 4.827446923028149] true range N [1.0, 3.0] incandescent light bulb
-goose_egg_lying mass Astra g 132.0 true g 150.0 safe Astra N [3.4199518933533937, 11.197533470451743] true range N [40.0, 90.0] goose egg
-bread_semmel_rigid mass Astra g 33.0 true g 26.0 safe Astra N [1.8, 5.398124634559534] true range N [3.0, 15.0] crusty bread roll
-egg_lying mass Astra g 51.0 true g 57.0 safe Astra N [2.0, 6.999999999999999] true range N [20.0, 45.0] chicken egg
-[38;5;226m[Genesis] [22:08:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:08:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:08:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:08:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:08:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:08:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:08:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:08:34] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-  012_strawberry: held 0% of 24, 18 s
-  015_peach: held 0% of 24, 21 s
-  014_lemon: held 96% of 24, 21 s
-  paper_cup: held 0% of 24, 13 s
-  glass_cup: held 67% of 24, 12 s
-  teacup: held 25% of 24, 13 s
-  056_tennis_ball: held 100% of 24, 12 s
-  061_foam_brick: held 100% of 24, 12 s
-  005_tomato_soup_can: held 0% of 24, 12 s
-  bread_cinnamon_roll_rigid: held 4% of 24, 11 s
-  bread_braid_rigid: held 42% of 24, 12 s
-  bread_kaiser_rigid: held 12% of 24, 11 s
-ALL                n=288  reach 100%  touch 99%  held 37%  (first attempt held 37%, attempts 1.00)  last outcome: held 107, broke 87, lost_lift 87, lost_hold 4, lost_close 2, never_touched 1
-005_tomato_soup_can n= 24  reach 100%  touch 96%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: lost_lift 23, lost_close 1
-012_strawberry     n= 24  reach 100%  touch 100%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: broke 24
-014_lemon          n= 24  reach 100%  touch 100%  held 96%  (first attempt held 96%, attempts 1.00)  last outcome: held 23, broke 1
-015_peach          n= 24  reach 100%  touch 100%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: broke 24
+[38;5;226m[Genesis] [23:18:55] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:18:55] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:18:55] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:18:55] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:18:55] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:18:55] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:18:55] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:18:55] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+  018_plum: held 29% of 48, 37 s
+  lightbulb: held 73% of 48, 14 s
+  goose_egg_lying: held 21% of 48, 15 s
+  bread_semmel_rigid: held 0% of 48, 15 s
+ALL                n=192  reach 100%  touch 91%  held 31%  (first attempt held 31%, attempts 1.00)  last outcome: lost_lift 62, held 59, broke 38, lost_hold 16, lost_close 11, never_touched 6
+018_plum           n= 48  reach 100%  touch 100%  held 29%  (first attempt held 29%, attempts 1.00)  last outcome: broke 33, held 14, lost_hold 1
+bread_semmel_rigid n= 48  reach 100%  touch 98%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: lost_lift 47, never_touched 1
+goose_egg_lying    n= 48  reach 100%  touch 83%  held 21%  (first attempt held 21%, attempts 1.00)  last outcome: lost_hold 15, lost_lift 15, held 10, never_touched 5, lost_close 3
+lightbulb          n= 48  reach 100%  touch 83%  held 73%  (first attempt held 73%, attempts 1.00)  last outcome: held 35, lost_close 8, broke 5
+WROTE /home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/frontend_I/B_astra_holdout/results.json
+[38;5;226m[Genesis] [23:20:18] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:20:18] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:20:18] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:20:18] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:20:18] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:20:18] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:20:18] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:20:18] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+  012_strawberry: held 33% of 24, 21 s
+  015_peach: held 4% of 24, 23 s
+  014_lemon: held 96% of 24, 24 s
+  paper_cup: held 67% of 24, 15 s
+  glass_cup: held 25% of 24, 14 s
+  teacup: held 0% of 24, 14 s
+  056_tennis_ball: held 100% of 24, 15 s
+  061_foam_brick: held 100% of 24, 15 s
+  005_tomato_soup_can: held 100% of 24, 17 s
+  bread_cinnamon_roll_rigid: held 4% of 24, 13 s
+  bread_braid_rigid: held 12% of 24, 14 s
+  bread_kaiser_rigid: held 4% of 24, 13 s
+ALL                n=288  reach 100%  touch 95%  held 45%  (first attempt held 45%, attempts 1.00)  last outcome: held 131, lost_lift 119, lost_hold 17, lost_close 13, broke 7, never_touched 1
+005_tomato_soup_can n= 24  reach 100%  touch 100%  held 100%  (first attempt held 100%, attempts 1.00)  last outcome: held 24
+012_strawberry     n= 24  reach 100%  touch 71%  held 33%  (first attempt held 33%, attempts 1.00)  last outcome: held 8, lost_close 7, lost_hold 5, lost_lift 3, broke 1
+014_lemon          n= 24  reach 100%  touch 100%  held 96%  (first attempt held 96%, attempts 1.00)  last outcome: held 23, lost_lift 1
+015_peach          n= 24  reach 100%  touch 88%  held 4%  (first attempt held 4%, attempts 1.00)  last outcome: lost_lift 13, lost_hold 7, lost_close 3, held 1
 056_tennis_ball    n= 24  reach 100%  touch 100%  held 100%  (first attempt held 100%, attempts 1.00)  last outcome: held 24
 061_foam_brick     n= 24  reach 100%  touch 100%  held 100%  (first attempt held 100%, attempts 1.00)  last outcome: held 24
-bread_braid_rigid  n= 24  reach 100%  touch 96%  held 42%  (first attempt held 42%, attempts 1.00)  last outcome: lost_lift 11, held 10, lost_hold 2, never_touched 1
-bread_cinnamon_roll_rigid n= 24  reach 100%  touch 100%  held 4%  (first attempt held 4%, attempts 1.00)  last outcome: lost_lift 22, held 1, lost_hold 1
-bread_kaiser_rigid n= 24  reach 100%  touch 100%  held 12%  (first attempt held 12%, attempts 1.00)  last outcome: lost_lift 20, held 3, lost_hold 1
-glass_cup          n= 24  reach 100%  touch 100%  held 67%  (first attempt held 67%, attempts 1.00)  last outcome: held 16, broke 8
-paper_cup          n= 24  reach 100%  touch 100%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: broke 24
-teacup             n= 24  reach 100%  touch 96%  held 25%  (first attempt held 25%, attempts 1.00)  last outcome: lost_lift 11, held 6, broke 6, lost_close 1
-WROTE /home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/frontend_H/plan_train_seed7/results.json
-[38;5;226m[Genesis] [22:11:23] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:11:23] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:11:23] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:11:23] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:11:23] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:11:23] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:11:23] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:11:23] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-  018_plum: held 0% of 48, 30 s
-  lightbulb: held 35% of 48, 13 s
-  goose_egg_lying: held 4% of 48, 12 s
-  bread_semmel_rigid: held 10% of 48, 14 s
-ALL                n=192  reach 100%  touch 91%  held 12%  (first attempt held 12%, attempts 1.00)  last outcome: broke 72, lost_lift 72, held 24, lost_close 11, never_touched 7, lost_hold 6
-018_plum           n= 48  reach 100%  touch 100%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: broke 48
-bread_semmel_rigid n= 48  reach 100%  touch 98%  held 10%  (first attempt held 10%, attempts 1.00)  last outcome: lost_lift 40, held 5, lost_hold 2, never_touched 1
-goose_egg_lying    n= 48  reach 100%  touch 79%  held 4%  (first attempt held 4%, attempts 1.00)  last outcome: lost_lift 32, never_touched 6, lost_hold 4, lost_close 4, held 2
-lightbulb          n= 48  reach 100%  touch 85%  held 35%  (first attempt held 35%, attempts 1.00)  last outcome: broke 24, held 17, lost_close 7
-WROTE /home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/frontend_H/plan_holdout/results.json
-[38;5;226m[Genesis] [22:12:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:12:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:12:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:12:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:12:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:12:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:12:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:12:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-  012_strawberry: held 62% of 24, 21 s
-  015_peach: held 8% of 24, 25 s
-  014_lemon: held 50% of 24, 25 s
-  paper_cup: held 12% of 24, 16 s
-  glass_cup: held 21% of 24, 16 s
-/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/allocator.py:161: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
-  prob.solve(solver=solver)
-  teacup: held 0% of 24, 17 s
-  056_tennis_ball: held 79% of 24, 16 s
-  061_foam_brick: held 29% of 24, 17 s
-  005_tomato_soup_can: held 0% of 24, 16 s
-  bread_cinnamon_roll_rigid: held 0% of 24, 14 s
-  bread_braid_rigid: held 4% of 24, 16 s
-  bread_kaiser_rigid: held 0% of 24, 15 s
-ALL                n=288  reach 100%  touch 86%  held 22%  (first attempt held 22%, attempts 1.00)  last outcome: broke 80, lost_lift 78, held 64, lost_close 37, lost_hold 27, never_touched 2
-005_tomato_soup_can n= 24  reach 100%  touch 100%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: lost_lift 15, lost_hold 9
-012_strawberry     n= 24  reach 100%  touch 92%  held 62%  (first attempt held 62%, attempts 1.00)  last outcome: held 15, lost_lift 3, broke 2, lost_hold 2, lost_close 2
-014_lemon          n= 24  reach 100%  touch 88%  held 50%  (first attempt held 50%, attempts 1.00)  last outcome: held 12, broke 7, lost_close 3, lost_hold 2
-015_peach          n= 24  reach 100%  touch 92%  held 8%  (first attempt held 8%, attempts 1.00)  last outcome: broke 20, lost_close 2, held 2
-056_tennis_ball    n= 24  reach 100%  touch 92%  held 79%  (first attempt held 79%, attempts 1.00)  last outcome: held 19, lost_hold 2, lost_close 2, lost_lift 1
-061_foam_brick     n= 24  reach 100%  touch 100%  held 29%  (first attempt held 29%, attempts 1.00)  last outcome: lost_hold 9, lost_lift 8, held 7
-bread_braid_rigid  n= 24  reach 100%  touch 96%  held 4%  (first attempt held 4%, attempts 1.00)  last outcome: lost_lift 19, lost_hold 2, broke 1, never_touched 1, held 1
-bread_cinnamon_roll_rigid n= 24  reach 100%  touch 83%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: lost_lift 11, broke 8, lost_close 4, lost_hold 1
-bread_kaiser_rigid n= 24  reach 100%  touch 96%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: lost_lift 21, broke 2, lost_close 1
-glass_cup          n= 24  reach 100%  touch 88%  held 21%  (first attempt held 21%, attempts 1.00)  last outcome: broke 16, held 5, lost_close 3
-paper_cup          n= 24  reach 100%  touch 12%  held 12%  (first attempt held 12%, attempts 1.00)  last outcome: lost_close 20, held 3, never_touched 1
-teacup             n= 24  reach 100%  touch 100%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: broke 24
-WROTE /home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/frontend_H/moduleB_train_seed7/results.json
-[38;5;226m[Genesis] [22:16:09] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:16:09] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:16:09] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:16:09] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:16:09] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:16:09] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:16:09] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [22:16:09] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-  018_plum: held 10% of 48, 38 s
-  lightbulb: held 31% of 48, 19 s
-  goose_egg_lying: held 6% of 48, 20 s
-  bread_semmel_rigid: held 0% of 48, 20 s
-ALL                n=192  reach 100%  touch 68%  held 12%  (first attempt held 12%, attempts 1.00)  last outcome: lost_lift 60, lost_close 55, broke 44, held 23, never_touched 7, lost_hold 3
-018_plum           n= 48  reach 100%  touch 100%  held 10%  (first attempt held 10%, attempts 1.00)  last outcome: broke 40, held 5, lost_lift 3
-bread_semmel_rigid n= 48  reach 100%  touch 83%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: lost_lift 36, lost_close 7, broke 4, never_touched 1
-goose_egg_lying    n= 48  reach 100%  touch 50%  held 6%  (first attempt held 6%, attempts 1.00)  last outcome: lost_close 18, lost_lift 18, never_touched 6, held 3, lost_hold 3
-lightbulb          n= 48  reach 100%  touch 38%  held 31%  (first attempt held 31%, attempts 1.00)  last outcome: lost_close 30, held 15, lost_lift 3
-WROTE /home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/frontend_H/moduleB_holdout/results.json
+bread_braid_rigid  n= 24  reach 100%  touch 96%  held 12%  (first attempt held 12%, attempts 1.00)  last outcome: lost_lift 17, held 3, lost_hold 3, never_touched 1
+bread_cinnamon_roll_rigid n= 24  reach 100%  touch 100%  held 4%  (first attempt held 4%, attempts 1.00)  last outcome: lost_lift 23, held 1
+bread_kaiser_rigid n= 24  reach 100%  touch 100%  held 4%  (first attempt held 4%, attempts 1.00)  last outcome: lost_lift 21, lost_hold 2, held 1
+glass_cup          n= 24  reach 100%  touch 96%  held 25%  (first attempt held 25%, attempts 1.00)  last outcome: lost_lift 17, held 6, lost_close 1
+paper_cup          n= 24  reach 100%  touch 92%  held 67%  (first attempt held 67%, attempts 1.00)  last outcome: held 16, broke 6, lost_close 2
+teacup             n= 24  reach 100%  touch 100%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: lost_lift 24
+WROTE /home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/frontend_I/B_truth_train_seed7/results.json
+[38;5;226m[Genesis] [23:23:38] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:23:38] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:23:38] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:23:38] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:23:38] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:23:38] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:23:38] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [23:23:38] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+  018_plum: held 17% of 48, 35 s
+  lightbulb: held 77% of 48, 15 s
+  goose_egg_lying: held 77% of 48, 16 s
+  bread_semmel_rigid: held 0% of 48, 14 s
+ALL                n=192  reach 100%  touch 89%  held 43%  (first attempt held 43%, attempts 1.00)  last outcome: held 82, lost_lift 67, lost_hold 19, lost_close 18, never_touched 4, no_lift 2
+018_plum           n= 48  reach 100%  touch 83%  held 17%  (first attempt held 17%, attempts 1.00)  last outcome: lost_lift 17, lost_hold 15, held 8, lost_close 8
+bread_semmel_rigid n= 48  reach 100%  touch 98%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: lost_lift 47, never_touched 1
+goose_egg_lying    n= 48  reach 100%  touch 94%  held 77%  (first attempt held 77%, attempts 1.00)  last outcome: held 37, lost_hold 4, never_touched 3, no_lift 2, lost_lift 2
+lightbulb          n= 48  reach 100%  touch 79%  held 77%  (first attempt held 77%, attempts 1.00)  last outcome: held 37, lost_close 10, lost_lift 1
+WROTE /home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/frontend_I/B_truth_holdout/results.json
 | split | policy | layouts | reach | touch | held | held at 1st attempt | attempts |
 |---|---|---|---|---|---|---|---|
 | train | plan | 288 | 100% | 99% | 37% | 37% | 1.00 |
-| train | moduleB | 288 | 100% | 86% | 22% | 22% | 1.00 |
+| train | B_astra | 288 | 100% | 98% | 35% | 35% | 1.00 |
+| train | B_truth | 288 | 100% | 95% | 45% | 45% | 1.00 |
 | holdout | plan | 192 | 100% | 91% | 12% | 12% | 1.00 |
-| holdout | moduleB | 192 | 100% | 68% | 12% | 12% | 1.00 |
+| holdout | B_astra | 192 | 100% | 91% | 31% | 31% | 1.00 |
+| holdout | B_truth | 192 | 100% | 89% | 43% | 43% | 1.00 |
 
-| split | object | plan | moduleB |
-|---|---|---|---|
-| train | 012_strawberry | 0% | 62% |
-| train | 015_peach | 0% | 8% |
-| train | 014_lemon | 96% | 50% |
-| train | paper_cup | 0% | 12% |
-| train | glass_cup | 67% | 21% |
-| train | teacup | 25% | 0% |
-| train | 056_tennis_ball | 100% | 79% |
-| train | 061_foam_brick | 100% | 29% |
-| train | 005_tomato_soup_can | 0% | 0% |
-| train | bread_cinnamon_roll_rigid | 4% | 0% |
-| train | bread_braid_rigid | 42% | 4% |
-| train | bread_kaiser_rigid | 12% | 0% |
-| holdout | 018_plum | 0% | 10% |
-| holdout | lightbulb | 35% | 31% |
-| holdout | goose_egg_lying | 4% | 6% |
-| holdout | bread_semmel_rigid | 10% | 0% |
-WROTE /home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/frontend_H/compare/compare.png /home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/frontend_H/compare/compare.md
+| split | object | plan | B_astra | B_truth |
+|---|---|---|---|---|
+| train | 012_strawberry | 0% | 0% | 33% |
+| train | 015_peach | 0% | 25% | 4% |
+| train | 014_lemon | 96% | 21% | 96% |
+| train | paper_cup | 0% | 67% | 67% |
+| train | glass_cup | 67% | 0% | 25% |
+| train | teacup | 25% | 0% | 0% |
+| train | 056_tennis_ball | 100% | 100% | 100% |
+| train | 061_foam_brick | 100% | 92% | 100% |
+| train | 005_tomato_soup_can | 0% | 100% | 100% |
+| train | bread_cinnamon_roll_rigid | 4% | 0% | 4% |
+| train | bread_braid_rigid | 42% | 12% | 12% |
+| train | bread_kaiser_rigid | 12% | 0% | 4% |
+| holdout | 018_plum | 0% | 29% | 17% |
+| holdout | lightbulb | 35% | 73% | 77% |
+| holdout | goose_egg_lying | 4% | 21% | 77% |
+| holdout | bread_semmel_rigid | 10% | 0% | 0% |
+WROTE /home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/frontend_I/compare/compare.png /home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/frontend_I/compare/compare.md
 ?? robot_assets.tgz
 ?? ur7e_xhand_sim/diagnostics/benchmark_vt.py
 ?? ur7e_xhand_sim/diagnostics/report_vt.py
