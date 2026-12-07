@@ -138,7 +138,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
  <div class="wrap">
   <span class="tab">研究进展 · 2026-12-07</span>
   <h1>给 Robot Use Agent 补上抓取的最后一步：<br>零样本抓新物体，不滑落，也不压坏</h1>
-  <p class="lead">UR7e 机械臂加 XHand 灵巧手。Robot Use Agent（RUA，如 PyRUA-Dex）让编码 agent 像操作电脑一样操作机器人：在仿真里探索、精修，学出一个普通的 Python 程序作为策略，冻结后部署，运行时不需要大模型。RUA 学到的抓取程序解决了"手怎么到位"，但手一碰到真实物体，还要回答"用多大的力"：力小了会滑落，力大了会压坏，而答案取决于看不见的质量、摩擦和强度。</p>
+  <p class="lead">借用 RUA（Robot Use Agent，如 PyRUA-Dex）的做法写抓取程序：让 Codex 在仿真里（UR7e + XHand）反复试抓，每个物体随机摆放、只给带噪声的测量；评价器按"靠近 → 碰到 → 拿住"分阶段打分，Codex 盯着最差的阶段改 <code>policy.py</code>，不到 40 分钟就收敛，冻结后就是一段普通 Python，抓新物体时不再调用大模型。这个程序管的是"手怎么到位"；手碰到物体以后用多大的力，它回答不了：力小了滑落，力大了压坏，取决于看不见的质量、摩擦和强度。</p>
   <p class="lead">我们补上这最后一步。抓之前，由 Astra 的外观判断和一次轻捏试探形成对"多大力会坏"的信念；分力器在这个信念下给每根手指分配力，同时满足不滑落和不压坏。这一步作为锁定的原语，放进程序可以调用的原语库（对应 PyRUA-Dex 的 codebox），所以探索好的程序不必为新物体重新学习，就能<b>零样本</b>地抓新物体。</p>
   <div class="figs">
    <div><b>在仿真里学，冻结部署</b><span>编码 agent 按分阶段的失败原因改写抓取程序，只改一个文件，最后冻结成 Python</span></div>
