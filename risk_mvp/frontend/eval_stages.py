@@ -64,8 +64,13 @@ def cmd_run(a):
         t1 = time.time()
         lays = H.layouts(oid, a.layouts, seed)
         runner = H.SimRunner(oid, lays, backend=a.backend, hold=a.hold, hold_k=a.hold_k,
-                             damage=a.damage, astra=astra[oid] if astra else None)
+                             damage=a.damage, astra=astra[oid] if astra else None, trace=a.trace)
         recs = H.evaluate_object(oid, policy, lays, runner, seed)
+        if a.trace:                                    # last attempt of every layout, ticks of close / lift / hold
+            import pickle
+            (out/'traces').mkdir(exist_ok=True)
+            with open(out/'traces'/f'{oid}.pkl', 'wb') as f:
+                pickle.dump({l['layout']: runner.traces.get(l['layout']) for l in lays}, f)
         records += recs
         timing[oid] = round(time.time()-t1, 1)
         b = H.summarize(recs)['all']
@@ -188,6 +193,9 @@ def main():
                    help='safety factor of the sufficient hold force (default: $FRONTEND_HOLD_K, else harness.HOLD_K)')
     r.add_argument('--damage', action='store_true',
                    help="judge damage against each layout's hidden threshold (outcome 'broke')")
+    r.add_argument('--trace', action='store_true',
+                   help='record per tick (close, lift, hold) of each layout\'s last attempt: object pose in the wrist '
+                        'frame, finger normal / tangential force, contact (traces/<object>.pkl)')
     r.add_argument('--astra', default=None, help='astra_props.json (needed by --hold moduleB)')
     o = sub.add_parser('obs', help='first-attempt observations of the training layouts (pickle), no grasp')
     o.add_argument('--layouts', type=int, default=24)

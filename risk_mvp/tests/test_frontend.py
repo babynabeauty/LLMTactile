@@ -322,3 +322,31 @@ def test_slip_loop_raises_force_only_while_slipping_and_up_to_limit():
     heavy = MB.SlipLoop(fingers, {f: np.full(1, 17.) for f in fingers}, [0], dict(thumb=17.), cap_hi=1.)
     assert heavy.limit == 17.                # never below the open-loop start
     assert MB.belief_cap_hi([.5, 2.]) == pytest.approx(1.)
+
+
+def test_slip_calib_on_synthetic_traces(tmp_path):
+    import pickle
+    from risk_mvp.frontend import slip_calib as SC
+    T, pre = 200, 30
+    phase = np.array(['close']*pre+['lift']*60+['hold']*(T-pre-60))
+
+    def tr(slide_mm_per_tick):
+        pos = np.zeros((T, 3), np.float32)
+        pos[pre:, 2] = -np.arange(T-pre)*slide_mm_per_tick/1000
+        return dict(finger_set='tripod', fingers=['thumb', 'index', 'middle'], phase=phase, rel_pos=pos,
+                    rel_R=np.tile(np.eye(3, dtype=np.float32), (T, 1, 1)), fn=np.ones((T, 3), np.float32),
+                    ft=np.full((T, 3), .2, np.float32), has=np.ones((T, 3), np.float32))
+    d = tmp_path/'run'
+    (d/'traces').mkdir(parents=True)
+    recs = [dict(object='obj', layout=i, attempts=[dict(outcome=oc)]) for i, oc in enumerate(['held', 'lost_lift'])]
+    (d/'results.json').write_text(json.dumps(dict(records=recs)))
+    with open(d/'traces'/'obj.pkl', 'wb') as f:
+        pickle.dump({0: tr(0.), 1: tr(.23)}, f)
+    items = SC.load([d])
+    assert [x['label'] for x in items] == ['stable', 'slip']
+    rows, ok, S = SC.evaluate(items, .1)
+    best = [r for r in ok if r['kind'] == 'disp' and r['params'] == [1.]][0]
+    assert best['caught'] == 1. and best['false_alarm'] == 0.
+    assert S[1]['t_fail'] == 14                               # 0.23 mm per tick passes 3 mm at tick 14
+    ratio = [r for r in rows if r['kind'] == 'ratio' and r['params'] == [.3, 1]][0]
+    assert ratio['caught'] == 0. and ratio['false_alarm'] == 0.

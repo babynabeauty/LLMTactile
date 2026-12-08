@@ -67,6 +67,7 @@ SCORED_BY_TASK = ('holdout', 'extra')     # splits only the task script runs (FR
 # force stays above it for 3 ticks (damage.DamageJudge) breaks the object: outcome 'broke', not held.
 HOLD_MODES = ('sufficient', 'plan', 'moduleB', 'moduleB_loop')
 HOLD_K = 4.
+TRACE_PRE = 30                   # close ticks kept before the lift in a trace (task K)
 G = 9.81
 MAX_ATTEMPTS = 3
 RETRYABLE = ('ik_unreachable', 'table', 'pre_touch', 'never_touched')
@@ -156,14 +157,16 @@ class SimRunner:
     """One GraspScene per object, E = number of layouts; one episode per finger set used in an attempt."""
 
     def __init__(self, oid: str, lays: Sequence[dict], backend: str = 'gpu', hold: str = 'sufficient',
-                 hold_k: float = HOLD_K, damage: bool = False, astra: Optional[dict] = None):
+                 hold_k: float = HOLD_K, damage: bool = False, astra: Optional[dict] = None, trace: bool = False):
         """damage: judge damage against each layout's hidden threshold. astra: this object's Astra estimate
-        {'mass_kg', 'safe_force_N'} (hold='moduleB')."""
+        {'mass_kg', 'safe_force_N'} (hold='moduleB'). trace (task K): record every force-controlled tick of each
+        env's last attempt in self.traces (env -> dict, see _tick_hook)."""
         from risk_mvp import objects as O
         from risk_mvp.scene import GraspScene
         assert hold in HOLD_MODES, hold
         assert not hold.startswith('moduleB') or astra is not None, 'moduleB needs the Astra estimate'
         self.hold, self.hold_k, self.damage, self.astra = hold, float(hold_k), bool(damage), astra
+        self.trace, self.traces = bool(trace), {}
         O.download([oid])                          # installs a generated / repository object (rigid breads) once
         self.sc = GraspScene(oid, len(lays), backend=backend)
         self.hull = np.asarray(self.sc.info['mesh'].convex_hull.vertices, float)
@@ -201,9 +204,9 @@ class SimRunner:
             if self.hold == 'moduleB_loop':
                 from risk_mvp.frontend.moduleb import SlipLoop, belief_cap_hi
                 loop = SlipLoop(fingers, targets, envs, fm['forces'], belief_cap_hi(self.astra['safe_force_N']))
-            on_tick, judge = None, None
-            if self.damage or loop is not None:
-                on_tick, judge = self._tick_hook(fingers, loop)
+            on_tick, judge, rec = None, None, None
+            if self.damage or loop is not None or self.trace:
+                on_tick, judge, rec = self._tick_hook(fingers, loop)
             rows, _ = run_grasp_episode(sc, L.template(fs), rel, np.array([p['quat'] for p in full]),
                                         fingers=fingers, targets=targets,
                                         placement_yaw_deg=np.array([l['yaw_deg'] for l in self.lays]),
@@ -218,6 +221,11 @@ class SimRunner:
                     row['force_module'] = {k: v for k, v in fm.items() if k != 'forces'}
                 if loop is not None:
                     row['force_module'].update(loop.summary(e))
+                if rec is not None:                    # from TRACE_PRE ticks before the lift to the end
+                    t0 = max(0, rec['phase'].index('lift')-TRACE_PRE) if 'lift' in rec['phase'] else 0
+                    self.traces[e] = dict(finger_set=fs, fingers=list(fingers),
+                                          **{k: np.asarray(v[t0:])[:, e].astype(np.float32) if k != 'phase'
+                                             else np.array(v[t0:]) for k, v in rec.items()})
                 out[e] = row
         return out
 
@@ -228,20 +236,28 @@ class SimRunner:
         sc = self.sc
         self.thr = np.array([l['threshold_N'] for l in self.lays])
         judge = DamageJudge(np.tile(self.thr[:, None], (1, len(fingers)))) if self.damage else None
+        rec = dict(phase=[], rel_pos=[], rel_R=[], fn=[], ft=[], has=[]) if self.trace else None
         tick = [0]
 
         def on_tick(c, phase, all_touch_tick):
+            if loop is not None or rec is not None:
+                p, R = sc.object_pose()
+                wp, wq = sc.wrist_pose()
+                Rw = quat_to_mat(wq)
+                rel = np.einsum('eji,ej->ei', Rw, p-wp)
             if loop is not None:
-                if phase in ('lift', 'hold'):
-                    p, _ = sc.object_pose()
-                    wp, wq = sc.wrist_pose()
-                    loop.update(phase, np.einsum('eji,ej->ei', quat_to_mat(wq), p-wp))
-                else:
-                    loop.update(phase, None)
+                loop.update(phase, rel if phase in ('lift', 'hold') else None)
+            if rec is not None:
+                rec['phase'].append(phase)
+                rec['rel_pos'].append(rel)
+                rec['rel_R'].append(np.einsum('eji,ejk->eik', Rw, R))
+                rec['fn'].append(np.stack([c[f]['fn'] for f in fingers], 1))
+                rec['ft'].append(np.stack([c[f]['tangential'] for f in fingers], 1))
+                rec['has'].append(np.stack([c[f]['has'] for f in fingers], 1))
             if judge is not None:
                 judge.update(np.stack([c[f]['fn'] for f in fingers], 1), tick[0])
             tick[0] += 1
-        return on_tick, judge
+        return on_tick, judge, rec
 
 
 def hold_forces(forces: dict, finger_set: str, mass_kg: float, mu: float, k: float = HOLD_K) -> dict:
