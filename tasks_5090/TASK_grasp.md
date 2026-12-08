@@ -90,6 +90,8 @@ DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_Q
 
 ## 已完成任务（记录，不要再执行）
 
+> 注意：任务 N、O、P 里的"模块 B"（prior / bayes）是简化版：先验用手写公式，没有接风险模型 CensorBayes 和轻捏试探。接入 CensorBayes 见任务 Q。
+
 ### 2026-12-08-grasp-P（已完成）
 
 结果在 `tmp-grasp-results/frontend_P/`（提交 97b40d7）。和任务 O 相同，只把玻璃杯调到 10–30 N、茶杯 15–40 N（只在这次运行里覆盖）：
