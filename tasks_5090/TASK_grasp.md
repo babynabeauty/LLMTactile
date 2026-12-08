@@ -5,95 +5,23 @@
 
 ---
 
-## 当前任务：2026-12-08-grasp-N
-
-- 发布者：云端 Claude 会话（抓取线）
-- 执行者：5090 上的 agent（或你本人）
-- 第一次把**模块 A（抓取程序）和真正的模块 B（风险线：Astra 先验 → 信念 → 分力器）接起来**。只读风险线代码，不改它的文件，不改 `TASK_risk.md`。
-
-### 规则
-
-1. 先 `git pull`，然后严格按顺序执行。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；如果涉及风险模型线正在运行的文件，等那边跑完再 pull。
-2. 每一步的输出都用 `tee` 写进日志，日志目录是 `outputs/risk_mvp/task_logs_grasp`。某一步失败时，**不要修改代码**：记下失败的步骤，继续执行其他步骤，最后照常上传。第 1 步一个物体都没写出时，停下来把日志给用户。
-3. **不调用 Codex**。Astra 的区域标签用风险线已有的 `outputs/risk_mvp/vlm_cues/labels.json`。
-4. 最后只运行一次上传，`DEST=tmp-grasp-results`。上传成功后告诉用户"任务 2026-12-08-grasp-N 已完成"。
-
-### 目的（约 50 分钟）
-
-**一句话**：同一个物体连抓 6 次，比三种做法的成功率（抬起 5 cm、拿住 2 秒、没掉、没压坏）：
-
-| 做法 | 模块 A | 力怎么定 |
-|---|---|---|
-| `fixed` | 有 | **不接模块 B**：模块 A 自己的默认力（拇指 2 N，食指、中指 1 N），每次一样 |
-| `prior` | 有 | **接模块 B，不更新**：Astra 标签 → 信念 → 分力器（损坏概率 ≤ 5%，不滑），每次一样 |
-| `bayes` | 有 | **接模块 B，贝叶斯更新**：同上，但每抓一次，用这次"坏没坏 / 在多大力下没坏"更新信念 |
-
-**看两件事**：
-
-1. `prior` 比 `fixed` 好吗？→ 模块 B 有没有用；
-2. `bayes` 第 1 次到第 6 次成功率是否上升，并超过 `prior`？→ 贝叶斯更新有没有用。
-
-**怎么接**：
-
-- 第 1 步：模块 A（`agent_G.py`）在每个物体的几个摆放上抓一次，取第一个"合拢结束时拇指、食指、中指都碰到"的摆放，存成风险线的快照格式（`risk_mvp/frontend/e2e.py snap`）。区域划分照抄风险线该物体的快照，所以 Astra 的区域标签还能对上。
-- 第 2 步：风险线的 `eval_seq.py` 从这些快照开始连抓（`e2e.py seq`）。每个物体 8 个实例（每个实例有自己隐藏的各区域损坏阈值、质量、摩擦），每个实例每种做法各连抓 6 次。`fixed` 是在 `e2e.py` 里加的，风险线代码不动。
-
-**物体**：三组不变形的，训练 9 个（草莓、桃、柠檬；纸杯、玻璃杯、茶杯；网球、泡沫砖、汤罐）+ 留出 3 个（李子、灯泡、横放鹅蛋）。阈值等设定不改。
-
-**已知的简化**（这次先不管，跑通再说）：分力器用的是真实质量；探针和小模型还没接（`bayes` 只用 Astra 先验 + 抓取结果）。
-
-代码改动（云端已完成，44 个测试通过）：新增 `risk_mvp/frontend/e2e.py`；`harness.py` 的 `SimRunner.run` 可在每个阶段结束时取状态。
-
-### 步骤
-
-```bash
-cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
-git pull --no-rebase --no-edit github main
-L=outputs/risk_mvp/task_logs_grasp
-mkdir -p $L && rm -f $L/*
-rm -rf outputs/risk_mvp/frontend_N && mkdir -p outputs/risk_mvp/frontend_N
-OBJS="012_strawberry 015_peach 014_lemon paper_cup glass_cup teacup 056_tennis_ball 061_foam_brick 005_tomato_soup_can 018_plum lightbulb goose_egg_lying"
-for o in $OBJS; do ls outputs/risk_mvp/snapshots/$o.json 2>&1; done | tee $L/0_inputs.txt
-ls outputs/risk_mvp/appearance/manifest.json outputs/risk_mvp/vlm_cues/labels.json 2>&1 | tee -a $L/0_inputs.txt
-.venv/bin/python -c "import json; m=json.load(open('outputs/risk_mvp/appearance/manifest.json')); l=json.load(open('outputs/risk_mvp/vlm_cues/labels.json')); print({o: (o in m, o in l) for o in '$OBJS'.split()})" 2>&1 | tee -a $L/0_inputs.txt
-.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py risk_mvp/tests/test_grasp.py 2>&1 | tee $L/0_tests.log
-```
-
-#### 1. 模块 A 的快照（约 10 分钟）
-
-```bash
-L=outputs/risk_mvp/task_logs_grasp; N=outputs/risk_mvp/frontend_N
-.venv/bin/python risk_mvp/frontend/e2e.py snap --out $N/snapshots 2>&1 | tee $L/1_snap.log
-```
-
-#### 2. 连抓：fixed / prior / bayes（约 40 分钟）
-
-```bash
-L=outputs/risk_mvp/task_logs_grasp; N=outputs/risk_mvp/frontend_N
-.venv/bin/python risk_mvp/frontend/e2e.py seq --snapshots $N/snapshots --out $N/seq --instances 8 --grasps 6 2>&1 | tee $L/2_seq.log
-git status --porcelain | tee $L/2_git_after.txt
-```
-
-### 上传（最后只运行这一次）
-
-```bash
-P=outputs/risk_mvp
-DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_N
-```
-
-### 记录了什么
-
-- `frontend_N/snapshots/`：每个物体模块 A 选中的摆放、三指接触点和区域；`summary.json` 里有没写出的物体和原因；
-- `frontend_N/seq/episodes.jsonl`：每次抓取一行（物体、实例、做法、第几次、成功 / 压坏 / 掉落）；
-- `frontend_N/seq/e2e.txt`、`e2e.png`：三种做法的成功 / 压坏 / 掉落，按第几次抓、按物体。
-
-### 我会看什么
-
-1. `prior` 对 `fixed`：总成功率，压坏和掉落各变了多少；
-2. `bayes` 的成功率随抓取次数的曲线，和 `prior` 的差距；
-3. 哪些物体上模块 B 没帮上或变差了，原因是压坏还是掉落。
+## 当前任务：无（等用户确认下一步）
 
 ## 已完成任务（记录，不要再执行）
+
+### 2026-12-08-grasp-N（已完成）
+
+结果在 `tmp-grasp-results/frontend_N/`（提交 bedbb0e）。纸杯没有摆放三指都碰到，跳过；其余 11 个物体 × 8 个实例 × 6 次。
+
+| 做法 | 成功 | 压坏 | 掉落 | 第 1 次 → 第 6 次成功 |
+|---|---|---|---|---|
+| fixed（不接 B） | 19% | 41% | 40% | 18% → 18% |
+| prior（接 B，不更新） | 59% | 12% | 28% | 59% → 59% |
+| bayes（接 B + 贝叶斯更新） | 69% | 10% | 21% | 58% → 70%（第 4、5 次 74%） |
+
+- 模块 B 有用：草莓、桃、李子、灯泡，固定 2 N 压坏，B 用 0.4–0.6 N 拿住；网球、鹅蛋固定力掉，B 用约 5 N 拿住。
+- 贝叶斯更新有用：玻璃杯先验估得太结实（7.5 N 全压坏），更新后降到约 2.5 N，第 4 次起成功 4/8；泡沫砖先验估得太脆（掉），第 2 次起 8/8。
+- 三种做法都 100% 掉的：茶杯、汤罐。模块 A 选的抓法本身拿不住（汤罐在模块 A 自己的力下也是提起时掉），不是模块 B 的问题。
 
 ### 2026-12-08-grasp-L（已完成）
 
