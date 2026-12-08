@@ -5,7 +5,42 @@
 
 ---
 
-## 当前任务：2026-12-08-grasp-Q
+## 当前任务：2026-12-08-grasp-Q2（只重跑任务 Q 的第 2 步）
+
+- 发布者：云端 Claude 会话（抓取线）
+- 执行者：5090 上的 agent（或你本人）
+- 任务 Q 的第 1 步（训练 CensorBayes）已成功，模型在 `outputs/risk_mvp/frontend_Q/censorbayes.pt`，**不要重新训练、不要删它**。第 2 步连抓报错：Genesis 把 torch 的默认设备设成了 GPU，CensorBayes 保存的数据在 CPU 上（`Ensemble.trust` 里 `torch.cdist` 设备不一致）。云端已修（`e2e.py` 加载时统一放到一个设备，并在该设备的上下文里计算；46 个测试通过，其中一个专门模拟"默认设备被改"的情况）。
+- 仿真照旧在 GPU 上跑。CensorBayes 每次抓取只需对十几个样本算一次先验，放在 CPU 上算（毫秒级）；它的代码里网格常量建在 CPU 上，要整体放 GPU 得改风险线的 `censor_bayes.py`，这次不改。
+- 规则、目的、设置都和下面的任务 Q 相同。
+
+### 步骤
+
+```bash
+cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
+git pull --no-rebase --no-edit github main
+L=outputs/risk_mvp/task_logs_grasp; N=outputs/risk_mvp/frontend_N; Q=outputs/risk_mvp/frontend_Q
+mkdir -p $L && rm -f $L/*
+rm -rf $Q/seq
+ls -la $Q/censorbayes.pt 2>&1 | tee $L/0_inputs.txt
+.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py risk_mvp/tests/test_grasp.py 2>&1 | tee $L/0_tests.log
+.venv/bin/python risk_mvp/frontend/e2e.py seq --snapshots $N/snapshots --out $Q/seq --methods equal bayes censorbayes --censorbayes $Q/censorbayes.pt --instances 8 --grasps 6 --strength glass=10,30 porcelain=15,40 2>&1 | tee $L/2_seq.log
+git status --porcelain | tee $L/2_git_after.txt
+```
+
+如果第一个物体就报错，停下来把 `2_seq.log` 给用户。
+
+### 上传（最后只运行这一次）
+
+```bash
+P=outputs/risk_mvp
+DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_Q
+```
+
+上传成功后告诉用户"任务 2026-12-08-grasp-Q2 已完成"。
+
+---
+
+### 任务 2026-12-08-grasp-Q（第 1 步已完成；第 2 步见上面的 Q2）
 
 - 发布者：云端 Claude 会话（抓取线）
 - 执行者：5090 上的 agent（或你本人）

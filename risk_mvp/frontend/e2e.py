@@ -280,16 +280,20 @@ def install_censorbayes():
         ck = torch.load(path, map_location='cpu', weights_only=False)
         if isinstance(ck, dict) and 'ensemble' in ck:
             ens = ck['ensemble']
-            from risk_mvp.train_risk import DEVICE
-            ens.device = str(DEVICE)
-            ens.nets = [n.to(ens.device) for n in ens.nets]
+            # on the CPU (a few dozen samples per grasp); Genesis makes CUDA torch's default device, so hazard()
+            # runs under an explicit CPU device context
+            ens.device = 'cpu'
+            ens.nets = [n.to('cpu').eval() for n in ens.nets]
+            ens.F, ens.loo = ens.F.to('cpu'), ens.loo.to('cpu')
             return ens, 'censorbayes', False
         return real_load(path)
 
     def hazard(model, cfg, no_vlm, recs, oid, G, settle, archives, sigma):
         if cfg != 'censorbayes':
             return real_hazard(model, cfg, no_vlm, recs, oid, G, settle, archives, sigma)
-        return model.hazard(cb_samples(recs, oid, settle, archives), G.shape[0]).cpu().numpy()
+        import torch
+        with torch.device('cpu'):
+            return model.hazard(cb_samples(recs, oid, settle, archives), G.shape[0]).cpu().numpy()
     ES.load_model, ES.model_hazard = load, hazard
     ES._e2e_cb = True
 

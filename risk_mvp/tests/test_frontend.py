@@ -476,7 +476,8 @@ def test_e2e_censorbayes_cards_and_hazard():
             e2e.install_censorbayes()
             m, cfg_, novlm = ES.load_model(Path(d)/'cb.pt')
         assert cfg_ == 'censorbayes' and not novlm
-        H2 = ES.model_hazard(m, cfg_, novlm, [rec], '012_strawberry', np.zeros((K, 8)), [(tact, {}, {})], [arc], .5)
+        with torch.device('meta'):         # Genesis makes another device torch's default: the hook must not care
+            H2 = ES.model_hazard(m, cfg_, novlm, [rec], '012_strawberry', np.zeros((K, 8)), [(tact, {}, {})], [arc], .5)
         assert H2.shape == (1, K, len(GRID_N))
     finally:
         ES.load_model, ES.model_hazard = real
