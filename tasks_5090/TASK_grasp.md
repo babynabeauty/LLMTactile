@@ -5,45 +5,16 @@
 
 ---
 
-## 当前任务：2026-12-08-grasp-R
-
-- 发布者：云端 Claude 会话（抓取线）
-- 执行者：5090 上的 agent（或你本人）
-- 补跑两种做法：`censorbayes_prior`（接模块 B，先验用 CensorBayes，**不更新**）和 `oracle`（**知道真实损坏阈值**的上限参照：同一分力器，每个区域的力 ≤ 真实阈值 − 0.25 N，不用信念、不需要更新）。其余做法（不接 B、手写不更新、手写 + 更新、CensorBayes + 更新）任务 P / Q 已跑过，不重跑。不改风险线文件和 `TASK_risk.md`。
-
-### 规则
-
-1. 先 `git pull`，然后严格按顺序执行。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；风险线如果正在用 GPU，等它跑完再开始。
-2. 输出用 `tee` 写进 `outputs/risk_mvp/task_logs_grasp`。失败时**不要修改代码**，把日志给用户。
-3. **不调用 Codex，不重新训练**。用任务 N 的快照和任务 Q 的 `outputs/risk_mvp/frontend_Q/censorbayes.pt`（不要删）。
-4. 最后只运行一次上传，`DEST=tmp-grasp-results`。上传成功后告诉用户"任务 2026-12-08-grasp-R 已完成"。
-
-### 目的（约 20 分钟）
-
-设置和任务 P / Q 完全相同（同一种子，实例相同；P 和 Q 里 `bayes`、`equal` 的总数一致可以印证），这样补上的一行可以直接和已有结果放在一起比。代码改动（云端已完成，46 个测试通过）：`e2e.py seq` 加做法 `censorbayes_prior`（每次都只用 CensorBayes 的先验，不读之前的抓取记录）。
-
-### 步骤
-
-```bash
-cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
-git pull --no-rebase --no-edit github main
-L=outputs/risk_mvp/task_logs_grasp; N=outputs/risk_mvp/frontend_N; Q=outputs/risk_mvp/frontend_Q; R=outputs/risk_mvp/frontend_R
-mkdir -p $L && rm -f $L/*
-rm -rf $R && mkdir -p $R
-ls -la $Q/censorbayes.pt $N/snapshots 2>&1 | tee $L/0_inputs.txt
-.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py risk_mvp/tests/test_grasp.py 2>&1 | tee $L/0_tests.log
-.venv/bin/python risk_mvp/frontend/e2e.py seq --snapshots $N/snapshots --out $R/seq --methods censorbayes_prior oracle --censorbayes $Q/censorbayes.pt --instances 8 --grasps 6 --strength glass=10,30 porcelain=15,40 2>&1 | tee $L/1_seq.log
-git status --porcelain | tee $L/1_git_after.txt
-```
-
-### 上传（最后只运行这一次）
-
-```bash
-P=outputs/risk_mvp
-DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_R
-```
+## 当前任务：无（等用户确认下一步）
 
 ## 已完成任务（记录，不要再执行）
+
+### 2026-12-08-grasp-R（已完成）
+
+结果在 `tmp-grasp-results/frontend_R/`（提交 de65930）。补跑两种做法，设置和实例同 P / Q：
+
+- `censorbayes_prior`（CensorBayes，不更新）：成功 67%、压坏 11%、掉落 22%（更新后 68%：更新几乎不起作用）。
+- `oracle`（真实阈值，力 ≤ 阈值 − 0.25 N）：70%、7%、23%，低于手写 + 更新（76%）。草莓 8%（压坏 50%、掉落 42%）：弱点阈值低于拿住所需的力，硬上限无法满足，分力器放弃上限。不算草莓：oracle 76%、手写 + 更新 75%。李子三种带 B 的做法都是 75%。
 
 ### 2026-12-08-grasp-Q / Q2（已完成）
 
