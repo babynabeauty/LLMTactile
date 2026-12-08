@@ -1,0 +1,9 @@
+Task O, source a67dbf5; 44 tests passed; 2640 unique records, 11 objects x 8 instances x 5 methods x 6 grasps.
+Paper cup skipped as specified (no N snapshot). No experimental code modified.
+fixed: {'success': 104, 'broke': 216, 'dropped': 208} / 528
+equal: {'success': 318, 'broke': 114, 'dropped': 96} / 528
+tactile: {'success': 306, 'broke': 108, 'dropped': 114} / 528
+prior: {'success': 310, 'broke': 66, 'dropped': 152} / 528
+bayes: {'success': 364, 'broke': 53, 'dropped': 111} / 528
+frontend_N bayes success by grasp: [0.5795454545454546, 0.6818181818181818, 0.6931818181818182, 0.7386363636363636, 0.7386363636363636, 0.7045454545454546]
+frontend_O bayes success by grasp: [0.5795454545454546, 0.6818181818181818, 0.6931818181818182, 0.7159090909090909, 0.7386363636363636, 0.7272727272727273]

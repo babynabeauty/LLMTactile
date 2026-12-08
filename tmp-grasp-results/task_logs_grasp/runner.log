@@ -1,0 +1,156 @@
+outputs/risk_mvp/frontend_N/snapshots/005_tomato_soup_can.json
+outputs/risk_mvp/frontend_N/snapshots/012_strawberry.json
+outputs/risk_mvp/frontend_N/snapshots/014_lemon.json
+outputs/risk_mvp/frontend_N/snapshots/015_peach.json
+outputs/risk_mvp/frontend_N/snapshots/018_plum.json
+outputs/risk_mvp/frontend_N/snapshots/056_tennis_ball.json
+outputs/risk_mvp/frontend_N/snapshots/061_foam_brick.json
+outputs/risk_mvp/frontend_N/snapshots/glass_cup.json
+outputs/risk_mvp/frontend_N/snapshots/goose_egg_lying.json
+outputs/risk_mvp/frontend_N/snapshots/lightbulb.json
+outputs/risk_mvp/frontend_N/snapshots/summary.json
+outputs/risk_mvp/frontend_N/snapshots/teacup.json
+[Quadrants] version 1.3.0, llvm 22.1.0, commit ab9a58ab, linux, python 3.12.3
+............................................                             [100%]
+44 passed in 2.50s
+[38;5;226m[Genesis] [20:39:22] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:39:22] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:39:22] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:39:22] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:39:22] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:39:22] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:39:22] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [20:39:22] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[W 12/08/26 20:39:24.258 192030] QuadrantsWarning
+While compiling `ext_arr_to_ndarray_c18_2`, File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/quadrants/_kernels.py", line 108, in ext_arr_to_ndarray:
+        ndarray[I] = arr[I]
+        ^^^^^^^^^^^^^^^^^^^
+Assign may lose precision: i32 <- i64
+  012_strawberry: grasp 1/6, 14 s, fixed ok 0.00, equal ok 0.38, tactile ok 0.00, prior ok 0.88, bayes ok 0.88
+  012_strawberry: grasp 2/6, 28 s, fixed ok 0.00, equal ok 0.38, tactile ok 0.00, prior ok 0.88, bayes ok 0.88
+  012_strawberry: grasp 3/6, 43 s, fixed ok 0.00, equal ok 0.38, tactile ok 0.00, prior ok 0.88, bayes ok 0.75
+  012_strawberry: grasp 4/6, 56 s, fixed ok 0.00, equal ok 0.38, tactile ok 0.00, prior ok 0.88, bayes ok 0.88
+  012_strawberry: grasp 5/6, 70 s, fixed ok 0.00, equal ok 0.38, tactile ok 0.00, prior ok 0.88, bayes ok 0.88
+  012_strawberry: grasp 6/6, 84 s, fixed ok 0.00, equal ok 0.38, tactile ok 0.00, prior ok 0.88, bayes ok 0.75
+  015_peach: grasp 1/6, 14 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  015_peach: grasp 2/6, 29 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  015_peach: grasp 3/6, 43 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  015_peach: grasp 4/6, 57 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  015_peach: grasp 5/6, 71 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  015_peach: grasp 6/6, 86 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  014_lemon: grasp 1/6, 14 s, fixed ok 0.25, equal ok 0.62, tactile ok 0.62, prior ok 0.88, bayes ok 0.75
+  014_lemon: grasp 2/6, 29 s, fixed ok 0.25, equal ok 0.62, tactile ok 0.62, prior ok 0.75, bayes ok 0.88
+  014_lemon: grasp 3/6, 43 s, fixed ok 0.25, equal ok 0.62, tactile ok 0.62, prior ok 0.75, bayes ok 1.00
+  014_lemon: grasp 4/6, 58 s, fixed ok 0.25, equal ok 0.62, tactile ok 0.62, prior ok 0.75, bayes ok 1.00
+  014_lemon: grasp 5/6, 73 s, fixed ok 0.25, equal ok 0.62, tactile ok 0.62, prior ok 0.75, bayes ok 1.00
+/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/allocator.py:161: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=solver)
+  014_lemon: grasp 6/6, 87 s, fixed ok 0.25, equal ok 0.62, tactile ok 0.62, prior ok 0.75, bayes ok 1.00
+paper_cup skipped: FileNotFoundError: [Errno 2] No such file or directory: 'outputs/risk_mvp/frontend_N/snapshots/paper_cup.json'
+Traceback (most recent call last):
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/eval_seq.py", line 276, in main
+    run_object(oid, a, labels, manifest, models, rng, a.out)
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/eval_seq.py", line 94, in run_object
+    snap = json.loads((a.snapshots/f'{oid}.json').read_text())
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'outputs/risk_mvp/frontend_N/snapshots/paper_cup.json'
+
+  glass_cup: grasp 1/6, 16 s, fixed ok 0.50, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.00
+  glass_cup: grasp 2/6, 32 s, fixed ok 0.50, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.00
+  glass_cup: grasp 3/6, 48 s, fixed ok 0.50, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.12
+  glass_cup: grasp 4/6, 64 s, fixed ok 0.50, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.25
+  glass_cup: grasp 5/6, 80 s, fixed ok 0.50, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.50
+  glass_cup: grasp 6/6, 96 s, fixed ok 0.50, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.50
+  teacup: grasp 1/6, 14 s, fixed ok 0.12, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.00
+  teacup: grasp 2/6, 28 s, fixed ok 0.12, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.00
+  teacup: grasp 3/6, 42 s, fixed ok 0.12, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.00
+  teacup: grasp 4/6, 55 s, fixed ok 0.12, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.00
+  teacup: grasp 5/6, 70 s, fixed ok 0.12, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.00
+  teacup: grasp 6/6, 84 s, fixed ok 0.00, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.00
+  056_tennis_ball: grasp 1/6, 15 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  056_tennis_ball: grasp 2/6, 29 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  056_tennis_ball: grasp 3/6, 43 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  056_tennis_ball: grasp 4/6, 58 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  056_tennis_ball: grasp 5/6, 72 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  056_tennis_ball: grasp 6/6, 86 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  061_foam_brick: grasp 1/6, 14 s, fixed ok 0.88, equal ok 1.00, tactile ok 1.00, prior ok 0.00, bayes ok 0.00
+  061_foam_brick: grasp 2/6, 29 s, fixed ok 0.88, equal ok 1.00, tactile ok 1.00, prior ok 0.00, bayes ok 1.00
+  061_foam_brick: grasp 3/6, 44 s, fixed ok 1.00, equal ok 1.00, tactile ok 1.00, prior ok 0.00, bayes ok 1.00
+  061_foam_brick: grasp 4/6, 59 s, fixed ok 1.00, equal ok 1.00, tactile ok 1.00, prior ok 0.25, bayes ok 1.00
+  061_foam_brick: grasp 5/6, 73 s, fixed ok 1.00, equal ok 1.00, tactile ok 1.00, prior ok 0.00, bayes ok 1.00
+  061_foam_brick: grasp 6/6, 88 s, fixed ok 0.88, equal ok 1.00, tactile ok 1.00, prior ok 0.12, bayes ok 1.00
+  005_tomato_soup_can: grasp 1/6, 12 s, fixed ok 0.00, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.00
+  005_tomato_soup_can: grasp 2/6, 23 s, fixed ok 0.00, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.00
+  005_tomato_soup_can: grasp 3/6, 35 s, fixed ok 0.00, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.00
+  005_tomato_soup_can: grasp 4/6, 47 s, fixed ok 0.00, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.00
+  005_tomato_soup_can: grasp 5/6, 59 s, fixed ok 0.00, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.00
+  005_tomato_soup_can: grasp 6/6, 71 s, fixed ok 0.00, equal ok 0.00, tactile ok 0.00, prior ok 0.00, bayes ok 0.00
+  018_plum: grasp 1/6, 14 s, fixed ok 0.00, equal ok 0.62, tactile ok 0.75, prior ok 0.75, bayes ok 0.75
+  018_plum: grasp 2/6, 28 s, fixed ok 0.00, equal ok 0.62, tactile ok 0.75, prior ok 0.75, bayes ok 0.75
+  018_plum: grasp 3/6, 43 s, fixed ok 0.00, equal ok 0.62, tactile ok 0.75, prior ok 0.75, bayes ok 0.75
+  018_plum: grasp 4/6, 57 s, fixed ok 0.00, equal ok 0.62, tactile ok 0.75, prior ok 0.75, bayes ok 0.75
+  018_plum: grasp 5/6, 72 s, fixed ok 0.00, equal ok 0.62, tactile ok 0.75, prior ok 0.75, bayes ok 0.75
+  018_plum: grasp 6/6, 86 s, fixed ok 0.00, equal ok 0.62, tactile ok 0.75, prior ok 0.75, bayes ok 0.75
+  lightbulb: grasp 1/6, 13 s, fixed ok 0.38, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  lightbulb: grasp 2/6, 27 s, fixed ok 0.38, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  lightbulb: grasp 3/6, 40 s, fixed ok 0.38, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  lightbulb: grasp 4/6, 54 s, fixed ok 0.38, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  lightbulb: grasp 5/6, 68 s, fixed ok 0.38, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  lightbulb: grasp 6/6, 81 s, fixed ok 0.38, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  goose_egg_lying: grasp 1/6, 14 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  goose_egg_lying: grasp 2/6, 28 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  goose_egg_lying: grasp 3/6, 41 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  goose_egg_lying: grasp 4/6, 55 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  goose_egg_lying: grasp 5/6, 68 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+  goose_egg_lying: grasp 6/6, 82 s, fixed ok 0.00, equal ok 1.00, tactile ok 1.00, prior ok 1.00, bayes ok 1.00
+11 objects, 6 grasps per instance; success = held and not broken
+          success   broke  dropped | success by grasp 1..6
+fixed         20%     41%      39% |  19%  19%  20%  20%  20%  18%
+equal         60%     22%      18% |  60%  60%  60%  60%  60%  60%
+tactile       58%     20%      22% |  58%  58%  58%  58%  58%  58%
+prior         59%     12%      29% |  59%  58%  58%  60%  58%  59%
+bayes         69%     10%      21% |  58%  68%  69%  72%  74%  73%
+per object: success (broke, dropped), first grasp -> last grasp success
+  012_strawberry         fixed   0% (100%, 0%) 0%->0% | equal  38% (62%, 0%) 38%->38% | tactile   0% (62%, 38%) 0%->0% | prior  88% (12%, 0%) 88%->88% | bayes  83% (15%, 2%) 88%->75%
+  015_peach              fixed   0% (100%, 0%) 0%->0% | equal 100% (0%, 0%) 100%->100% | tactile 100% (0%, 0%) 100%->100% | prior 100% (0%, 0%) 100%->100% | bayes 100% (0%, 0%) 100%->100%
+  014_lemon              fixed  25% (25%, 50%) 25%->25% | equal  62% (38%, 0%) 62%->62% | tactile  62% (38%, 0%) 62%->62% | prior  77% (0%, 23%) 88%->75% | bayes  94% (2%, 4%) 75%->100%
+  glass_cup              fixed  50% (50%, 0%) 50%->50% | equal   0% (100%, 0%) 0%->0% | tactile   0% (100%, 0%) 0%->0% | prior   0% (100%, 0%) 0%->0% | bayes  23% (69%, 8%) 0%->50%
+  teacup                 fixed  10% (12%, 77%) 12%->0% | equal   0% (0%, 100%) 0%->0% | tactile   0% (0%, 100%) 0%->0% | prior   0% (0%, 100%) 0%->0% | bayes   0% (0%, 100%) 0%->0%
+  056_tennis_ball        fixed   0% (0%, 100%) 0%->0% | equal 100% (0%, 0%) 100%->100% | tactile 100% (0%, 0%) 100%->100% | prior 100% (0%, 0%) 100%->100% | bayes 100% (0%, 0%) 100%->100%
+  061_foam_brick         fixed  94% (0%, 6%) 88%->88% | equal 100% (0%, 0%) 100%->100% | tactile 100% (0%, 0%) 100%->100% | prior   6% (0%, 94%) 0%->12% | bayes  83% (0%, 17%) 0%->100%
+  005_tomato_soup_can    fixed   0% (0%, 100%) 0%->0% | equal   0% (0%, 100%) 0%->0% | tactile   0% (0%, 100%) 0%->0% | prior   0% (0%, 100%) 0%->0% | bayes   0% (0%, 100%) 0%->0%
+  018_plum               fixed   0% (100%, 0%) 0%->0% | equal  62% (38%, 0%) 62%->62% | tactile  75% (25%, 0%) 75%->75% | prior  75% (25%, 0%) 75%->75% | bayes  75% (25%, 0%) 75%->75%
+  lightbulb              fixed  38% (62%, 0%) 38%->38% | equal 100% (0%, 0%) 100%->100% | tactile 100% (0%, 0%) 100%->100% | prior 100% (0%, 0%) 100%->100% | bayes 100% (0%, 0%) 100%->100%
+  goose_egg_lying        fixed   0% (0%, 100%) 0%->0% | equal 100% (0%, 0%) 100%->100% | tactile 100% (0%, 0%) 100%->100% | prior 100% (0%, 0%) 100%->100% | bayes 100% (0%, 0%) 100%->100%
+skipped: ['paper_cup']
+WROTE outputs/risk_mvp/frontend_O/seq
+?? docs/dataset_48_asset_inventory.md
+?? docs/dataset_48_asset_screening.md
+?? docs/dataset_48_missing_assets_followup.md
+?? docs/dataset_48_readiness.json
+?? docs/dataset_48_readiness.md
+?? docs/dataset_48_real_objects.md
+?? docs/dataset_48_selection.json
+?? docs/dataset_48_selection.md
+?? docs/dataset_48_visual_preparation.md
+?? docs_figs/asset_screening_v1/
+?? robot_assets.tgz
+?? scripts/audit_48_build.py
+?? scripts/audit_48_meshes.py
+?? scripts/check_48_fem_build.py
+?? scripts/check_expansion_48_import.py
+?? scripts/extract_usd_collision_candidates.py
+?? scripts/prepare_expansion_48_visuals.py
+?? scripts/render_48_readiness.py
+?? scripts/render_expansion_48_visuals.py
+?? scripts/verify_48_tetrahedra.py
+?? scripts/write_48_readiness.py
+?? ur7e_xhand_sim/diagnostics/benchmark_vt.py
+?? ur7e_xhand_sim/diagnostics/report_vt.py
+?? ur7e_xhand_sim/diagnostics/validate_vt.py
