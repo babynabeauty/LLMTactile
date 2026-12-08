@@ -5,72 +5,24 @@
 
 ---
 
-## 当前任务：2026-12-08-grasp-P
-
-- 发布者：云端 Claude 会话（抓取线）
-- 执行者：5090 上的 agent（或你本人）
-- 和任务 O 相同的连抓（五种做法），只把玻璃杯、茶杯的损坏阈值调高。阈值只在这次运行里覆盖，**不改 `risk_mvp/objects.py`**，不改风险线其他文件和 `TASK_risk.md`。
-
-### 规则
-
-1. 先 `git pull`，然后严格按顺序执行。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；如果涉及风险模型线正在运行的文件，等那边跑完再 pull。
-2. 每一步的输出都用 `tee` 写进日志，日志目录是 `outputs/risk_mvp/task_logs_grasp`。某一步失败时，**不要修改代码**：记下失败的步骤，继续执行其他步骤，最后照常上传。
-3. **不调用 Codex**。直接用任务 N 的模块 A 快照 `outputs/risk_mvp/frontend_N/snapshots`。
-4. 最后只运行一次上传，`DEST=tmp-grasp-results`。上传成功后告诉用户"任务 2026-12-08-grasp-P 已完成"。
-
-### 目的（约 1 小时）
-
-任务 O 里玻璃杯被所有防滑做法 100% 压坏，因为仿真把它设得比草莓还脆。真实的玻璃杯、瓷杯手指捏十几 N 一般不坏。这次调高：
-
-| 类别 | 物体 | 原来 | 这次 |
-|---|---|---|---|
-| `glass` | 玻璃杯 | 1.5–4 N | 10–30 N |
-| `porcelain` | 茶杯 | 2–5 N | 15–40 N |
-
-其余物体、实例数、次数、五种做法（`fixed`、`equal`、`tactile`、`prior`、`bayes`）都和任务 O 相同。`equal` / `tactile` 是模块 B 去掉"压坏 ≤ 5%"约束的消融。
-
-代码改动（云端已完成，45 个测试通过）：`e2e.py seq` 加 `--strength 类别=下限,上限`，只在这次运行里覆盖该类别的阈值范围。
-
-### 步骤
-
-```bash
-cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
-git pull --no-rebase --no-edit github main
-L=outputs/risk_mvp/task_logs_grasp
-mkdir -p $L && rm -f $L/*
-rm -rf outputs/risk_mvp/frontend_P && mkdir -p outputs/risk_mvp/frontend_P
-ls outputs/risk_mvp/frontend_N/snapshots/*.json 2>&1 | tee $L/0_inputs.txt
-.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py risk_mvp/tests/test_grasp.py 2>&1 | tee $L/0_tests.log
-```
-
-#### 1. 连抓：五种做法，玻璃杯和茶杯阈值调高（约 1 小时）
-
-```bash
-L=outputs/risk_mvp/task_logs_grasp; N=outputs/risk_mvp/frontend_N; P=outputs/risk_mvp/frontend_P
-.venv/bin/python risk_mvp/frontend/e2e.py seq --snapshots $N/snapshots --out $P/seq --methods fixed equal tactile prior bayes --instances 8 --grasps 6 --strength glass=10,30 porcelain=15,40 2>&1 | tee $L/1_seq.log
-git status --porcelain | tee $L/1_git_after.txt
-```
-
-日志开头应有两行 `damage-threshold range of glass: [1.5, 4.0] -> [10.0, 30.0] N (this run only)`（porcelain 同理）；`git status` 不应显示 `risk_mvp/objects.py` 被改。
-
-### 上传（最后只运行这一次）
-
-```bash
-P=outputs/risk_mvp
-DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_P
-```
-
-### 记录了什么
-
-- `frontend_P/seq/episodes.jsonl`、`e2e.txt`、`e2e.png`、`e2e_summary.json`（含 `strength_override`）。
-
-### 我会看什么
-
-1. 玻璃杯：压坏是否消失，五种做法各拿住多少；
-2. 总成功率：模块 B（prior、bayes）对消融（equal、tactile）的差距是否和任务 O 一致；
-3. 茶杯：调高阈值后仍全掉，就确认是模块 A 的抓法问题。
+## 当前任务：无（等用户确认下一步）
 
 ## 已完成任务（记录，不要再执行）
+
+### 2026-12-08-grasp-P（已完成）
+
+结果在 `tmp-grasp-results/frontend_P/`（提交 97b40d7）。和任务 O 相同，只把玻璃杯调到 10–30 N、茶杯 15–40 N（只在这次运行里覆盖）：
+
+| 做法 | 成功 | 压坏 | 掉落 | 第 1 次 → 第 6 次 |
+|---|---|---|---|---|
+| fixed | 24% | 36% | 40% | 24% → 25% |
+| equal（消融：无压坏约束） | 69% | 12% | 18% | 69% → 69% |
+| tactile（消融：无压坏约束） | 67% | 11% | 22% | 67% → 67% |
+| prior（模块 B，不更新） | 68% | 3% | 29% | 69% → 68% |
+| bayes（模块 B + 贝叶斯） | 76% | 4% | 21% | 68% → 75%（第 4、5 次 78%） |
+
+- 玻璃杯所有做法都不再压坏（bayes 47/48，其余 48/48）；茶杯仍全掉（模块 A 的抓法）。
+- prior 和消融打平：压坏 3% 对 12%，但掉落 29% 对 18%（泡沫砖先验估得太脆，92% 掉）。bayes 比 equal 高 6 个百分点、比 tactile 高 9 个。
 
 ### 2026-12-08-grasp-O（已完成）
 
