@@ -441,3 +441,43 @@ def test_e2e_strength_override():
     finally:
         O.CATEGORIES.clear()
         O.CATEGORIES.update(old)
+
+
+def test_e2e_censorbayes_cards_and_hazard():
+    """Live-instance cards have the training layout, and a (barely trained) ensemble returns allocator hazards."""
+    torch = pytest.importorskip('torch')
+    from risk_mvp import censor_bayes as CB, multi_data as MD
+    from risk_mvp.allocator import GRID_N
+    from risk_mvp.risk_model import TACT_DIM
+    from risk_mvp.frontend import e2e
+    K = 5
+    rec = dict(thresholds_N=[2.]*K, condition='plain', variant='a', instance=0,
+               vlm={'1': dict(label='fragile', confidence=.8, reason='soft spot')},
+               vlm_object=dict(strength='fragile', safe_force_N=[1., 3.]))
+    tact = np.zeros((K, TACT_DIM))
+    arc = [dict(region=1, broke=False, lower=1.5, upper=np.inf, max_force=1.5, hist=None)]
+    s = e2e.cb_samples([rec, rec], '012_strawberry', [(tact, {}, {}), (tact, {}, {})], [[], arc])
+    cfg = MD.multi_config()
+    assert s[0]['cards'].shape == (K, cfg.region_dim) and s[0]['obj']['group'] == 'local'
+    assert s[1]['arc_rows'] == arc and e2e.group_of('goose_egg_lying') == 'hard'
+    train = [dict(obj=dict(oid='o', group='local', thr=np.full(K, 2.)), cards=s[0]['cards'],
+                  rows=[dict(region=1, broke=True, lower=1., upper=3.)], arc_rows=[])]*4
+    gp = dict(local=dict(median_N=2., sigma_obj=.5, sigma_region=.2))
+    ens = CB.Ensemble([CB.train_one(train, gp, steps=2, batch_size=2)], train, gp)
+    H = ens.hazard(s, K).numpy()
+    assert H.shape == (2, K, len(GRID_N)) and np.all(np.diff(H, axis=-1) >= -1e-6)
+    # the eval_seq hook: --model <train-cb file> loads the ensemble and answers model_hazard with it
+    from risk_mvp import eval_seq as ES
+    real = ES.load_model, ES.model_hazard
+    try:
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            torch.save(dict(ensemble=ens, group_priors=gp), Path(d)/'cb.pt')
+            e2e.install_censorbayes()
+            m, cfg_, novlm = ES.load_model(Path(d)/'cb.pt')
+        assert cfg_ == 'censorbayes' and not novlm
+        H2 = ES.model_hazard(m, cfg_, novlm, [rec], '012_strawberry', np.zeros((K, 8)), [(tact, {}, {})], [arc], .5)
+        assert H2.shape == (1, K, len(GRID_N))
+    finally:
+        ES.load_model, ES.model_hazard = real
+        ES._e2e_cb = False

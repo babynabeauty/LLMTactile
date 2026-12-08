@@ -5,7 +5,88 @@
 
 ---
 
-## 当前任务：无（等用户确认下一步）
+## 当前任务：2026-12-08-grasp-Q
+
+- 发布者：云端 Claude 会话（抓取线）
+- 执行者：5090 上的 agent（或你本人）
+- 把**风险模型 CensorBayes** 接进模块 B。只读风险线代码和已采集的数据，不改风险线的文件，不改 `TASK_risk.md`。不做轻捏试探（之后再加）。
+
+### 规则
+
+1. 先 `git pull`，然后严格按顺序执行。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；如果涉及风险模型线正在运行的文件，等那边跑完再 pull。**风险线如果正在用 GPU，等它跑完再开始。**
+2. 每一步的输出都用 `tee` 写进日志，日志目录是 `outputs/risk_mvp/task_logs_grasp`。某一步失败时，**不要修改代码**：记下失败的步骤，继续执行其他步骤，最后照常上传。第 1 步失败就停下，把日志给用户。
+3. **不调用 Codex**。用任务 N 的模块 A 快照 `outputs/risk_mvp/frontend_N/snapshots`。
+4. 最后只运行一次上传，`DEST=tmp-grasp-results`。上传成功后告诉用户"任务 2026-12-08-grasp-Q 已完成"。
+
+### 目的（约 1–1.5 小时）
+
+任务 N–P 里的"模块 B"用的是**手写公式**（Astra 的安全力取几何平均，易碎区域 ×0.45，结实 ×1.4）+ 精确贝叶斯更新，没有用风险模型。这次换成真正的风险模型：
+
+| 做法 | "多大力会坏"的先验从哪来 | 抓后更新 | 分力器 |
+|---|---|---|---|
+| `equal`（消融） | 不考虑 | — | 防滑，三指等力 |
+| `bayes`（手写） | Astra 标签 → 手写公式 | 精确贝叶斯 | 压坏 ≤ 5% |
+| `censorbayes`（风险模型） | Astra 标签 → **CensorBayes 神经网络** | 精确贝叶斯 | 压坏 ≤ 5% |
+
+**看一件事**：`censorbayes` 是否比 `bayes` 好，尤其是第 1 次抓（这正是风险模型要解决的：Astra 估错时，第一次就纠正）。
+
+**怎么接**：
+
+- 第 1 步：按风险线的做法训练 CensorBayes（等同 `train_risk.py --data multi --no-geometry --model censorbayes`，5 个成员，4000 步，不加试探）。训练数据是风险线已采集的四组数据（`outputs/risk_mvp/collect`、`collect_v2`、`soft_collect_b1`），李子、灯泡、鹅蛋、芝麻圈不参与训练。
+- 第 2 步：连抓。每次抓之前，用这个实例的 Astra 标签、合拢时的接触读数和之前几次的"坏 / 没坏"记录，按训练时同样的格式拼成区域卡片，交给 CensorBayes 得到"多大力会坏"的曲线，再给分力器。
+
+设置和任务 P 相同：11 个物体、8 个实例、连抓 6 次，玻璃杯 10–30 N、茶杯 15–40 N（只在这次运行里覆盖）。
+
+**已知偏差**：训练数据采集时玻璃杯、茶杯还是旧阈值（1.5–4 N、2–5 N），所以 CensorBayes 学到的易碎组会把它们估得偏脆。结果里单独看这两个物体。
+
+代码改动（云端已完成，46 个测试通过）：`e2e.py` 加 `train-cb`（训练并存下 CensorBayes）和 `seq --censorbayes`（连抓时用它）。
+
+### 步骤
+
+```bash
+cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
+git pull --no-rebase --no-edit github main
+L=outputs/risk_mvp/task_logs_grasp
+mkdir -p $L && rm -f $L/*
+rm -rf outputs/risk_mvp/frontend_Q && mkdir -p outputs/risk_mvp/frontend_Q
+ls -d outputs/risk_mvp/frontend_N/snapshots outputs/risk_mvp/collect outputs/risk_mvp/collect_v2 outputs/risk_mvp/soft_collect_b1 outputs/risk_mvp/appearance/manifest.json 2>&1 | tee $L/0_inputs.txt
+.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py risk_mvp/tests/test_grasp.py 2>&1 | tee $L/0_tests.log
+```
+
+#### 1. 训练 CensorBayes（约 20–40 分钟）
+
+```bash
+L=outputs/risk_mvp/task_logs_grasp; Q=outputs/risk_mvp/frontend_Q
+.venv/bin/python risk_mvp/frontend/e2e.py train-cb --out $Q/censorbayes.pt 2>&1 | tee $L/1_train_cb.log
+```
+
+#### 2. 连抓：equal / bayes / censorbayes（约 40 分钟）
+
+```bash
+L=outputs/risk_mvp/task_logs_grasp; N=outputs/risk_mvp/frontend_N; Q=outputs/risk_mvp/frontend_Q
+.venv/bin/python risk_mvp/frontend/e2e.py seq --snapshots $N/snapshots --out $Q/seq --methods equal bayes censorbayes --censorbayes $Q/censorbayes.pt --instances 8 --grasps 6 --strength glass=10,30 porcelain=15,40 2>&1 | tee $L/2_seq.log
+git status --porcelain | tee $L/2_git_after.txt
+```
+
+### 上传（最后只运行这一次）
+
+```bash
+P=outputs/risk_mvp
+DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_Q
+```
+
+（`censorbayes.pt` 约几 MB，一起上传。）
+
+### 记录了什么
+
+- `frontend_Q/censorbayes.pt`：训练好的 CensorBayes；`task_logs_grasp/1_train_cb.log`：训练数据量、各组先验、熟悉度阈值；
+- `frontend_Q/seq/`：每次抓取一行和三种做法的成功 / 压坏 / 掉落，按第几次抓、按物体。
+
+### 我会看什么
+
+1. `censorbayes` 对 `bayes`：总成功率和第 1 次抓的成功率；
+2. 泡沫砖（手写先验估得太脆）第 1 次是否被风险模型纠正；
+3. 留出物体（李子、灯泡、鹅蛋）上有没有变差（熟悉度低时应退回组先验）。
 
 ## 已完成任务（记录，不要再执行）
 

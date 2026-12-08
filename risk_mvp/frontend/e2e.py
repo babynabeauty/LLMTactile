@@ -194,7 +194,8 @@ def plot(S, path):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    col = dict(fixed='#6b6b6b', equal='#b3b3b3', tactile='#8a5cd1', prior='#f2a600', bayes='#257de0')
+    col = dict(fixed='#6b6b6b', equal='#b3b3b3', tactile='#8a5cd1', prior='#f2a600', bayes='#257de0',
+               censorbayes='#d03b3b')
     fig, axs = plt.subplots(1, 3, figsize=(13, 3.6))
     x = np.arange(1, S['grasps']+1)
     for ax, k, t in zip(axs, ('success', 'broke', 'dropped'), ('held and not broken', 'broke', 'dropped')):
@@ -210,6 +211,87 @@ def plot(S, path):
     fig.tight_layout()
     fig.savefig(path, dpi=130, facecolor='white')
     plt.close(fig)
+
+
+# ---------------------------------------------------------------- CensorBayes (the risk line's learned risk model)
+CB_SIGMA = .5
+
+
+def cb_train(a):
+    """Train CensorBayes as the risk line does (train_risk.py --data multi --no-geometry --model censorbayes, no touch
+    probe): base prior = per-group constants fitted to the censored outcomes, M prior networks on top, the familiarity
+    fallback. Training objects: multi_data.SPLIT's train objects of the four groups (plum, lightbulb, goose egg and the
+    sesame ring held out). Saves the whole ensemble (torch.save, pickled)."""
+    import torch
+    from risk_mvp import censor_bayes as CB, multi_data as MD
+    from risk_mvp.risk_model import GEOM_DIM, N_LABELS, TACT_DIM
+    from risk_mvp.train_risk import DEVICE, drop_geometry
+    cfg = MD.multi_config()
+    train_s, val_s, info = MD.build(None, a.appearance, cfg, seed=a.seed)
+    drop_geometry(train_s, cfg)
+    print('data:', json.dumps(info), flush=True)
+    tact0 = N_LABELS+1+cfg.text_dim+GEOM_DIM
+    prior_col = tact0+TACT_DIM+len(MD.GROUPS)+4
+    grp = CB.fit_restricted(train_s, 'grp', tact0, prior_col, seed=a.seed, log=print)
+    gp = grp.group_prior_dict()
+    print('group priors (censored fit):', json.dumps(gp), flush=True)
+    ens = CB.train(train_s, gp, members=a.members, steps=a.steps, seed=a.seed, lam=.01, device=str(DEVICE), log=print)
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(dict(ensemble=ens, group_priors=gp, data=info, members=a.members, steps=a.steps, seed=a.seed), a.out)
+    print(f'familiarity tau {ens.tau:.3f}; WROTE {a.out}')
+
+
+def group_of(oid: str) -> str:
+    from risk_mvp import multi_data as MD
+    for g, sp in MD.SPLIT.items():
+        if oid in sp['train']+sp['heldout']:
+            return g
+    raise KeyError(f'{oid} is in no multi_data group')
+
+
+def cb_samples(recs, oid, settle, archives):
+    """CensorBayes samples for live instances, built like multi_data / collect_data.build builds the training ones:
+    region cards = [Astra labels, geometry (zeroed: --no-geometry), settle touch (no probe), group one-hot + prior
+    features, archive summary]; arc_rows = this env's earlier grasps (exact update)."""
+    from risk_mvp import collect_data as CD, multi_data as MD
+    from risk_mvp.risk_model import GEOM_DIM
+    cfg = MD.multi_config()
+    g = group_of(oid)
+    onehot = np.eye(len(MD.GROUPS))[MD.GROUPS.index(g)]
+    out = []
+    for rec, (tact, hist, fr), arc in zip(recs, settle, archives):
+        obj, vlm_part, extra = CD.instance_obj(rec, oid, cfg, CB_SIGMA)
+        obj['group'] = g
+        k = vlm_part.shape[0]
+        base = np.concatenate([vlm_part, np.zeros((k, GEOM_DIM)), tact, CD._prefix(extra, onehot)], 1).astype(np.float32)
+        out.append(dict(obj=obj, cards=CD.with_summary(base, arc, cfg), rows=[], arc_rows=list(arc)))
+    return out
+
+
+def install_censorbayes():
+    """eval_seq's method 'model' runs CensorBayes when --model names a cb_train file."""
+    from risk_mvp import eval_seq as ES
+    if getattr(ES, '_e2e_cb', False):
+        return
+    real_load, real_hazard = ES.load_model, ES.model_hazard
+
+    def load(path):
+        import torch
+        ck = torch.load(path, map_location='cpu', weights_only=False)
+        if isinstance(ck, dict) and 'ensemble' in ck:
+            ens = ck['ensemble']
+            from risk_mvp.train_risk import DEVICE
+            ens.device = str(DEVICE)
+            ens.nets = [n.to(ens.device) for n in ens.nets]
+            return ens, 'censorbayes', False
+        return real_load(path)
+
+    def hazard(model, cfg, no_vlm, recs, oid, G, settle, archives, sigma):
+        if cfg != 'censorbayes':
+            return real_hazard(model, cfg, no_vlm, recs, oid, G, settle, archives, sigma)
+        return model.hazard(cb_samples(recs, oid, settle, archives), G.shape[0]).cpu().numpy()
+    ES.load_model, ES.model_hazard = load, hazard
+    ES._e2e_cb = True
 
 
 def set_strength(items):
@@ -236,7 +318,13 @@ def cmd_seq(a, rest):
     for c, (old, new) in strength.items():
         print(f'damage-threshold range of {c}: {old} -> {new} N (this run only)', flush=True)
     ES.summarise = lambda out, max_rot_deg: (_ for _ in ()).throw(SystemExit(0))   # e2e summarises itself
-    argv = ['eval_seq.py', '--snapshots', str(a.snapshots), '--out', str(a.out), '--methods', *a.methods,
+    methods = ['model' if m == 'censorbayes' else m for m in a.methods]
+    if 'censorbayes' in a.methods:
+        if not a.censorbayes:
+            raise SystemExit('method censorbayes needs --censorbayes <file from e2e.py train-cb>')
+        install_censorbayes()
+        rest = [*rest, '--model', str(a.censorbayes)]
+    argv = ['eval_seq.py', '--snapshots', str(a.snapshots), '--out', str(a.out), '--methods', *methods,
             '--objects', *a.objects, '--instances', str(a.instances), '--grasps', str(a.grasps), *rest]
     old, sys.argv = sys.argv, argv
     try:
@@ -247,6 +335,9 @@ def cmd_seq(a, rest):
     finally:
         sys.argv = old
     rows = [json.loads(l) for l in open(a.out/'episodes.jsonl') if l.strip()]
+    for r in rows:
+        if r['method'] == 'model':
+            r['method'] = 'censorbayes'
     S = summarise(rows, [m for m in a.methods if any(r['method'] == m for r in rows)])
     S['skipped'] = sorted(set(a.objects)-set(S['objects']))
     S['strength_override'] = strength
@@ -268,6 +359,12 @@ def main():
     s.add_argument('--objects', nargs='*', default=list(OBJECTS))
     s.add_argument('--layouts', type=int, default=8)
     s.add_argument('--backend', default='gpu')
+    c = sub.add_parser('train-cb', help='train CensorBayes (the risk line\'s learned risk model), no touch probe')
+    c.add_argument('--out', type=Path, required=True)
+    c.add_argument('--appearance', type=Path, default=ROOT/'outputs/risk_mvp/appearance')
+    c.add_argument('--members', type=int, default=5)
+    c.add_argument('--steps', type=int, default=4000)
+    c.add_argument('--seed', type=int, default=0)
     q = sub.add_parser('seq', help='extra arguments are passed to eval_seq.py')
     q.add_argument('--snapshots', type=Path, required=True)
     q.add_argument('--out', type=Path, required=True)
@@ -275,13 +372,14 @@ def main():
     q.add_argument('--methods', nargs='*', default=list(METHODS))
     q.add_argument('--instances', type=int, default=8)
     q.add_argument('--grasps', type=int, default=6)
+    q.add_argument('--censorbayes', type=Path, default=None, help='file from train-cb (for the method censorbayes)')
     q.add_argument('--strength', nargs='*', default=[], metavar='CATEGORY=LO,HI',
                    help='damage-threshold range (N) of a category for this run, e.g. glass=10,30 porcelain=15,40')
     a, rest = ap.parse_known_args()
-    if a.cmd == 'snap':
+    if a.cmd in ('snap', 'train-cb'):
         if rest:
             ap.error(f'unknown arguments {rest}')
-        cmd_snap(a)
+        (cmd_snap if a.cmd == 'snap' else cb_train)(a)
     else:
         a.out.mkdir(parents=True, exist_ok=True)
         cmd_seq(a, rest)
