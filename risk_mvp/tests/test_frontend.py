@@ -479,6 +479,15 @@ def test_e2e_censorbayes_cards_and_hazard():
         with torch.device('meta'):         # Genesis makes another device torch's default: the hook must not care
             H2 = ES.model_hazard(m, cfg_, novlm, [rec], '012_strawberry', np.zeros((K, 8)), [(tact, {}, {})], [arc], .5)
         assert H2.shape == (1, K, len(GRID_N))
+        brk = [dict(region=1, broke=True, lower=.3, upper=.45, max_force=.45, hist=None)]*3
+        with tempfile.TemporaryDirectory() as d:
+            torch.save(dict(ensemble=ens, group_priors=gp), Path(d)/'cb.pt')
+            m0, cfg0, _ = ES.load_model(str(Path(d)/'cb.pt')+e2e.NOUPDATE)
+        assert cfg0 == 'censorbayes_noupdate'
+        upd = ES.model_hazard(m, cfg_, False, [rec], '012_strawberry', np.zeros((K, 8)), [(tact, {}, {})], [brk], .5)
+        no = ES.model_hazard(m0, cfg0, False, [rec], '012_strawberry', np.zeros((K, 8)), [(tact, {}, {})], [brk], .5)
+        pri = ES.model_hazard(m0, cfg0, False, [rec], '012_strawberry', np.zeros((K, 8)), [(tact, {}, {})], [[]], .5)
+        assert np.allclose(no, pri) and not np.allclose(upd, pri)     # no update: the earlier grasps are ignored
     finally:
         ES.load_model, ES.model_hazard = real
         ES._e2e_cb = False

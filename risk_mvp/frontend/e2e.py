@@ -195,7 +195,7 @@ def plot(S, path):
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     col = dict(fixed='#6b6b6b', equal='#b3b3b3', tactile='#8a5cd1', prior='#f2a600', bayes='#257de0',
-               censorbayes='#d03b3b')
+               censorbayes='#d03b3b', censorbayes_prior='#f08c8c')
     fig, axs = plt.subplots(1, 3, figsize=(13, 3.6))
     x = np.arange(1, S['grasps']+1)
     for ax, k, t in zip(axs, ('success', 'broke', 'dropped'), ('held and not broken', 'broke', 'dropped')):
@@ -268,8 +268,14 @@ def cb_samples(recs, oid, settle, archives):
     return out
 
 
+NOUPDATE = '#noupdate'
+CB_SLOTS = dict(censorbayes='model', censorbayes_prior='model_novlm')     # e2e method -> eval_seq method
+
+
 def install_censorbayes():
-    """eval_seq's method 'model' runs CensorBayes when --model names a cb_train file."""
+    """eval_seq's method 'model' runs CensorBayes when --model names a train-cb file; its slot 'model_novlm' runs it
+    without the update (every grasp from the prior: the earlier grasps are not passed) when --model-novlm names the
+    same file with '#noupdate' appended."""
     from risk_mvp import eval_seq as ES
     if getattr(ES, '_e2e_cb', False):
         return
@@ -277,6 +283,8 @@ def install_censorbayes():
 
     def load(path):
         import torch
+        noupdate = str(path).endswith(NOUPDATE)
+        path = Path(str(path)[:-len(NOUPDATE)]) if noupdate else path
         ck = torch.load(path, map_location='cpu', weights_only=False)
         if isinstance(ck, dict) and 'ensemble' in ck:
             ens = ck['ensemble']
@@ -285,12 +293,14 @@ def install_censorbayes():
             ens.device = 'cpu'
             ens.nets = [n.to('cpu').eval() for n in ens.nets]
             ens.F, ens.loo = ens.F.to('cpu'), ens.loo.to('cpu')
-            return ens, 'censorbayes', False
+            return ens, 'censorbayes_noupdate' if noupdate else 'censorbayes', False
         return real_load(path)
 
     def hazard(model, cfg, no_vlm, recs, oid, G, settle, archives, sigma):
-        if cfg != 'censorbayes':
+        if cfg not in ('censorbayes', 'censorbayes_noupdate'):
             return real_hazard(model, cfg, no_vlm, recs, oid, G, settle, archives, sigma)
+        if cfg == 'censorbayes_noupdate':
+            archives = [[] for _ in recs]
         import torch
         with torch.device('cpu'):
             return model.hazard(cb_samples(recs, oid, settle, archives), G.shape[0]).cpu().numpy()
@@ -322,12 +332,15 @@ def cmd_seq(a, rest):
     for c, (old, new) in strength.items():
         print(f'damage-threshold range of {c}: {old} -> {new} N (this run only)', flush=True)
     ES.summarise = lambda out, max_rot_deg: (_ for _ in ()).throw(SystemExit(0))   # e2e summarises itself
-    methods = ['model' if m == 'censorbayes' else m for m in a.methods]
-    if 'censorbayes' in a.methods:
+    methods = [CB_SLOTS.get(m, m) for m in a.methods]
+    if set(CB_SLOTS) & set(a.methods):
         if not a.censorbayes:
-            raise SystemExit('method censorbayes needs --censorbayes <file from e2e.py train-cb>')
+            raise SystemExit('methods censorbayes / censorbayes_prior need --censorbayes <file from e2e.py train-cb>')
         install_censorbayes()
-        rest = [*rest, '--model', str(a.censorbayes)]
+        if 'censorbayes' in a.methods:
+            rest = [*rest, '--model', str(a.censorbayes)]
+        if 'censorbayes_prior' in a.methods:
+            rest = [*rest, '--model-novlm', str(a.censorbayes)+NOUPDATE]
     argv = ['eval_seq.py', '--snapshots', str(a.snapshots), '--out', str(a.out), '--methods', *methods,
             '--objects', *a.objects, '--instances', str(a.instances), '--grasps', str(a.grasps), *rest]
     old, sys.argv = sys.argv, argv
@@ -339,9 +352,9 @@ def cmd_seq(a, rest):
     finally:
         sys.argv = old
     rows = [json.loads(l) for l in open(a.out/'episodes.jsonl') if l.strip()]
+    back = {v: k for k, v in CB_SLOTS.items()}
     for r in rows:
-        if r['method'] == 'model':
-            r['method'] = 'censorbayes'
+        r['method'] = back.get(r['method'], r['method'])
     S = summarise(rows, [m for m in a.methods if any(r['method'] == m for r in rows)])
     S['skipped'] = sorted(set(a.objects)-set(S['objects']))
     S['strength_override'] = strength

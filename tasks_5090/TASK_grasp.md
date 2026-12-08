@@ -5,7 +5,64 @@
 
 ---
 
-## 当前任务：无（等用户确认下一步）
+## 当前任务：2026-12-08-grasp-R
+
+- 发布者：云端 Claude 会话（抓取线）
+- 执行者：5090 上的 agent（或你本人）
+- 证明模块 B 有用：不接 B / 接 B 不更新 / 接 B + 更新，两种先验（手写公式、风险模型 CensorBayes）一起跑。不改风险线文件和 `TASK_risk.md`。
+
+### 规则
+
+1. 先 `git pull`，然后严格按顺序执行。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；风险线如果正在用 GPU，等它跑完再开始。
+2. 每一步的输出都用 `tee` 写进日志，日志目录是 `outputs/risk_mvp/task_logs_grasp`。某一步失败时，**不要修改代码**；第一个物体就报错时停下，把日志给用户。
+3. **不调用 Codex，不重新训练**。用任务 N 的模块 A 快照和任务 Q 训好的 `outputs/risk_mvp/frontend_Q/censorbayes.pt`（不要删）。
+4. 最后只运行一次上传，`DEST=tmp-grasp-results`。上传成功后告诉用户"任务 2026-12-08-grasp-R 已完成"。
+
+### 目的（约 1 小时）
+
+五种做法在同一次运行里跑，实例完全相同：
+
+| 做法 | 模块 B | 先验 | 抓后更新 |
+|---|---|---|---|
+| `fixed` | 不接 | — | — |
+| `prior` | 接 | 手写公式 | 否 |
+| `bayes` | 接 | 手写公式 | 是 |
+| `censorbayes_prior` | 接 | CensorBayes | 否 |
+| `censorbayes` | 接 | CensorBayes | 是 |
+
+两种先验是两套方案，各自看：接 B 是否好于不接、更新是否好于不更新；最后比哪套更好。不加轻捏试探。设置同任务 P / Q：11 个物体、8 个实例、连抓 6 次，玻璃杯 10–30 N、茶杯 15–40 N（只在这次运行里覆盖）。
+
+代码改动（云端已完成，46 个测试通过）：`e2e.py seq` 加做法 `censorbayes_prior`（每次都只用 CensorBayes 的先验，不读之前的抓取记录）。
+
+### 步骤
+
+```bash
+cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
+git pull --no-rebase --no-edit github main
+L=outputs/risk_mvp/task_logs_grasp; N=outputs/risk_mvp/frontend_N; Q=outputs/risk_mvp/frontend_Q; R=outputs/risk_mvp/frontend_R
+mkdir -p $L && rm -f $L/*
+rm -rf $R && mkdir -p $R
+ls -la $Q/censorbayes.pt $N/snapshots 2>&1 | tee $L/0_inputs.txt
+.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py risk_mvp/tests/test_grasp.py 2>&1 | tee $L/0_tests.log
+.venv/bin/python risk_mvp/frontend/e2e.py seq --snapshots $N/snapshots --out $R/seq --methods fixed prior bayes censorbayes_prior censorbayes --censorbayes $Q/censorbayes.pt --instances 8 --grasps 6 --strength glass=10,30 porcelain=15,40 2>&1 | tee $L/1_seq.log
+git status --porcelain | tee $L/1_git_after.txt
+```
+
+### 上传（最后只运行这一次）
+
+```bash
+P=outputs/risk_mvp
+DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_R
+```
+
+### 记录了什么
+
+- `frontend_R/seq/episodes.jsonl`、`e2e.txt`、`e2e.png`：五种做法的成功 / 压坏 / 掉落，按第几次抓、按物体。
+
+### 我会看什么
+
+1. 每套方案：不接 B → 接 B 不更新 → 接 B + 更新，成功率是否逐级上升；
+2. 两套方案谁更好，差在哪些物体上（压坏还是掉落）。
 
 ## 已完成任务（记录，不要再执行）
 
