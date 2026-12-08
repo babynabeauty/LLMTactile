@@ -1,0 +1,18 @@
+[38;5;226m[Genesis] [14:29:11] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [14:29:11] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [14:29:11] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [14:29:11] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [14:29:11] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [14:29:11] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [14:29:11] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [14:29:11] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+  018_plum: held 29% of 48, 36 s
+  lightbulb: held 73% of 48, 14 s
+  goose_egg_lying: held 21% of 48, 15 s
+  bread_semmel_rigid: held 0% of 48, 15 s
+ALL                n=192  reach 100%  touch 91%  held 31%  (first attempt held 31%, attempts 1.00)  last outcome: lost_lift 62, held 59, broke 38, lost_hold 16, lost_close 11, never_touched 6
+018_plum           n= 48  reach 100%  touch 100%  held 29%  (first attempt held 29%, attempts 1.00)  last outcome: broke 33, held 14, lost_hold 1
+bread_semmel_rigid n= 48  reach 100%  touch 98%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: lost_lift 47, never_touched 1
+goose_egg_lying    n= 48  reach 100%  touch 83%  held 21%  (first attempt held 21%, attempts 1.00)  last outcome: lost_hold 15, lost_lift 15, held 10, never_touched 5, lost_close 3
+lightbulb          n= 48  reach 100%  touch 83%  held 73%  (first attempt held 73%, attempts 1.00)  last outcome: held 35, lost_close 8, broke 5
+WROTE outputs/risk_mvp/frontend_K/trace_astra_holdout/results.json

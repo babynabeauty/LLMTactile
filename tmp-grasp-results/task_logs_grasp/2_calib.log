@@ -1,0 +1,80 @@
+839 layouts touched with every finger at lift: 388 came loose, 451 held or broke
+best detectors with false alarms <= 10% (caught = alarmed no later than the failure):
+  ratio  [0.7, 1]     caught  47%  false alarm   7%  lead 4.0 ticks
+  ratio  [0.8, 1]     caught  23%  false alarm   2%  lead 3.0 ticks
+  ratio  [0.7, 5]     caught  14%  false alarm   3%  lead 2.5 ticks
+  ratio  [0.6, 10]    caught  12%  false alarm   8%  lead 6.0 ticks
+  ratio  [0.9, 1]     caught   8%  false alarm   1%  lead 2.5 ticks
+  ratio  [0.8, 5]     caught   5%  false alarm   1%  lead 2.0 ticks
+  ratio  [0.7, 10]    caught   4%  false alarm   2%  lead 5.0 ticks
+  ratio  [0.9, 5]     caught   1%  false alarm   0%  lead 2.0 ticks
+  ratio  [0.8, 10]    caught   1%  false alarm   0%  lead 4.0 ticks
+  ratio  [0.9, 10]    caught   0%  false alarm   0%  lead None ticks
+all detectors:
+  disp   [0.3]        caught  96%  false alarm 100%  lead 7.0
+  disp   [0.5]        caught  89%  false alarm 100%  lead 6.0
+  disp   [0.75]       caught  82%  false alarm 100%  lead 5.0
+  disp   [1.0]        caught  74%  false alarm 100%  lead 4.0
+  disp   [1.5]        caught  59%  false alarm  98%  lead 4.0
+  disp   [2.0]        caught  44%  false alarm  97%  lead 4.0
+  disp   [3.0]        caught  29%  false alarm  89%  lead 0.0
+  speed  [3, 1.0]     caught  98%  false alarm 100%  lead 9.0
+  speed  [3, 2.0]     caught  98%  false alarm  96%  lead 9.0
+  speed  [3, 3.0]     caught  98%  false alarm  86%  lead 8.0
+  speed  [3, 5.0]     caught  95%  false alarm  65%  lead 6.0
+  speed  [3, 10.0]    caught  67%  false alarm  46%  lead 3.0
+  speed  [3, 20.0]    caught  17%  false alarm  27%  lead 1.0
+  speed  [10, 1.0]    caught  73%  false alarm 100%  lead 5.0
+  speed  [10, 2.0]    caught  73%  false alarm  95%  lead 4.0
+  speed  [10, 3.0]    caught  72%  false alarm  83%  lead 4.0
+  speed  [10, 5.0]    caught  70%  false alarm  60%  lead 4.0
+  speed  [10, 10.0]   caught  35%  false alarm  39%  lead 2.0
+  speed  [10, 20.0]   caught   1%  false alarm  22%  lead 0.0
+  speed  [20, 1.0]    caught  23%  false alarm 100%  lead 7.0
+  speed  [20, 2.0]    caught  23%  false alarm  94%  lead 7.0
+  speed  [20, 3.0]    caught  22%  false alarm  78%  lead 6.0
+  speed  [20, 5.0]    caught  20%  false alarm  57%  lead 4.0
+  speed  [20, 10.0]   caught   0%  false alarm  35%  lead 0.0
+  speed  [20, 20.0]   caught   0%  false alarm  18%  lead None
+  rot    [1.0]        caught  74%  false alarm 100%  lead 5.0
+  rot    [2.0]        caught  55%  false alarm  98%  lead 5.0
+  rot    [3.0]        caught  39%  false alarm  95%  lead 4.0
+  rot    [5.0]        caught  20%  false alarm  83%  lead 4.0
+  ratio  [0.3, 1]     caught 100%  false alarm  82%  lead 11.0
+  ratio  [0.3, 5]     caught  92%  false alarm  74%  lead 6.0
+  ratio  [0.3, 10]    caught  60%  false alarm  73%  lead 6.0
+  ratio  [0.4, 1]     caught  99%  false alarm  55%  lead 9.0
+  ratio  [0.4, 5]     caught  80%  false alarm  45%  lead 5.0
+  ratio  [0.4, 10]    caught  47%  false alarm  38%  lead 6.0
+  ratio  [0.5, 1]     caught  91%  false alarm  35%  lead 7.0
+  ratio  [0.5, 5]     caught  59%  false alarm  24%  lead 4.0
+  ratio  [0.5, 10]    caught  24%  false alarm  19%  lead 7.0
+  ratio  [0.6, 1]     caught  78%  false alarm  19%  lead 5.0
+  ratio  [0.6, 5]     caught  33%  false alarm  12%  lead 3.0
+  ratio  [0.6, 10]    caught  12%  false alarm   8%  lead 6.0
+  ratio  [0.7, 1]     caught  47%  false alarm   7%  lead 4.0
+  ratio  [0.7, 5]     caught  14%  false alarm   3%  lead 2.5
+  ratio  [0.7, 10]    caught   4%  false alarm   2%  lead 5.0
+  ratio  [0.8, 1]     caught  23%  false alarm   2%  lead 3.0
+  ratio  [0.8, 5]     caught   5%  false alarm   1%  lead 2.0
+  ratio  [0.8, 10]    caught   1%  false alarm   0%  lead 4.0
+  ratio  [0.9, 1]     caught   8%  false alarm   1%  lead 2.5
+  ratio  [0.9, 5]     caught   1%  false alarm   0%  lead 2.0
+  ratio  [0.9, 10]    caught   0%  false alarm   0%  lead None
+per object for the best (ratio [0.7, 1]): caught / came loose, false alarms / held or broke
+  005_tomato_soup_can          caught 0/0  false 14/45
+  012_strawberry               caught 3/26  false 2/9
+  014_lemon                    caught 0/1  false 0/47
+  015_peach                    caught 5/19  false 2/25
+  056_tennis_ball              caught 0/0  false 0/48
+  061_foam_brick               caught 0/2  false 1/46
+  bread_braid_rigid            caught 12/40  false 2/6
+  bread_cinnamon_roll_rigid    caught 32/46  false 0/1
+  bread_kaiser_rigid           caught 25/47  false 0/1
+  glass_cup                    caught 11/17  false 6/30
+  teacup                       caught 13/24  false 0/24
+  018_plum                     caught 6/33  false 3/55
+  bread_semmel_rigid           caught 69/94  false 0/0
+  goose_egg_lying              caught 6/38  false 2/38
+  lightbulb                    caught 0/1  false 0/76
+WROTE outputs/risk_mvp/frontend_K/calib
