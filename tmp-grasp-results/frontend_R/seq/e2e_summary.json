@@ -1,0 +1,316 @@
+{
+ "n": 1056,
+ "grasps": 6,
+ "objects": [
+  "012_strawberry",
+  "015_peach",
+  "014_lemon",
+  "glass_cup",
+  "teacup",
+  "056_tennis_ball",
+  "061_foam_brick",
+  "005_tomato_soup_can",
+  "018_plum",
+  "lightbulb",
+  "goose_egg_lying"
+ ],
+ "methods": {
+  "censorbayes_prior": {
+   "overall": {
+    "success": 0.6685606060606061,
+    "broke": 0.11363636363636363,
+    "dropped": 0.2178030303030303
+   },
+   "by_grasp": {
+    "success": [
+     0.6590909090909091,
+     0.6704545454545454,
+     0.6704545454545454,
+     0.6704545454545454,
+     0.6704545454545454,
+     0.6704545454545454
+    ],
+    "broke": [
+     0.11363636363636363,
+     0.11363636363636363,
+     0.11363636363636363,
+     0.11363636363636363,
+     0.11363636363636363,
+     0.11363636363636363
+    ],
+    "dropped": [
+     0.22727272727272727,
+     0.2159090909090909,
+     0.2159090909090909,
+     0.2159090909090909,
+     0.2159090909090909,
+     0.2159090909090909
+    ]
+   },
+   "by_object": {
+    "012_strawberry": {
+     "success": 0.0,
+     "broke": 0.625,
+     "dropped": 0.375
+    },
+    "015_peach": {
+     "success": 1.0,
+     "broke": 0.0,
+     "dropped": 0.0
+    },
+    "014_lemon": {
+     "success": 0.625,
+     "broke": 0.375,
+     "dropped": 0.0
+    },
+    "glass_cup": {
+     "success": 0.9791666666666666,
+     "broke": 0.0,
+     "dropped": 0.020833333333333332
+    },
+    "teacup": {
+     "success": 0.0,
+     "broke": 0.0,
+     "dropped": 1.0
+    },
+    "056_tennis_ball": {
+     "success": 1.0,
+     "broke": 0.0,
+     "dropped": 0.0
+    },
+    "061_foam_brick": {
+     "success": 1.0,
+     "broke": 0.0,
+     "dropped": 0.0
+    },
+    "005_tomato_soup_can": {
+     "success": 0.0,
+     "broke": 0.0,
+     "dropped": 1.0
+    },
+    "018_plum": {
+     "success": 0.75,
+     "broke": 0.25,
+     "dropped": 0.0
+    },
+    "lightbulb": {
+     "success": 1.0,
+     "broke": 0.0,
+     "dropped": 0.0
+    },
+    "goose_egg_lying": {
+     "success": 1.0,
+     "broke": 0.0,
+     "dropped": 0.0
+    }
+   },
+   "by_object_first_last": {
+    "012_strawberry": {
+     "first": 0.0,
+     "last": 0.0
+    },
+    "015_peach": {
+     "first": 1.0,
+     "last": 1.0
+    },
+    "014_lemon": {
+     "first": 0.625,
+     "last": 0.625
+    },
+    "glass_cup": {
+     "first": 0.875,
+     "last": 1.0
+    },
+    "teacup": {
+     "first": 0.0,
+     "last": 0.0
+    },
+    "056_tennis_ball": {
+     "first": 1.0,
+     "last": 1.0
+    },
+    "061_foam_brick": {
+     "first": 1.0,
+     "last": 1.0
+    },
+    "005_tomato_soup_can": {
+     "first": 0.0,
+     "last": 0.0
+    },
+    "018_plum": {
+     "first": 0.75,
+     "last": 0.75
+    },
+    "lightbulb": {
+     "first": 1.0,
+     "last": 1.0
+    },
+    "goose_egg_lying": {
+     "first": 1.0,
+     "last": 1.0
+    }
+   }
+  },
+  "oracle": {
+   "overall": {
+    "success": 0.7007575757575758,
+    "broke": 0.07007575757575757,
+    "dropped": 0.22916666666666666
+   },
+   "by_grasp": {
+    "success": [
+     0.7045454545454546,
+     0.6931818181818182,
+     0.7045454545454546,
+     0.7045454545454546,
+     0.7045454545454546,
+     0.6931818181818182
+    ],
+    "broke": [
+     0.06818181818181818,
+     0.07954545454545454,
+     0.06818181818181818,
+     0.06818181818181818,
+     0.06818181818181818,
+     0.06818181818181818
+    ],
+    "dropped": [
+     0.22727272727272727,
+     0.22727272727272727,
+     0.22727272727272727,
+     0.22727272727272727,
+     0.22727272727272727,
+     0.23863636363636365
+    ]
+   },
+   "by_object": {
+    "012_strawberry": {
+     "success": 0.08333333333333333,
+     "broke": 0.5,
+     "dropped": 0.4166666666666667
+    },
+    "015_peach": {
+     "success": 1.0,
+     "broke": 0.0,
+     "dropped": 0.0
+    },
+    "014_lemon": {
+     "success": 0.875,
+     "broke": 0.020833333333333332,
+     "dropped": 0.10416666666666667
+    },
+    "glass_cup": {
+     "success": 1.0,
+     "broke": 0.0,
+     "dropped": 0.0
+    },
+    "teacup": {
+     "success": 0.0,
+     "broke": 0.0,
+     "dropped": 1.0
+    },
+    "056_tennis_ball": {
+     "success": 1.0,
+     "broke": 0.0,
+     "dropped": 0.0
+    },
+    "061_foam_brick": {
+     "success": 1.0,
+     "broke": 0.0,
+     "dropped": 0.0
+    },
+    "005_tomato_soup_can": {
+     "success": 0.0,
+     "broke": 0.0,
+     "dropped": 1.0
+    },
+    "018_plum": {
+     "success": 0.75,
+     "broke": 0.25,
+     "dropped": 0.0
+    },
+    "lightbulb": {
+     "success": 1.0,
+     "broke": 0.0,
+     "dropped": 0.0
+    },
+    "goose_egg_lying": {
+     "success": 1.0,
+     "broke": 0.0,
+     "dropped": 0.0
+    }
+   },
+   "by_object_first_last": {
+    "012_strawberry": {
+     "first": 0.125,
+     "last": 0.0
+    },
+    "015_peach": {
+     "first": 1.0,
+     "last": 1.0
+    },
+    "014_lemon": {
+     "first": 0.875,
+     "last": 0.875
+    },
+    "glass_cup": {
+     "first": 1.0,
+     "last": 1.0
+    },
+    "teacup": {
+     "first": 0.0,
+     "last": 0.0
+    },
+    "056_tennis_ball": {
+     "first": 1.0,
+     "last": 1.0
+    },
+    "061_foam_brick": {
+     "first": 1.0,
+     "last": 1.0
+    },
+    "005_tomato_soup_can": {
+     "first": 0.0,
+     "last": 0.0
+    },
+    "018_plum": {
+     "first": 0.75,
+     "last": 0.75
+    },
+    "lightbulb": {
+     "first": 1.0,
+     "last": 1.0
+    },
+    "goose_egg_lying": {
+     "first": 1.0,
+     "last": 1.0
+    }
+   }
+  }
+ },
+ "skipped": [
+  "paper_cup"
+ ],
+ "strength_override": {
+  "glass": [
+   [
+    1.5,
+    4.0
+   ],
+   [
+    10.0,
+    30.0
+   ]
+  ],
+  "porcelain": [
+   [
+    2.0,
+    5.0
+   ],
+   [
+    15.0,
+    40.0
+   ]
+  ]
+ }
+}

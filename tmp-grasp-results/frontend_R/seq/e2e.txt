@@ -1,0 +1,17 @@
+11 objects, 6 grasps per instance; success = held and not broken
+          success   broke  dropped | success by grasp 1..6
+censorbayes_prior      67%     11%      22% |  66%  67%  67%  67%  67%  67%
+oracle        70%      7%      23% |  70%  69%  70%  70%  70%  69%
+per object: success (broke, dropped), first grasp -> last grasp success
+  012_strawberry         censorbayes_prior   0% (62%, 38%) 0%->0% | oracle   8% (50%, 42%) 12%->0%
+  015_peach              censorbayes_prior 100% (0%, 0%) 100%->100% | oracle 100% (0%, 0%) 100%->100%
+  014_lemon              censorbayes_prior  62% (38%, 0%) 62%->62% | oracle  88% (2%, 10%) 88%->88%
+  glass_cup              censorbayes_prior  98% (0%, 2%) 88%->100% | oracle 100% (0%, 0%) 100%->100%
+  teacup                 censorbayes_prior   0% (0%, 100%) 0%->0% | oracle   0% (0%, 100%) 0%->0%
+  056_tennis_ball        censorbayes_prior 100% (0%, 0%) 100%->100% | oracle 100% (0%, 0%) 100%->100%
+  061_foam_brick         censorbayes_prior 100% (0%, 0%) 100%->100% | oracle 100% (0%, 0%) 100%->100%
+  005_tomato_soup_can    censorbayes_prior   0% (0%, 100%) 0%->0% | oracle   0% (0%, 100%) 0%->0%
+  018_plum               censorbayes_prior  75% (25%, 0%) 75%->75% | oracle  75% (25%, 0%) 75%->75%
+  lightbulb              censorbayes_prior 100% (0%, 0%) 100%->100% | oracle 100% (0%, 0%) 100%->100%
+  goose_egg_lying        censorbayes_prior 100% (0%, 0%) 100%->100% | oracle 100% (0%, 0%) 100%->100%
+skipped: ['paper_cup']

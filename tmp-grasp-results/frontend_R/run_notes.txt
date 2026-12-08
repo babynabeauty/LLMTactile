@@ -1,0 +1,17 @@
+Task 2026-12-08-grasp-R; source 2c04f9e; 46 tests passed.
+1056 unique episodes: 11 objects x 8 instances x 6 grasps x 2 methods.
+Paper cup skipped: no valid task N snapshot. Q checkpoint SHA256 unchanged: 6018be5f1b929a4f3b5adeec9d26261d633bbfdcf2e2062af656a44f67d9bf16
+
+Comparison: method | success | broke | dropped (each n=528)
+frontend_P / equal | 69.32% | 12.50% | 18.18%
+frontend_P / tactile | 67.05% | 11.36% | 21.59%
+frontend_P / prior | 67.99% | 3.41% | 28.60%
+frontend_Q / bayes | 75.57% | 3.79% | 20.64%
+frontend_Q / censorbayes | 67.80% | 10.61% | 21.59%
+frontend_R / censorbayes_prior | 66.86% | 11.36% | 21.78%
+frontend_R / oracle | 70.08% | 7.01% | 22.92%
+
+Oracle uses true thresholds in the same allocator, not perfect execution. It still breaks objects and is not an empirical upper bound on success. No causal diagnosis or code changes made in this task.
+CensorBayes updating (Q) versus fixed prior (R) improves aggregate success only slightly; handwritten updating remains better in this evaluation.
+Glass cup fixed prior: 47/48 success, 1 drop; oracle 48/48. Supersedes preliminary progress message.
+No training, no changes to risk-line files, model, snapshots or defaults.
