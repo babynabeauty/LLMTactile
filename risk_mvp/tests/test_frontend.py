@@ -387,3 +387,42 @@ def test_grip_loop2_uses_whole_grasp_friction_and_low_start():
     loop.update_forces('lift', fn, ft)
     assert targets['thumb'][0] == .5                     # per-finger max would be 0.9, the grasp's use 0.24
     assert targets['thumb'][1] == pytest.approx(.5*min(.6/MB.R_TARGET2, MB.GRIP_MAX_STEP))
+
+
+def test_e2e_fixed_allocator_and_snapshot_and_summary(tmp_path):
+    from risk_mvp import episode as EP
+    from risk_mvp.frontend import e2e
+    real = EP.Allocator
+    try:
+        e2e.install_fixed()
+        e2e.install_fixed()                                  # idempotent
+        rep = EP.Allocator(None, 4, mode='fixed').solve(w_ext=None, mu=.5)
+        assert rep['finger_normal'] == dict(thumb=2., index=1., middle=1.) and rep['feasible']
+    finally:
+        EP.Allocator = real
+        EP._e2e_fixed = False
+
+    class Part:
+        def region_of(self, p):
+            return (np.asarray(p)[..., 2] > 0).astype(int)
+    E = 2
+    cap = dict(q=np.zeros((E, 18)), target=np.ones((E, 18)), kp=np.ones((E, 18)), obj_pos_file=np.zeros((E, 3)),
+               obj_quat=np.tile([1., 0, 0, 0], (E, 1)), obj_center=np.zeros((E, 3)),
+               point_obj={f: np.array([[.01, 0, .02], [.01, 0, -.02]]) for f in e2e.FINGERS},
+               normal_obj={f: np.array([[-1., 0, 0], [0, 0, 0]]) for f in e2e.FINGERS},
+               fn={f: np.array([1., 2.]) for f in e2e.FINGERS})
+    risk = dict(k_regions=4, partition_seed=3, partition_separate=[[0, 0, 0], [0, 0, 1]])
+    s = e2e.snapshot_from(cap, 1, 'x', risk, Part(), 'tripod', 1)
+    assert s['k_regions'] == 4 and s['partition_seed'] == 3
+    assert s['contacts']['thumb']['region'] == 0 and s['contacts']['thumb']['fn'] == 2.
+    assert abs(np.linalg.norm(s['contacts']['index']['normal_obj'])-1) < 1e-9   # degenerate normal replaced
+    rows = [dict(object=o, method=m, grasp=g, success=ok, broke=not ok and m == 'fixed', dropped=not ok and m != 'fixed')
+            for o in ('a', 'b') for m in ('fixed', 'bayes') for g in range(3)
+            for ok in [m == 'bayes' and g > 0 or o == 'b']]
+    S = e2e.summarise(rows, ['fixed', 'bayes'])
+    assert S['grasps'] == 3 and S['methods']['bayes']['by_grasp']['success'] == [.5, 1., 1.]
+    assert S['methods']['fixed']['by_object']['a']['broke'] == 1.
+    assert S['methods']['bayes']['by_object_first_last']['a'] == dict(first=0., last=1.)
+    assert 'bayes' in e2e.report(S)
+    e2e.plot(S, tmp_path/'e2e.png')
+    assert (tmp_path/'e2e.png').exists()

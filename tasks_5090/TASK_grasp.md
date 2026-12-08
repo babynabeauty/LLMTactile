@@ -5,47 +5,44 @@
 
 ---
 
-## 当前任务：2026-12-08-grasp-L
+## 当前任务：2026-12-08-grasp-N
 
 - 发布者：云端 Claude 会话（抓取线）
 - 执行者：5090 上的 agent（或你本人）
-- 这条线单独验证"抓取程序 + 力模块"端到端，不涉及 CensorFormer / CensorBayes，不改风险模型线的文件和 `TASK_risk.md`。
+- 第一次把**模块 A（抓取程序）和真正的模块 B（风险线：Astra 先验 → 信念 → 分力器）接起来**。只读风险线代码，不改它的文件，不改 `TASK_risk.md`。
 
 ### 规则
 
-1. 先 `git pull`，然后严格按顺序执行下面的步骤。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；如果涉及风险模型线正在运行的文件，等那边跑完再 pull。
-2. 每一步的输出都用 `tee` 写进日志，日志目录是 `outputs/risk_mvp/task_logs_grasp`。某一步失败时，**不要修改代码**：记下失败的步骤，继续执行其他步骤，最后照常上传。第 1 步的第一个评价就报错时，停下来把日志给用户。
-3. **不调用 Codex**。输入用任务 I 的 `outputs/risk_mvp/frontend_I/astra_props.json` 和 `truth_props.json`。
-4. 最后只运行一次上传，结果上传到 `tmp-grasp-results/`（`DEST=tmp-grasp-results`），包括 `traces/*.pkl`（合计约 15 MB）。
-5. 上传成功后告诉用户"任务 2026-12-08-grasp-L 已完成"。
+1. 先 `git pull`，然后严格按顺序执行。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；如果涉及风险模型线正在运行的文件，等那边跑完再 pull。
+2. 每一步的输出都用 `tee` 写进日志，日志目录是 `outputs/risk_mvp/task_logs_grasp`。某一步失败时，**不要修改代码**：记下失败的步骤，继续执行其他步骤，最后照常上传。第 1 步一个物体都没写出时，停下来把日志给用户。
+3. **不调用 Codex**。Astra 的区域标签用风险线已有的 `outputs/risk_mvp/vlm_cues/labels.json`。
+4. 最后只运行一次上传，`DEST=tmp-grasp-results`。上传成功后告诉用户"任务 2026-12-08-grasp-N 已完成"。
 
-### 目的（约 15 分钟）
+### 目的（约 50 分钟）
 
-**范围**：从这次起，先在**三组不变形的物体**上验证。面包（会变形的一组）之后用 FEM 软体单独做，按 SoftVTBench 的形变标准判定（峰值形变 / 容限 ≤ 1）。
+**一句话**：同一个物体连抓 6 次，比三种做法的成功率（抬起 5 cm、拿住 2 秒、没掉、没压坏）：
 
-- 训练 9 个：草莓、桃、柠檬；纸杯、玻璃杯、茶杯；网球、泡沫砖、汤罐；
-- 留出 3 个：李子、灯泡、横放鹅蛋。
+| 做法 | 模块 A | 力怎么定 |
+|---|---|---|
+| `fixed` | 有 | **不接模块 B**：模块 A 自己的默认力（拇指 2 N，食指、中指 1 N），每次一样 |
+| `prior` | 有 | **接模块 B，不更新**：Astra 标签 → 信念 → 分力器（损坏概率 ≤ 5%，不滑），每次一样 |
+| `bayes` | 有 | **接模块 B，贝叶斯更新**：同上，但每抓一次，用这次"坏没坏 / 在多大力下没坏"更新信念 |
 
-**任务 K 的发现**（开环模块 B 的逐步记录，不算面包）：
+**看两件事**：
 
-1. **物体在手里的移动区分不了滑落**。拿住的物体也会转、会下沉几毫米：汤罐拿住时在手里转约 30°，泡沫砖移动 20 mm 以上。按位移或速度报警，误报都接近 100%。任务 J 的闭环就是因此一路加力。
-2. **指尖的摩擦利用率能区分**：施力手指中，切向力 / 法向力的最大值。提起后前 10 步里，拿住的摆放约 0.2–0.4，后来松脱的约 0.5–0.7。
-3. **松脱来得很快**：提起开始后 7–29 步（中位数 14 步，约 0.23 秒）。所以只能一看到摩擦利用率高就立即加力，不能等确认在滑。
+1. `prior` 比 `fixed` 好吗？→ 模块 B 有没有用；
+2. `bayes` 第 1 次到第 6 次成功率是否上升，并超过 `prior`？→ 贝叶斯更新有没有用。
 
-**这次的闭环**（`moduleb.GripLoop`，力模式 `moduleB_grip`）：
+**怎么接**：
 
-- **起点**：任务 I 的力；
-- **加力规则**：提起和保持时，每个控制步，摩擦利用率高于 0.45 就把所有手指的力乘以"利用率 / 0.45"，每步最多 ×1.3，比例不变。
-- 这相当于让夹持力跟着手指感到的负载走，人手抓东西也是这样。利用率不高时不加力，力不往回降。
-- **上限**：和任务 J 相同，信念中位数（重物以起点为准），每指 ≤ 25 N。
+- 第 1 步：模块 A（`agent_G.py`）在每个物体的几个摆放上抓一次，取第一个"合拢结束时拇指、食指、中指都碰到"的摆放，存成风险线的快照格式（`risk_mvp/frontend/e2e.py snap`）。区域划分照抄风险线该物体的快照，所以 Astra 的区域标签还能对上。
+- 第 2 步：风险线的 `eval_seq.py` 从这些快照开始连抓（`e2e.py seq`）。每个物体 8 个实例（每个实例有自己隐藏的各区域损坏阈值、质量、摩擦），每个实例每种做法各连抓 6 次。`fixed` 是在 `e2e.py` 里加的，风险线代码不动。
 
-**跑什么**：闭环分别用 Astra、真值两种输入，训练 9 个和留出 3 个，一共 4 次评价，都带逐步记录。对照组都用已有结果，按同样 12 个物体重新统计，不重跑：
+**物体**：三组不变形的，训练 9 个（草莓、桃、柠檬；纸杯、玻璃杯、茶杯；网球、泡沫砖、汤罐）+ 留出 3 个（李子、灯泡、横放鹅蛋）。阈值等设定不改。
 
-- 任务 H：固定默认力；
-- 任务 I：开环 B + Astra、开环 B + 真值；
-- 任务 J：按位移的闭环。
+**已知的简化**（这次先不管，跑通再说）：分力器用的是真实质量；探针和小模型还没接（`bayes` 只用 Astra 先验 + 抓取结果）。
 
-代码改动（云端已完成，42 个测试通过）：`moduleb.py` 加 `GripLoop`；`harness.py`、`eval_stages.py` 加 `--hold moduleB_grip`。
+代码改动（云端已完成，44 个测试通过）：新增 `risk_mvp/frontend/e2e.py`；`harness.py` 的 `SimRunner.run` 可在每个阶段结束时取状态。
 
 ### 步骤
 
@@ -54,53 +51,26 @@ cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
 git pull --no-rebase --no-edit github main
 L=outputs/risk_mvp/task_logs_grasp
 mkdir -p $L && rm -f $L/*
-rm -rf outputs/risk_mvp/frontend_L && mkdir -p outputs/risk_mvp/frontend_L
-ls outputs/risk_mvp/frontend_I/*_props.json outputs/risk_mvp/frontend_I/B_*/results.json outputs/risk_mvp/frontend_H/plan_*/results.json outputs/risk_mvp/frontend_J/loop_*/results.json 2>&1 | tee $L/0_inputs.txt
+rm -rf outputs/risk_mvp/frontend_N && mkdir -p outputs/risk_mvp/frontend_N
+OBJS="012_strawberry 015_peach 014_lemon paper_cup glass_cup teacup 056_tennis_ball 061_foam_brick 005_tomato_soup_can 018_plum lightbulb goose_egg_lying"
+for o in $OBJS; do ls outputs/risk_mvp/snapshots/$o.json 2>&1; done | tee $L/0_inputs.txt
+ls outputs/risk_mvp/appearance/manifest.json outputs/risk_mvp/vlm_cues/labels.json 2>&1 | tee -a $L/0_inputs.txt
+.venv/bin/python -c "import json; m=json.load(open('outputs/risk_mvp/appearance/manifest.json')); l=json.load(open('outputs/risk_mvp/vlm_cues/labels.json')); print({o: (o in m, o in l) for o in '$OBJS'.split()})" 2>&1 | tee -a $L/0_inputs.txt
 .venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py risk_mvp/tests/test_grasp.py 2>&1 | tee $L/0_tests.log
 ```
 
-#### 1. 闭环 × 两种输入 × 训练 / 留出（约 12 分钟，只用仿真）
+#### 1. 模块 A 的快照（约 10 分钟）
 
 ```bash
-L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_L; I=outputs/risk_mvp/frontend_I
-POL=risk_mvp/frontend/policies/agent_G.py
-TRAIN="012_strawberry 015_peach 014_lemon paper_cup glass_cup teacup 056_tennis_ball 061_foam_brick 005_tomato_soup_can"
-HOLD="018_plum lightbulb goose_egg_lying"
-for src in astra truth; do
-  .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split train --objects $TRAIN --seed 7 --hold moduleB_grip --damage --trace --astra $I/${src}_props.json --out $P/grip_${src}_train_seed7 2>&1 | tee $L/1a_grip_${src}_train_seed7.log
-  FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split holdout --objects $HOLD --layouts 48 --hold moduleB_grip --damage --trace --astra $I/${src}_props.json --out $P/grip_${src}_holdout 2>&1 | tee $L/1b_grip_${src}_holdout.log
-done
+L=outputs/risk_mvp/task_logs_grasp; N=outputs/risk_mvp/frontend_N
+.venv/bin/python risk_mvp/frontend/e2e.py snap --out $N/snapshots 2>&1 | tee $L/1_snap.log
 ```
 
-#### 2. 对比（1 分钟）：同样 12 个物体上的七种条件
+#### 2. 连抓：fixed / prior / bayes（约 40 分钟）
 
 ```bash
-L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_L; I=outputs/risk_mvp/frontend_I; H=outputs/risk_mvp/frontend_H; J=outputs/risk_mvp/frontend_J
-.venv/bin/python -c "
-import json, numpy as np
-runs = dict(plan='$H/plan_', B_astra='$I/B_astra_', loopJ_astra='$J/loop_astra_', grip_astra='$P/grip_astra_',
-            B_truth='$I/B_truth_', loopJ_truth='$J/loop_truth_', grip_truth='$P/grip_truth_')
-for sp in ('train_seed7', 'holdout'):
-    R = {k: json.load(open(v+sp+'/results.json')) for k, v in runs.items()}
-    objs = R['grip_astra']['objects']
-    tot = {k: [0, 0, 0, 0] for k in R}
-    print(f'== {sp}: held-and-not-broken / broke / dropped / other; final thumb force; grip loop: share that raised the force, share at the limit')
-    for o in objs:
-        print(o)
-        for k, r in R.items():
-            last = [x['attempts'][-1] for x in r['records'] if x['object'] == o]
-            oc = [t['outcome'] for t in last]; n = len(oc)
-            drop = sum(c in ('lost_lift', 'lost_hold', 'no_lift') for c in oc)
-            held, broke = oc.count('held'), oc.count('broke')
-            tot[k][0] += held; tot[k][1] += n; tot[k][2] += broke; tot[k][3] += drop
-            fm = [t.get('force_module') or {} for t in last]
-            th = np.median([f['final_forces']['thumb'] if 'final_forces' in f else t['forces_used']['thumb'] for f, t in zip(fm, last) if t.get('forces_used')])
-            extra = ''
-            if any('grows' in f for f in fm):
-                extra = f'  raised {np.mean([f.get(\"grows\", 0) > 0 for f in fm]):4.0%}  at limit {np.mean([f.get(\"at_limit\", False) for f in fm]):4.0%}  limit {fm[0].get(\"loop_limit_thumb_N\")}'
-            print(f'   {k:12s} held {held/n:4.0%}  broke {broke/n:4.0%}  dropped {drop/n:4.0%}  other {(n-held-broke-drop)/n:4.0%}  thumb {th:5.2f}{extra}')
-    print('ALL held / broke / dropped:', {k: f'{h}/{n} = {h/n:.0%} | {b/n:.0%} | {d/n:.0%}' for k, (h, n, b, d) in tot.items()})
-" 2>&1 | tee $L/2_per_object.txt
+L=outputs/risk_mvp/task_logs_grasp; N=outputs/risk_mvp/frontend_N
+.venv/bin/python risk_mvp/frontend/e2e.py seq --snapshots $N/snapshots --out $N/seq --instances 8 --grasps 6 2>&1 | tee $L/2_seq.log
 git status --porcelain | tee $L/2_git_after.txt
 ```
 
@@ -108,24 +78,31 @@ git status --porcelain | tee $L/2_git_after.txt
 
 ```bash
 P=outputs/risk_mvp
-DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_L
+DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_N
 ```
 
 ### 记录了什么
 
-- `frontend_L/grip_{astra,truth}_{train_seed7,holdout}`：闭环在 9 个训练物体（种子 7，各 24 个摆放）和 3 个留出物体（各 48 个摆放）上的结果和逐步记录。每次尝试有起点力、闭环上限、加力次数、是否加到上限、最后的力；
-- `task_logs_grasp/2_per_object.txt`：同样 12 个物体上七种条件的拿住 / 压坏 / 掉落比例。
+- `frontend_N/snapshots/`：每个物体模块 A 选中的摆放、三指接触点和区域；`summary.json` 里有没写出的物体和原因；
+- `frontend_N/seq/episodes.jsonl`：每次抓取一行（物体、实例、做法、第几次、成功 / 压坏 / 掉落）；
+- `frontend_N/seq/e2e.txt`、`e2e.png`：三种做法的成功 / 压坏 / 掉落，按第几次抓、按物体。
 
 ### 我会看什么
 
-1. **闭环（按摩擦利用率）对开环 B**，同一种输入、同样 12 个物体：
-   - 松脱是否明显减少；
-   - 压坏有没有因此增多；
-   - 本来就拿得住的物体（汤罐、网球、灯泡）有没有变差。
-2. **两头冲突的物体**（桃、李子、草莓、玻璃杯、茶杯）：加到信念中位数够不够，加到上限还掉的比例。
-3. **闭环 + Astra 对 闭环 + 真值**：Astra 估低时，闭环能不能补回来；估高时补不了。
+1. `prior` 对 `fixed`：总成功率，压坏和掉落各变了多少；
+2. `bayes` 的成功率随抓取次数的曲线，和 `prior` 的差距；
+3. 哪些物体上模块 B 没帮上或变差了，原因是压坏还是掉落。
 
 ## 已完成任务（记录，不要再执行）
+
+### 2026-12-08-grasp-L（已完成）
+
+结果在 `tmp-grasp-results/frontend_L/`（提交 ded6d6f）。闭环按单指摩擦利用率加力（`moduleB_grip`），同样 12 个物体上拿住 / 压坏 / 掉落：
+
+- 固定力 13% / 50% / 25%；开环 B + Astra 41% / 26% / 22%；按位移闭环 + Astra 48% / 38% / 6%；**按摩擦利用率闭环 + Astra 58% / 28% / 6%**；
+- 真值输入：开环 B 57% / 0% / 28%；按摩擦利用率闭环 49% / 19% / 19%。
+- 问题：闭环只加力不降力，很多本来拿得住的摆放也被加力；这偏离了最初"损坏概率 ≤ 5%"的设计。之后的 `GripLoop2`（提交 fbf9266）没有作为任务执行，暂停。
+- 用户决定：先停掉这些代替品，把模块 A 和真正的模块 B 接起来（任务 N）。
 
 ### 2026-12-08-grasp-K（已完成）
 

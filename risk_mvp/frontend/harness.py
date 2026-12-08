@@ -175,8 +175,9 @@ class SimRunner:
         self.lays = list(lays)
         self.centers = np.array([self.sc.center0+np.array([*l['shift_xy'], 0.]) for l in lays])
 
-    def run(self, plans: Dict[int, dict]) -> Dict[int, dict]:
-        """plans: env -> validated plan with 'center_meas'. Returns env -> episode row."""
+    def run(self, plans: Dict[int, dict], on_phase_end: Optional[Callable] = None) -> Dict[int, dict]:
+        """plans: env -> validated plan with 'center_meas'. Returns env -> episode row. on_phase_end(finger_set, envs,
+        phase): called at the end of each phase of each finger set's episode (e2e.py takes its snapshots there)."""
         from risk_mvp.grasp.episode import run_grasp_episode
         sc, E = self.sc, len(self.lays)
         mu = np.array([l['mu'] for l in self.lays])
@@ -216,7 +217,9 @@ class SimRunner:
                                         fingers=fingers, targets=targets,
                                         placement_yaw_deg=np.array([l['yaw_deg'] for l in self.lays]),
                                         centers=self.centers, approach=np.array([p['approach'] for p in full]),
-                                        after_reset=after_reset, on_tick=on_tick)
+                                        after_reset=after_reset, on_tick=on_tick,
+                                        on_phase_end=(lambda ph, fs=fs, envs=envs: on_phase_end(fs, envs, ph))
+                                        if on_phase_end else None)
             for e in envs:
                 row = dict(rows[e], forces_used=used[e])
                 if judge is not None:
