@@ -428,53 +428,60 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
 <!-- ==================== PANEL C: STATUS & NEXT STEPS ==================== -->
 <section class="band panel" id="panel-status">
  <div class="wrap">
-  <div class="sub-h"><span class="tag ms">端到端</span><h3>模块 A 抓上去，接 / 不接简化版模块 B，同一物体连抓 6 次（2026-12-08）</h3></div>
-  <div class="archive-bar" style="margin:0 0 14px"><div><span class="tag warn">注意：不是完整的模块 B</span> 这里的“模块 B”没有接风险模型 CensorBayes，也没有轻捏试探：“多大力会坏”的先验来自<b>手写公式</b>（Astra 安全力范围取几何平均，易碎区域 ×0.45、结实 ×1.4），之后是同样的精确贝叶斯更新和 SOCP 分力器。因此下面的结果检验的是“手写先验 + 贝叶斯更新 + 分力器”，<b>风险模型本身尚未测试</b>；接入 CensorBayes 的对比见任务 Q（待运行）。</div></div>
-  <p>模块 A（编码 Agent 的抓取程序）先把手送到位、三指碰到物体；之后由三种做法决定用多大力。每个物体 8 个实例（各自隐藏的区域损坏阈值、质量、摩擦），每个实例每种做法连抓 6 次。成功 = 提起 5 cm、保持 2 秒、不掉、不坏。三组不变形物体共 11 个（纸杯：模块 A 没有三指同时碰到的摆放，跳过）。</p>
+  <div class="sub-h"><span class="tag ms">端到端</span><h3>模块 A + 模块 B：同一物体连抓 6 次（2026-12-08，任务 P / Q）</h3></div>
+  <p>模块 A（编码 Agent 的抓取程序）先把手送到位、三指碰到物体；之后由不同做法决定每根手指用多大力。每个物体 8 个实例（各自隐藏的区域损坏阈值、质量、摩擦），每个实例每种做法连抓 6 次；所有做法实例相同。成功 = 提起 5 cm、保持 2 秒、不掉、不坏。三组不变形物体共 11 个（纸杯：模块 A 没有三指同时碰到的摆放，跳过）。玻璃杯、茶杯阈值调到 10–30 N、15–40 N。分力器用真实质量（真机靠称重获得）；未加轻捏试探。</p>
+  <p>模块 B 有两套方案，区别只在“多大力会坏”的先验：<b>手写公式</b>（Astra 安全力范围取几何平均，易碎区域 ×0.45、结实 ×1.4）或<b>风险模型 CensorBayes</b>（神经网络读 Astra 标签与接触读数，用风险线已采集数据训练）。两者之后都接同样的精确贝叶斯更新与 SOCP 分力器（压坏概率 ≤ 5%、不滑）。</p>
   <div class="grid-2" style="margin-top:12px">
    <div>
     <div class="tw"><table>
      <thead><tr><th>做法</th><th class="n">成功</th><th class="n">压坏</th><th class="n">掉落</th><th class="n">第 1 次 → 第 6 次</th></tr></thead>
      <tbody>
-      <tr><td>不接 B：固定 2 / 1 / 1 N</td><td class="n">19%</td><td class="n">41%</td><td class="n">40%</td><td class="n">18% → 18%</td></tr>
-      <tr><td>接简化 B，不更新（Astra → 手写先验 → 分力器）</td><td class="n">59%</td><td class="n">12%</td><td class="n">28%</td><td class="n">59% → 59%</td></tr>
-      <tr><td><b>接简化 B + 贝叶斯更新</b></td><td class="n us">69%</td><td class="n us">10%</td><td class="n us">21%</td><td class="n us">58% → 70%</td></tr>
+      <tr><td>不接 B（固定 2 / 1 / 1 N）</td><td class="n">24%</td><td class="n">36%</td><td class="n">40%</td><td class="n">24% → 25%</td></tr>
+      <tr><td colspan="5" class="note" style="padding-top:12px"><b>方案一：手写先验</b></td></tr>
+      <tr><td>接 B，不更新</td><td class="n">68%</td><td class="n">3%</td><td class="n">29%</td><td class="n">69% → 68%</td></tr>
+      <tr><td><b>接 B + 贝叶斯更新</b></td><td class="n us">76%</td><td class="n us">4%</td><td class="n">21%</td><td class="n us">68% → 75%</td></tr>
+      <tr><td colspan="5" class="note" style="padding-top:12px"><b>方案二：风险模型 CensorBayes</b></td></tr>
+      <tr><td>接 B，不更新</td><td class="n" colspan="4" style="text-align:left"><span class="tag warn">待补跑（任务 R）</span></td></tr>
+      <tr><td>接 B + 贝叶斯更新</td><td class="n">68%</td><td class="n">11%</td><td class="n">22%</td><td class="n">67% → 68%</td></tr>
+      <tr><td colspan="5" class="note" style="padding-top:12px"><b>消融：防滑但不管易碎度</b>（同一分力器去掉压坏约束）</td></tr>
+      <tr><td>三指等力 <code>equal</code></td><td class="n">69%</td><td class="n">12%</td><td class="n">18%</td><td class="n">69% → 69%</td></tr>
+      <tr><td>最小力 <code>tactile</code></td><td class="n">67%</td><td class="n">11%</td><td class="n">22%</td><td class="n">67% → 67%</td></tr>
      </tbody>
     </table></div>
-    <p class="so"><b>简化版模块 B 有用</b>：19% → 59%。固定力两头失败——草莓、桃、李子、灯泡被 2 N 压坏，B 用 0.4–0.6 N 拿住；网球、鹅蛋固定力不够而掉，B 用约 5 N 拿住。</p>
-    <p class="so"><b>贝叶斯更新有用</b>：59% → 69%，第 1 次相同，第 2 次起拉开（第 4、5 次 74%）。玻璃杯：先验估得太结实，7.5 N 全压坏，更新后降到约 2.5 N，第 4 次起 4/8 成功；泡沫砖：先验估得太脆而掉，第 2 次起 8/8 成功。</p>
+    <p class="so"><b>接 B 有用</b>：不接 B 24% → 接 B 68%。固定力两头失败：草莓、桃、李子、灯泡被 2 N 压坏，网球、鹅蛋力不够而掉。</p>
+    <p class="so"><b>贝叶斯更新有用（手写先验）</b>：68% → 76%，第 1 次相同，第 2 次起拉开。泡沫砖先验估得太脆而掉（8%），更新后 85%；柠檬 79% → 94%。</p>
+    <p class="so red"><b>风险模型目前不如手写先验</b>（68% 对 76%）：它学到的先验接近组平均，几乎不用 Astra 的区域标签——草莓不知道弱点在哪，压坏 54%；柠檬被估得太脆，分力器满足不了 5% 预算而退回“先拿住”，结果与 <code>equal</code> 相同。每组只有 3 个训练物体，与风险线“小数据下神经网络不如简单规则”的结论一致。</p>
    </div>
    <div class="card" style="background:var(--bg)">
     <h3>成功率随抓取次数（同一物体实例）</h3>
-    <svg id="nax" viewBox="0 0 460 250" role="img" aria-label="三种做法的成功率随第 1 到第 6 次抓取的变化"></svg>
+    <svg id="nax" viewBox="0 0 540 250" role="img" aria-label="各做法的成功率随第 1 到第 6 次抓取的变化"></svg>
     <p class="note">每点为 11 个物体 × 8 个实例 = 88 次抓取的成功率。悬停查看数值。</p>
    </div>
   </div>
 
   <div class="sub-h"><span class="tag ms">逐物体</span><h3>每个物体的成功率（每格 48 次抓取：8 个实例 × 6 次；括号内为压坏率、掉落率）</h3></div>
   <div class="tw"><table>
-   <thead><tr><th>物体</th><th class="n">不接 B</th><th class="n">接 B 不更新</th><th class="n">接 B + 贝叶斯</th><th>说明</th></tr></thead>
+   <thead><tr><th>物体</th><th class="n">不接 B</th><th class="n">手写，不更新</th><th class="n">手写 + 更新</th><th class="n">CensorBayes + 更新</th><th>说明</th></tr></thead>
    <tbody id="nobj"></tbody>
   </table></div>
 
   <div class="grid-2" style="margin-top:22px">
    <div class="card">
-    <h3>还不能算证明的地方</h3>
+    <h3>局限</h3>
     <ul class="rules">
-     <li><b>模块 B 不完整</b>：没有接风险模型 CensorBayes 和轻捏试探，先验是手写公式（见上方注意）。</li>
-     <li><b>对手太弱</b>：固定力必然两头失败。正在跑任务 O：加两个会防滑、但不管易碎度的分力器（三指等力 <code>equal</code>、类 TacDexGrasp <code>tactile</code>），检验“考虑易碎度”本身是否有用。</li>
-     <li><b>贝叶斯的提升主要来自两个物体</b>（玻璃杯、泡沫砖），每物体 8 个实例。</li>
-     <li><b>范围窄</b>：每个物体只用模块 A 的一个摆放；损坏阈值为仿真设定，玻璃杯、茶杯偏低。</li>
-     <li><b>前提</b>：分力器用真实质量（真机靠称重获得）；轻捏试探与小模型尚未接入。</li>
+     <li><b>未加轻捏试探</b>：风险模型的输入只有 Astra 标签和合拢时的接触读数。</li>
+     <li><b>范围窄</b>：每个物体只用模块 A 的一个摆放；每物体 8 个实例，只跑一次；阈值为仿真设定。</li>
+     <li><b>前提</b>：分力器用真实质量（真机靠称重获得）。</li>
+     <li>茶杯、汤罐所有做法都 100% 掉落：模块 A 的抓法本身拿不住，不是力的问题。</li>
     </ul>
    </div>
    <div class="card">
     <h3>下一步</h3>
     <ul class="rules">
-     <li><b>任务 O（运行中）</b>：同样连抓，加 <code>equal</code> / <code>tactile</code> 对手。</li>
-     <li><b>滑落收紧</b>：剩下的失败里掉落（21%）多于压坏（10%）；模块 B 现在只靠事先留余量防滑，不会察觉滑动后加力。加入收紧，且不超过“损坏概率 ≤ 5%”。</li>
-     <li><b>模块 A</b>：茶杯、汤罐三种做法都 100% 掉落（抓法本身拿不住），纸杯没有三指同时碰到。</li>
-     <li>之后：调高玻璃杯、茶杯阈值；按压强判损坏；面包用 FEM 软体 + SoftVTBench 形变判定。</li>
+     <li><b>任务 R</b>：补跑“CensorBayes 接 B、不更新”，补全方案二。</li>
+     <li><b>滑落收紧</b>：剩下的失败以掉落为主（手写 + 更新：掉落 21%、压坏 4%）。</li>
+     <li><b>模块 A</b>：茶杯、汤罐、纸杯的抓法。</li>
+     <li>之后：轻捏试探；物体扩充后重训风险模型；按压强判损坏；面包用 FEM 软体 + SoftVTBench 形变判定。</li>
     </ul>
    </div>
   </div>
@@ -579,18 +586,21 @@ function drawG(){
 }
 
 // ---- End-to-end results (task N)
-const NOBJ=[['草莓',[0,100,0],[88,12,0],[79,15,6],'固定力全压坏；B 轻抓'],['桃',[0,100,0],[100,0,0],[100,0,0],'固定力全压坏'],['柠檬',[25,27,48],[83,0,17],[94,2,4],'更新后掉落减少'],['玻璃杯',[50,50,0],[0,100,0],[27,67,6],'先验估得太结实；更新后第 4 次起 4/8'],['茶杯',[6,12,81],[0,0,100],[0,0,100],'模块 A 抓法拿不住'],['网球',[0,0,100],[100,0,0],[100,0,0],'固定力不够'],['泡沫砖',[92,0,8],[8,0,92],[83,0,17],'先验估得太脆；更新后第 2 次起 8/8'],['汤罐',[0,0,100],[0,0,100],[0,0,100],'模块 A 抓法拿不住'],['李子（留出）',[0,100,0],[75,25,0],[75,25,0],'固定力全压坏'],['灯泡（留出）',[38,62,0],[100,0,0],[100,0,0],'固定力常压坏'],['横放鹅蛋（留出）',[0,0,100],[100,0,0],[100,0,0],'固定力不够']];
-$('nobj').innerHTML=NOBJ.map(([n,a,b,c,s])=>`<tr><td>${n}</td>${[a,b,c].map((v,i)=>`<td class="n${i===2?' us':''}">${v[0]}% <span class="note">（压坏 ${v[1]}% · 掉落 ${v[2]}%）</span></td>`).join('')}<td class="note">${s}</td></tr>`).join('');
-const NSER=[['不接 B','--mut',[18,19,20,18,20,18]],['接 B 不更新','--warn',[59,58,59,62,59,59]],['接 B + 贝叶斯','--ag',[58,68,69,74,74,70]]];
+const NOBJ=[['草莓',[0,100,0],[88,12,0],[79,15,6],[8,54,38],'风险模型不知道弱点在哪'],['桃',[0,100,0],[100,0,0],[100,0,0],[100,0,0],'固定力全压坏'],['柠檬',[25,33,42],[79,0,21],[94,2,4],[62,38,0],'更新后掉落减少；风险模型估得太脆'],['玻璃杯',[100,0,0],[100,0,0],[98,0,2],[100,0,0],'阈值调高后都拿得住'],['茶杯',[6,0,94],[0,0,100],[0,0,100],[0,0,100],'模块 A 抓法拿不住'],['网球',[0,0,100],[98,0,2],[100,0,0],[100,0,0],'固定力不够'],['泡沫砖',[92,0,8],[8,0,92],[85,0,15],[100,0,0],'手写先验估得太脆；更新后纠正'],['汤罐',[0,0,100],[0,0,100],[0,0,100],[0,0,100],'模块 A 抓法拿不住'],['李子（留出）',[0,100,0],[75,25,0],[75,25,0],[75,25,0],'固定力全压坏'],['灯泡（留出）',[38,62,0],[100,0,0],[100,0,0],[100,0,0],'固定力常压坏'],['横放鹅蛋（留出）',[0,0,100],[100,0,0],[100,0,0],[100,0,0],'固定力不够']];
+$('nobj').innerHTML=NOBJ.map(([n,a,b,c,d,s])=>`<tr><td>${n}</td>${[a,b,c,d].map((v,i)=>`<td class="n${i===2?' us':''}">${v[0]}% <span class="note">（压坏 ${v[1]}% · 掉落 ${v[2]}%）</span></td>`).join('')}<td class="note">${s}</td></tr>`).join('');
+const NSER=[['不接 B','--mut',[24,24,23,23,24,25]],['手写，不更新','--warn',[69,68,67,68,67,68]],['手写 + 更新','--ag',[68,76,77,78,78,75]],['CensorBayes + 更新','--lk',[67,67,68,68,68,68]]];
 function drawN(){
- const s=$('nax'),ink=css('--ink'),mut=css('--mut'),rule=css('--rule'),ml=40,mr=112,mt=12,mb=34,W=460,H=250;
+ const s=$('nax'),ink=css('--ink'),mut=css('--mut'),rule=css('--rule'),ml=40,mr=180,mt=12,mb=34,W=540,H=250;
  const X=i=>ml+(W-ml-mr)*i/5,Y=v=>mt+(H-mt-mb)*(1-v/100);
  let a='';
  [0,25,50,75,100].forEach(v=>{a+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${rule}"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="${mut}">${v}%</text>`;});
  for(let i=0;i<6;i++)a+=`<text x="${X(i)}" y="${H-mb+18}" text-anchor="middle" font-size="11" fill="${mut}">第 ${i+1} 次</text>`;
  NSER.forEach(([n,c,v])=>{const col=css(c);a+=`<path d="M${v.map((y,i)=>X(i)+','+Y(y)).join('L')}" fill="none" stroke="${col}" stroke-width="2"/>`;
   v.forEach((y,i)=>{a+=`<circle cx="${X(i)}" cy="${Y(y)}" r="4" fill="${col}" stroke="${css('--bg')}" stroke-width="2"/><circle cx="${X(i)}" cy="${Y(y)}" r="11" fill="transparent"><title>${n} · 第 ${i+1} 次：${y}%</title></circle>`;});
-  a+=`<text x="${X(5)+10}" y="${Y(v[5])+4}" font-size="12" fill="${ink}"><tspan fill="${col}">●</tspan> ${n} ${v[5]}%</text>`;});
+  });
+ const lab=NSER.map(([n,c,v])=>({n,col:css(c),v:v[5],y:Y(v[5])+4})).sort((p,q)=>p.y-q.y);
+ for(let k=1;k<lab.length;k++)if(lab[k].y-lab[k-1].y<15)lab[k].y=lab[k-1].y+15;
+ lab.forEach(l=>{a+=`<text x="${X(5)+10}" y="${l.y}" font-size="12" fill="${ink}"><tspan fill="${l.col}">●</tspan> ${l.n} ${l.v}%</text>`;});
  s.innerHTML=a;
 }
 drawN();
