@@ -1,0 +1,43 @@
+outputs/risk_mvp/frontend_H/plan_holdout/results.json
+outputs/risk_mvp/frontend_H/plan_train_seed7/results.json
+outputs/risk_mvp/frontend_I/B_astra_holdout/results.json
+outputs/risk_mvp/frontend_I/B_astra_train_seed7/results.json
+outputs/risk_mvp/frontend_I/B_truth_holdout/results.json
+outputs/risk_mvp/frontend_I/B_truth_train_seed7/results.json
+outputs/risk_mvp/frontend_I/astra_props.json
+outputs/risk_mvp/frontend_I/truth_props.json
+outputs/risk_mvp/frontend_J/loop_astra_holdout/results.json
+outputs/risk_mvp/frontend_J/loop_astra_train_seed7/results.json
+outputs/risk_mvp/frontend_J/loop_truth_holdout/results.json
+outputs/risk_mvp/frontend_J/loop_truth_train_seed7/results.json
+[Quadrants] version 1.3.0, llvm 22.1.0, commit ab9a58ab, linux, python 3.12.3
+..........................................                               [100%]
+42 passed in 1.82s
+[38;5;226m[Genesis] [14:50:30] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [14:50:30] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [14:50:30] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [14:50:30] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [14:50:31] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [14:50:31] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [14:50:31] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [14:50:31] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+  012_strawberry: held 0% of 24, 20 s
+  015_peach: held 21% of 24, 24 s
+  014_lemon: held 21% of 24, 25 s
+  paper_cup: held 38% of 24, 15 s
+  glass_cup: held 0% of 24, 15 s
+  teacup: held 0% of 24, 16 s
+  056_tennis_ball: held 100% of 24, 16 s
+  061_foam_brick: held 100% of 24, 15 s
+  005_tomato_soup_can: held 92% of 24, 17 s
+ALL                n=216  reach 100%  touch 98%  held 41%  (first attempt held 41%, attempts 1.00)  last outcome: broke 102, held 89, lost_hold 10, lost_lift 10, lost_close 5
+005_tomato_soup_can n= 24  reach 100%  touch 100%  held 92%  (first attempt held 92%, attempts 1.00)  last outcome: held 22, lost_lift 2
+012_strawberry     n= 24  reach 100%  touch 92%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: lost_hold 10, lost_lift 8, broke 4, lost_close 2
+014_lemon          n= 24  reach 100%  touch 100%  held 21%  (first attempt held 21%, attempts 1.00)  last outcome: broke 19, held 5
+015_peach          n= 24  reach 100%  touch 100%  held 21%  (first attempt held 21%, attempts 1.00)  last outcome: broke 19, held 5
+056_tennis_ball    n= 24  reach 100%  touch 100%  held 100%  (first attempt held 100%, attempts 1.00)  last outcome: held 24
+061_foam_brick     n= 24  reach 100%  touch 100%  held 100%  (first attempt held 100%, attempts 1.00)  last outcome: held 24
+glass_cup          n= 24  reach 100%  touch 100%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: broke 24
+paper_cup          n= 24  reach 100%  touch 88%  held 38%  (first attempt held 38%, attempts 1.00)  last outcome: broke 12, held 9, lost_close 3
+teacup             n= 24  reach 100%  touch 100%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: broke 24
+WROTE outputs/risk_mvp/frontend_L/grip_astra_train_seed7/results.json
