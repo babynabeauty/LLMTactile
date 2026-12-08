@@ -426,3 +426,18 @@ def test_e2e_fixed_allocator_and_snapshot_and_summary(tmp_path):
     assert 'bayes' in e2e.report(S)
     e2e.plot(S, tmp_path/'e2e.png')
     assert (tmp_path/'e2e.png').exists()
+
+
+def test_e2e_strength_override():
+    from risk_mvp import objects as O
+    from risk_mvp.frontend import e2e
+    old = dict(O.CATEGORIES)
+    try:
+        ch = e2e.set_strength(['glass=10,30', 'porcelain=15,40'])
+        assert O.CATEGORIES['glass'] == (10., 30.) and ch['porcelain'][1] == [15., 40.]
+        assert O.CATEGORIES['soft_fruit'] == old['soft_fruit']
+        with pytest.raises(SystemExit):
+            e2e.set_strength(['nope=1,2'])
+    finally:
+        O.CATEGORIES.clear()
+        O.CATEGORIES.update(old)

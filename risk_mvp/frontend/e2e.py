@@ -212,9 +212,29 @@ def plot(S, path):
     plt.close(fig)
 
 
+def set_strength(items):
+    """items 'category=lo,hi' (N): the damage-threshold range instances of that category are drawn from, for this
+    run only (risk_mvp/objects.py is not edited). Returns {category: [old, new]}."""
+    from risk_mvp import objects as O
+    changed = {}
+    for it in items or []:
+        cat, rng = it.split('=')
+        lo, hi = (float(x) for x in rng.split(','))
+        if cat not in O.CATEGORIES:
+            raise SystemExit(f'unknown category {cat!r}: {sorted(O.CATEGORIES)}')
+        if not 0 < lo < hi:
+            raise SystemExit(f'bad range {it!r}')
+        changed[cat] = [list(O.CATEGORIES[cat]), [lo, hi]]
+        O.CATEGORIES[cat] = (lo, hi)
+    return changed
+
+
 def cmd_seq(a, rest):
     from risk_mvp import eval_seq as ES
     install_fixed()
+    strength = set_strength(a.strength)
+    for c, (old, new) in strength.items():
+        print(f'damage-threshold range of {c}: {old} -> {new} N (this run only)', flush=True)
     ES.summarise = lambda out, max_rot_deg: (_ for _ in ()).throw(SystemExit(0))   # e2e summarises itself
     argv = ['eval_seq.py', '--snapshots', str(a.snapshots), '--out', str(a.out), '--methods', *a.methods,
             '--objects', *a.objects, '--instances', str(a.instances), '--grasps', str(a.grasps), *rest]
@@ -229,6 +249,7 @@ def cmd_seq(a, rest):
     rows = [json.loads(l) for l in open(a.out/'episodes.jsonl') if l.strip()]
     S = summarise(rows, [m for m in a.methods if any(r['method'] == m for r in rows)])
     S['skipped'] = sorted(set(a.objects)-set(S['objects']))
+    S['strength_override'] = strength
     (a.out/'e2e_summary.json').write_text(json.dumps(S, indent=1)+'\n')
     text = report(S)+(f'\nskipped: {S["skipped"]}' if S['skipped'] else '')
     (a.out/'e2e.txt').write_text(text+'\n')
@@ -254,6 +275,8 @@ def main():
     q.add_argument('--methods', nargs='*', default=list(METHODS))
     q.add_argument('--instances', type=int, default=8)
     q.add_argument('--grasps', type=int, default=6)
+    q.add_argument('--strength', nargs='*', default=[], metavar='CATEGORY=LO,HI',
+                   help='damage-threshold range (N) of a category for this run, e.g. glass=10,30 porcelain=15,40')
     a, rest = ap.parse_known_args()
     if a.cmd == 'snap':
         if rest:
