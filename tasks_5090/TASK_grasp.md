@@ -32,7 +32,7 @@
 
 **怎么接**：
 
-- 第 1 步：按风险线的做法训练 CensorBayes（等同 `train_risk.py --data multi --no-geometry --model censorbayes`，5 个成员，4000 步，不加试探）。训练数据是风险线已采集的四组数据（`outputs/risk_mvp/collect`、`collect_v2`、`soft_collect_b1`），李子、灯泡、鹅蛋、芝麻圈不参与训练。
+- 第 1 步：按风险线的做法训练 CensorBayes（等同 `train_risk.py --data multi --no-geometry --model censorbayes`，5 个成员，6000 步（和风险线任务 E 相同），不加试探）。训练数据是风险线已采集的四组数据（`outputs/risk_mvp/collect`、`collect_v2`、`soft_collect_b1`），李子、灯泡、鹅蛋、芝麻圈不参与训练。
 - 第 2 步：连抓。每次抓之前，用这个实例的 Astra 标签、合拢时的接触读数和之前几次的"坏 / 没坏"记录，按训练时同样的格式拼成区域卡片，交给 CensorBayes 得到"多大力会坏"的曲线，再给分力器。
 
 设置和任务 P 相同：11 个物体、8 个实例、连抓 6 次，玻璃杯 10–30 N、茶杯 15–40 N（只在这次运行里覆盖）。
@@ -57,7 +57,7 @@ ls -d outputs/risk_mvp/frontend_N/snapshots outputs/risk_mvp/collect outputs/ris
 
 ```bash
 L=outputs/risk_mvp/task_logs_grasp; Q=outputs/risk_mvp/frontend_Q
-.venv/bin/python risk_mvp/frontend/e2e.py train-cb --out $Q/censorbayes.pt 2>&1 | tee $L/1_train_cb.log
+.venv/bin/python risk_mvp/frontend/e2e.py train-cb --steps 6000 --out $Q/censorbayes.pt 2>&1 | tee $L/1_train_cb.log
 ```
 
 #### 2. 连抓：equal / bayes / censorbayes（约 40 分钟）
