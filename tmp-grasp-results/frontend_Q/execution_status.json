@@ -1,39 +1,12 @@
 {
-  "task": "2026-12-08-grasp-Q",
-  "source": "c397554",
-  "status": "training_complete_evaluation_failed",
+  "task": "2026-12-08-grasp-Q2",
+  "source": "1a9bcf2",
+  "status": "complete",
   "tests": 46,
-  "members_completed": [
-    [
-      "0",
-      "0.2040"
-    ],
-    [
-      "1",
-      "0.1401"
-    ],
-    [
-      "2",
-      "0.1822"
-    ],
-    [
-      "3",
-      "0.3875"
-    ],
-    [
-      "4",
-      "0.4735"
-    ]
-  ],
-  "model_bytes": 8200111,
-  "episodes": 0,
-  "exit_codes": {
-    "tests": 0,
-    "train": 0,
-    "seq": 1
-  },
-  "error": "torch.cdist in Ensemble.trust: input CUDA, self.F CPU",
-  "skipped_expected": [
+  "episodes": 1584,
+  "model_retrained": false,
+  "model_unchanged": true,
+  "skipped": [
     "paper_cup"
   ]
 }

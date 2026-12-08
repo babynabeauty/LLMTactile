@@ -1,76 +1,31 @@
 damage-threshold range of glass: [1.5, 4.0] -> [10.0, 30.0] N (this run only)
 damage-threshold range of porcelain: [2.0, 5.0] -> [15.0, 40.0] N (this run only)
-[38;5;226m[Genesis] [00:38:45] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [00:38:45] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [00:38:45] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [00:38:45] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [00:38:45] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [00:38:45] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [00:38:45] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-[38;5;226m[Genesis] [00:38:46] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
-012_strawberry skipped: RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 240, in params
-    w = self.trust(samples).to(self.device)
-        ^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 228, in trust
-    d = torch.cdist(torch.as_tensor(f), self.F).min(1).values
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1457, in cdist
-    return handle_torch_function(
-           ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/overrides.py", line 1740, in handle_torch_function
-    result = mode.__torch_function__(public_api, types, args, kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/utils/_device.py", line 109, in __torch_function__
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1461, in cdist
-    return _VF.cdist(x1, x2, p, None)  # type: ignore[attr-defined]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-
-015_peach skipped: RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 240, in params
-    w = self.trust(samples).to(self.device)
-        ^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 228, in trust
-    d = torch.cdist(torch.as_tensor(f), self.F).min(1).values
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1457, in cdist
-    return handle_torch_function(
-           ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/overrides.py", line 1740, in handle_torch_function
-    result = mode.__torch_function__(public_api, types, args, kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/utils/_device.py", line 109, in __torch_function__
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1461, in cdist
-    return _VF.cdist(x1, x2, p, None)  # type: ignore[attr-defined]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-
-014_lemon skipped: RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 240, in params
-    w = self.trust(samples).to(self.device)
-        ^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 228, in trust
-    d = torch.cdist(torch.as_tensor(f), self.F).min(1).values
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1457, in cdist
-    return handle_torch_function(
-           ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/overrides.py", line 1740, in handle_torch_function
-    result = mode.__torch_function__(public_api, types, args, kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/utils/_device.py", line 109, in __torch_function__
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1461, in cdist
-    return _VF.cdist(x1, x2, p, None)  # type: ignore[attr-defined]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-
+[38;5;226m[Genesis] [00:57:31] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [00:57:32] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [00:57:32] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [00:57:32] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [00:57:32] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [00:57:32] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [00:57:32] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [00:57:32] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+  012_strawberry: grasp 1/6, 12 s, equal ok 0.38, bayes ok 0.88, model ok 0.00
+  012_strawberry: grasp 2/6, 23 s, equal ok 0.38, bayes ok 0.88, model ok 0.00
+  012_strawberry: grasp 3/6, 35 s, equal ok 0.38, bayes ok 0.75, model ok 0.12
+  012_strawberry: grasp 4/6, 47 s, equal ok 0.38, bayes ok 0.88, model ok 0.12
+  012_strawberry: grasp 5/6, 59 s, equal ok 0.38, bayes ok 0.88, model ok 0.12
+  012_strawberry: grasp 6/6, 71 s, equal ok 0.38, bayes ok 0.50, model ok 0.12
+  015_peach: grasp 1/6, 12 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  015_peach: grasp 2/6, 23 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  015_peach: grasp 3/6, 35 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  015_peach: grasp 4/6, 46 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  015_peach: grasp 5/6, 58 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  015_peach: grasp 6/6, 70 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  014_lemon: grasp 1/6, 12 s, equal ok 0.62, bayes ok 0.75, model ok 0.62
+  014_lemon: grasp 2/6, 25 s, equal ok 0.62, bayes ok 0.88, model ok 0.62
+  014_lemon: grasp 3/6, 37 s, equal ok 0.62, bayes ok 1.00, model ok 0.62
+  014_lemon: grasp 4/6, 49 s, equal ok 0.62, bayes ok 1.00, model ok 0.62
+  014_lemon: grasp 5/6, 62 s, equal ok 0.62, bayes ok 1.00, model ok 0.62
+  014_lemon: grasp 6/6, 74 s, equal ok 0.62, bayes ok 1.00, model ok 0.62
 paper_cup skipped: FileNotFoundError: [Errno 2] No such file or directory: 'outputs/risk_mvp/frontend_N/snapshots/paper_cup.json'
 Traceback (most recent call last):
   File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/eval_seq.py", line 276, in main
@@ -86,172 +41,72 @@ Traceback (most recent call last):
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 FileNotFoundError: [Errno 2] No such file or directory: 'outputs/risk_mvp/frontend_N/snapshots/paper_cup.json'
 
-glass_cup skipped: RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 240, in params
-    w = self.trust(samples).to(self.device)
-        ^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 228, in trust
-    d = torch.cdist(torch.as_tensor(f), self.F).min(1).values
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1457, in cdist
-    return handle_torch_function(
-           ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/overrides.py", line 1740, in handle_torch_function
-    result = mode.__torch_function__(public_api, types, args, kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/utils/_device.py", line 109, in __torch_function__
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1461, in cdist
-    return _VF.cdist(x1, x2, p, None)  # type: ignore[attr-defined]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-
-teacup skipped: RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 240, in params
-    w = self.trust(samples).to(self.device)
-        ^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 228, in trust
-    d = torch.cdist(torch.as_tensor(f), self.F).min(1).values
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1457, in cdist
-    return handle_torch_function(
-           ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/overrides.py", line 1740, in handle_torch_function
-    result = mode.__torch_function__(public_api, types, args, kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/utils/_device.py", line 109, in __torch_function__
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1461, in cdist
-    return _VF.cdist(x1, x2, p, None)  # type: ignore[attr-defined]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-
-056_tennis_ball skipped: RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 240, in params
-    w = self.trust(samples).to(self.device)
-        ^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 228, in trust
-    d = torch.cdist(torch.as_tensor(f), self.F).min(1).values
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1457, in cdist
-    return handle_torch_function(
-           ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/overrides.py", line 1740, in handle_torch_function
-    result = mode.__torch_function__(public_api, types, args, kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/utils/_device.py", line 109, in __torch_function__
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1461, in cdist
-    return _VF.cdist(x1, x2, p, None)  # type: ignore[attr-defined]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-
-061_foam_brick skipped: RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 240, in params
-    w = self.trust(samples).to(self.device)
-        ^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 228, in trust
-    d = torch.cdist(torch.as_tensor(f), self.F).min(1).values
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1457, in cdist
-    return handle_torch_function(
-           ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/overrides.py", line 1740, in handle_torch_function
-    result = mode.__torch_function__(public_api, types, args, kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/utils/_device.py", line 109, in __torch_function__
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1461, in cdist
-    return _VF.cdist(x1, x2, p, None)  # type: ignore[attr-defined]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-
-005_tomato_soup_can skipped: RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 240, in params
-    w = self.trust(samples).to(self.device)
-        ^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 228, in trust
-    d = torch.cdist(torch.as_tensor(f), self.F).min(1).values
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1457, in cdist
-    return handle_torch_function(
-           ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/overrides.py", line 1740, in handle_torch_function
-    result = mode.__torch_function__(public_api, types, args, kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/utils/_device.py", line 109, in __torch_function__
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1461, in cdist
-    return _VF.cdist(x1, x2, p, None)  # type: ignore[attr-defined]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-
-018_plum skipped: RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 240, in params
-    w = self.trust(samples).to(self.device)
-        ^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 228, in trust
-    d = torch.cdist(torch.as_tensor(f), self.F).min(1).values
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1457, in cdist
-    return handle_torch_function(
-           ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/overrides.py", line 1740, in handle_torch_function
-    result = mode.__torch_function__(public_api, types, args, kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/utils/_device.py", line 109, in __torch_function__
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1461, in cdist
-    return _VF.cdist(x1, x2, p, None)  # type: ignore[attr-defined]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-
-lightbulb skipped: RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 240, in params
-    w = self.trust(samples).to(self.device)
-        ^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 228, in trust
-    d = torch.cdist(torch.as_tensor(f), self.F).min(1).values
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1457, in cdist
-    return handle_torch_function(
-           ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/overrides.py", line 1740, in handle_torch_function
-    result = mode.__torch_function__(public_api, types, args, kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/utils/_device.py", line 109, in __torch_function__
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1461, in cdist
-    return _VF.cdist(x1, x2, p, None)  # type: ignore[attr-defined]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-
-goose_egg_lying skipped: RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 240, in params
-    w = self.trust(samples).to(self.device)
-        ^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py", line 228, in trust
-    d = torch.cdist(torch.as_tensor(f), self.F).min(1).values
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1457, in cdist
-    return handle_torch_function(
-           ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/overrides.py", line 1740, in handle_torch_function
-    result = mode.__torch_function__(public_api, types, args, kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/utils/_device.py", line 109, in __torch_function__
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/.venv/lib/python3.12/site-packages/torch/functional.py", line 1461, in cdist
-    return _VF.cdist(x1, x2, p, None)  # type: ignore[attr-defined]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)
-
-no episodes: every object was skipped {'012_strawberry': 'RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)', '015_peach': 'RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)', '014_lemon': 'RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)', 'paper_cup': "FileNotFoundError: [Errno 2] No such file or directory: 'outputs/risk_mvp/frontend_N/snapshots/paper_cup.json'", 'glass_cup': 'RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)', 'teacup': 'RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)', '056_tennis_ball': 'RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)', '061_foam_brick': 'RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)', '005_tomato_soup_can': 'RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)', '018_plum': 'RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)', 'lightbulb': 'RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)', 'goose_egg_lying': 'RuntimeError: Expected all tensors to be on the same device, but got x2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA___cdist_forward)'}
+  glass_cup: grasp 1/6, 13 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  glass_cup: grasp 2/6, 27 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/allocator.py:161: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=solver)
+  glass_cup: grasp 3/6, 40 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  glass_cup: grasp 4/6, 54 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  glass_cup: grasp 5/6, 67 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  glass_cup: grasp 6/6, 81 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  teacup: grasp 1/6, 10 s, equal ok 0.00, bayes ok 0.00, model ok 0.00
+  teacup: grasp 2/6, 20 s, equal ok 0.00, bayes ok 0.00, model ok 0.00
+  teacup: grasp 3/6, 30 s, equal ok 0.00, bayes ok 0.00, model ok 0.00
+  teacup: grasp 4/6, 41 s, equal ok 0.00, bayes ok 0.00, model ok 0.00
+  teacup: grasp 5/6, 51 s, equal ok 0.00, bayes ok 0.00, model ok 0.00
+  teacup: grasp 6/6, 61 s, equal ok 0.00, bayes ok 0.00, model ok 0.00
+  056_tennis_ball: grasp 1/6, 11 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  056_tennis_ball: grasp 2/6, 24 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  056_tennis_ball: grasp 3/6, 36 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  056_tennis_ball: grasp 4/6, 48 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  056_tennis_ball: grasp 5/6, 60 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  056_tennis_ball: grasp 6/6, 71 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  061_foam_brick: grasp 1/6, 13 s, equal ok 1.00, bayes ok 0.00, model ok 1.00
+  061_foam_brick: grasp 2/6, 25 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  061_foam_brick: grasp 3/6, 38 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  061_foam_brick: grasp 4/6, 50 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  061_foam_brick: grasp 5/6, 63 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  061_foam_brick: grasp 6/6, 76 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  005_tomato_soup_can: grasp 1/6, 9 s, equal ok 0.00, bayes ok 0.00, model ok 0.00
+  005_tomato_soup_can: grasp 2/6, 19 s, equal ok 0.00, bayes ok 0.00, model ok 0.00
+  005_tomato_soup_can: grasp 3/6, 29 s, equal ok 0.00, bayes ok 0.00, model ok 0.00
+  005_tomato_soup_can: grasp 4/6, 39 s, equal ok 0.00, bayes ok 0.00, model ok 0.00
+  005_tomato_soup_can: grasp 5/6, 49 s, equal ok 0.00, bayes ok 0.00, model ok 0.00
+  005_tomato_soup_can: grasp 6/6, 59 s, equal ok 0.00, bayes ok 0.00, model ok 0.00
+  018_plum: grasp 1/6, 12 s, equal ok 0.62, bayes ok 0.75, model ok 0.75
+  018_plum: grasp 2/6, 25 s, equal ok 0.62, bayes ok 0.75, model ok 0.75
+  018_plum: grasp 3/6, 37 s, equal ok 0.62, bayes ok 0.75, model ok 0.75
+  018_plum: grasp 4/6, 49 s, equal ok 0.62, bayes ok 0.75, model ok 0.75
+  018_plum: grasp 5/6, 61 s, equal ok 0.62, bayes ok 0.75, model ok 0.75
+  018_plum: grasp 6/6, 74 s, equal ok 0.62, bayes ok 0.75, model ok 0.75
+  lightbulb: grasp 1/6, 11 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  lightbulb: grasp 2/6, 23 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  lightbulb: grasp 3/6, 34 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  lightbulb: grasp 4/6, 45 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  lightbulb: grasp 5/6, 57 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  lightbulb: grasp 6/6, 68 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  goose_egg_lying: grasp 1/6, 12 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  goose_egg_lying: grasp 2/6, 23 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  goose_egg_lying: grasp 3/6, 35 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  goose_egg_lying: grasp 4/6, 47 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  goose_egg_lying: grasp 5/6, 58 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+  goose_egg_lying: grasp 6/6, 69 s, equal ok 1.00, bayes ok 1.00, model ok 1.00
+11 objects, 6 grasps per instance; success = held and not broken
+          success   broke  dropped | success by grasp 1..6
+equal         69%     12%      18% |  69%  69%  69%  69%  69%  69%
+bayes         76%      4%      21% |  67%  77%  77%  78%  78%  75%
+censorbayes      68%     11%      22% |  67%  67%  68%  68%  68%  68%
+per object: success (broke, dropped), first grasp -> last grasp success
+  012_strawberry         equal  38% (62%, 0%) 38%->38% | bayes  79% (15%, 6%) 88%->50% | censorbayes   8% (54%, 38%) 0%->12%
+  015_peach              equal 100% (0%, 0%) 100%->100% | bayes 100% (0%, 0%) 100%->100% | censorbayes 100% (0%, 0%) 100%->100%
+  014_lemon              equal  62% (38%, 0%) 62%->62% | bayes  94% (2%, 4%) 75%->100% | censorbayes  62% (38%, 0%) 62%->62%
+  glass_cup              equal 100% (0%, 0%) 100%->100% | bayes 100% (0%, 0%) 100%->100% | censorbayes 100% (0%, 0%) 100%->100%
+  teacup                 equal   0% (0%, 100%) 0%->0% | bayes   0% (0%, 100%) 0%->0% | censorbayes   0% (0%, 100%) 0%->0%
+  056_tennis_ball        equal 100% (0%, 0%) 100%->100% | bayes 100% (0%, 0%) 100%->100% | censorbayes 100% (0%, 0%) 100%->100%
+  061_foam_brick         equal 100% (0%, 0%) 100%->100% | bayes  83% (0%, 17%) 0%->100% | censorbayes 100% (0%, 0%) 100%->100%
+  005_tomato_soup_can    equal   0% (0%, 100%) 0%->0% | bayes   0% (0%, 100%) 0%->0% | censorbayes   0% (0%, 100%) 0%->0%
+  018_plum               equal  62% (38%, 0%) 62%->62% | bayes  75% (25%, 0%) 75%->75% | censorbayes  75% (25%, 0%) 75%->75%
+  lightbulb              equal 100% (0%, 0%) 100%->100% | bayes 100% (0%, 0%) 100%->100% | censorbayes 100% (0%, 0%) 100%->100%
+  goose_egg_lying        equal 100% (0%, 0%) 100%->100% | bayes 100% (0%, 0%) 100%->100% | censorbayes 100% (0%, 0%) 100%->100%
+skipped: ['paper_cup']
+WROTE outputs/risk_mvp/frontend_Q/seq

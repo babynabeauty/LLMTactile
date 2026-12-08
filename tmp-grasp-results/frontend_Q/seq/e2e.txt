@@ -1,0 +1,18 @@
+11 objects, 6 grasps per instance; success = held and not broken
+          success   broke  dropped | success by grasp 1..6
+equal         69%     12%      18% |  69%  69%  69%  69%  69%  69%
+bayes         76%      4%      21% |  67%  77%  77%  78%  78%  75%
+censorbayes      68%     11%      22% |  67%  67%  68%  68%  68%  68%
+per object: success (broke, dropped), first grasp -> last grasp success
+  012_strawberry         equal  38% (62%, 0%) 38%->38% | bayes  79% (15%, 6%) 88%->50% | censorbayes   8% (54%, 38%) 0%->12%
+  015_peach              equal 100% (0%, 0%) 100%->100% | bayes 100% (0%, 0%) 100%->100% | censorbayes 100% (0%, 0%) 100%->100%
+  014_lemon              equal  62% (38%, 0%) 62%->62% | bayes  94% (2%, 4%) 75%->100% | censorbayes  62% (38%, 0%) 62%->62%
+  glass_cup              equal 100% (0%, 0%) 100%->100% | bayes 100% (0%, 0%) 100%->100% | censorbayes 100% (0%, 0%) 100%->100%
+  teacup                 equal   0% (0%, 100%) 0%->0% | bayes   0% (0%, 100%) 0%->0% | censorbayes   0% (0%, 100%) 0%->0%
+  056_tennis_ball        equal 100% (0%, 0%) 100%->100% | bayes 100% (0%, 0%) 100%->100% | censorbayes 100% (0%, 0%) 100%->100%
+  061_foam_brick         equal 100% (0%, 0%) 100%->100% | bayes  83% (0%, 17%) 0%->100% | censorbayes 100% (0%, 0%) 100%->100%
+  005_tomato_soup_can    equal   0% (0%, 100%) 0%->0% | bayes   0% (0%, 100%) 0%->0% | censorbayes   0% (0%, 100%) 0%->0%
+  018_plum               equal  62% (38%, 0%) 62%->62% | bayes  75% (25%, 0%) 75%->75% | censorbayes  75% (25%, 0%) 75%->75%
+  lightbulb              equal 100% (0%, 0%) 100%->100% | bayes 100% (0%, 0%) 100%->100% | censorbayes 100% (0%, 0%) 100%->100%
+  goose_egg_lying        equal 100% (0%, 0%) 100%->100% | bayes 100% (0%, 0%) 100%->100% | censorbayes 100% (0%, 0%) 100%->100%
+skipped: ['paper_cup']

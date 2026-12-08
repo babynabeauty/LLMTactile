@@ -1,5 +1,11 @@
-Task Q execution finished with evaluation failure. Source c397554.
-46 tests passed. Five ensemble members finished 6000 steps each; model saved successfully (~7.9 MB). Familiarity tau 15.543. Train samples: local 371, fragile 900, hard 509, deformable 432; heldouts as specified.
-Sequence evaluation exit code 1; zero episodes. All 11 eligible objects fail in risk_mvp/censor_bayes.py Ensemble.trust, torch.cdist(torch.as_tensor(f), self.F): query tensor CUDA, stored reference self.F CPU. Model loader maps checkpoint to CPU and transfers nets, while Genesis initialization can change default tensor device. This is the likely integration cause, not evidence about model effectiveness.
-Paper cup additionally skipped for its already-known missing N snapshot.
-Per task rule 2, no experimental code fix was attempted. Training model and complete logs are uploaded; no success-rate comparison or plot exists. Reuse the trained checkpoint after fixing device consistency; no need to discard this training artifact based on this integration error alone.
+Task 2026-12-08-grasp-Q2 completed; evaluation source 1a9bcf2. Existing Q CensorBayes checkpoint retained byte-identically, not retrained. CPU CensorBayes inference and GPU simulation. 46 tests passed; 1584 unique episodes, 11 objects x 8 instances x 3 methods x 6 grasps. Paper cup skipped as expected.
+Overall success / broke / dropped (%):
+equal 69.32 / 12.50 / 18.18
+handwritten bayes 75.57 / 3.79 / 20.64
+censorbayes 67.80 / 10.61 / 21.59
+First -> sixth success: equal 69.32 -> 69.32; bayes 67.05 -> 75.00; censorbayes 67.05 -> 68.18.
+The learned model does not outperform handwritten Bayes overall (-7.77 pp), nor in aggregate first-grasp success (tie). Foam brick first grasp improves 0/8 -> 8/8, but equal is also 8/8. Strawberry overall 79.17% -> 8.33%, lemon 93.75% -> 62.50%, offsetting that benefit.
+Holdouts match handwritten Bayes: plum 75%, lightbulb 100%, goose egg 100%. This does not establish that familiarity fallback caused the parity; fallback weights were not separately reported.
+Glass cup all methods 48/48 success despite old training thresholds. Teacup and soup can all methods 48/48 dropped. No measured improvement on those failures.
+Current simulation settings retain glass 10-30 N, porcelain 15-40 N. Selected snapshot protocol, true mass, eight instances/object; no claim of real-world or multi-seed validation.
+Checkpoint originally trained on source c397554, 5 members x 6000 steps. Q_original_train.log.txt preserves its training log. Evaluation uses patched CPU device context. No further experiment code changes.
