@@ -1,0 +1,15 @@
+fixed O -> P: {'success': 0.19696969696969696, 'broke': 0.4090909090909091, 'dropped': 0.3939393939393939} -> {'success': 0.23674242424242425, 'broke': 0.35984848484848486, 'dropped': 0.4034090909090909}
+  glass_cup: {'success': 0.5, 'broke': 0.5, 'dropped': 0.0} -> {'success': 1.0, 'broke': 0.0, 'dropped': 0.0}
+  teacup: {'success': 0.10416666666666667, 'broke': 0.125, 'dropped': 0.7708333333333334} -> {'success': 0.0625, 'broke': 0.0, 'dropped': 0.9375}
+equal O -> P: {'success': 0.6022727272727273, 'broke': 0.2159090909090909, 'dropped': 0.18181818181818182} -> {'success': 0.6931818181818182, 'broke': 0.125, 'dropped': 0.18181818181818182}
+  glass_cup: {'success': 0.0, 'broke': 1.0, 'dropped': 0.0} -> {'success': 1.0, 'broke': 0.0, 'dropped': 0.0}
+  teacup: {'success': 0.0, 'broke': 0.0, 'dropped': 1.0} -> {'success': 0.0, 'broke': 0.0, 'dropped': 1.0}
+tactile O -> P: {'success': 0.5795454545454546, 'broke': 0.20454545454545456, 'dropped': 0.2159090909090909} -> {'success': 0.6704545454545454, 'broke': 0.11363636363636363, 'dropped': 0.2159090909090909}
+  glass_cup: {'success': 0.0, 'broke': 1.0, 'dropped': 0.0} -> {'success': 1.0, 'broke': 0.0, 'dropped': 0.0}
+  teacup: {'success': 0.0, 'broke': 0.0, 'dropped': 1.0} -> {'success': 0.0, 'broke': 0.0, 'dropped': 1.0}
+prior O -> P: {'success': 0.5871212121212122, 'broke': 0.125, 'dropped': 0.2878787878787879} -> {'success': 0.6799242424242424, 'broke': 0.03409090909090909, 'dropped': 0.2859848484848485}
+  glass_cup: {'success': 0.0, 'broke': 1.0, 'dropped': 0.0} -> {'success': 1.0, 'broke': 0.0, 'dropped': 0.0}
+  teacup: {'success': 0.0, 'broke': 0.0, 'dropped': 1.0} -> {'success': 0.0, 'broke': 0.0, 'dropped': 1.0}
+bayes O -> P: {'success': 0.6893939393939394, 'broke': 0.10037878787878787, 'dropped': 0.21022727272727273} -> {'success': 0.7556818181818182, 'broke': 0.03787878787878788, 'dropped': 0.20643939393939395}
+  glass_cup: {'success': 0.22916666666666666, 'broke': 0.6875, 'dropped': 0.08333333333333333} -> {'success': 0.9791666666666666, 'broke': 0.0, 'dropped': 0.020833333333333332}
+  teacup: {'success': 0.0, 'broke': 0.0, 'dropped': 1.0} -> {'success': 0.0, 'broke': 0.0, 'dropped': 1.0}
