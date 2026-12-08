@@ -247,7 +247,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
  <div class="tab-inner" role="tablist">
   <button class="tab-btn active" data-tab="rua" onclick="openModule('rua', false)" role="tab">模块 A：RUA 抓取（做法 · 训练 · 实验）</button>
   <button class="tab-btn" data-tab="force" onclick="openModule('force', false)" role="tab">模块 B：CensorBayes + 分力器（做法 · 训练）</button>
-  <button class="tab-btn" data-tab="status" onclick="openModule('status', false)" role="tab">当前进度与待决事项</button>
+  <button class="tab-btn" data-tab="status" onclick="openModule('status', false)" role="tab">端到端结果：模块 A + 模块 B</button>
  </div>
 </div>
 
@@ -428,24 +428,51 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
 <!-- ==================== PANEL C: STATUS & NEXT STEPS ==================== -->
 <section class="band panel" id="panel-status">
  <div class="wrap">
-  <div class="sub-h"><span class="tag ms">进度看板</span><h3>当前完成状态与下一步计划（截至 2026-12-07）</h3></div>
-  <div class="grid-2">
+  <div class="sub-h"><span class="tag ms">端到端</span><h3>模块 A 抓上去，接 / 不接模块 B，同一物体连抓 6 次（2026-12-08）</h3></div>
+  <p>模块 A（编码 Agent 的抓取程序）先把手送到位、三指碰到物体；之后由三种做法决定用多大力。每个物体 8 个实例（各自隐藏的区域损坏阈值、质量、摩擦），每个实例每种做法连抓 6 次。成功 = 提起 5 cm、保持 2 秒、不掉、不坏。三组不变形物体共 11 个（纸杯：模块 A 没有三指同时碰到的摆放，跳过）。</p>
+  <div class="grid-2" style="margin-top:12px">
+   <div>
+    <div class="tw"><table>
+     <thead><tr><th>做法</th><th class="n">成功</th><th class="n">压坏</th><th class="n">掉落</th><th class="n">第 1 次 → 第 6 次</th></tr></thead>
+     <tbody>
+      <tr><td>不接 B：固定 2 / 1 / 1 N</td><td class="n">19%</td><td class="n">41%</td><td class="n">40%</td><td class="n">18% → 18%</td></tr>
+      <tr><td>接 B，不更新（Astra 先验 → 分力器）</td><td class="n">59%</td><td class="n">12%</td><td class="n">28%</td><td class="n">59% → 59%</td></tr>
+      <tr><td><b>接 B + 贝叶斯更新</b></td><td class="n us">69%</td><td class="n us">10%</td><td class="n us">21%</td><td class="n us">58% → 70%</td></tr>
+     </tbody>
+    </table></div>
+    <p class="so"><b>模块 B 有用</b>：19% → 59%。固定力两头失败——草莓、桃、李子、灯泡被 2 N 压坏，B 用 0.4–0.6 N 拿住；网球、鹅蛋固定力不够而掉，B 用约 5 N 拿住。</p>
+    <p class="so"><b>贝叶斯更新有用</b>：59% → 69%，第 1 次相同，第 2 次起拉开（第 4、5 次 74%）。玻璃杯：先验估得太结实，7.5 N 全压坏，更新后降到约 2.5 N，第 4 次起 4/8 成功；泡沫砖：先验估得太脆而掉，第 2 次起 8/8 成功。</p>
+   </div>
+   <div class="card" style="background:var(--bg)">
+    <h3>成功率随抓取次数（同一物体实例）</h3>
+    <svg id="nax" viewBox="0 0 460 250" role="img" aria-label="三种做法的成功率随第 1 到第 6 次抓取的变化"></svg>
+    <p class="note">每点为 11 个物体 × 8 个实例 = 88 次抓取的成功率。悬停查看数值。</p>
+   </div>
+  </div>
+
+  <div class="sub-h"><span class="tag ms">逐物体</span><h3>每个物体的成功率（括号内：压坏 / 掉落）</h3></div>
+  <div class="tw"><table>
+   <thead><tr><th>物体</th><th class="n">不接 B</th><th class="n">接 B 不更新</th><th class="n">接 B + 贝叶斯</th><th>说明</th></tr></thead>
+   <tbody id="nobj"></tbody>
+  </table></div>
+
+  <div class="grid-2" style="margin-top:22px">
    <div class="card">
-    <h3>各模块状态</h3>
-    <table><tbody>
-     <tr><td><span class="tag ok">已验证</span></td><td><b>模块 A（RUA 抓取程序）</b>：<code>risk_mvp/frontend/policy.py</code> 冻结，留出集 66%。</td></tr>
-     <tr><td><span class="tag warn">待联调</span></td><td><b>两个模块的端到端闭环</b>：模块 A + 模块 B 尚未接起来联合测“提起 + 不滑 + 不坏”。</td></tr>
-     <tr><td><span class="tag lk">待修正</span></td><td><b>去掉真实质量特权</b>：分力器目前读仿真真实质量，需改为 Astra 估计质量与摩擦。</td></tr>
-     <tr><td><span class="tag lk">待决策</span></td><td><b>物理轻捏动作</b>：刚体试探目前为合成传感器读数，尚未在仿真中执行物理轻捏。</td></tr>
-    </tbody></table>
+    <h3>还不能算证明的地方</h3>
+    <ul class="rules">
+     <li><b>对手太弱</b>：固定力必然两头失败。正在跑任务 O：加两个会防滑、但不管易碎度的分力器（三指等力 <code>equal</code>、类 TacDexGrasp <code>tactile</code>），检验“考虑易碎度”本身是否有用。</li>
+     <li><b>贝叶斯的提升主要来自两个物体</b>（玻璃杯、泡沫砖），每物体 8 个实例。</li>
+     <li><b>范围窄</b>：每个物体只用模块 A 的一个摆放；损坏阈值为仿真设定，玻璃杯、茶杯偏低。</li>
+     <li><b>前提</b>：分力器用真实质量（真机靠称重获得）；轻捏试探与小模型尚未接入。</li>
+    </ul>
    </div>
    <div class="card">
-    <h3>下一步端到端方案（仅比系统 A vs 系统 B）</h3>
-    <p style="font-size:14px">主指标统一为<b>端到端抓取成功率</b>（提起 5 cm、保持 2 秒、不滑落、不压坏），同步报告失败死因（滑落 vs 压坏）：</p>
+    <h3>下一步</h3>
     <ul class="rules">
-     <li><b>系统 A（Baseline）</b>：直接用 Astra 先验（含估计质量与摩擦），不加试探与小模型。</li>
-     <li><b>系统 B（Ours）</b>：Astra + 轻捏试探 + <b>线性删失小模型</b> → 精确贝叶斯更新 → SOCP 分力器（可选接入 Exp-Force 跨物体经验检索作为 B'）。</li>
-     <li><b>待拍板 3 件事</b>：① 按文献校准软水果等类别真实阈值；② 是否在仿真里补做物理轻捏动作；③ 是否扩充测试物体种类。</li>
+     <li><b>任务 O（运行中）</b>：同样连抓，加 <code>equal</code> / <code>tactile</code> 对手。</li>
+     <li><b>滑落收紧</b>：剩下的失败里掉落（21%）多于压坏（10%）；模块 B 现在只靠事先留余量防滑，不会察觉滑动后加力。加入收紧，且不超过“损坏概率 ≤ 5%”。</li>
+     <li><b>模块 A</b>：茶杯、汤罐三种做法都 100% 掉落（抓法本身拿不住），纸杯没有三指同时碰到。</li>
+     <li>之后：调高玻璃杯、茶杯阈值；按压强判损坏；面包用 FEM 软体 + SoftVTBench 形变判定。</li>
     </ul>
    </div>
   </div>
@@ -549,6 +576,23 @@ function drawG(){
  document.querySelectorAll('#gsteps button').forEach(b=>b.classList.toggle('done',+b.dataset.s<=gs.step));
 }
 
+// ---- End-to-end results (task N)
+const NOBJ=[['草莓',[0,100,0],[88,12,0],[79,15,6],'固定力全压坏；B 轻抓'],['桃',[0,100,0],[100,0,0],[100,0,0],'固定力全压坏'],['柠檬',[25,27,48],[83,0,17],[94,2,4],'更新后掉落减少'],['玻璃杯',[50,50,0],[0,100,0],[27,67,6],'先验估得太结实；更新后第 4 次起 4/8'],['茶杯',[6,12,81],[0,0,100],[0,0,100],'模块 A 抓法拿不住'],['网球',[0,0,100],[100,0,0],[100,0,0],'固定力不够'],['泡沫砖',[92,0,8],[8,0,92],[83,0,17],'先验估得太脆；更新后第 2 次起 8/8'],['汤罐',[0,0,100],[0,0,100],[0,0,100],'模块 A 抓法拿不住'],['李子（留出）',[0,100,0],[75,25,0],[75,25,0],'固定力全压坏'],['灯泡（留出）',[38,62,0],[100,0,0],[100,0,0],'固定力常压坏'],['横放鹅蛋（留出）',[0,0,100],[100,0,0],[100,0,0],'固定力不够']];
+$('nobj').innerHTML=NOBJ.map(([n,a,b,c,s])=>`<tr><td>${n}</td>${[a,b,c].map((v,i)=>`<td class="n${i===2?' us':''}">${v[0]}% <span class="note">(${v[1]} / ${v[2]})</span></td>`).join('')}<td class="note">${s}</td></tr>`).join('');
+const NSER=[['不接 B','--mut',[18,19,20,18,20,18]],['接 B 不更新','--warn',[59,58,59,62,59,59]],['接 B + 贝叶斯','--ag',[58,68,69,74,74,70]]];
+function drawN(){
+ const s=$('nax'),ink=css('--ink'),mut=css('--mut'),rule=css('--rule'),ml=40,mr=112,mt=12,mb=34,W=460,H=250;
+ const X=i=>ml+(W-ml-mr)*i/5,Y=v=>mt+(H-mt-mb)*(1-v/100);
+ let a='';
+ [0,25,50,75,100].forEach(v=>{a+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${rule}"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="${mut}">${v}%</text>`;});
+ for(let i=0;i<6;i++)a+=`<text x="${X(i)}" y="${H-mb+18}" text-anchor="middle" font-size="11" fill="${mut}">第 ${i+1} 次</text>`;
+ NSER.forEach(([n,c,v])=>{const col=css(c);a+=`<path d="M${v.map((y,i)=>X(i)+','+Y(y)).join('L')}" fill="none" stroke="${col}" stroke-width="2"/>`;
+  v.forEach((y,i)=>{a+=`<circle cx="${X(i)}" cy="${Y(y)}" r="4" fill="${col}" stroke="${css('--bg')}" stroke-width="2"/><circle cx="${X(i)}" cy="${Y(y)}" r="11" fill="transparent"><title>${n} · 第 ${i+1} 次：${y}%</title></circle>`;});
+  a+=`<text x="${X(5)+10}" y="${Y(v[5])+4}" font-size="12" fill="${ink}"><tspan fill="${col}">●</tspan> ${n} ${v[5]}%</text>`;});
+ s.innerHTML=a;
+}
+drawN();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawN);
 $('gsteps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)act(+b.dataset.s);});
 $('gtruth').addEventListener('click',e=>{gs.truth=!gs.truth;e.currentTarget.setAttribute('aria-pressed',gs.truth);e.currentTarget.textContent=gs.truth?'隐藏真实值':'显示真实值';drawG();});
 const greset=()=>{gs={o:$('gobj').value,step:0,belief:null,G:null,truth:gs.truth,log:[]};drawG();};
