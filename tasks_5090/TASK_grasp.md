@@ -5,7 +5,7 @@
 
 ---
 
-## 当前任务：2026-12-08-grasp-K
+## 当前任务：2026-12-08-grasp-L
 
 - 发布者：云端 Claude 会话（抓取线）
 - 执行者：5090 上的 agent（或你本人）
@@ -16,39 +16,36 @@
 1. 先 `git pull`，然后严格按顺序执行下面的步骤。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；如果涉及风险模型线正在运行的文件，等那边跑完再 pull。
 2. 每一步的输出都用 `tee` 写进日志，日志目录是 `outputs/risk_mvp/task_logs_grasp`。某一步失败时，**不要修改代码**：记下失败的步骤，继续执行其他步骤，最后照常上传。第 1 步的第一个评价就报错时，停下来把日志给用户。
 3. **不调用 Codex**。输入用任务 I 的 `outputs/risk_mvp/frontend_I/astra_props.json` 和 `truth_props.json`。
-4. 最后只运行一次上传，结果上传到 `tmp-grasp-results/`（`DEST=tmp-grasp-results`）。这次包含逐步记录（`traces/*.pkl`，合计约 20 MB），要一起上传。
-5. 上传成功后告诉用户"任务 2026-12-08-grasp-K 已完成"。
+4. 最后只运行一次上传，结果上传到 `tmp-grasp-results/`（`DEST=tmp-grasp-results`），包括 `traces/*.pkl`（合计约 15 MB）。
+5. 上传成功后告诉用户"任务 2026-12-08-grasp-L 已完成"。
 
 ### 目的（约 15 分钟）
 
-任务 J 的闭环没有按设计工作：滑动检测（物体相对手腕的速度，看 3 个控制步，> 3 mm/s）在拿得很稳的物体上也几乎一直报警。纸杯、泡沫砖、汤罐在约 180 个控制步里有 130–175 步被判成在滑。结果闭环变成了"把力一路加到上限"。原因应该是拿稳的物体在手里也会抖（手指有柔性，提起时在加速），瞬时速度经常超过阈值，净位移却很小。
+**范围**：从这次起，先在**三组不变形的物体**上验证。面包（会变形的一组）之后用 FEM 软体单独做，按 SoftVTBench 的形变标准判定（峰值形变 / 容限 ≤ 1）。
 
-这次**只记录、不改力**：用任务 I 的开环模块 B（力在整个抓取中固定），每个控制步记下以下信号，然后离线选滑动检测器：
+- 训练 9 个：草莓、桃、柠檬；纸杯、玻璃杯、茶杯；网球、泡沫砖、汤罐；
+- 留出 3 个：李子、灯泡、横放鹅蛋。
 
-- 物体在手腕坐标系里的位置和姿态；
-- 每根施力手指的法向力、切向力、是否接触。
+**任务 K 的发现**（开环模块 B 的逐步记录，不算面包）：
 
-两种输入（Astra、真值）都跑，滑落的例子更多、覆盖的物体更多。力和任务 I 完全相同，所以结果应该和任务 I 一致，顺便核对一下。
+1. **物体在手里的移动区分不了滑落**。拿住的物体也会转、会下沉几毫米：汤罐拿住时在手里转约 30°，泡沫砖移动 20 mm 以上。按位移或速度报警，误报都接近 100%。任务 J 的闭环就是因此一路加力。
+2. **指尖的摩擦利用率能区分**：施力手指中，切向力 / 法向力的最大值。提起后前 10 步里，拿住的摆放约 0.2–0.4，后来松脱的约 0.5–0.7。
+3. **松脱来得很快**：提起开始后 7–29 步（中位数 14 步，约 0.23 秒）。所以只能一看到摩擦利用率高就立即加力，不能等确认在滑。
 
-离线校准（`risk_mvp/frontend/slip_calib.py`）只用提起开始时所有施力手指都接触着的摆放：
+**这次的闭环**（`moduleb.GripLoop`，力模式 `moduleB_grip`）：
 
-- **滑落**：结果是 `lost_lift`、`lost_hold`、`no_lift`。失败时刻 = 提起后物体在手里移动超过 3 mm，或有手指脱开；
-- **稳定**：拿住或压坏，物体没有松脱。
+- **起点**：任务 I 的力；
+- **加力规则**：提起和保持时，每个控制步，摩擦利用率高于 0.45 就把所有手指的力乘以"利用率 / 0.45"，每步最多 ×1.3，比例不变。
+- 这相当于让夹持力跟着手指感到的负载走，人手抓东西也是这样。利用率不高时不加力，力不往回降。
+- **上限**：和任务 J 相同，信念中位数（重物以起点为准），每指 ≤ 25 N。
 
-候选检测器，都是实物上能测的信号：
+**跑什么**：闭环分别用 Astra、真值两种输入，训练 9 个和留出 3 个，一共 4 次评价，都带逐步记录。对照组都用已有结果，按同样 12 个物体重新统计，不重跑：
 
-- 提起以来的净位移 > d；
-- w 个控制步内的平均速度 > v；
-- 提起以来的转动 > a；
-- 切向力 / 法向力 > r，并且连续 n 步。
+- 任务 H：固定默认力；
+- 任务 I：开环 B + Astra、开环 B + 真值；
+- 任务 J：按位移的闭环。
 
-每个检测器统计：滑落的摆放里，在失败之前（或同时）报警的比例（抓到率）；稳定的摆放里，任何时刻报过警的比例（误报率）；提前了多少步。在误报率 ≤ 10% 的检测器里，按抓到率排序。
-
-代码改动（云端已完成，41 个测试通过）：
-
-- `harness.py`：`SimRunner(trace=True)` 记录每个摆放最后一次尝试从提起前 30 步到结束的上述信号；
-- `eval_stages.py`：`--trace`，写 `traces/<物体>.pkl`；
-- 新增 `slip_calib.py`：离线校准，输出 `calib.txt`、`calib.json`、`traces.png`（每个物体，提起后物体在手里的位移随时间变化，滑落为红色、稳定为蓝色）。
+代码改动（云端已完成，42 个测试通过）：`moduleb.py` 加 `GripLoop`；`harness.py`、`eval_stages.py` 加 `--hold moduleB_grip`。
 
 ### 步骤
 
@@ -57,39 +54,53 @@ cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
 git pull --no-rebase --no-edit github main
 L=outputs/risk_mvp/task_logs_grasp
 mkdir -p $L && rm -f $L/*
-rm -rf outputs/risk_mvp/frontend_K && mkdir -p outputs/risk_mvp/frontend_K
-ls outputs/risk_mvp/frontend_I/astra_props.json outputs/risk_mvp/frontend_I/truth_props.json outputs/risk_mvp/frontend_I/B_*/results.json 2>&1 | tee $L/0_inputs.txt
+rm -rf outputs/risk_mvp/frontend_L && mkdir -p outputs/risk_mvp/frontend_L
+ls outputs/risk_mvp/frontend_I/*_props.json outputs/risk_mvp/frontend_I/B_*/results.json outputs/risk_mvp/frontend_H/plan_*/results.json outputs/risk_mvp/frontend_J/loop_*/results.json 2>&1 | tee $L/0_inputs.txt
 .venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py risk_mvp/tests/test_grasp.py 2>&1 | tee $L/0_tests.log
 ```
 
-#### 1. 开环模块 B，逐步记录（约 12 分钟，只用仿真）
+#### 1. 闭环 × 两种输入 × 训练 / 留出（约 12 分钟，只用仿真）
 
 ```bash
-L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_K; I=outputs/risk_mvp/frontend_I
+L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_L; I=outputs/risk_mvp/frontend_I
 POL=risk_mvp/frontend/policies/agent_G.py
-for src in truth astra; do
-  .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split train --seed 7 --hold moduleB --damage --trace --astra $I/${src}_props.json --out $P/trace_${src}_train_seed7 2>&1 | tee $L/1a_trace_${src}_train_seed7.log
-  FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split holdout --layouts 48 --hold moduleB --damage --trace --astra $I/${src}_props.json --out $P/trace_${src}_holdout 2>&1 | tee $L/1b_trace_${src}_holdout.log
+TRAIN="012_strawberry 015_peach 014_lemon paper_cup glass_cup teacup 056_tennis_ball 061_foam_brick 005_tomato_soup_can"
+HOLD="018_plum lightbulb goose_egg_lying"
+for src in astra truth; do
+  .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split train --objects $TRAIN --seed 7 --hold moduleB_grip --damage --trace --astra $I/${src}_props.json --out $P/grip_${src}_train_seed7 2>&1 | tee $L/1a_grip_${src}_train_seed7.log
+  FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split holdout --objects $HOLD --layouts 48 --hold moduleB_grip --damage --trace --astra $I/${src}_props.json --out $P/grip_${src}_holdout 2>&1 | tee $L/1b_grip_${src}_holdout.log
 done
-du -sh $P/*/traces | tee $L/1c_trace_size.txt
-# same forces as task I: the outcomes should match (prints the ones that differ)
-.venv/bin/python -c "
-import json
-for src in ('truth', 'astra'):
-    for sp in ('train_seed7', 'holdout'):
-        a = json.load(open('$I/B_'+src+'_'+sp+'/results.json')); b = json.load(open('$P/trace_'+src+'_'+sp+'/results.json'))
-        oa = {(x['object'], x['layout']): x['attempts'][-1]['outcome'] for x in a['records']}
-        ob = {(x['object'], x['layout']): x['attempts'][-1]['outcome'] for x in b['records']}
-        diff = [(k, oa[k], ob[k]) for k in oa if oa[k] != ob[k]]
-        print(src, sp, 'outcomes differing from task I:', len(diff), 'of', len(oa), diff[:5])
-" 2>&1 | tee $L/1d_same_as_I.txt
 ```
 
-#### 2. 离线校准滑动检测器（1 分钟）
+#### 2. 对比（1 分钟）：同样 12 个物体上的七种条件
 
 ```bash
-L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_K
-.venv/bin/python risk_mvp/frontend/slip_calib.py $P/trace_truth_train_seed7 $P/trace_truth_holdout $P/trace_astra_train_seed7 $P/trace_astra_holdout --out $P/calib 2>&1 | tee $L/2_calib.log
+L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_L; I=outputs/risk_mvp/frontend_I; H=outputs/risk_mvp/frontend_H; J=outputs/risk_mvp/frontend_J
+.venv/bin/python -c "
+import json, numpy as np
+runs = dict(plan='$H/plan_', B_astra='$I/B_astra_', loopJ_astra='$J/loop_astra_', grip_astra='$P/grip_astra_',
+            B_truth='$I/B_truth_', loopJ_truth='$J/loop_truth_', grip_truth='$P/grip_truth_')
+for sp in ('train_seed7', 'holdout'):
+    R = {k: json.load(open(v+sp+'/results.json')) for k, v in runs.items()}
+    objs = R['grip_astra']['objects']
+    tot = {k: [0, 0, 0, 0] for k in R}
+    print(f'== {sp}: held-and-not-broken / broke / dropped / other; final thumb force; grip loop: share that raised the force, share at the limit')
+    for o in objs:
+        print(o)
+        for k, r in R.items():
+            last = [x['attempts'][-1] for x in r['records'] if x['object'] == o]
+            oc = [t['outcome'] for t in last]; n = len(oc)
+            drop = sum(c in ('lost_lift', 'lost_hold', 'no_lift') for c in oc)
+            held, broke = oc.count('held'), oc.count('broke')
+            tot[k][0] += held; tot[k][1] += n; tot[k][2] += broke; tot[k][3] += drop
+            fm = [t.get('force_module') or {} for t in last]
+            th = np.median([f['final_forces']['thumb'] if 'final_forces' in f else t['forces_used']['thumb'] for f, t in zip(fm, last) if t.get('forces_used')])
+            extra = ''
+            if any('grows' in f for f in fm):
+                extra = f'  raised {np.mean([f.get(\"grows\", 0) > 0 for f in fm]):4.0%}  at limit {np.mean([f.get(\"at_limit\", False) for f in fm]):4.0%}  limit {fm[0].get(\"loop_limit_thumb_N\")}'
+            print(f'   {k:12s} held {held/n:4.0%}  broke {broke/n:4.0%}  dropped {drop/n:4.0%}  other {(n-held-broke-drop)/n:4.0%}  thumb {th:5.2f}{extra}')
+    print('ALL held / broke / dropped:', {k: f'{h}/{n} = {h/n:.0%} | {b/n:.0%} | {d/n:.0%}' for k, (h, n, b, d) in tot.items()})
+" 2>&1 | tee $L/2_per_object.txt
 git status --porcelain | tee $L/2_git_after.txt
 ```
 
@@ -97,23 +108,33 @@ git status --porcelain | tee $L/2_git_after.txt
 
 ```bash
 P=outputs/risk_mvp
-DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_K
+DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_L
 ```
 
 ### 记录了什么
 
-- `frontend_K/trace_{truth,astra}_{train_seed7,holdout}`：开环模块 B 的结果（应和任务 I 相同，见 `1d_same_as_I.txt`）和逐步记录 `traces/*.pkl`；
-- `frontend_K/calib/`：各检测器的抓到率、误报率、提前步数（`calib.txt`、`calib.json`），以及位移曲线图 `traces.png`。
+- `frontend_L/grip_{astra,truth}_{train_seed7,holdout}`：闭环在 9 个训练物体（种子 7，各 24 个摆放）和 3 个留出物体（各 48 个摆放）上的结果和逐步记录。每次尝试有起点力、闭环上限、加力次数、是否加到上限、最后的力；
+- `task_logs_grasp/2_per_object.txt`：同样 12 个物体上七种条件的拿住 / 压坏 / 掉落比例。
 
 ### 我会看什么
 
-1. `traces.png`：拿稳的物体在手里的位移是多大、怎么变化（提起时的下沉和抖动），滑落的物体在失败前多久开始和它分开；
-2. 有没有检测器在误报 ≤ 10% 时抓到大部分滑落，并且有足够的提前量，让加力来得及；
-3. 按物体看误报和漏报，尤其是两头冲突的物体（桃、李子、草莓、玻璃杯、茶杯）。
-
-然后我用选出的检测器重写闭环，作为下一个任务。
+1. **闭环（按摩擦利用率）对开环 B**，同一种输入、同样 12 个物体：
+   - 松脱是否明显减少；
+   - 压坏有没有因此增多；
+   - 本来就拿得住的物体（汤罐、网球、灯泡）有没有变差。
+2. **两头冲突的物体**（桃、李子、草莓、玻璃杯、茶杯）：加到信念中位数够不够，加到上限还掉的比例。
+3. **闭环 + Astra 对 闭环 + 真值**：Astra 估低时，闭环能不能补回来；估高时补不了。
 
 ## 已完成任务（记录，不要再执行）
+
+### 2026-12-08-grasp-K（已完成）
+
+结果在 `tmp-grasp-results/frontend_K/`。开环模块 B 加逐步记录，结果和任务 I 几乎一致（960 个摆放中 3 个不同）。滑动检测器的离线校准（`calib/`）：
+
+- **物体在手里的位移、速度、转动都区分不了滑落**：误报率 ≤ 10% 时，这几类检测器的抓到率最高 0%。原因是拿住的物体在手里也会转、会下沉几毫米，汤罐拿住时转约 30°。
+- **摩擦利用率（施力手指中切向力 / 法向力的最大值）能区分**：误报 7% 时抓到 47%（> 0.7，1 步）。不算面包时，提起后前 10 步里拿住的约 0.2–0.4，松脱的约 0.5–0.7。
+- **松脱发生在提起开始后 7–29 步**（中位数 14 步），能提前报警的时间只有几步。所以改用"按摩擦利用率连续调节夹持力"，不用阈值报警（任务 L）。
+- 范围调整：之后先在三组不变形的物体上验证，面包改用 FEM 软体加 SoftVTBench 的形变判定。
 
 ### 2026-12-07-grasp-J（已完成）
 

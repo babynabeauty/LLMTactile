@@ -350,3 +350,24 @@ def test_slip_calib_on_synthetic_traces(tmp_path):
     assert S[1]['t_fail'] == 14                               # 0.23 mm per tick passes 3 mm at tick 14
     ratio = [r for r in rows if r['kind'] == 'ratio' and r['params'] == [.3, 1]][0]
     assert ratio['caught'] == 0. and ratio['false_alarm'] == 0.
+
+
+def test_grip_loop_follows_friction_use():
+    from risk_mvp.frontend import moduleb as MB
+    fingers, E = ('thumb', 'index', 'middle'), 3
+    targets = {f: np.full(E, v) for f, v in dict(thumb=.5, index=.25, middle=.25).items()}
+    loop = MB.GripLoop(fingers, targets, envs=[0, 1], start=dict(thumb=.5), cap_hi=1.)
+    fn = np.ones((E, 3))
+    ft = np.array([[.9, .1, .1], [.3, .3, .3], [.9, .9, .9]])       # env 0 near its friction limit, env 1 easy
+    loop.update_forces('close', fn, ft)
+    assert targets['thumb'][0] == .5                                  # only lift and hold
+    loop.update_forces('lift', fn, ft)
+    assert targets['thumb'][0] == pytest.approx(.5*MB.GRIP_MAX_STEP) and targets['index'][0] == pytest.approx(.25*MB.GRIP_MAX_STEP)
+    assert targets['thumb'][1] == .5 and targets['thumb'][2] == .5   # below target; env 2 not ours
+    for _ in range(10):
+        loop.update_forces('hold', fn, ft)
+    assert targets['thumb'][0] == pytest.approx(1.) and loop.summary(0)['at_limit']
+    ft2 = ft.copy(); ft2[0, 0] = .5
+    t0 = targets['thumb'][0]
+    loop.update_forces('hold', np.full((E, 3), 1.), ft2)
+    assert targets['thumb'][0] == t0                                  # never down, never above the limit

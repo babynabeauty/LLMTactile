@@ -62,10 +62,11 @@ SCORED_BY_TASK = ('holdout', 'extra')     # splits only the task script runs (FR
 # 'moduleB' (end to end): the force module (moduleb.py, version 2 since task I: Astra's mass and strength estimate
 # -> belief -> forces in the finger set's ratio, set for the whole episode); no true mass, friction or threshold.
 # 'moduleB_loop' (task J): the same start forces, raised while the object slips in the hand (moduleb.SlipLoop).
+# 'moduleB_grip' (task L): the same start forces, raised while the fingertips' friction use is high (moduleb.GripLoop).
 # Damage (damage=True in SimRunner, end-to-end runs): every layout gets a hidden damage threshold under one fingertip,
 # log-uniform in its category's range (objects.CATEGORIES, as the risk line's uniform objects); a finger whose normal
 # force stays above it for 3 ticks (damage.DamageJudge) breaks the object: outcome 'broke', not held.
-HOLD_MODES = ('sufficient', 'plan', 'moduleB', 'moduleB_loop')
+HOLD_MODES = ('sufficient', 'plan', 'moduleB', 'moduleB_loop', 'moduleB_grip')
 HOLD_K = 4.
 TRACE_PRE = 30                   # close ticks kept before the lift in a trace (task K)
 G = 9.81
@@ -201,9 +202,10 @@ class SimRunner:
                     else dict(fm['forces']) if fm is not None else dict(p['forces']) for e, p in enumerate(full)]
             targets = {f: np.array([u[f] for u in used], float) for f in fingers}
             loop = None
-            if self.hold == 'moduleB_loop':
-                from risk_mvp.frontend.moduleb import SlipLoop, belief_cap_hi
-                loop = SlipLoop(fingers, targets, envs, fm['forces'], belief_cap_hi(self.astra['safe_force_N']))
+            if self.hold in ('moduleB_loop', 'moduleB_grip'):
+                from risk_mvp.frontend.moduleb import GripLoop, SlipLoop, belief_cap_hi
+                loop = (SlipLoop if self.hold == 'moduleB_loop' else GripLoop)(
+                    fingers, targets, envs, fm['forces'], belief_cap_hi(self.astra['safe_force_N']))
             on_tick, judge, rec = None, None, None
             if self.damage or loop is not None or self.trace:
                 on_tick, judge, rec = self._tick_hook(fingers, loop)
@@ -232,6 +234,7 @@ class SimRunner:
     def _tick_hook(self, fingers, loop=None):
         """on_tick for run_grasp_episode: the damage judge (damage=True) and the slip loop (moduleB_loop)."""
         from risk_mvp.damage import DamageJudge
+        from risk_mvp.frontend.moduleb import GripLoop
         from risk_mvp.scene import quat_to_mat
         sc = self.sc
         self.thr = np.array([l['threshold_N'] for l in self.lays])
@@ -245,7 +248,10 @@ class SimRunner:
                 wp, wq = sc.wrist_pose()
                 Rw = quat_to_mat(wq)
                 rel = np.einsum('eji,ej->ei', Rw, p-wp)
-            if loop is not None:
+            if isinstance(loop, GripLoop):
+                loop.update_forces(phase, np.stack([c[f]['fn'] for f in fingers], 1),
+                                   np.stack([c[f]['tangential'] for f in fingers], 1))
+            elif loop is not None:
                 loop.update(phase, rel if phase in ('lift', 'hold') else None)
             if rec is not None:
                 rec['phase'].append(phase)

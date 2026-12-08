@@ -106,3 +106,35 @@ class SlipLoop:
         return dict(loop_limit_thumb_N=round(self.limit, 3), slip_ticks=int(self.slip_ticks[e]),
                     grows=int(self.grows[e]), at_limit=bool(self.targets['thumb'][e] >= self.limit-1e-3),
                     final_forces={f: round(float(self.targets[f][e]), 3) for f in self.fingers})
+
+
+# ---------------------------------------------------------------- grip loop on friction use (task grasp-K/L)
+# Task K's traces: the object's motion in the hand does not tell slip apart (held objects pivot and sag several mm,
+# the soup can turns ~30 deg while held), but the fingertips' friction use does: max over pressing fingers of
+# tangential / normal force in the first 10 lift ticks is ~0.2-0.4 on layouts that held and ~0.5-0.7 on those that
+# came loose, which they do 7-29 ticks after the lift starts. GripLoop keeps that use at R_TARGET: whenever it is
+# above, all finger forces are multiplied by ratio / R_TARGET (at most GRIP_MAX_STEP per tick), ratio kept, up to the
+# same limit as SlipLoop (belief median, or the open-loop force if larger, <= FMAX_N). Forces never go down.
+R_TARGET = .45
+GRIP_MAX_STEP = 1.3
+FN_MIN = .05
+
+
+class GripLoop(SlipLoop):
+    def update_forces(self, phase: str, fn: np.ndarray, ft: np.ndarray):
+        """fn, ft (E, k): normal and tangential force of the pressing fingers this tick."""
+        self.n += 1
+        if phase not in ('lift', 'hold'):
+            return
+        ratio = np.where(fn > FN_MIN, ft/np.maximum(fn, 1e-6), 0.).max(1)
+        over = np.zeros(len(ratio), bool)
+        over[self.envs] = ratio[self.envs] > R_TARGET
+        self.slip_ticks += over
+        self.first_slip[(self.first_slip < 0) & over] = self.n
+        for e in np.flatnonzero(over):
+            th = self.targets['thumb'][e]
+            k = min(ratio[e]/R_TARGET, GRIP_MAX_STEP, self.limit/max(th, 1e-6))
+            if k > 1+1e-9:
+                for f in self.fingers:
+                    self.targets[f][e] *= k
+                self.grows[e] += 1
