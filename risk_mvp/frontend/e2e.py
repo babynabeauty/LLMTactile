@@ -195,7 +195,7 @@ def plot(S, path):
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     col = dict(fixed='#6b6b6b', equal='#b3b3b3', tactile='#8a5cd1', prior='#f2a600', bayes='#257de0',
-               censorbayes='#d03b3b', censorbayes_prior='#f08c8c')
+               censorbayes='#d03b3b', censorbayes_prior='#f08c8c', oracle='#1d7a46')
     fig, axs = plt.subplots(1, 3, figsize=(13, 3.6))
     x = np.arange(1, S['grasps']+1)
     for ax, k, t in zip(axs, ('success', 'broke', 'dropped'), ('held and not broken', 'broke', 'dropped')):
