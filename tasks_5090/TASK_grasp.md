@@ -5,7 +5,79 @@
 
 ---
 
-## 当前任务：无（等用户确认下一步）
+## 当前任务：2026-12-08-grasp-O
+
+- 发布者：云端 Claude 会话（抓取线）
+- 执行者：5090 上的 agent（或你本人）
+- 和任务 N 相同的连抓，加两个对手。只读风险线代码，不改它的文件，不改 `TASK_risk.md`。
+
+### 规则
+
+1. 先 `git pull`，然后严格按顺序执行。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；如果涉及风险模型线正在运行的文件，等那边跑完再 pull。
+2. 每一步的输出都用 `tee` 写进日志，日志目录是 `outputs/risk_mvp/task_logs_grasp`。某一步失败时，**不要修改代码**：记下失败的步骤，继续执行其他步骤，最后照常上传。
+3. **不调用 Codex**。直接用任务 N 的模块 A 快照 `outputs/risk_mvp/frontend_N/snapshots`，不重新取。
+4. 最后只运行一次上传，`DEST=tmp-grasp-results`。上传成功后告诉用户"任务 2026-12-08-grasp-O 已完成"。
+
+### 目的（约 1 小时）
+
+任务 N 里模块 B 赢了"固定 2 N"，但固定力软的压坏、重的掉，输是必然的。这次加两个**会防滑、但不管易碎度**的分力器作对手：
+
+| 做法 | 防滑（知道真实质量） | 考虑易碎度 | 抓几次后更新 |
+|---|---|---|---|
+| `fixed` | 否，固定 2 / 1 / 1 N | 否 | 否 |
+| `equal` | 是，三指力相等 | 否 | 否 |
+| `tactile` | 是，类似 TacDexGrasp | 否 | 否 |
+| `prior`（模块 B） | 是 | 是，Astra 先验 | 否 |
+| `bayes`（模块 B） | 是 | 是 | 是，贝叶斯更新 |
+
+五种做法的防滑余量相同，质量都用真实质量（真机上靠称重获得），唯一的差别是"考虑不考虑易碎度、更不更新"。
+
+**看两件事**：
+
+1. `prior` 赢 `equal` / `tactile` 吗？→ 考虑易碎度本身有没有用；
+2. `bayes` 赢 `prior` 吗（和任务 N 一样，是否越抓越好）？
+
+物体、实例、次数和任务 N 相同：11 个物体（纸杯没有快照），每个 8 个实例，每种做法连抓 6 次。五种做法在同一次运行里跑，实例相同。
+
+代码改动（云端已完成）：只给 `e2e.py` 的图加了两种颜色。
+
+### 步骤
+
+```bash
+cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
+git pull --no-rebase --no-edit github main
+L=outputs/risk_mvp/task_logs_grasp
+mkdir -p $L && rm -f $L/*
+rm -rf outputs/risk_mvp/frontend_O && mkdir -p outputs/risk_mvp/frontend_O
+ls outputs/risk_mvp/frontend_N/snapshots/*.json 2>&1 | tee $L/0_inputs.txt
+.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py risk_mvp/tests/test_grasp.py 2>&1 | tee $L/0_tests.log
+```
+
+#### 1. 连抓：五种做法（约 1 小时）
+
+```bash
+L=outputs/risk_mvp/task_logs_grasp; N=outputs/risk_mvp/frontend_N; O=outputs/risk_mvp/frontend_O
+.venv/bin/python risk_mvp/frontend/e2e.py seq --snapshots $N/snapshots --out $O/seq --methods fixed equal tactile prior bayes --instances 8 --grasps 6 2>&1 | tee $L/1_seq.log
+git status --porcelain | tee $L/1_git_after.txt
+```
+
+### 上传（最后只运行这一次）
+
+```bash
+P=outputs/risk_mvp
+DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_O
+```
+
+### 记录了什么
+
+- `frontend_O/seq/episodes.jsonl`：每次抓取一行；
+- `frontend_O/seq/e2e.txt`、`e2e.png`：五种做法的成功 / 压坏 / 掉落，按第几次抓、按物体。
+
+### 我会看什么
+
+1. `prior`、`bayes` 对 `equal`、`tactile`：总成功率，以及压坏少了多少、掉落多了没有；
+2. 哪些物体上考虑易碎度帮了忙（应是软的、脆的），哪些上没区别（结实的）；
+3. `bayes` 随抓取次数的曲线是否和任务 N 一致。
 
 ## 已完成任务（记录，不要再执行）
 
