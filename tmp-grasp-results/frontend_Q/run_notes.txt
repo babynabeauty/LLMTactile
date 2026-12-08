@@ -1,0 +1,5 @@
+Task Q execution finished with evaluation failure. Source c397554.
+46 tests passed. Five ensemble members finished 6000 steps each; model saved successfully (~7.9 MB). Familiarity tau 15.543. Train samples: local 371, fragile 900, hard 509, deformable 432; heldouts as specified.
+Sequence evaluation exit code 1; zero episodes. All 11 eligible objects fail in risk_mvp/censor_bayes.py Ensemble.trust, torch.cdist(torch.as_tensor(f), self.F): query tensor CUDA, stored reference self.F CPU. Model loader maps checkpoint to CPU and transfers nets, while Genesis initialization can change default tensor device. This is the likely integration cause, not evidence about model effectiveness.
+Paper cup additionally skipped for its already-known missing N snapshot.
+Per task rule 2, no experimental code fix was attempted. Training model and complete logs are uploaded; no success-rate comparison or plot exists. Reuse the trained checkpoint after fixing device consistency; no need to discard this training artifact based on this integration error alone.

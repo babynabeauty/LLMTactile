@@ -1,8 +1,0 @@
-45 tests passed; 2640 unique records, 11 objects x 8 instances x 5 methods x 6 grasps; paper cup skipped as expected.
-{'glass': [[1.5, 4.0], [10.0, 30.0]], 'porcelain': [[2.0, 5.0], [15.0, 40.0]]}
-Audit reads strength_override as [old range, new range]; both new ranges verified.
-fixed: {'success': 125, 'broke': 190, 'dropped': 213} / 528
-equal: {'success': 366, 'broke': 66, 'dropped': 96} / 528
-tactile: {'success': 354, 'broke': 60, 'dropped': 114} / 528
-prior: {'success': 359, 'broke': 18, 'dropped': 151} / 528
-bayes: {'success': 399, 'broke': 20, 'dropped': 109} / 528
