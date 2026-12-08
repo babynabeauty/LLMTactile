@@ -371,3 +371,19 @@ def test_grip_loop_follows_friction_use():
     t0 = targets['thumb'][0]
     loop.update_forces('hold', np.full((E, 3), 1.), ft2)
     assert targets['thumb'][0] == t0                                  # never down, never above the limit
+
+
+def test_grip_loop2_uses_whole_grasp_friction_and_low_start():
+    from risk_mvp.frontend import moduleb as MB
+    tri = dict(thumb=2., index=1., middle=1.)
+    lo = MB.finger_forces(tri, dict(mass_kg=.15, safe_force_N=[12., 33.]), k=MB.K_START)
+    hi = MB.finger_forces(tri, dict(mass_kg=.15, safe_force_N=[12., 33.]))
+    assert lo['forces']['thumb'] == pytest.approx(hi['forces']['thumb']*MB.K_START/MB.K_SLIP, rel=1e-3)
+    fingers, E = ('thumb', 'index', 'middle'), 2
+    targets = {f: np.full(E, v) for f, v in dict(thumb=.5, index=.25, middle=.25).items()}
+    loop = MB.GripLoop2(fingers, targets, envs=[0, 1], start=dict(thumb=.5), cap_hi=2.)
+    fn = np.array([[1., .1, 1.], [1., 1., 1.]])
+    ft = np.array([[.2, .09, .2], [.6, .6, .6]])        # env 0: one light finger near its limit, grasp fine overall
+    loop.update_forces('lift', fn, ft)
+    assert targets['thumb'][0] == .5                     # per-finger max would be 0.9, the grasp's use 0.24
+    assert targets['thumb'][1] == pytest.approx(.5*min(.6/MB.R_TARGET2, MB.GRIP_MAX_STEP))
