@@ -589,3 +589,18 @@ def test_e2e_censorbayes_hazard_is_convex_for_the_allocator():
     assert np.isclose((a*GRID_N[i]+b).max(-1)[0], H[0, i], rtol=1e-6)                        # the allocator reads H
     Hb = BP.hazard({}, vobj, K, [])                                                            # = handwritten (untrained)
     assert np.isclose(H[0, i], Hb[0, i], rtol=.15) and H[0, i] < 1.     # coarser grid: a little more cautious
+
+
+def test_soft_e2e_posecoder_plans_every_pastry():
+    """Task W1: PoseCoder gives a valid three-finger plan on each SoftVTBench pastry mesh soft_grasp builds."""
+    import pytest
+    pytest.importorskip('skimage')
+    from types import SimpleNamespace
+    from risk_mvp import soft_grasp as SG
+    from risk_mvp.frontend.soft_e2e import PASTRIES, posecoder_plan
+    from risk_mvp.grasp import library as L
+    for P in PASTRIES:
+        m, _ = SG.object_mesh(SimpleNamespace(radius=.0335, flat_mm=3., shape=f'softvt:soft_pastry{P}', shape_scale=1.))
+        p = posecoder_plan(m)
+        assert tuple(L.FINGER_SETS[p['finger_set']]['fingers']) == ('thumb', 'index', 'middle')
+        assert np.linalg.norm(p['offset']) < .25 and abs(np.linalg.norm(p['quat'])-1) < 1e-6
