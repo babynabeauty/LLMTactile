@@ -1,0 +1,116 @@
+damage-threshold range of glass: [1.5, 4.0] -> [10.0, 30.0] N (this run only)
+damage-threshold range of porcelain: [2.0, 5.0] -> [15.0, 40.0] N (this run only)
+[38;5;226m[Genesis] [19:16:16] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:16:16] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:16:16] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:16:16] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:16:16] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:16:16] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:16:16] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [19:16:16] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+  012_strawberry: grasp 1/6, 6 s, fixed ok 0.00
+  012_strawberry: grasp 2/6, 11 s, fixed ok 0.00
+  012_strawberry: grasp 3/6, 17 s, fixed ok 0.00
+  012_strawberry: grasp 4/6, 23 s, fixed ok 0.00
+  012_strawberry: grasp 5/6, 28 s, fixed ok 0.00
+  012_strawberry: grasp 6/6, 34 s, fixed ok 0.00
+  015_peach: grasp 1/6, 6 s, fixed ok 0.00
+  015_peach: grasp 2/6, 11 s, fixed ok 0.00
+  015_peach: grasp 3/6, 17 s, fixed ok 0.00
+  015_peach: grasp 4/6, 22 s, fixed ok 0.00
+  015_peach: grasp 5/6, 28 s, fixed ok 0.00
+  015_peach: grasp 6/6, 34 s, fixed ok 0.00
+  014_lemon: grasp 1/6, 6 s, fixed ok 0.25
+  014_lemon: grasp 2/6, 12 s, fixed ok 0.25
+  014_lemon: grasp 3/6, 17 s, fixed ok 0.38
+  014_lemon: grasp 4/6, 23 s, fixed ok 0.25
+  014_lemon: grasp 5/6, 29 s, fixed ok 0.25
+  014_lemon: grasp 6/6, 35 s, fixed ok 0.25
+  paper_cup: grasp 1/6, 7 s, fixed ok 0.00
+  paper_cup: grasp 2/6, 14 s, fixed ok 0.00
+  paper_cup: grasp 3/6, 21 s, fixed ok 0.00
+  paper_cup: grasp 4/6, 28 s, fixed ok 0.00
+  paper_cup: grasp 5/6, 35 s, fixed ok 0.00
+  paper_cup: grasp 6/6, 41 s, fixed ok 0.00
+glass_cup skipped: FileNotFoundError: [Errno 2] No such file or directory: 'outputs/risk_mvp/frontend_V/snapshots/glass_cup.json'
+Traceback (most recent call last):
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/eval_seq.py", line 276, in main
+    run_object(oid, a, labels, manifest, models, rng, a.out)
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/eval_seq.py", line 94, in run_object
+    snap = json.loads((a.snapshots/f'{oid}.json').read_text())
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'outputs/risk_mvp/frontend_V/snapshots/glass_cup.json'
+
+  teacup: grasp 1/6, 6 s, fixed ok 0.62
+  teacup: grasp 2/6, 12 s, fixed ok 0.62
+  teacup: grasp 3/6, 17 s, fixed ok 0.50
+  teacup: grasp 4/6, 23 s, fixed ok 0.62
+  teacup: grasp 5/6, 29 s, fixed ok 0.50
+  teacup: grasp 6/6, 35 s, fixed ok 0.50
+  056_tennis_ball: grasp 1/6, 4 s, fixed ok 0.00
+  056_tennis_ball: grasp 2/6, 8 s, fixed ok 0.00
+  056_tennis_ball: grasp 3/6, 12 s, fixed ok 0.00
+  056_tennis_ball: grasp 4/6, 16 s, fixed ok 0.00
+  056_tennis_ball: grasp 5/6, 21 s, fixed ok 0.00
+  056_tennis_ball: grasp 6/6, 25 s, fixed ok 0.00
+  061_foam_brick: grasp 1/6, 5 s, fixed ok 0.00
+  061_foam_brick: grasp 2/6, 11 s, fixed ok 0.00
+  061_foam_brick: grasp 3/6, 16 s, fixed ok 0.00
+  061_foam_brick: grasp 4/6, 22 s, fixed ok 0.00
+  061_foam_brick: grasp 5/6, 27 s, fixed ok 0.00
+  061_foam_brick: grasp 6/6, 33 s, fixed ok 0.00
+005_tomato_soup_can skipped: FileNotFoundError: [Errno 2] No such file or directory: 'outputs/risk_mvp/frontend_V/snapshots/005_tomato_soup_can.json'
+Traceback (most recent call last):
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/eval_seq.py", line 276, in main
+    run_object(oid, a, labels, manifest, models, rng, a.out)
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/eval_seq.py", line 94, in run_object
+    snap = json.loads((a.snapshots/f'{oid}.json').read_text())
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'outputs/risk_mvp/frontend_V/snapshots/005_tomato_soup_can.json'
+
+  018_plum: grasp 1/6, 6 s, fixed ok 0.12
+  018_plum: grasp 2/6, 12 s, fixed ok 0.12
+  018_plum: grasp 3/6, 18 s, fixed ok 0.12
+  018_plum: grasp 4/6, 24 s, fixed ok 0.12
+  018_plum: grasp 5/6, 31 s, fixed ok 0.12
+  018_plum: grasp 6/6, 37 s, fixed ok 0.12
+  lightbulb: grasp 1/6, 5 s, fixed ok 0.12
+  lightbulb: grasp 2/6, 11 s, fixed ok 0.12
+  lightbulb: grasp 3/6, 16 s, fixed ok 0.12
+  lightbulb: grasp 4/6, 22 s, fixed ok 0.12
+  lightbulb: grasp 5/6, 28 s, fixed ok 0.12
+  lightbulb: grasp 6/6, 33 s, fixed ok 0.12
+  goose_egg_lying: grasp 1/6, 4 s, fixed ok 0.00
+  goose_egg_lying: grasp 2/6, 7 s, fixed ok 0.00
+  goose_egg_lying: grasp 3/6, 11 s, fixed ok 0.00
+  goose_egg_lying: grasp 4/6, 14 s, fixed ok 0.00
+  goose_egg_lying: grasp 5/6, 18 s, fixed ok 0.00
+  goose_egg_lying: grasp 6/6, 21 s, fixed ok 0.00
+10 objects, 6 grasps per instance; success = held and not broken
+          success   broke  dropped | success by grasp 1..6
+fixed         11%     54%      35% |  11%  11%  11%  11%  10%  10%
+per object: success (broke, dropped), first grasp -> last grasp success
+  012_strawberry         fixed   0% (100%, 0%) 0%->0%
+  015_peach              fixed   0% (100%, 0%) 0%->0%
+  014_lemon              fixed  27% (62%, 10%) 25%->25%
+  paper_cup              fixed   0% (100%, 0%) 0%->0%
+  teacup                 fixed  56% (0%, 44%) 62%->50%
+  056_tennis_ball        fixed   0% (0%, 100%) 0%->0%
+  061_foam_brick         fixed   0% (0%, 100%) 0%->0%
+  018_plum               fixed  12% (88%, 0%) 12%->12%
+  lightbulb              fixed  12% (88%, 0%) 12%->12%
+  goose_egg_lying        fixed   0% (0%, 100%) 0%->0%
+skipped: ['005_tomato_soup_can', 'glass_cup']
+WROTE outputs/risk_mvp/frontend_V/seq

@@ -1,0 +1,23 @@
+Task 2026-12-09-grasp-V complete; source 7195447; 49 tests passed.
+Fixed template + fixed thumb/index/middle force 2/1/1 N; no B, no training, no code changes.
+10 of 12 objects have snapshots. Glass cup and tomato soup can failed the 3-finger contact gate in all 8 layouts.
+Actual evaluated: 52/480 success (10.83%), 258 broken, 170 dropped.
+All 12 objects with snapshot failures counted as unsuccessful: 52/576 success (9.03%).
+The 96 missing-snapshot slots are setup failures, not observed break/drop episodes; no synthetic episodes were added.
+
+Object | success/48 | broken | dropped | missing snapshot
+012_strawberry | 0/48 | 48 | 0 | False
+015_peach | 0/48 | 48 | 0 | False
+014_lemon | 13/48 | 30 | 5 | False
+paper_cup | 0/48 | 48 | 0 | False
+glass_cup | 0/48 | 0 | 0 | True
+teacup | 27/48 | 0 | 21 | False
+056_tennis_ball | 0/48 | 0 | 48 | False
+061_foam_brick | 0/48 | 0 | 48 | False
+005_tomato_soup_can | 0/48 | 0 | 0 | True
+018_plum | 6/48 | 42 | 0 | False
+lightbulb | 6/48 | 42 | 0 | False
+goose_egg_lying | 0/48 | 0 | 48 | False
+
+Snapshot layouts differ from task N, and skipped sets differ. Do not compare the 10-object conditional success rate directly against earlier 11-object rates without aligning denominators.
+No changes to task N/Q/S outputs; unrelated untracked files preserved.
