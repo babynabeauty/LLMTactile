@@ -563,3 +563,29 @@ def test_e2e_dump_cards(tmp_path):
     assert np.allclose(m['S']['median_N'], rows[0]['handwritten']['median_N'], rtol=1e-3)     # untrained = handwritten
     assert np.isclose(m['Q']['median_N'][0], 1.5, rtol=1e-3)                                    # untrained = group prior
     assert m['S']['median_N'][1] < m['S']['median_N'][0] and len(rows[0]['touch']) == K
+
+
+def test_e2e_censorbayes_hazard_is_convex_for_the_allocator():
+    """The allocator reads hazards as the max of affine pieces: the CensorBayes hazard handed to it must be convex,
+    or a saturated far-out piece reads as a huge hazard at every force (tasks Q-S: allocator infeasible)."""
+    torch = pytest.importorskip('torch')
+    from risk_mvp import bayes_prior as BP, censor_bayes as CB, eval_seq as ES
+    from risk_mvp.allocator import GRID_N, pwl_from_hazard
+    from risk_mvp.frontend import e2e
+    from risk_mvp.risk_model import TACT_DIM
+    K = 4
+    vobj = dict(strength='normal', safe_force_N=[2., 8.])
+    rec = dict(thresholds_N=[2.]*K, condition='plain', variant='a', instance=0, vlm={}, vlm_object=vobj)
+    tact = np.zeros((K, TACT_DIM))
+    s = e2e.cb_samples([rec], '014_lemon', [(tact, {}, {})], [[]])
+    e2e.install_hw_base()
+    gp = {'local': dict(median_N=1.5, sigma_obj=.6, sigma_region=.2), e2e.HW_BASE: True}
+    ens = CB.Ensemble([CB.PriorNet(s[0]['cards'].shape[1]).eval()], s, gp)
+    e2e.install_censorbayes()
+    H = ES.model_hazard(ens, 'censorbayes', False, [rec], '014_lemon', np.zeros((K, 8)), [(tact, {}, {})], [[]], .5)[0]
+    assert np.all(np.diff(np.diff(H, axis=-1)/np.diff(GRID_N), axis=-1) >= -1e-9)          # convex
+    a, b = pwl_from_hazard(H)
+    i = int(np.argmin(abs(GRID_N-2.)))
+    assert np.isclose((a*GRID_N[i]+b).max(-1)[0], H[0, i], rtol=1e-6)                        # the allocator reads H
+    Hb = BP.hazard({}, vobj, K, [])                                                            # = handwritten (untrained)
+    assert np.isclose(H[0, i], Hb[0, i], rtol=.15) and H[0, i] < 1.     # coarser grid: a little more cautious

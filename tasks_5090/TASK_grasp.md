@@ -5,55 +5,23 @@
 
 ---
 
-## 当前任务：2026-12-09-grasp-T
-
-- 发布者：云端 Claude 会话（抓取线）
-- 执行者：5090 上的 agent（或你本人）
-- 排查：为什么 CensorBayes 在柠檬、泡沫砖、桃上让分力器几乎每步都无解（任务 S）。只导出数据，**不训练、不连抓**。不改风险线文件和 `TASK_risk.md`。
-
-### 规则
-
-1. 先 `git pull`，然后严格按顺序执行。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；风险线如果正在用 GPU，等它跑完再开始。
-2. 输出用 `tee` 写进 `outputs/risk_mvp/task_logs_grasp`。失败时**不要修改代码**，把日志给用户。
-3. **不调用编码 agent，不重新训练**。用任务 N 的快照、任务 Q 的 `frontend_Q/censorbayes.pt` 和任务 S 的 `frontend_S/censorbayes_hw.pt`（都不要删、不要覆盖）。
-4. 最后只运行一次上传，`DEST=tmp-grasp-results`。上传成功后告诉用户"任务 2026-12-09-grasp-T 已完成"。
-
-### 目的（约 10 分钟）
-
-在云端用手工卡片测，任务 S 的模型估计接近手写规则（分力器应有解）；但真实连抓时它和任务 Q 的模型都把这些物体估得极脆。这次把第 1 次抓取时**真实的区域卡片**（Astra 标签与理由、合拢接触读数）导出来，并列出每个区域“多大力会坏”的估计：任务 S 模型、任务 Q 模型、手写规则，以及任务 S 模型在三种改动输入下的估计（去掉接触读数 / 接触读数换成训练数据的平均值 / 去掉理由文字），看是哪一项把估计拉低。同时导出训练数据里接触读数的分布做对照。
-
-代码改动（云端已完成，48 个测试通过）：`e2e.py seq --dump-cards [--dump-compare 模型文件]`，写 `cards.jsonl` 和 `train_touch.json`。设置同 P / Q / R / S，只跑第 1 次抓取、只跑 `censorbayes`（它的成功率这里不看）。
-
-### 步骤
-
-```bash
-cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
-git pull --no-rebase --no-edit github main
-L=outputs/risk_mvp/task_logs_grasp; N=outputs/risk_mvp/frontend_N; Q=outputs/risk_mvp/frontend_Q; S=outputs/risk_mvp/frontend_S; T=outputs/risk_mvp/frontend_T
-mkdir -p $L && rm -f $L/*
-rm -rf $T && mkdir -p $T
-ls -la $N/snapshots $Q/censorbayes.pt $S/censorbayes_hw.pt 2>&1 | tee $L/0_inputs.txt
-.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py risk_mvp/tests/test_grasp.py 2>&1 | tee $L/0_tests.log
-.venv/bin/python risk_mvp/frontend/e2e.py seq --snapshots $N/snapshots --out $T/seq --methods censorbayes --censorbayes $S/censorbayes_hw.pt --dump-cards --dump-compare $Q/censorbayes.pt --instances 8 --grasps 1 --strength glass=10,30 porcelain=15,40 2>&1 | tee $L/1_seq.log
-wc -l $T/seq/cards.jsonl 2>&1 | tee $L/1_count.txt
-git status --porcelain | tee $L/1_git_after.txt
-```
-
-### 上传（最后只运行这一次）
-
-```bash
-P=outputs/risk_mvp
-DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_T
-```
-
+## 当前任务：无（等用户确认下一步）
 
 ## 已完成任务（记录，不要再执行）
+
+### 2026-12-09-grasp-T（已完成）
+
+结果在 `tmp-grasp-results/frontend_T/`（提交 3a1ae05）。导出 11 个物体 × 8 个实例第 1 次抓取的真实卡片与信念：
+
+- 模型在真实卡片上**并不**把柠檬、泡沫砖、桃估得很脆（任务 S 模型的 5% 力上限都高于手写规则）；接触读数换成训练平均值，估计变化不到 1%。
+- 云端据此找到真正原因：**接线错误**（`e2e.py` 把 CensorBayes 的风险曲线直接交给分力器）。分力器把曲线读成各段直线的最大值，只对凸曲线成立；CensorBayes 的曲线不凸，远处饱和的平线被延伸到小力处，分力器读到的压坏风险约 12–20（柠檬 2 N 处实际 0.2–0.8），几乎每步无解、退回“先拿住”。任务 Q、R、S 的 CensorBayes 结果因此作废。
+- 修复：交给分力器前按 `bayes_prior.hazard` 的做法改成凸曲线（只会更谨慎）；加测试（49 个通过）。
 
 ### 2026-12-09-grasp-S（已完成）
 
 结果在 `tmp-grasp-results/frontend_S/`（提交 e5e940b）。CensorBayes 改起点（在手写先验上修正，5 成员 × 6000 步），连抓设置同 P / Q / R：
 
-- `censorbayes`（+ 更新）68%、压坏 11%、掉落 22%；`censorbayes_prior`（不更新）67%、11%、22%。和任务 Q 的模型**逐次结果完全相同**（528/528），手写 + 更新仍是 76%。
+- **作废（见任务 T：接线错误）。** `censorbayes`（+ 更新）68%、压坏 11%、掉落 22%；`censorbayes_prior`（不更新）67%、11%、22%。和任务 Q 的模型**逐次结果完全相同**（528/528），手写 + 更新仍是 76%。
 - 原因（云端检查 episodes）：两个 CensorBayes 模型在柠檬、泡沫砖、桃等物体上分力器几乎每步都无解（求解成功比例 6%；手写 + 更新在柠檬上 76%、泡沫砖 84%），无解时退回"先拿住"，用力与风险值无关，所以起点改了也看不出差别。
 - 用手工设定的卡片测新模型，它的估计接近手写规则（柠檬 3.6 N，手写 4.05 N），分力器应该有解；说明真实卡片（Astra 标签、理由、接触读数）上网络给出了很低的估计。真实卡片在 5090 上，云端看不到。
 

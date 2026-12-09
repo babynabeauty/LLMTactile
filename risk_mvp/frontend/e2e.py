@@ -398,6 +398,19 @@ def train_touch_stats():
     return mean, stats
 
 
+def convex_hazard(H):
+    """The allocator reads a hazard curve as the max of its affine pieces (allocator.pwl_from_hazard), which is right
+    only for a convex curve. CensorBayes' curve (censor_bayes.hazard_on_grid) is not convex: it is a staircase on its
+    own grid and saturates far out, and a flat saturated piece extended to small forces reads as a ~20 hazard
+    everywhere (the allocator then finds no feasible force). Made convex like bayes_prior.hazard: non-decreasing
+    slopes, from H(0) = 0; never below the curve, i.e. at least as cautious."""
+    from risk_mvp.allocator import GRID_N
+    H = np.asarray(H, float)
+    dg = np.diff(GRID_N)
+    slope = np.maximum.accumulate(np.maximum(np.diff(H, axis=-1), 0)/dg, axis=-1)
+    return np.concatenate([np.zeros(H.shape[:-1]+(1,)), np.cumsum(slope*dg, axis=-1)], -1)
+
+
 def install_censorbayes():
     """eval_seq's method 'model' runs CensorBayes when --model names a train-cb file; its slot 'model_novlm' runs it
     without the update (every grasp from the prior: the earlier grasps are not passed) when --model-novlm names the
@@ -433,7 +446,8 @@ def install_censorbayes():
             dump_cards(model, recs, oid, settle)
         import torch
         with torch.device('cpu'):
-            return model.hazard(cb_samples(recs, oid, settle, archives), G.shape[0]).cpu().numpy()
+            H = model.hazard(cb_samples(recs, oid, settle, archives), G.shape[0]).cpu().numpy()
+        return convex_hazard(H)
     ES.load_model, ES.model_hazard = load, hazard
     ES._e2e_cb = True
 
