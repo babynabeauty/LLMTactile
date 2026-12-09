@@ -84,6 +84,19 @@ img{display:block;width:100%;height:auto}
 .tab-btn.active[data-tab="status"]{color:var(--ink);border-bottom-color:var(--ink)}
 
 /* Panels */
+.tab-btn.active[data-tab="data"]{color:var(--ink);border-bottom-color:var(--ink)}
+.ds{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr)) 18px minmax(0,1fr);gap:10px 10px;align-items:start;margin-top:14px}
+.ds .hd{font-size:13px;font-weight:700;color:var(--mut);padding-bottom:2px;border-bottom:2px solid var(--ink)}
+.ds .hd.te{color:var(--lk);border-bottom-color:var(--lk)}
+.ds .gl{font-size:13px;line-height:1.5;padding-top:4px;color:var(--mut)}
+.ds .gl b{display:block;font-size:14.5px;color:var(--ink)}
+.ds figure{margin:0}
+.ds img{width:100%;aspect-ratio:280/208;object-fit:cover;border-radius:4px;display:block;border:1px solid var(--rule)}
+.ds .te img{border:2px solid var(--lk)}
+.ds figcaption{font-size:12.5px;margin-top:4px;line-height:1.4}
+.ds figcaption span{display:block;color:var(--mut);font-size:11.5px}
+.ds .alt{display:flex;gap:6px}.ds .alt figure{flex:1}
+@media (max-width:820px){.ds{grid-template-columns:repeat(2,minmax(0,1fr))}.ds .hd,.ds .sp{display:none}.ds .gl{grid-column:1/-1}}
 .panel{display:none}
 .panel.active{display:block}
 .sub-h{display:flex;align-items:center;gap:10px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
@@ -193,7 +206,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
   <h2>总体流程</h2>
   <div class="pipe-groups">
    <!-- Clickable Module A -->
-   <div class="pipe-group mod-a active" id="card-rua" onclick="openModule('rua', true)" role="button" tabindex="0">
+   <div class="pipe-group mod-a" id="card-rua" onclick="openModule('rua', true)" role="button" tabindex="0">
     <div class="pg-head">
      <div class="pg-title"><span class="tag ag">PoseCoder</span> RUA 抓取程序（手到位）</div>
      <span class="pg-cta">查看做法 · 训练 ↓</span>
@@ -242,14 +255,63 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
 <!-- ==================== MODULE TABS ==================== -->
 <div class="tab-bar" id="detail-workspace">
  <div class="tab-inner" role="tablist">
-  <button class="tab-btn active" data-tab="rua" onclick="openModule('rua', false)" role="tab">PoseCoder：RUA 抓取（做法 · 训练）</button>
+  <button class="tab-btn active" data-tab="data" onclick="openModule('data', false)" role="tab">训练集与测试集（四类物体）</button>
+  <button class="tab-btn" data-tab="rua" onclick="openModule('rua', false)" role="tab">PoseCoder：RUA 抓取（做法 · 训练）</button>
   <button class="tab-btn" data-tab="force" onclick="openModule('force', false)" role="tab">ForceBelief：CensorBayes + 分力器（做法 · 训练）</button>
   <button class="tab-btn" data-tab="status" onclick="openModule('status', false)" role="tab">端到端结果：PoseCoder + ForceBelief</button>
  </div>
 </div>
 
+<!-- ==================== PANEL 0: DATASET ==================== -->
+<section class="band panel active" id="panel-data">
+ <div class="wrap">
+  <div class="sub-h"><span class="tag ms">数据</span><h3>训练集与测试集：四类物体，每类 3 个训练 + 1 个留出</h3></div>
+  <p>物体按“<b>怎么坏</b>”分成四类。每类 3 个物体用来训练，1 个物体<b>完全不参与训练</b>，只用来测试（红框）。PoseCoder 和 ForceBelief 用同一套划分（只有面包的留出物体不同，见下表）。压坏阈值是仿真里每个实例随机抽取、对方法隐藏的范围。</p>
+  <div class="ds">
+   <div></div><div class="hd" style="grid-column:span 3">训练（12 个）</div><div class="sp"></div><div class="hd te">测试（没见过）</div>
+   <div class="gl"><b>局部易损</b>软水果：只在被压的地方压伤</div>
+   <figure><img src="img/set_012_strawberry.jpg" alt="草莓" loading="lazy"><figcaption>草莓<span>压坏阈值 0.5–2 N</span></figcaption></figure>
+   <figure><img src="img/set_015_peach.jpg" alt="桃" loading="lazy"><figcaption>桃<span>压坏阈值 0.5–2 N</span></figcaption></figure>
+   <figure><img src="img/set_014_lemon.jpg" alt="柠檬" loading="lazy"><figcaption>柠檬<span>压坏阈值 2–5 N</span></figcaption></figure>
+   <div class="sp"></div>
+   <figure class="te"><img src="img/set_018_plum.jpg" alt="李子" loading="lazy"><figcaption>李子<span>压坏阈值 0.5–2 N</span></figcaption></figure>
+   <div class="gl"><b>整体易碎</b>杯子、灯泡：一处受力过大整体就碎</div>
+   <figure><img src="img/set_paper_cup.jpg" alt="纸杯" loading="lazy"><figcaption>纸杯<span>压坏阈值 0.4–1.5 N</span></figcaption></figure>
+   <figure><img src="img/set_glass_cup.jpg" alt="玻璃杯" loading="lazy"><figcaption>玻璃杯<span>压坏阈值 1.5–4 N</span></figcaption></figure>
+   <figure><img src="img/set_teacup.jpg" alt="茶杯" loading="lazy"><figcaption>茶杯<span>压坏阈值 2–5 N</span></figcaption></figure>
+   <div class="sp"></div>
+   <figure class="te"><img src="img/set_lightbulb.jpg" alt="灯泡" loading="lazy"><figcaption>灯泡<span>压坏阈值 1–3 N</span></figcaption></figure>
+   <div class="gl"><b>整体坚硬</b>很难压坏，主要问题是拿不住、会掉</div>
+   <figure><img src="img/set_056_tennis_ball.jpg" alt="网球" loading="lazy"><figcaption>网球<span>压坏阈值 15–40 N</span></figcaption></figure>
+   <figure><img src="img/set_061_foam_brick.jpg" alt="泡沫砖" loading="lazy"><figcaption>泡沫砖<span>压坏阈值 15–40 N</span></figcaption></figure>
+   <figure><img src="img/set_005_tomato_soup_can.jpg" alt="汤罐（349 g）" loading="lazy"><figcaption>汤罐（349 g）<span>压坏阈值 30–80 N</span></figcaption></figure>
+   <div class="sp"></div>
+   <figure class="te"><img src="img/set_goose_egg_lying.jpg" alt="横放鹅蛋" loading="lazy"><figcaption>横放鹅蛋<span>压坏阈值 20–45 N</span></figcaption></figure>
+   <div class="gl"><b>可变形</b>面包：一捏就变形（风险模型里用 FEM 软体仿真）</div>
+   <figure><img src="img/set_bread_cinnamon_roll.jpg" alt="肉桂卷" loading="lazy"><figcaption>肉桂卷<span>压坏阈值 3.5–11 N</span></figcaption></figure>
+   <figure><img src="img/set_bread_braid.jpg" alt="辫子面包" loading="lazy"><figcaption>辫子面包<span>压坏阈值 3.5–11 N</span></figcaption></figure>
+   <figure><img src="img/set_bread_kaiser.jpg" alt="凯撒面包" loading="lazy"><figcaption>凯撒面包<span>压坏阈值 3.5–11 N</span></figcaption></figure>
+   <div class="sp"></div>
+   <div class="alt"><figure class="te"><img src="img/set_bread_sesame_ring.jpg" alt="芝麻圈" loading="lazy"><figcaption>芝麻圈<span>ForceBelief 留出</span></figcaption></figure><figure class="te"><img src="img/set_bread_semmel.jpg" alt="小圆面包" loading="lazy"><figcaption>小圆面包<span>PoseCoder 留出</span></figcaption></figure></div>
+  </div>
+
+  <div class="sub-h" style="margin-top:34px"><span class="tag ms">用途</span><h3>每一部分用了哪些物体</h3></div>
+  <div class="tw"><table>
+   <thead><tr><th></th><th>局部易损</th><th>整体易碎</th><th>整体坚硬</th><th>可变形</th></tr></thead>
+   <tbody>
+    <tr><td><b>PoseCoder 训练</b><div class="note">任务 G：12 物体 × 24 摆放</div></td><td>草莓、桃、柠檬</td><td>纸杯、玻璃杯、茶杯</td><td>网球、泡沫砖、汤罐</td><td>肉桂卷、辫子面包、凯撒面包（当刚体）</td></tr>
+    <tr><td><b>PoseCoder 留出</b></td><td>李子</td><td>灯泡</td><td>横放鹅蛋</td><td>小圆面包（当刚体）</td></tr>
+    <tr><td><b>ForceBelief 训练</b><div class="note">风险模型：共 2212 次抓取</div></td><td>草莓、桃、柠檬<div class="note">371 次</div></td><td>纸杯、玻璃杯、茶杯<div class="note">900 次</div></td><td>网球、汤罐<div class="note">509 次；泡沫砖没有采集数据</div></td><td>肉桂卷、辫子面包、凯撒面包（FEM 软体）<div class="note">432 次</div></td></tr>
+    <tr><td><b>ForceBelief 留出</b></td><td>李子</td><td>灯泡</td><td>横放鹅蛋</td><td>芝麻圈（FEM 软体）</td></tr>
+    <tr><td><b>端到端测试</b><div class="note">每物体 8 个新实例 × 连抓 6 次</div></td><td>草莓、桃、柠檬、<b>李子</b></td><td>玻璃杯、茶杯、<b>灯泡</b><div class="note">纸杯：PoseCoder 没有三指同时碰到的摆放，跳过</div></td><td>网球、泡沫砖、汤罐、<b>横放鹅蛋</b></td><td>还没有<div class="note">软面包测试（任务 W1：SoftVTBench 6 个面包，按形变 d &gt; τ 判坏）在跑</div></td></tr>
+   </tbody>
+  </table></div>
+  <p class="note">端到端测试里的训练物体也算“新”：每个实例的压坏阈值、质量、摩擦都重新随机抽取。加粗的是两个模块都没见过的留出物体。</p>
+ </div>
+</section>
+
 <!-- ==================== PANEL A: RUA GRASPING ==================== -->
-<section class="band panel active" id="panel-rua">
+<section class="band panel" id="panel-rua">
  <div class="wrap">
   <div class="sub-h"><span class="tag ag">做法与训练</span><h3>1. 编码 Agent 怎么“训练”出冻结抓取程序 <code>policy.py</code></h3></div>
   <p>借鉴 PyRUA-Dex，不训练神经网络、不采集遥操作示教，而是把<b>离线代码迭代</b>当作训练过程：编码 Agent 在仿真中批量试抓，盯着通过率最低的阶段修改唯一文件 <code>risk_mvp/frontend/policy.py</code>，收敛后彻底冻结，部署时零大模型调用。</p>
