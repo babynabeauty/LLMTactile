@@ -5,49 +5,17 @@
 
 ---
 
-## 当前任务：2026-12-09-grasp-S
-
-- 发布者：云端 Claude 会话（抓取线）
-- 执行者：5090 上的 agent（或你本人）
-- 重训风险模型 CensorBayes，但**改起点**：网络在每个样本的**手写先验**（Astra 安全力范围的几何平均、易碎区域 ×0.45、结实 ×1.4）上做修正，熟悉度回退也退回手写先验；任务 Q 的模型是在组平均上修正。然后用它跑端到端连抓两种做法：`censorbayes`（+ 更新）和 `censorbayes_prior`（不更新）。其余做法任务 P / Q / R 已跑过，不重跑。不改风险线文件和 `TASK_risk.md`。
-
-### 规则
-
-1. 先 `git pull`，然后严格按顺序执行。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；风险线如果正在用 GPU，等它跑完再开始。
-2. 输出用 `tee` 写进 `outputs/risk_mvp/task_logs_grasp`。失败时**不要修改代码**，把日志给用户。
-3. **不调用编码 agent**。用任务 N 的快照；任务 Q 的 `outputs/risk_mvp/frontend_Q/censorbayes.pt` 不要删、不要覆盖。
-4. 最后只运行一次上传，`DEST=tmp-grasp-results`。上传成功后告诉用户"任务 2026-12-09-grasp-S 已完成"。
-
-### 目的（训练时间约同任务 Q，连抓约 20 分钟）
-
-排查发现任务 Q 的模型几乎不理会 Astra：估计停在组平均附近（草莓弱点估得不够低、柠檬估得太脆）。改起点后，没学到东西时它就等于手写 + 更新（76%）；看它学到的修正能否超过手写 + 更新。训练数据、步数（6000）、成员数（5）、λ 和任务 Q 相同，只换起点。连抓设置和实例同 P / Q / R（同一种子、同一阈值覆盖），结果直接和已有各行比较。
-
-代码改动（云端已完成，47 个测试通过）：`e2e.py train-cb --base handwritten`（在手写先验上修正；测试确认未训练时与手写 + 更新的信念一致，误差 < 3%）。`seq` 读到这种模型时自动切换，不用加参数。
-
-### 步骤
-
-```bash
-cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
-git pull --no-rebase --no-edit github main
-L=outputs/risk_mvp/task_logs_grasp; N=outputs/risk_mvp/frontend_N; S=outputs/risk_mvp/frontend_S
-mkdir -p $L && rm -f $L/*
-rm -rf $S && mkdir -p $S
-ls -la $N/snapshots 2>&1 | tee $L/0_inputs.txt
-.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py risk_mvp/tests/test_grasp.py 2>&1 | tee $L/0_tests.log
-.venv/bin/python risk_mvp/frontend/e2e.py train-cb --base handwritten --steps 6000 --out $S/censorbayes_hw.pt 2>&1 | tee $L/1_train_cb.log
-.venv/bin/python risk_mvp/frontend/e2e.py seq --snapshots $N/snapshots --out $S/seq --methods censorbayes censorbayes_prior --censorbayes $S/censorbayes_hw.pt --instances 8 --grasps 6 --strength glass=10,30 porcelain=15,40 2>&1 | tee $L/2_seq.log
-git status --porcelain | tee $L/2_git_after.txt
-```
-
-### 上传（最后只运行这一次）
-
-```bash
-P=outputs/risk_mvp
-DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_S
-```
-
+## 当前任务：无（等用户确认下一步）
 
 ## 已完成任务（记录，不要再执行）
+
+### 2026-12-09-grasp-S（已完成）
+
+结果在 `tmp-grasp-results/frontend_S/`（提交 e5e940b）。CensorBayes 改起点（在手写先验上修正，5 成员 × 6000 步），连抓设置同 P / Q / R：
+
+- `censorbayes`（+ 更新）68%、压坏 11%、掉落 22%；`censorbayes_prior`（不更新）67%、11%、22%。和任务 Q 的模型**逐次结果完全相同**（528/528），手写 + 更新仍是 76%。
+- 原因（云端检查 episodes）：两个 CensorBayes 模型在柠檬、泡沫砖、桃等物体上分力器几乎每步都无解（求解成功比例 6%；手写 + 更新在柠檬上 76%、泡沫砖 84%），无解时退回"先拿住"，用力与风险值无关，所以起点改了也看不出差别。
+- 用手工设定的卡片测新模型，它的估计接近手写规则（柠檬 3.6 N，手写 4.05 N），分力器应该有解；说明真实卡片（Astra 标签、理由、接触读数）上网络给出了很低的估计。真实卡片在 5090 上，云端看不到。
 
 ### 2026-12-08-grasp-R（已完成）
 
