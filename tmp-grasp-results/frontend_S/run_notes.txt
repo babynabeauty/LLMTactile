@@ -1,0 +1,21 @@
+Task 2026-12-09-grasp-S; source 1f50812; 47 tests passed.
+Training complete: handwritten base, 5 members x 6000 steps, seed 0, 2212 training samples.
+1056 unique episodes: 11 objects x 8 instances x 6 grasps x 2 methods; paper cup missing snapshot, skipped.
+Q model unchanged: 6018be5f1b929a4f3b5adeec9d26261d633bbfdcf2e2062af656a44f67d9bf16
+
+Method | success | broke | dropped (n=528 per method)
+frontend_P / equal | 69.32% | 12.50% | 18.18%
+frontend_P / prior | 67.99% | 3.41% | 28.60%
+frontend_Q / bayes | 75.57% | 3.79% | 20.64%
+frontend_Q / censorbayes | 67.80% | 10.61% | 21.59%
+frontend_R / censorbayes_prior | 66.86% | 11.36% | 21.78%
+frontend_R / oracle | 70.08% | 7.01% | 22.92%
+frontend_S / censorbayes | 67.80% | 10.61% | 21.59%
+frontend_S / censorbayes_prior | 67.05% | 11.36% | 21.59%
+
+S updated vs Q updated: 528/528 matching success/broke/dropped episode outcomes.
+Handwritten starting point did not improve aggregate success in this run. S updated 67.8%, handwritten updating baseline 75.6%.
+Strawberry: updated 4/48 success, no-update 0/48. Lemon: both 30/48. Teacup and soup can: all dropped.
+This single-seed experiment does not establish the mechanism of failure; no additional diagnosis or code changes.
+Checkpoint metadata verified: base=handwritten, members=5, steps=6000, seed=0, _handwritten_base=True.
+Complete checkpoint included as a single-file input to share.sh; task Q checkpoint and N snapshots preserved.

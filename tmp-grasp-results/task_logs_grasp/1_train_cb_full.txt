@@ -1,0 +1,74 @@
+data: {"local": {"train_samples": 371, "val_samples": 175, "heldout": ["018_plum"]}, "fragile": {"train_samples": 900, "val_samples": 300, "heldout": ["lightbulb"]}, "hard": {"train_samples": 509, "val_samples": 120, "heldout": ["goose_egg_lying"]}, "deformable": {"train_samples": 432, "val_samples": 144, "heldout": ["bread_sesame_ring"]}}
+restricted prior (grp) step 500/1500 nll 0.2986
+restricted prior (grp) step 1000/1500 nll 0.2394
+restricted prior (grp) step 1500/1500 nll 0.3315
+group priors (censored fit): {"deformable": {"median_N": 7.113450050354004, "sigma_obj": 0.3271751403808594, "sigma_region": 0.04913287237286568, "fitted": "censored outcomes"}, "fragile": {"median_N": 3.041402816772461, "sigma_obj": 0.4716784358024597, "sigma_region": 0.013637712225317955, "fitted": "censored outcomes"}, "hard": {"median_N": 68.11952209472656, "sigma_obj": 0.3442826569080353, "sigma_region": 0.02778008207678795, "fitted": "censored outcomes"}, "local": {"median_N": 1.469347357749939, "sigma_obj": 0.6140443682670593, "sigma_region": 0.21542106568813324, "fitted": "censored outcomes"}}
+base prior: the handwritten prior (bayes_prior.prior_params) of every sample
+/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/censor_bayes.py:99: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.enc = nn.TransformerEncoder(layer, layers)
+censorbayes seed 0 step 1/6000 nll 0.4795
+censorbayes seed 0 step 500/6000 nll 0.3664
+censorbayes seed 0 step 1000/6000 nll 0.1541
+censorbayes seed 0 step 1500/6000 nll 0.2898
+censorbayes seed 0 step 2000/6000 nll 0.1931
+censorbayes seed 0 step 2500/6000 nll 0.2019
+censorbayes seed 0 step 3000/6000 nll 0.3389
+censorbayes seed 0 step 3500/6000 nll 0.2260
+censorbayes seed 0 step 4000/6000 nll 0.2310
+censorbayes seed 0 step 4500/6000 nll 0.1972
+censorbayes seed 0 step 5000/6000 nll 0.3121
+censorbayes seed 0 step 5500/6000 nll 0.2196
+censorbayes seed 0 step 6000/6000 nll 0.2052
+censorbayes seed 1 step 1/6000 nll 0.2632
+censorbayes seed 1 step 500/6000 nll 0.1774
+censorbayes seed 1 step 1000/6000 nll 0.1960
+censorbayes seed 1 step 1500/6000 nll 0.2054
+censorbayes seed 1 step 2000/6000 nll 0.1658
+censorbayes seed 1 step 2500/6000 nll 0.1996
+censorbayes seed 1 step 3000/6000 nll 0.1277
+censorbayes seed 1 step 3500/6000 nll 0.1265
+censorbayes seed 1 step 4000/6000 nll 0.1420
+censorbayes seed 1 step 4500/6000 nll 0.1132
+censorbayes seed 1 step 5000/6000 nll 0.1949
+censorbayes seed 1 step 5500/6000 nll 0.1293
+censorbayes seed 1 step 6000/6000 nll 0.1451
+censorbayes seed 2 step 1/6000 nll 0.3644
+censorbayes seed 2 step 500/6000 nll 0.2187
+censorbayes seed 2 step 1000/6000 nll 0.2830
+censorbayes seed 2 step 1500/6000 nll 0.2409
+censorbayes seed 2 step 2000/6000 nll 0.3552
+censorbayes seed 2 step 2500/6000 nll 0.2619
+censorbayes seed 2 step 3000/6000 nll 0.2431
+censorbayes seed 2 step 3500/6000 nll 0.1776
+censorbayes seed 2 step 4000/6000 nll 0.2720
+censorbayes seed 2 step 4500/6000 nll 0.2952
+censorbayes seed 2 step 5000/6000 nll 0.3580
+censorbayes seed 2 step 5500/6000 nll 0.2061
+censorbayes seed 2 step 6000/6000 nll 0.1885
+censorbayes seed 3 step 1/6000 nll 0.3795
+censorbayes seed 3 step 500/6000 nll 0.3455
+censorbayes seed 3 step 1000/6000 nll 0.3575
+censorbayes seed 3 step 1500/6000 nll 0.2928
+censorbayes seed 3 step 2000/6000 nll 0.2613
+censorbayes seed 3 step 2500/6000 nll 0.2900
+censorbayes seed 3 step 3000/6000 nll 0.2149
+censorbayes seed 3 step 3500/6000 nll 0.3712
+censorbayes seed 3 step 4000/6000 nll 0.3131
+censorbayes seed 3 step 4500/6000 nll 0.3017
+censorbayes seed 3 step 5000/6000 nll 0.3828
+censorbayes seed 3 step 5500/6000 nll 0.3454
+censorbayes seed 3 step 6000/6000 nll 0.3882
+censorbayes seed 4 step 1/6000 nll 0.4992
+censorbayes seed 4 step 500/6000 nll 0.3052
+censorbayes seed 4 step 1000/6000 nll 0.1889
+censorbayes seed 4 step 1500/6000 nll 0.3936
+censorbayes seed 4 step 2000/6000 nll 0.4055
+censorbayes seed 4 step 2500/6000 nll 0.3313
+censorbayes seed 4 step 3000/6000 nll 0.4449
+censorbayes seed 4 step 3500/6000 nll 0.3486
+censorbayes seed 4 step 4000/6000 nll 0.3439
+censorbayes seed 4 step 4500/6000 nll 0.3577
+censorbayes seed 4 step 5000/6000 nll 0.2802
+censorbayes seed 4 step 5500/6000 nll 0.2398
+censorbayes seed 4 step 6000/6000 nll 0.4715
+familiarity tau 15.543; WROTE outputs/risk_mvp/frontend_S/censorbayes_hw.pt

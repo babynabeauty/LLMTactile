@@ -1,6 +1,11 @@
 ?? docs/dataset_48_asset_inventory.md
 ?? docs/dataset_48_asset_screening.md
+?? docs/dataset_48_legacy_grasp_audit.json
 ?? docs/dataset_48_missing_assets_followup.md
+?? docs/dataset_48_parameter_candidates_v1.json
+?? docs/dataset_48_parameter_candidates_v1.md
+?? docs/dataset_48_parameter_evidence_v2.json
+?? docs/dataset_48_parameter_evidence_v2.md
 ?? docs/dataset_48_readiness.json
 ?? docs/dataset_48_readiness.md
 ?? docs/dataset_48_real_objects.md
@@ -11,10 +16,14 @@
 ?? robot_assets.tgz
 ?? scripts/audit_48_build.py
 ?? scripts/audit_48_meshes.py
+?? scripts/audit_legacy_grasp_parameters.py
 ?? scripts/check_48_fem_build.py
 ?? scripts/check_expansion_48_import.py
+?? scripts/draft_48_parameter_candidates.py
 ?? scripts/extract_usd_collision_candidates.py
 ?? scripts/prepare_expansion_48_visuals.py
+?? scripts/render_48_parameter_report.py
+?? scripts/render_48_prior_ranges.py
 ?? scripts/render_48_readiness.py
 ?? scripts/render_expansion_48_visuals.py
 ?? scripts/verify_48_tetrahedra.py
