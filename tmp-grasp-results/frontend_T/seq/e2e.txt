@@ -1,0 +1,16 @@
+11 objects, 1 grasps per instance; success = held and not broken
+          success   broke  dropped | success by grasp 1..1
+censorbayes      67%     11%      22% |  67%
+per object: success (broke, dropped), first grasp -> last grasp success
+  012_strawberry         censorbayes   0% (62%, 38%) 0%->0%
+  015_peach              censorbayes 100% (0%, 0%) 100%->100%
+  014_lemon              censorbayes  62% (38%, 0%) 62%->62%
+  glass_cup              censorbayes 100% (0%, 0%) 100%->100%
+  teacup                 censorbayes   0% (0%, 100%) 0%->0%
+  056_tennis_ball        censorbayes 100% (0%, 0%) 100%->100%
+  061_foam_brick         censorbayes 100% (0%, 0%) 100%->100%
+  005_tomato_soup_can    censorbayes   0% (0%, 100%) 0%->0%
+  018_plum               censorbayes  75% (25%, 0%) 75%->75%
+  lightbulb              censorbayes 100% (0%, 0%) 100%->100%
+  goose_egg_lying        censorbayes 100% (0%, 0%) 100%->100%
+skipped: ['paper_cup']

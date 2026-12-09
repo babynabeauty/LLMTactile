@@ -1,0 +1,64 @@
+damage-threshold range of glass: [1.5, 4.0] -> [10.0, 30.0] N (this run only)
+damage-threshold range of porcelain: [2.0, 5.0] -> [15.0, 40.0] N (this run only)
+[38;5;226m[Genesis] [17:02:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [17:02:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [17:02:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [17:02:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [17:02:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [17:02:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [17:02:33] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [17:02:34] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+  dumped cards of 012_strawberry (8 instances)
+  012_strawberry: grasp 1/1, 6 s, model ok 0.00
+  dumped cards of 015_peach (8 instances)
+  015_peach: grasp 1/1, 7 s, model ok 1.00
+  dumped cards of 014_lemon (8 instances)
+  014_lemon: grasp 1/1, 7 s, model ok 0.62
+paper_cup skipped: FileNotFoundError: [Errno 2] No such file or directory: 'outputs/risk_mvp/frontend_N/snapshots/paper_cup.json'
+Traceback (most recent call last):
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/eval_seq.py", line 276, in main
+    run_object(oid, a, labels, manifest, models, rng, a.out)
+  File "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/eval_seq.py", line 94, in run_object
+    snap = json.loads((a.snapshots/f'{oid}.json').read_text())
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'outputs/risk_mvp/frontend_N/snapshots/paper_cup.json'
+
+  dumped cards of glass_cup (8 instances)
+  glass_cup: grasp 1/1, 9 s, model ok 1.00
+  dumped cards of teacup (8 instances)
+  teacup: grasp 1/1, 6 s, model ok 0.00
+  dumped cards of 056_tennis_ball (8 instances)
+  056_tennis_ball: grasp 1/1, 7 s, model ok 1.00
+  dumped cards of 061_foam_brick (8 instances)
+  061_foam_brick: grasp 1/1, 7 s, model ok 1.00
+  dumped cards of 005_tomato_soup_can (8 instances)
+  005_tomato_soup_can: grasp 1/1, 5 s, model ok 0.00
+  dumped cards of 018_plum (8 instances)
+  018_plum: grasp 1/1, 7 s, model ok 0.75
+  dumped cards of lightbulb (8 instances)
+  lightbulb: grasp 1/1, 7 s, model ok 1.00
+  dumped cards of goose_egg_lying (8 instances)
+  goose_egg_lying: grasp 1/1, 7 s, model ok 1.00
+11 objects, 1 grasps per instance; success = held and not broken
+          success   broke  dropped | success by grasp 1..1
+censorbayes      67%     11%      22% |  67%
+per object: success (broke, dropped), first grasp -> last grasp success
+  012_strawberry         censorbayes   0% (62%, 38%) 0%->0%
+  015_peach              censorbayes 100% (0%, 0%) 100%->100%
+  014_lemon              censorbayes  62% (38%, 0%) 62%->62%
+  glass_cup              censorbayes 100% (0%, 0%) 100%->100%
+  teacup                 censorbayes   0% (0%, 100%) 0%->0%
+  056_tennis_ball        censorbayes 100% (0%, 0%) 100%->100%
+  061_foam_brick         censorbayes 100% (0%, 0%) 100%->100%
+  005_tomato_soup_can    censorbayes   0% (0%, 100%) 0%->0%
+  018_plum               censorbayes  75% (25%, 0%) 75%->75%
+  lightbulb              censorbayes 100% (0%, 0%) 100%->100%
+  goose_egg_lying        censorbayes 100% (0%, 0%) 100%->100%
+skipped: ['paper_cup']
+WROTE outputs/risk_mvp/frontend_T/seq
