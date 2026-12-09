@@ -5,46 +5,17 @@
 
 ---
 
-## 当前任务：2026-12-09-grasp-V
-
-- 发布者：云端 Claude 会话（抓取线）
-- 执行者：5090 上的 agent（或你本人）
-- 端到端加一行最简单的基线：**固定模板抓取（不用编码 agent 学的抓取程序）+ 不接 B（固定 2 / 1 / 1 N）**。不改代码，不训练。不改风险线文件和 `TASK_risk.md`。
-
-### 规则
-
-1. 先 `git pull`，然后严格按顺序执行。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；风险线如果正在用 GPU，等它跑完再开始。
-2. 输出用 `tee` 写进 `outputs/risk_mvp/task_logs_grasp`。失败时**不要修改代码**，把日志给用户。
-3. **不调用编码 agent**。任务 N、Q、S 的输出都不要删、不要覆盖。
-4. 最后只运行一次上传，`DEST=tmp-grasp-results`。上传成功后告诉用户"任务 2026-12-09-grasp-V 已完成"。
-
-### 目的（约 20 分钟）
-
-和任务 N 完全相同的流程，只把模块 A 的抓取程序换成固定模板（`risk_mvp/frontend/policies/template.py`：三指、手腕不转不倾、中间高度，不重试）：第 1 步在每个物体的 8 个摆放里取第一个“合拢结束时拇指、食指、中指都碰到”的摆放存成快照；第 2 步从快照连抓（8 个实例 × 6 次，同一种子、同一阈值覆盖），只跑 `fixed`。没有任何摆放三指都碰到的物体会被跳过，云端整理时按 0% 计（固定模板抓不到）。
-
-### 步骤
-
-```bash
-cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
-git pull --no-rebase --no-edit github main
-L=outputs/risk_mvp/task_logs_grasp; V=outputs/risk_mvp/frontend_V
-mkdir -p $L && rm -f $L/*
-rm -rf $V && mkdir -p $V
-.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py risk_mvp/tests/test_grasp.py 2>&1 | tee $L/0_tests.log
-.venv/bin/python risk_mvp/frontend/e2e.py snap --policy risk_mvp/frontend/policies/template.py --out $V/snapshots 2>&1 | tee $L/1_snap.log
-.venv/bin/python risk_mvp/frontend/e2e.py seq --snapshots $V/snapshots --out $V/seq --methods fixed --instances 8 --grasps 6 --strength glass=10,30 porcelain=15,40 2>&1 | tee $L/2_seq.log
-git status --porcelain | tee $L/2_git_after.txt
-```
-
-### 上传（最后只运行这一次）
-
-```bash
-P=outputs/risk_mvp
-DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_V
-```
-
+## 当前任务：无（等用户确认下一步）
 
 ## 已完成任务（记录，不要再执行）
+
+### 2026-12-09-grasp-V（已完成）
+
+结果在 `tmp-grasp-results/frontend_V/`（提交 4831faf）。固定模板抓取 + 不接 B（2 / 1 / 1 N），流程同任务 N：
+
+- 和其他行同样的 11 个物体（不含纸杯），抓不到的按 0% 计：成功 10%、压坏 40%、掉落 32%、抓不到 18%（玻璃杯、汤罐 8 个摆放都没有三指同时碰到）；第 1 次 → 第 6 次 10% → 9%。对照模块 A 抓法 + 不接 B 24%。
+- 茶杯固定模板 56%（模块 A 0%）；纸杯固定模板能碰到但 100% 压坏。
+- 抓法不同，实例质量随抓法能托住的重量变化，与其他行实例不完全相同。
 
 ### 2026-12-09-grasp-U（已完成）
 
