@@ -1,0 +1,16 @@
+Task 2026-12-09-grasp-W1 complete; source 596663a; 50 tests passed.
+6 FEM pastries x 4 commanded forces = 24 grasps. No training, no ForceBelief, no risk-line code modifications.
+Force_N is the index/middle target per finger; thumb target is twice this. These are target forces, not guaranteed measured forces.
+Success 13/24 (54.17%), broken 0, pre-touch 0. The script labels the other 11 as dropped; this includes insufficient lift with contact still present.
+
+Pastry | successful force targets N | d_max range % | tau %
+001 | [2.0, 3.0, 4.0] | 0.465-0.811 | 7.6
+002 | [] | 1.743-1.758 | 9.3
+003 | [1.0, 2.0, 3.0, 4.0] | 0.354-0.491 | 8.6
+005 | [2.0, 3.0, 4.0] | 0.589-0.597 | 10.7
+010 | [3.0, 4.0] | 0.728-0.805 | 8.3
+011 | [3.0] | 0.428-0.511 | 7.1
+
+All measured deformation peaks were below their SoftVTBench thresholds (R_max <= 0.189). This run demonstrates grasp feasibility for 5/6 shapes at at least one force, not damage avoidance learning.
+Only one pose/seed per shape and one simulation per force; no robustness or real-world conclusion.
+Results, plans, frame sheets and full text logs included. Large NPZ traces stay local under the specified share.sh defaults.
