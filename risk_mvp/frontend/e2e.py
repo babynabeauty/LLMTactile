@@ -317,6 +317,87 @@ NOUPDATE = '#noupdate'
 CB_SLOTS = dict(censorbayes='model', censorbayes_prior='model_novlm')     # e2e method -> eval_seq method
 
 
+DUMP = None        # seq --dump-cards: {'path', 'models': [(name, ensemble)], 'tact_mean': {group: (TACT_DIM,)}}
+Z5 = 1.645
+
+
+def _belief(mu_s, sd_s, mu_d, sd_d):
+    """Per-region prior log threshold = s + d_r ~ N(mu_s + mu_d, sd_s^2 + sd_d^2): median, sd, 5% quantile (N)."""
+    m = np.asarray(mu_s+mu_d, float)
+    sd = np.sqrt(np.asarray(sd_s, float)**2+np.asarray(sd_d, float)**2)
+    return dict(median_N=np.exp(m).round(3).tolist(), sd_log=sd.round(3).tolist(), q5_N=np.exp(m-Z5*sd).round(3).tolist())
+
+
+def dump_cards(model, recs, oid, settle):
+    """Task T: the live region cards of the first grasp and what each model believes from them (no update), with
+    ablations of the inputs of the first model; appended to DUMP['path'] as one JSON line per instance."""
+    import torch
+    from risk_mvp import bayes_prior as BP, multi_data as MD
+    from risk_mvp.risk_model import GEOM_DIM, N_LABELS, TACT_DIM
+    cfg = MD.multi_config()
+    t0 = N_LABELS+1+cfg.text_dim+GEOM_DIM
+    g = group_of(oid)
+    samples = cb_samples(recs, oid, settle, [[] for _ in recs])
+    K = samples[0]['cards'].shape[0]
+
+    def ablate(fn):
+        out = []
+        for smp in samples:
+            c = smp['cards'].copy()
+            fn(c)
+            out.append(dict(smp, cards=c))
+        return out
+
+    def no_tact(c):
+        c[:, t0:t0+TACT_DIM] = 0.
+
+    def train_tact(c):                        # touched regions get the training group's mean touch reading
+        on = c[:, t0+1] > 0
+        c[on, t0:t0+TACT_DIM] = DUMP['tact_mean'][g]
+
+    def no_text(c):
+        c[:, N_LABELS+1:N_LABELS+1+cfg.text_dim] = 0.
+    runs = [(name, ens, samples) for name, ens in [('S', model)]+DUMP['models']]
+    runs += [('S_no_touch', model, ablate(no_tact)), ('S_train_touch', model, ablate(train_tact)),
+             ('S_no_text', model, ablate(no_text))]
+    res = {}
+    with torch.device('cpu'):
+        for name, ens, smp in runs:
+            mu_s, sd_s, mu_d, sd_d, _, w = ens.params(smp, K)
+            res[name] = [dict(_belief(mu_s[b].item(), sd_s[b].item(), mu_d[b].numpy(), sd_d[b].numpy()),
+                              trust=round(w[b].item(), 3)) for b in range(len(smp))]
+    with open(DUMP['path'], 'a') as f:
+        for b, (rec, (tact, _, fr)) in enumerate(zip(recs, settle)):
+            hw = _belief(*BP.prior_params(rec['vlm'], rec['vlm_object'], K))
+            row = dict(object=oid, group=g, env=b, condition=rec.get('condition'), mass_kg=rec.get('mass_kg'),
+                       thresholds_N=np.round(rec['thresholds_N'], 3).tolist(), finger_region=fr,
+                       vlm=rec['vlm'], vlm_object=rec['vlm_object'], touch=np.round(tact, 4).tolist(),
+                       train_touch_mean=np.round(DUMP['tact_mean'][g], 4).tolist(), handwritten=hw,
+                       models={name: r[b] for name, r in res.items()})
+            f.write(json.dumps(row, default=lambda x: x.tolist() if hasattr(x, 'tolist') else str(x))+'\n')
+    print(f'  dumped cards of {oid} ({len(recs)} instances)', flush=True)
+
+
+def train_touch_stats():
+    """{group: mean touch features (TACT_DIM,) of the touched regions in the training cards}, and a summary."""
+    from risk_mvp import multi_data as MD
+    from risk_mvp.risk_model import GEOM_DIM, N_LABELS, TACT_DIM
+    cfg = MD.multi_config()
+    train_s, _, _ = MD.build(None, ROOT/'outputs/risk_mvp/appearance', cfg, seed=0)
+    t0 = N_LABELS+1+cfg.text_dim+GEOM_DIM
+    by = {}
+    for smp in train_s:
+        c = smp.get('cards_base', smp['cards'])[:, t0:t0+TACT_DIM]
+        by.setdefault(smp['obj']['group'], []).append(c[c[:, 1] > 0])
+    mean, stats = {}, {}
+    for g, cs in by.items():
+        c = np.concatenate(cs)
+        mean[g] = c.mean(0)
+        stats[g] = dict(n=len(c), mean=c.mean(0).round(4).tolist(), std=c.std(0).round(4).tolist(),
+                        p5=np.percentile(c, 5, 0).round(4).tolist(), p95=np.percentile(c, 95, 0).round(4).tolist())
+    return mean, stats
+
+
 def install_censorbayes():
     """eval_seq's method 'model' runs CensorBayes when --model names a train-cb file; its slot 'model_novlm' runs it
     without the update (every grasp from the prior: the earlier grasps are not passed) when --model-novlm names the
@@ -348,6 +429,8 @@ def install_censorbayes():
             return real_hazard(model, cfg, no_vlm, recs, oid, G, settle, archives, sigma)
         if cfg == 'censorbayes_noupdate':
             archives = [[] for _ in recs]
+        if DUMP and cfg == 'censorbayes' and not any(archives):
+            dump_cards(model, recs, oid, settle)
         import torch
         with torch.device('cpu'):
             return model.hazard(cb_samples(recs, oid, settle, archives), G.shape[0]).cpu().numpy()
@@ -384,6 +467,14 @@ def cmd_seq(a, rest):
         if not a.censorbayes:
             raise SystemExit('methods censorbayes / censorbayes_prior need --censorbayes <file from e2e.py train-cb>')
         install_censorbayes()
+        if a.dump_cards:
+            global DUMP
+            from risk_mvp import eval_seq as ES_
+            mean, stats = train_touch_stats()
+            (a.out/'train_touch.json').write_text(json.dumps(stats, indent=1)+'\n')
+            DUMP = dict(path=a.out/'cards.jsonl', tact_mean=mean,
+                        models=[(Path(p).stem, ES_.load_model(p)[0]) for p in a.dump_compare])
+            DUMP['path'].unlink(missing_ok=True)
         if 'censorbayes' in a.methods:
             rest = [*rest, '--model', str(a.censorbayes)]
         if 'censorbayes_prior' in a.methods:
@@ -439,6 +530,9 @@ def main():
     q.add_argument('--instances', type=int, default=8)
     q.add_argument('--grasps', type=int, default=6)
     q.add_argument('--censorbayes', type=Path, default=None, help='file from train-cb (for the method censorbayes)')
+    q.add_argument('--dump-cards', action='store_true',
+                   help='task T: write the first-grasp region cards and the beliefs from them to OUT/cards.jsonl')
+    q.add_argument('--dump-compare', nargs='*', default=[], help='more train-cb files whose beliefs to dump')
     q.add_argument('--strength', nargs='*', default=[], metavar='CATEGORY=LO,HI',
                    help='damage-threshold range (N) of a category for this run, e.g. glass=10,30 porcelain=15,40')
     a, rest = ap.parse_known_args()

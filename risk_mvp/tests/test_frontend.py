@@ -526,3 +526,40 @@ def test_e2e_censorbayes_handwritten_base():
     train = [dict(s[0], rows=[dict(region=1, broke=True, lower=.2, upper=.6)], arc_rows=[])]*4
     net2 = CB.train_one(train, dict(gp, **{e2e.HW_BASE: True}), steps=2, batch_size=2)    # trains through the patch
     assert np.isfinite(CB.Ensemble([net2], train, dict(gp, **{e2e.HW_BASE: True})).hazard(s, K).numpy()).all()
+
+
+def test_e2e_dump_cards(tmp_path):
+    """Task T: the first-grasp cards and the beliefs (models, input ablations, handwritten) are dumped once per object."""
+    torch = pytest.importorskip('torch')
+    import json
+    from risk_mvp import censor_bayes as CB
+    from risk_mvp.frontend import e2e
+    from risk_mvp.risk_model import TACT_DIM
+    K = 4
+    rec = dict(thresholds_N=[2.]*K, condition='plain', variant='a', instance=0, mass_kg=.1,
+               vlm={'1': dict(label='fragile', confidence=.8, reason='soft spot')},
+               vlm_object=dict(strength='normal', safe_force_N=[2., 8.]))
+    tact = np.zeros((K, TACT_DIM))
+    tact[[0, 1]] = [.3, 1., 0.]
+    settle = [(tact, {}, {'thumb': 0, 'index': 1, 'middle': 1})]*2
+    s = e2e.cb_samples([rec], '014_lemon', settle[:1], [[]])
+    e2e.install_hw_base()
+    gp = dict(local=dict(median_N=1.5, sigma_obj=.6, sigma_region=.2))
+    hw = CB.Ensemble([CB.PriorNet(s[0]['cards'].shape[1]).eval()], s, dict(gp, **{e2e.HW_BASE: True}))
+    grp = CB.Ensemble([CB.PriorNet(s[0]['cards'].shape[1]).eval()], s, gp)
+    e2e.DUMP = dict(path=tmp_path/'cards.jsonl', models=[('Q', grp)], tact_mean={'local': np.array([.2, 1., 0.])})
+    try:
+        e2e.install_censorbayes()
+        from risk_mvp import eval_seq as ES
+        ES.model_hazard(hw, 'censorbayes', False, [rec]*2, '014_lemon', np.zeros((K, 8)), settle, [[], []], .5)
+        ES.model_hazard(hw, 'censorbayes', False, [rec]*2, '014_lemon', np.zeros((K, 8)), settle,
+                        [[dict(region=1, broke=False, lower=1., upper=np.inf, max_force=1., hist=None)], []], .5)
+    finally:
+        e2e.DUMP = None
+    rows = [json.loads(l) for l in open(tmp_path/'cards.jsonl')]
+    assert len(rows) == 2 and rows[0]['object'] == '014_lemon' and rows[0]['group'] == 'local'
+    m = rows[0]['models']
+    assert set(m) == {'S', 'Q', 'S_no_touch', 'S_train_touch', 'S_no_text'}
+    assert np.allclose(m['S']['median_N'], rows[0]['handwritten']['median_N'], rtol=1e-3)     # untrained = handwritten
+    assert np.isclose(m['Q']['median_N'][0], 1.5, rtol=1e-3)                                    # untrained = group prior
+    assert m['S']['median_N'][1] < m['S']['median_N'][0] and len(rows[0]['touch']) == K

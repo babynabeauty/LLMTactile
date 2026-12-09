@@ -5,7 +5,47 @@
 
 ---
 
-## 当前任务：无（等用户确认下一步）
+## 当前任务：2026-12-09-grasp-T
+
+- 发布者：云端 Claude 会话（抓取线）
+- 执行者：5090 上的 agent（或你本人）
+- 排查：为什么 CensorBayes 在柠檬、泡沫砖、桃上让分力器几乎每步都无解（任务 S）。只导出数据，**不训练、不连抓**。不改风险线文件和 `TASK_risk.md`。
+
+### 规则
+
+1. 先 `git pull`，然后严格按顺序执行。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；风险线如果正在用 GPU，等它跑完再开始。
+2. 输出用 `tee` 写进 `outputs/risk_mvp/task_logs_grasp`。失败时**不要修改代码**，把日志给用户。
+3. **不调用编码 agent，不重新训练**。用任务 N 的快照、任务 Q 的 `frontend_Q/censorbayes.pt` 和任务 S 的 `frontend_S/censorbayes_hw.pt`（都不要删、不要覆盖）。
+4. 最后只运行一次上传，`DEST=tmp-grasp-results`。上传成功后告诉用户"任务 2026-12-09-grasp-T 已完成"。
+
+### 目的（约 10 分钟）
+
+在云端用手工卡片测，任务 S 的模型估计接近手写规则（分力器应有解）；但真实连抓时它和任务 Q 的模型都把这些物体估得极脆。这次把第 1 次抓取时**真实的区域卡片**（Astra 标签与理由、合拢接触读数）导出来，并列出每个区域“多大力会坏”的估计：任务 S 模型、任务 Q 模型、手写规则，以及任务 S 模型在三种改动输入下的估计（去掉接触读数 / 接触读数换成训练数据的平均值 / 去掉理由文字），看是哪一项把估计拉低。同时导出训练数据里接触读数的分布做对照。
+
+代码改动（云端已完成，48 个测试通过）：`e2e.py seq --dump-cards [--dump-compare 模型文件]`，写 `cards.jsonl` 和 `train_touch.json`。设置同 P / Q / R / S，只跑第 1 次抓取、只跑 `censorbayes`（它的成功率这里不看）。
+
+### 步骤
+
+```bash
+cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
+git pull --no-rebase --no-edit github main
+L=outputs/risk_mvp/task_logs_grasp; N=outputs/risk_mvp/frontend_N; Q=outputs/risk_mvp/frontend_Q; S=outputs/risk_mvp/frontend_S; T=outputs/risk_mvp/frontend_T
+mkdir -p $L && rm -f $L/*
+rm -rf $T && mkdir -p $T
+ls -la $N/snapshots $Q/censorbayes.pt $S/censorbayes_hw.pt 2>&1 | tee $L/0_inputs.txt
+.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py risk_mvp/tests/test_grasp.py 2>&1 | tee $L/0_tests.log
+.venv/bin/python risk_mvp/frontend/e2e.py seq --snapshots $N/snapshots --out $T/seq --methods censorbayes --censorbayes $S/censorbayes_hw.pt --dump-cards --dump-compare $Q/censorbayes.pt --instances 8 --grasps 1 --strength glass=10,30 porcelain=15,40 2>&1 | tee $L/1_seq.log
+wc -l $T/seq/cards.jsonl 2>&1 | tee $L/1_count.txt
+git status --porcelain | tee $L/1_git_after.txt
+```
+
+### 上传（最后只运行这一次）
+
+```bash
+P=outputs/risk_mvp
+DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_T
+```
+
 
 ## 已完成任务（记录，不要再执行）
 
