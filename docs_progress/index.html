@@ -141,11 +141,11 @@ td.us-r{color:var(--lk);font-weight:700}
 
 /* Interactive Force Demo */
 .demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;margin-top:12px}
-.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.frames figure{margin:0;position:relative}
-.frames figcaption{position:absolute;left:0;top:0;background:rgba(13,24,36,.82);color:#fff;font-size:11.5px;padding:1px 6px}
-.verdict{margin:8px 0 0;font-size:14px}
-.verdict b.ok{color:var(--ag)}.verdict b.bad{color:var(--lk)}
+.dhead{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start}
+.dhead img{border-radius:4px;border:1px solid var(--rule)}
+.hist{font-size:13px}
+.hist td,.hist th{padding:4px 8px 4px 0}
+.r-held{color:var(--ok);font-weight:600}.r-crush{color:var(--lk);font-weight:600}.r-slip{color:var(--warn);font-weight:600}
 .ctrl{display:grid;gap:10px;align-content:start}
 .ctrl label{font-size:13px;color:var(--mut)}
 select{padding:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);width:100%;font:14.5px Inter,"PingFang SC",sans-serif;border-radius:4px}
@@ -154,7 +154,7 @@ button.act{min-height:38px;padding:0 13px;border:1px solid var(--ink);background
 button.act.pri{background:var(--lk);border-color:var(--lk);color:#fff}
 button.act.done{border-color:var(--lk);color:var(--lk)}
 button.act.pri.done{color:#fff}
-.glog{margin:0;padding-left:1.2em;font-size:13.5px;display:grid;gap:5px}
+.glog{margin:0;padding-left:1.2em;font-size:13.5px;display:grid;gap:5px;max-height:420px;overflow-y:auto}
 #gax{display:block;width:100%;height:auto}
 svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif}
 
@@ -168,7 +168,6 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
   .steps-3,.steps-2{grid-template-columns:minmax(0,1fr)}
   .objs{grid-template-columns:repeat(3,minmax(0,1fr))}
   .loop{flex-direction:column}.loop .a{width:auto;height:18px}.loop .a span{display:none}.loop .a::before{content:"↓"}
-  .frames{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -177,14 +176,13 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
 <!-- ==================== TOP: IDEA SUMMARY ==================== -->
 <header class="band dark">
  <div class="wrap">
-  <div class="kick">LLMTactile · ICML 2027 研究进展 · 2026-12-07 · UR7e + XHand (Genesis)</div>
   <h1>给 Robot Use Agent 补上力控闭环：零样本抓取新物体，不滑落、不压坏</h1>
   <p class="hero-lead">
-   <b>核心 Idea：</b>单靠程序化 RUA（类似 PyRUA-Dex）能根据几何形状把手精准送到位，但回答不了“碰到物体后该用多大力”——力小了滑落，力大了压坏。我们将抓取拆成两个模块：<b>抓取程序</b>由编码 Agent 离线学出冻结 Python 程序 <code>policy.py</code>，解决手到位与零样本泛化；<b>力原语</b>封装为锁定原语，由 <b>Astra 先验 + 轻捏试探 → CensorBayes 删失信念更新 → SOCP 分力器</b> 决定每根手指的力，目标是<b>第一次抓新物体就成功（提起 5 cm、保持 2 秒、不滑、不坏）</b>。
+   <b>核心 Idea：</b>单靠程序化 RUA（类似 PyRUA-Dex）能根据几何形状把手精准送到位，但回答不了“碰到物体后该用多大力”——力小了滑落，力大了压坏。我们将抓取拆成两个模块：<b>抓取程序</b>由编码 Agent 离线学出冻结 Python 程序 <code>policy.py</code>，解决手到位与零样本泛化；<b>力原语</b>封装为锁定原语，由 <b>Astra 先验 → CensorBayes 风险值 + 删失贝叶斯更新 → SOCP 分力器</b> 决定每根手指的力，目标是<b>第一次抓新物体就成功（提起 5 cm、保持 2 秒、不滑、不坏）</b>，并且越抓越准。
   </p>
   <div class="kpi-row">
    <div class="kpi"><b>模块 A · RUA 抓取程序</b><span>留出 4 物体零样本拿住率 <em>30% → 66%</em>（固定模板 → 编码 Agent；仅改 1 个文件，约 35 min 收敛，部署 0 大模型调用）</span></div>
-   <div class="kpi"><b>模块 B · CensorBayes + 分力器（力原语）</b><span>Astra 先验 + 轻捏试探 → 信念 → SOCP 分力器，决定每根手指用多大力；实验结果待验证，暂不列出。</span></div>
+   <div class="kpi"><b>模块 B · CensorBayes + 分力器（力原语）</b><span>Astra 先验 → 风险值（多大力会坏）→ 每抓一次贝叶斯更新 → SOCP 分力器，决定每根手指用多大力；实验结果待验证，暂不列出。</span></div>
   </div>
  </div>
 </header>
@@ -224,8 +222,8 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
     </div>
     <div class="steps-2">
      <figure class="step-card">
-      <div class="ph"><img src="img/f_teacup_close_v1.jpg" alt="轻捏试探"><span class="no">4</span></div>
-      <figcaption><span class="tag lk">CensorBayes</span><b>轻捏 + 信念更新</b>轻捏读刚度，结合先验与历史删失记录，输出各指压坏概率曲线。</figcaption>
+      <div class="ph"><img src="img/f_teacup_close_v1.jpg" alt="风险值与更新"><span class="no">4</span></div>
+      <figcaption><span class="tag lk">CensorBayes</span><b>风险值 + 信念更新</b>把 Astra 的判断翻译成“多大力会坏”的估计；之前抓过就用这些结果做贝叶斯更新。</figcaption>
      </figure>
      <figure class="step-card">
       <div class="ph"><img src="img/f_teacup_hold_v0.jpg" alt="分力抬升"><span class="no">5</span></div>
@@ -237,7 +235,6 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
 
   <div class="archive-bar">
    <div><span class="tag ms">经验档案（闭环分支）</span> 每次抓取后由 <code>DamageJudge</code> 记下删失结果：在 <i>F</i> 下没坏（<code>θ &gt; F</code>）或在 <code>(L, U]</code> 压坏；再抓同一/相似物体时回填第 4 步做精确贝叶斯更新。</div>
-   <span class="note">注：上方截图为现有仿真真实帧（固定默认力），两半端到端联调尚未执行。</span>
   </div>
  </div>
 </section>
@@ -320,7 +317,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
 <section class="band panel" id="panel-force">
  <div class="wrap">
   <div class="sub-h"><span class="tag lk">模型与更新</span><h3>1. CensorBayes：神经网络只学先验，历史更新走可微精确贝叶斯</h3></div>
-  <p>对应代码 <code>risk_mvp/censor_bayes.py</code>。旧版 <code>CensorFormer</code> 直接用 Transformer 读历史记录，导致历史更新学不准；新版 <b>CensorBayes</b> 将“先验预测”与“删失更新”彻底解耦：</p>
+  <p><b>CensorBayes</b> 将“先验预测”与“删失更新”彻底解耦：</p>
 
   <div class="grid-3" style="margin-top:12px">
    <div class="card top-lk">
@@ -338,8 +335,8 @@ d_r ~ N(μ_d_r, σ_d_r)
 σ_d_r = 2σ_reg_g · exp(e_r)
     </div>
     <ul class="rules">
-     <li><b>输入</b>：仅读抓取前区域卡片（Astra 特征 + 轻捏刚度），历史统计列（最后 5 维）强制置零。</li>
-     <li><b>结构</b>：2 层 TransformerEncoder（128 维、4 头）+ <b>线性直连 skip</b>（直接拟合刚度→强度近线性关系）；输出头零初始化，未训练即等价于组先验。</li>
+     <li><b>输入</b>：仅读抓取前区域卡片（Astra 特征 + 合拢时的接触读数），历史统计列（最后 5 维）强制置零。</li>
+     <li><b>结构</b>：2 层 TransformerEncoder（128 维、4 头）+ <b>线性直连 skip</b>（直接拟合输入→强度的近线性关系）；输出头零初始化，未训练即等价于组先验。</li>
     </ul>
    </div>
 
@@ -402,19 +399,25 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
 
   <!-- Interactive Force Demo inside Module B -->
   <div class="card" style="margin-top:18px;background:var(--bg)">
-   <h3>交互演示：默认 2 N vs 风险分力器（点击 ①–④ 逐步观察）</h3>
+   <h3>交互演示：Astra 判断 → 风险值 → 分力抓取 → 贝叶斯更新 → 再抓（同一物体可连抓多次）</h3>
+   <p class="note">示意数字，不是实验数据。只演示拇指一根手指的力；两指各用拇指的一半。</p>
    <div class="demo">
     <div>
-     <div class="frames" id="gframes"></div>
-     <p class="verdict" id="gverdict"></p>
-     <div style="margin-top:8px"><svg id="gax" viewBox="0 0 640 150" role="img" aria-label="拇指力数轴"></svg></div>
-     <p class="note">对数刻度。灰区：估计会滑；蓝曲线：阈值信念；蓝虚线：5% 上限；黑三角：分力器；红三角：默认 2 N。</p>
+     <div class="dhead">
+      <img id="gimg" src="img/obj_012_strawberry.jpg" alt="">
+      <div class="tw"><table class="hist">
+       <thead><tr><th>第几次</th><th class="n">拇指力</th><th>结果</th><th>记进经验</th></tr></thead>
+       <tbody id="ghist"></tbody>
+      </table></div>
+     </div>
+     <div style="margin-top:10px"><svg id="gax" viewBox="0 0 640 170" role="img" aria-label="拇指力数轴与压坏阈值信念"></svg></div>
+     <p class="note">横轴：拇指力（对数刻度）。灰区：会滑（按称重的质量和估计摩擦算）。灰虚线：抓之前的先验；蓝色填充：当前信念（“多大力会坏”）；蓝虚线：压坏概率 5% 的力上限。三角：每次抓取用的力（深色为最近一次），绿 = 拿住、红 = 压坏、橙 = 滑落。</p>
     </div>
     <div class="ctrl">
      <div><label for="gobj">切换物体</label>
-      <select id="gobj"><option value="straw">草莓（怕压，刚度与强度强相关 ρ≈0.8）</option><option value="cup">茶杯（又重又脆，刚度弱相关 ρ≈0.2）</option><option value="can">汤罐（重且怕滑，ρ≈0.1）</option></select></div>
+      <select id="gobj"><option value="straw">草莓（Astra 估得准：第一次就成功）</option><option value="bulb">灯泡（有暗伤的实例：Astra 估得太乐观，靠更新纠正）</option><option value="egg">横放鹅蛋（又重又滑：主要怕掉）</option></select></div>
      <div class="row" id="gsteps">
-      <button class="act" data-s="1">① Astra 看图</button><button class="act" data-s="2">② 轻捏试探</button><button class="act" data-s="3">③ SOCP 分力</button><button class="act pri" data-s="4">④ 抓起对比</button>
+      <button class="act" data-s="1">① Astra 看图</button><button class="act" data-s="2">② 翻译成风险值</button><button class="act pri" data-s="3" id="gbtn3">③ 分力并抓取</button><button class="act" data-s="4">④ 贝叶斯更新</button>
      </div>
      <div class="row"><button class="act" id="gtruth" aria-pressed="false">显示真实值</button><button class="act" id="greset">重来</button></div>
      <ol class="glog" id="glog" aria-live="polite"></ol>
@@ -429,7 +432,7 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
 <section class="band panel" id="panel-status">
  <div class="wrap">
   <div class="sub-h"><span class="tag ms">端到端</span><h3>模块 A + 模块 B：同一物体连抓 6 次（2026-12-08，任务 P / Q / R）</h3></div>
-  <p>模块 A（编码 Agent 的抓取程序）先把手送到位、三指碰到物体；之后由不同做法决定每根手指用多大力。每个物体 8 个实例（各自隐藏的区域损坏阈值、质量、摩擦），每个实例每种做法连抓 6 次；所有做法实例相同。成功 = 提起 5 cm、保持 2 秒、不掉、不坏。三组不变形物体共 11 个（纸杯：模块 A 没有三指同时碰到的摆放，跳过）。玻璃杯、茶杯阈值调到 10–30 N、15–40 N。分力器用真实质量（真机靠称重获得）；未加轻捏试探。</p>
+  <p>模块 A（编码 Agent 的抓取程序）先把手送到位、三指碰到物体；之后由不同做法决定每根手指用多大力。每个物体 8 个实例（各自隐藏的区域损坏阈值、质量、摩擦），每个实例每种做法连抓 6 次；所有做法实例相同。成功 = 提起 5 cm、保持 2 秒、不掉、不坏。三组不变形物体共 11 个（纸杯：模块 A 没有三指同时碰到的摆放，跳过）。玻璃杯、茶杯阈值调到 10–30 N、15–40 N。分力器用真实质量（真机靠称重获得）。</p>
   <p>模块 B 有两套方案，区别只在“多大力会坏”的先验：<b>手写公式</b>（Astra 安全力范围取几何平均，易碎区域 ×0.45、结实 ×1.4）或<b>风险模型 CensorBayes</b>（神经网络读 Astra 标签与接触读数，用风险线已采集数据训练）。两者之后都接同样的精确贝叶斯更新与 SOCP 分力器（压坏概率 ≤ 5%、不滑）。</p>
   <div class="grid-2" style="margin-top:12px">
    <div>
@@ -472,7 +475,6 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
    <div class="card">
     <h3>局限</h3>
     <ul class="rules">
-     <li><b>未加轻捏试探</b>：风险模型的输入只有 Astra 标签和合拢时的接触读数。</li>
      <li><b>范围窄</b>：每个物体只用模块 A 的一个摆放；每物体 8 个实例，只跑一次；阈值为仿真设定。</li>
      <li><b>前提</b>：分力器用真实质量（真机靠称重获得）。</li>
      <li>茶杯、汤罐所有做法都 100% 掉落：模块 A 的抓法本身拿不住，不是力的问题。</li>
@@ -481,9 +483,9 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
    <div class="card">
     <h3>下一步</h3>
     <ul class="rules">
-          <li><b>滑落收紧</b>：剩下的失败以掉落为主（手写 + 更新：掉落 21%、压坏 4%）。</li>
+     <li><b>滑落收紧</b>：剩下的失败以掉落为主（手写 + 更新：掉落 21%、压坏 4%）。</li>
      <li><b>模块 A</b>：茶杯、汤罐、纸杯的抓法。</li>
-     <li>之后：轻捏试探；物体扩充后重训风险模型；按压强判损坏；面包用 FEM 软体 + SoftVTBench 形变判定。</li>
+     <li>之后：物体扩充后重训风险模型；按压强判损坏；面包用 FEM 软体 + SoftVTBench 形变判定。</li>
     </ul>
    </div>
   </div>
@@ -491,7 +493,6 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
 </section>
 
 <footer class="band"><div class="wrap">
- <p>仓库：<code>babynabeauty/LLMTactile</code> · 模块 A <code>risk_mvp/frontend/</code> · 模块 B <code>risk_mvp/censor_bayes.py</code> / <code>allocator.py</code> / <code>probe.py</code> / <code>vlm_query.py</code>。</p>
 </div></footer>
 
 <script>
@@ -523,68 +524,82 @@ const HO=[['018_plum','李子',[88,98]],['lightbulb','灯泡',[23,85]],['goose_e
 const HL=['固定模板','编码 agent'];
 $('holdout').innerHTML=HO.map(([f,n,v])=>`<img src="img/obj_${f}.jpg" alt="${n}" loading="lazy"><div><div class="nm">${n}</div><div class="hb">${v.map((x,i)=>`<span>${HL[i]}</span><span class="t"><i class="${i===1?'us':''}" style="width:${x}%"></i></span><span class="v">${x}%</span>`).join('')}</div></div>`).join('');
 
-// ---- Interactive Force Demo (Module B)
-const G9=9.81,K=1.5,MUH=.5,Z5=1.645;
+// ---- Interactive Force Demo (Module B): Astra -> risk value -> allocate & grasp -> Bayes update -> grasp again
+// Illustrative numbers only. The belief is over log θ (the thumb force that would damage the object)
+// on a grid; updates use the same censored likelihood as CensorBayes ② (soft edge 0.05).
+const G9=9.81,K=1.5,MUH=.5,Z5=1.645,EDGE=.05;
 const OBJ={
- straw:{f:'012_strawberry',name:'草莓',m:.018,mu:.7,T:1.1,mh:.02,pr:[Math.log(1),.5],po:[Math.log(1.15),.25],sim:'held',
-  astra:'草莓，软水果，易压伤；安全力约 0.5–2 N，重约 20 g。',probe:'水果刚度与强度强相关（ρ≈0.8）：读数偏软，信念收窄，5% 上限从 0.44 N 升至 0.76 N。'},
- cup:{f:'teacup',name:'茶杯',m:.12,mu:.6,T:3.0,mh:.12,pr:[Math.log(3.2),.45],po:[Math.log(3.1),.42],sim:'held',
-  astra:'陶瓷茶杯，薄壁；安全力约 2–5 N，重约 120 g。',probe:'陶瓷刚度几乎不反映强度（ρ≈0.2）：信念基本不变。'},
- can:{f:'005_tomato_soup_can',name:'汤罐',m:.349,mu:.6,T:50,mh:.35,pr:[Math.log(50),.4],po:[Math.log(50),.4],sim:'slip',
-  astra:'金属罐头，坚硬但重（~350 g）；捏不坏，主要风险是滑落。',probe:'罐头刚度不反映强度（ρ≈0.1）：信念不变。'}};
-const PH=[['start','开始'],['close','合拢'],['lift','提起'],['hold','保持']];
+ straw:{f:'012_strawberry',name:'草莓',m:.018,mh:.02,mu:.7,T:1.1,lo:.6,hi:2.5,lab:'易碎',k:.45,sd:.35,
+  astra:'草莓，软水果，手指下这块容易压伤；安全力约 0.6–2.5 N；称重 20 g。'},
+ bulb:{f:'lightbulb',name:'灯泡',m:.06,mh:.06,mu:.6,T:1.5,lo:2,hi:8,lab:'普通',k:1,sd:.45,
+  astra:'玻璃灯泡，玻璃壳较厚；安全力约 2–8 N；称重 60 g。（这个实例玻璃上有暗伤，Astra 看不出来。）'},
+ egg:{f:'goose_egg_lying',name:'横放鹅蛋',m:.15,mh:.15,mu:.35,T:12,lo:5,hi:20,lab:'普通',k:1,sd:.45,
+  astra:'鹅蛋，蛋壳较硬但表面光滑；安全力约 5–20 N；称重 150 g。'}};
+const RES={held:'拿住',slip:'滑落',crush:'压坏'};
+const NG=400,GL0=Math.log(.03),GL1=Math.log(300),GX=Array.from({length:NG},(_,i)=>GL0+(GL1-GL0)*i/(NG-1));
 const Phi=x=>.5*(1+Math.tanh(.7978845608*(x+.044715*x*x*x)));
 const N=f=>f<1?f.toFixed(2)+' N':f<10?f.toFixed(1)+' N':f.toFixed(0)+' N';
+const norm=p=>{const s=p.reduce((a,b)=>a+b,0);return p.map(v=>v/s);};
+const prior=o=>{const mu=Math.log(Math.sqrt(o.lo*o.hi)*o.k);return norm(GX.map(x=>Math.exp(-((x-mu)**2)/(2*o.sd*o.sd))));};
+const quant=(p,q)=>{let c=0;for(let i=0;i<NG;i++){c+=p[i];if(c>=q)return Math.exp(GX[i]);}return Math.exp(GL1);};
 const slipTrue=o=>K*o.m*G9/(2*o.mu);
 const outcome=(o,G)=>G>=o.T?'crush':G<slipTrue(o)?'slip':'held';
-const RES={held:'拿住',slip:'滑落',crush:'压坏'};
-let gs={o:'straw',step:0,belief:null,G:null,truth:false,log:[]};
+let gs;
 
-function allocate(o,b){
- const hard=K*o.mh*G9/(2*MUH),soft=2*hard,q=Math.exp(b[0]-Z5*b[1]);
+function allocate(o,p){
+ const hard=K*o.mh*G9/(2*MUH),soft=2*hard,q=quant(p,.05);
  if(soft<=q)return{G:soft,why:`含 2× 余量的防滑力 ${N(soft)} ≤ 5% 压坏上限 ${N(q)}：取 ${N(soft)}。`};
- if(hard<=q)return{G:q,why:`2× 余量防滑力 ${N(soft)} 超上限 ${N(q)}：让出部分余量，取 ${N(q)}。`};
- const p=Phi((Math.log(hard)-b[0])/b[1]);
- return{G:hard,why:`无余量防滑力 ${N(hard)} 已超 5% 上限 ${N(q)}：优先拿住，取 ${N(hard)}（压坏风险 ~${Math.round(p*100)}%）。`};
+ if(hard<=q)return{G:q,why:`2× 余量防滑力 ${N(soft)} 超过 5% 上限 ${N(q)}：让出部分余量，取上限 ${N(q)}。`};
+ let c=0;for(let i=0;i<NG;i++)if(Math.exp(GX[i])<=hard)c+=p[i];
+ return{G:hard,why:`不留余量的防滑力 ${N(hard)} 已超 5% 上限 ${N(q)}：优先拿住，取 ${N(hard)}（压坏风险约 ${Math.round(c*100)}%）。`};
 }
-const explain=(o,G,r)=>r==='crush'?`拇指 ${N(G)} > 真实阈值 ${N(o.T)}`:r==='slip'?`防滑至少需 ${N(slipTrue(o))}，仅用 ${N(G)}`:`落在 [${N(slipTrue(o))}, ${N(o.T)}] 安全区间内`;
 
 function act(s){
  const o=OBJ[gs.o];
- if(s===1){gs.step=1;gs.belief=o.pr;gs.G=null;gs.log=['① Astra：'+o.astra];}
- if(s===2){if(gs.step<1)act(1);gs.step=2;gs.belief=o.po;gs.G=null;gs.log=gs.log.slice(0,1).concat('② 轻捏：'+o.probe);}
- if(s===3){if(gs.step<1)act(1);const noProbe=gs.step<2&&o.pr!==o.po;const a=allocate(o,gs.belief);gs.step=3;gs.G=a.G;
-  gs.log=gs.log.filter(x=>!/^[③④]/.test(x)).concat(`③ 分力${noProbe?'（未轻捏）':''}：`+a.why+` 拇指 ${N(a.G)}，两指各 ${N(a.G/2)}。`);}
- if(s===4){if(gs.step<3)act(3);gs.step=4;const r=outcome(o,gs.G),fx=outcome(o,2);
-  gs.log=gs.log.filter(x=>!/^④/.test(x)).concat(`④ 结果对比：分力器 ${RES[r]}（${explain(o,gs.G,r)}）；默认 2 N ${RES[fx]}（${explain(o,2,fx)}）。`);}
+ if(s===1&&gs.step<1){gs.step=1;gs.log.push(`① Astra 看图：${o.astra} 手指下区域标为“${o.lab}”。`);}
+ if(s===2){if(gs.step<1)act(1);if(gs.step<2){gs.step=2;gs.prior=prior(o);gs.post=gs.prior.slice();
+  const g=Math.sqrt(o.lo*o.hi),m=g*o.k;
+  gs.log.push(`② 翻译成风险值：手写规则取安全力范围的几何平均 √(${o.lo}×${o.hi}) = ${N(g)}${o.k!==1?`，“${o.lab}”×${o.k}`:''} → “多大力会坏”中位数 ${N(m)}，带不确定度（蓝色曲线）。压坏概率 5% 的力：${N(quant(gs.post,.05))}。<span class="note">CensorBayes 做的就是这一步，只是用训练好的神经网络代替这条规则。</span>`);}}
+ if(s===3){if(gs.hist.length>=6)return;if(gs.step<2)act(2);if(gs.step===3)act(4);
+  const a=allocate(o,gs.post),r=outcome(o,a.G),n=gs.hist.length+1;
+  gs.hist.push({G:a.G,r,upd:false});gs.step=3;
+  gs.log.push(`③ 第 ${n} 次抓取：${a.why} 拇指 ${N(a.G)}，两指各 ${N(a.G/2)} → <b class="r-${r}">${RES[r]}</b>。${n===1?`（对比：固定 2 N 会${RES[outcome(o,2)]}。）`:''}`);}
+ if(s===4){if(gs.step<3&&gs.hist.length<6)act(3);if(gs.step===3){const h=gs.hist[gs.hist.length-1],lF=Math.log(h.G),q0=quant(gs.post,.05);
+  gs.post=norm(gs.post.map((p,i)=>p*(h.r==='crush'?1-Phi((GX[i]-lF)/EDGE):Phi((GX[i]-lF)/EDGE))));h.upd=true;gs.step=4;
+  const q1=quant(gs.post,.05);
+  gs.log.push(`④ 贝叶斯更新：记下“${N(h.G)} ${h.r==='crush'?'压坏 → 会坏的力 ≤ '+N(h.G):'没坏 → 会坏的力 > '+N(h.G)}”，把信念里不符合的部分删掉。5% 上限 ${N(q0)} → ${N(q1)}。${h.r==='crush'?'下次会用更小的力。':q1-q0<.02*q0?'几乎不变：这次的力本来就远低于估计会坏的力。':'下次可以用更大的力。'}`);}}
  drawG();
 }
 
 function drawG(){
- const o=OBJ[gs.o],ink=css('--ink'),mut=css('--mut'),ag=css('--ag'),lk=css('--lk');
- $('gframes').innerHTML=PH.map(([p,l])=>`<figure><img src="img/f_${o.f}_${p}_v0.jpg" alt="${o.name}：${l}"><figcaption>${l}</figcaption></figure>`).join('');
- $('gverdict').innerHTML=`仿真默认 2 N 抓取${o.name}：<b class="${o.sim==='held'?'ok':'bad'}">${o.sim==='held'?'拿住':'提起时滑落'}</b>${o.f==='012_strawberry'?'（但 2 N 已落入草莓 0.5–2 N 压伤区间）':''}`;
- const gax=$('gax'),narrow=(gax.parentNode.clientWidth||640)<560,W=narrow?400:640;gax.setAttribute('viewBox',`0 0 ${W} 150`);
- const L0=Math.log(.1),L1=Math.log(100),ml=20,mr=20,X=f=>ml+(W-ml-mr)*(Math.log(f)-L0)/(L1-L0),yb=110;
+ const o=OBJ[gs.o],ink=css('--ink'),mut=css('--mut'),ag=css('--ag'),lk=css('--lk'),ok=css('--ok'),wn=css('--warn');
+ $('gimg').src=`img/obj_${o.f}.jpg`;$('gimg').alt=o.name;
+ $('ghist').innerHTML=gs.hist.length?gs.hist.map((h,i)=>`<tr><td>第 ${i+1} 次</td><td class="n">${N(h.G)}</td><td class="r-${h.r}">${RES[h.r]}</td><td>${h.upd?(h.r==='crush'?`${N(h.G)} 会坏`:`${N(h.G)} 不坏`):'<span class="note">待更新</span>'}</td></tr>`).join(''):'<tr><td colspan="4" class="note">还没抓。经验为空。</td></tr>';
+ const gax=$('gax'),narrow=(gax.parentNode.clientWidth||640)<560,W=narrow?400:640;gax.setAttribute('viewBox',`0 0 ${W} 170`);
+ const L0=Math.log(.1),L1=Math.log(100),ml=20,mr=20,X=f=>ml+(W-ml-mr)*(Math.log(f)-L0)/(L1-L0),yb=118,top=26;
  let a=`<line x1="${ml}" x2="${W-mr}" y1="${yb}" y2="${yb}" stroke="${ink}"/>`;
  (narrow?[.1,1,10,100]:[.1,.3,1,3,10,30,100]).forEach(t=>{a+=`<line x1="${X(t)}" x2="${X(t)}" y1="${yb}" y2="${yb+5}" stroke="${ink}"/><text x="${X(t)}" y="${yb+20}" text-anchor="middle" font-size="12" fill="${mut}">${t} N</text>`;});
  if(gs.step>=1){
   const hard=K*o.mh*G9/(2*MUH);
-  a+=`<rect x="${ml}" y="30" width="${X(hard)-ml}" height="${yb-30}" fill="${mut}" fill-opacity=".16"/><text x="${ml+6}" y="44" font-size="12" fill="${mut}">估计会滑 (&lt; ${N(hard)})</text>`;
-  const b=gs.belief,pts=[];
-  for(let i=0;i<=160;i++){const lf=L0+(L1-L0)*i/160;pts.push([X(Math.exp(lf)),Math.exp(-((lf-b[0])**2)/(2*b[1]*b[1]))/b[1]]);}
-  a+=`<path d="M${pts.map(([x,v])=>x.toFixed(1)+','+(yb-v*15.5).toFixed(1)).join('L')}" fill="${ag}" fill-opacity=".2" stroke="${ag}" stroke-width="2"/>`;
-  const q=Math.exp(b[0]-Z5*b[1]),r=X(q)>W*.7;
-  a+=`<line x1="${X(q)}" x2="${X(q)}" y1="30" y2="${yb}" stroke="${ag}" stroke-width="2" stroke-dasharray="3 3"/><text x="${r?X(q)-4:X(q)+4}" y="${r?60:42}" ${r?'text-anchor="end"':''} font-size="12" fill="${ag}">5% 上限 ${N(q)}</text>`;
+  a+=`<rect x="${ml}" y="${top}" width="${Math.max(0,X(hard)-ml)}" height="${yb-top}" fill="${mut}" fill-opacity=".16"/><text x="${ml+6}" y="${top+14}" font-size="12" fill="${mut}">会滑 (&lt; ${N(hard)})</text>`;
  }
- if(gs.truth){const rt=X(o.T)>W*.75;a+=`<line x1="${X(o.T)}" x2="${X(o.T)}" y1="26" y2="${yb}" stroke="${lk}" stroke-width="2"/><text x="${rt?X(o.T)-4:X(o.T)+4}" y="${yb-6}" ${rt?'text-anchor="end"':''} font-size="12" fill="${lk}">真实阈值 ${N(o.T)}</text>`+
-  `<line x1="${X(slipTrue(o))}" x2="${X(slipTrue(o))}" y1="22" y2="${yb}" stroke="${ink}" stroke-width="2"/><text x="${X(slipTrue(o))+4}" y="22" font-size="12" fill="${ink}">真实防滑 ${N(slipTrue(o))}</text>`;}
- const mark=(f,c,lab,dy)=>`<path d="M${X(f)},${yb-1} l-7,-12 h14z" fill="${c}"/><text x="${X(f)}" y="${yb+34+dy}" text-anchor="middle" font-size="12" font-weight="600" fill="${c}">${lab}</text>`;
- a+=mark(2,lk,'默认 2 N',gs.G&&Math.abs(Math.log(gs.G/2))<.6?13:0);
- if(gs.G)a+=mark(gs.G,ink,'分力器 '+N(gs.G),0);
+ if(gs.step>=2){
+  const mx=Math.max(...gs.prior,...gs.post),sc=(yb-top-8)/mx;
+  const path=p=>{let d='';GX.forEach((x,i)=>{if(x<L0||x>L1)return;d+=(d?'L':'M')+X(Math.exp(x)).toFixed(1)+','+(yb-p[i]*sc).toFixed(1);});return d;};
+  a+=`<path d="${path(gs.post)}" fill="${ag}" fill-opacity=".2" stroke="${ag}" stroke-width="2"/>`;
+  if(gs.hist.some(h=>h.upd))a+=`<path d="${path(gs.prior)}" fill="none" stroke="${mut}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  const q=quant(gs.post,.05),r=X(q)>W*.7;
+  a+=`<line x1="${X(q)}" x2="${X(q)}" y1="${top}" y2="${yb}" stroke="${ag}" stroke-width="2" stroke-dasharray="3 3"/><text x="${r?X(q)-4:X(q)+4}" y="${top+30}" ${r?'text-anchor="end"':''} font-size="12" fill="${ag}">5% 上限 ${N(q)}</text>`;
+ }
+ if(gs.truth){const rt=X(o.T)>W*.75;a+=`<line x1="${X(o.T)}" x2="${X(o.T)}" y1="${top-4}" y2="${yb}" stroke="${lk}" stroke-width="2"/><text x="${rt?X(o.T)-4:X(o.T)+4}" y="${top+48}" ${rt?'text-anchor="end"':''} font-size="12" fill="${lk}">真会坏 ${N(o.T)}</text>`+
+  `<line x1="${X(slipTrue(o))}" x2="${X(slipTrue(o))}" y1="${top-8}" y2="${yb}" stroke="${ink}" stroke-width="2"/><text x="${X(slipTrue(o))+4}" y="${top-10}" font-size="12" fill="${ink}">真防滑 ${N(slipTrue(o))}</text>`;}
+ const col={held:ok,crush:lk,slip:wn};
+ gs.hist.forEach((h,i)=>{const last=i===gs.hist.length-1;
+  a+=`<path d="M${X(h.G)},${yb-1} l-7,-12 h14z" fill="${col[h.r]}" fill-opacity="${last?1:.45}"/>`+(last?`<text x="${X(h.G)}" y="${yb+36}" text-anchor="middle" font-size="12" font-weight="600" fill="${ink}">第 ${i+1} 次 ${N(h.G)}</text>`:'');});
  gax.innerHTML=a;
- $('glog').innerHTML=gs.log.map(x=>`<li>${x}</li>`).join('')||'<li class="note">点击 ① Astra 看图 开始演示。</li>';
- document.querySelectorAll('#gsteps button').forEach(b=>b.classList.toggle('done',+b.dataset.s<=gs.step));
+ $('glog').innerHTML=gs.log.map(x=>`<li>${x}</li>`).join('')||'<li class="note">点击 ① 开始；③ ④ 可以反复点（最多 6 次，和实验一样），看经验怎样改变信念和用力。</li>';
+ $('gbtn3').textContent=gs.hist.length>=6?'③ 已抓 6 次（同实验）':gs.hist.length?`③ 再抓一次（第 ${gs.hist.length+1} 次）`:'③ 分力并抓取';$('gbtn3').disabled=gs.hist.length>=6;
+ document.querySelectorAll('#gsteps button').forEach(b=>{const s=+b.dataset.s;b.classList.toggle('done',s<=2?gs.step>=s:gs.step===s);});
 }
 
 // ---- End-to-end results (task N)
@@ -606,13 +621,13 @@ function drawN(){
  s.innerHTML=a;
 }
 drawN();
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawN);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{drawN();drawG();});
 $('gsteps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)act(+b.dataset.s);});
 $('gtruth').addEventListener('click',e=>{gs.truth=!gs.truth;e.currentTarget.setAttribute('aria-pressed',gs.truth);e.currentTarget.textContent=gs.truth?'隐藏真实值':'显示真实值';drawG();});
-const greset=()=>{gs={o:$('gobj').value,step:0,belief:null,G:null,truth:gs.truth,log:[]};drawG();};
+const greset=()=>{gs={o:$('gobj').value,step:0,prior:null,post:null,hist:[],truth:gs?gs.truth:false,log:[]};drawG();};
 $('greset').addEventListener('click',greset);$('gobj').addEventListener('change',greset);
 new ResizeObserver(()=>drawG()).observe($('gax').parentNode);
-drawG();
+greset();
 </script>
 </body>
 </html>
