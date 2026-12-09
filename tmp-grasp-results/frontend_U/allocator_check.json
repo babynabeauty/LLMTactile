@@ -1,0 +1,70 @@
+{
+  "q": {
+    "014_lemon": {
+      "model": {
+        "mean_alloc_ok_frac": 0.7862745098039216,
+        "success": 46,
+        "broke": 0,
+        "dropped": 2,
+        "n": 48
+      },
+      "model_novlm": {
+        "mean_alloc_ok_frac": 0.17647058823529413,
+        "success": 42,
+        "broke": 0,
+        "dropped": 6,
+        "n": 48
+      }
+    },
+    "061_foam_brick": {
+      "model": {
+        "mean_alloc_ok_frac": 1.0,
+        "success": 48,
+        "broke": 0,
+        "dropped": 0,
+        "n": 48
+      },
+      "model_novlm": {
+        "mean_alloc_ok_frac": 1.0,
+        "success": 48,
+        "broke": 0,
+        "dropped": 0,
+        "n": 48
+      }
+    }
+  },
+  "s": {
+    "014_lemon": {
+      "model": {
+        "mean_alloc_ok_frac": 0.7611111111111111,
+        "success": 43,
+        "broke": 2,
+        "dropped": 3,
+        "n": 48
+      },
+      "model_novlm": {
+        "mean_alloc_ok_frac": 0.17647058823529413,
+        "success": 37,
+        "broke": 1,
+        "dropped": 10,
+        "n": 48
+      }
+    },
+    "061_foam_brick": {
+      "model": {
+        "mean_alloc_ok_frac": 0.8431372549019608,
+        "success": 41,
+        "broke": 0,
+        "dropped": 7,
+        "n": 48
+      },
+      "model_novlm": {
+        "mean_alloc_ok_frac": 0.058823529411764705,
+        "success": 14,
+        "broke": 0,
+        "dropped": 34,
+        "n": 48
+      }
+    }
+  }
+}
