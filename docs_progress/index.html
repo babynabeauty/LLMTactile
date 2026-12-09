@@ -181,8 +181,8 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
    <b>核心 Idea：</b>单靠程序化 RUA（类似 PyRUA-Dex）能根据几何形状把手精准送到位，但回答不了“碰到物体后该用多大力”——力小了滑落，力大了压坏。我们将抓取拆成两个模块：<b>抓取程序</b>由编码 Agent 离线学出冻结 Python 程序 <code>policy.py</code>，解决手到位与零样本泛化；<b>力原语</b>封装为锁定原语，由 <b>Astra 先验 → CensorBayes 风险值 + 删失贝叶斯更新 → SOCP 分力器</b> 决定每根手指的力，目标是<b>第一次抓新物体就成功（提起 5 cm、保持 2 秒、不滑、不坏）</b>，并且越抓越准。
   </p>
   <div class="kpi-row">
-   <div class="kpi"><b>模块 A · RUA 抓取程序</b><span>留出 4 物体零样本拿住率 <em>30% → 66%</em>（固定模板 → 编码 Agent；仅改 1 个文件，约 35 min 收敛，部署 0 大模型调用）</span></div>
-   <div class="kpi"><b>模块 B · CensorBayes + 分力器（力原语）</b><span>Astra 先验 → 风险值（多大力会坏）→ 每抓一次贝叶斯更新 → SOCP 分力器，决定每根手指用多大力；实验结果待验证，暂不列出。</span></div>
+   <div class="kpi"><b>模块 A · RUA 抓取程序</b><span>编码 Agent 在仿真里迭代出约 45 行只看形状的几何规则（任务 G 的程序；仅改 1 个文件，约 36 min 收敛，部署 0 大模型调用）。结果见“端到端结果”。</span></div>
+   <div class="kpi"><b>模块 B · CensorBayes + 分力器（力原语）</b><span>Astra 先验 → 风险值（多大力会坏）→ 每抓一次贝叶斯更新 → SOCP 分力器，决定每根手指用多大力。结果见“端到端结果”。</span></div>
   </div>
  </div>
 </header>
@@ -196,7 +196,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
    <div class="pipe-group mod-a active" id="card-rua" onclick="openModule('rua', true)" role="button" tabindex="0">
     <div class="pg-head">
      <div class="pg-title"><span class="tag ag">模块 A</span> RUA 抓取程序（手到位）</div>
-     <span class="pg-cta">查看做法 · 训练 · 实验 ↓</span>
+     <span class="pg-cta">查看做法 · 训练 ↓</span>
     </div>
     <div class="steps-3">
      <figure class="step-card">
@@ -242,7 +242,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
 <!-- ==================== MODULE TABS ==================== -->
 <div class="tab-bar" id="detail-workspace">
  <div class="tab-inner" role="tablist">
-  <button class="tab-btn active" data-tab="rua" onclick="openModule('rua', false)" role="tab">模块 A：RUA 抓取（做法 · 训练 · 实验）</button>
+  <button class="tab-btn active" data-tab="rua" onclick="openModule('rua', false)" role="tab">模块 A：RUA 抓取（做法 · 训练）</button>
   <button class="tab-btn" data-tab="force" onclick="openModule('force', false)" role="tab">模块 B：CensorBayes + 分力器（做法 · 训练）</button>
   <button class="tab-btn" data-tab="status" onclick="openModule('status', false)" role="tab">端到端结果：模块 A + 模块 B</button>
  </div>
@@ -257,11 +257,11 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
   <div class="loop">
    <div class="n hl"><b>① 读分阶段报告</b>查看哪一步失败最多及死因</div><div class="a"><span>→</span></div>
    <div class="n hl"><b>② 改 <code>policy.py</code></b>唯一允许修改的文件，只看形状</div><div class="a"><span>→</span></div>
-   <div class="n"><b>③ 批量仿真试抓</b>9 物体 × 24 随机摆放（~3 min）</div><div class="a"><span>→</span></div>
+   <div class="n"><b>③ 批量仿真试抓</b>12 物体 × 24 随机摆放（~3 min）</div><div class="a"><span>→</span></div>
    <div class="n"><b>④ 分阶段打分</b>靠近 → 碰到 → 拿住</div><div class="a"><span>→</span></div>
    <div class="n"><b>⑤ 冻结程序</b>换新物体零样本评测</div>
   </div>
-  <p class="note" style="margin-bottom:18px">单次完整训练耗时约 <b>35 分钟</b>、消耗约 <b>9 万 token</b>；每次评估对物体的位置、朝向、摩擦、质量全部随机化，感知只给带噪声的表面点。</p>
+  <p class="note" style="margin-bottom:18px">端到端用的是任务 G 训练出的程序 <code>agent_G.py</code>。单次完整训练耗时约 <b>36 分钟</b>、消耗约 <b>9 万 token</b>；每次评估对物体的位置、朝向、摩擦、质量全部随机化，感知只给带噪声的表面点。</p>
 
   <div class="grid-2">
    <div class="card top-ag">
@@ -278,38 +278,17 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
      <li><b>重定中心与避把手</b>：用表面点包围盒重新定中心；当上截面接近圆时用圆拟合找杯身主体，从把手另一侧抓取。</li>
      <li><b>按截面选手型</b>：水平截面细长时，手腕对准窄轴，从较短一侧用倾斜 −30° 的整手包裹；其余用三指。</li>
      <li><b>自适应手腕高度</b>：手腕高度随物体高度连续调整，又高又窄的物体额外抬高 25 mm。</li>
+     <li><b>矮扁物体</b>：高宽比 &lt; 0.8 时用 −30° 包裹、向内偏移 10 mm（只在三个面包上触发）。</li>
     </ul>
    </div>
   </div>
 
   <!-- Collapsible training objects (moved out of top!) -->
   <details class="train-fold">
-   <summary>展开查看 9 个训练物体（覆盖局部损坏 / 整体易碎 / 整体坚硬三类）</summary>
+   <summary>展开查看 12 个训练物体（局部损坏 / 整体易碎 / 整体坚硬三组各 3 个，另有 3 个面包的刚体替身：肉桂卷、编织面包、凯撒面包，下图未列出）</summary>
    <div class="objs" id="trainobjs"></div>
   </details>
 
-  <div class="sub-h"><span class="tag ag">实验结果</span><h3>2. 模块 A 实验：留出 4 个新物体的零样本拿住率</h3></div>
-  <p class="note">训练物体换新摆放（9×24），留出物体（4×48）；全程使用固定默认力（拇指 2 N、两指各 1 N），用于隔离评估“手到位”的能力。</p>
-
-  <div class="grid-2" style="margin-top:12px">
-   <div>
-    <div class="tw">
-     <table>
-      <thead><tr><th>抓取程序</th><th class="n">训练(新摆放)</th><th class="n">留出(4物体)</th><th class="n">横放鸡蛋</th></tr></thead>
-      <tbody>
-       <tr><td>固定模板</td><td class="n">48%</td><td class="n">30%</td><td class="n">6%</td></tr>
-       <tr><td><b>编码 Agent 学的抓取程序</b></td><td class="n">78%</td><td class="n us">66%</td><td class="n us">75%</td></tr>
-      </tbody>
-     </table>
-    </div>
-    <p class="so"><b>核心结论：</b>留出新物体上比固定模板高 36 个百分点（30% → <b>66%</b>，横放鸡蛋 6% → 75%），没有一个物体变差；规则只看形状、不认物体。剩余失败集中在重物（汤罐 0%、鹅蛋 4%）：手已到位合拢，提起时因默认 2 N 力不够而滑落——这正是需要 <b>模块 B</b> 接管的原因。</p>
-   </div>
-   <div class="card">
-    <h3>4 个留出物体逐项对比（每个 48 次随机摆放）</h3>
-    <div class="ho" id="holdout"></div>
-    <div class="tot">合计（192 次）：固定模板 30% → <b style="color:var(--ag)">编码 Agent 66%</b>（无一物体退化）。</div>
-   </div>
-  </div>
  </div>
 </section>
 
@@ -516,9 +495,6 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 const TRAIN=[['012_strawberry','草莓'],['015_peach','桃'],['014_lemon','柠檬'],['paper_cup','纸杯'],['glass_cup','玻璃杯'],['teacup','茶杯'],['056_tennis_ball','网球'],['061_foam_brick','泡沫砖'],['005_tomato_soup_can','汤罐']];
 $('trainobjs').innerHTML=TRAIN.map(([f,n])=>`<figure><img src="img/obj_${f}.jpg" alt="${n}" loading="lazy"><figcaption>${n}</figcaption></figure>`).join('');
 
-const HO=[['018_plum','李子',[88,98]],['lightbulb','灯泡',[23,85]],['goose_egg_lying','横放鹅蛋',[2,4]],['egg_lying','横放鸡蛋',[6,75]]];
-const HL=['固定模板','编码 agent'];
-$('holdout').innerHTML=HO.map(([f,n,v])=>`<img src="img/obj_${f}.jpg" alt="${n}" loading="lazy"><div><div class="nm">${n}</div><div class="hb">${v.map((x,i)=>`<span>${HL[i]}</span><span class="t"><i class="${i===1?'us':''}" style="width:${x}%"></i></span><span class="v">${x}%</span>`).join('')}</div></div>`).join('');
 
 // ---- Interactive Force Demo (Module B): Astra -> risk value -> allocate & grasp -> Bayes update -> grasp again
 // Illustrative numbers only. The belief is over log θ (the thumb force that would damage the object)
