@@ -5,49 +5,25 @@
 
 ---
 
-## 当前任务：2026-12-09-grasp-U
-
-- 发布者：云端 Claude 会话（抓取线）
-- 执行者：5090 上的 agent（或你本人）
-- 修复接线后重跑风险模型 CensorBayes 的端到端连抓：任务 Q 的模型（组平均起点）和任务 S 的模型（手写先验起点）各跑 `censorbayes`（+ 更新）和 `censorbayes_prior`（不更新）。**不训练**。其余做法任务 P / Q / R 已跑过，不重跑。不改风险线文件和 `TASK_risk.md`。
-
-### 规则
-
-1. 先 `git pull`，然后严格按顺序执行。pull 之前照旧看一眼：`git fetch github && git diff --stat HEAD github/main`；风险线如果正在用 GPU，等它跑完再开始。
-2. 输出用 `tee` 写进 `outputs/risk_mvp/task_logs_grasp`。失败时**不要修改代码**，把日志给用户。
-3. **不调用编码 agent，不重新训练**。用任务 N 的快照、`frontend_Q/censorbayes.pt`、`frontend_S/censorbayes_hw.pt`（都不要删、不要覆盖）。
-4. 最后只运行一次上传，`DEST=tmp-grasp-results`。上传成功后告诉用户"任务 2026-12-09-grasp-U 已完成"。
-
-### 目的（两次连抓，约 40 分钟）
-
-任务 T 发现接线错误：CensorBayes 的风险曲线交给分力器前没有改成凸曲线，分力器几乎每步无解、退回“先拿住”，任务 Q / R / S 的 CensorBayes 结果作废。已修复（`e2e.py`，49 个测试通过：交给分力器的曲线是凸的、分力器读到的值等于曲线值）。这次重跑，回答两个问题：风险模型比手写先验好还是差（手写 + 更新 76%）；改起点有没有用。设置和实例同 P / Q / R（同一种子、同一阈值覆盖）。
-
-**检查**：日志里分力器求解成功比例（`episodes.jsonl` 的 `alloc_ok_frac`）在柠檬、泡沫砖上应明显高于 0.06；如果仍约为 0.06，在 run_notes 里写明。
-
-### 步骤
-
-```bash
-cd ~/Documents/ChatGPT/Shiqi/tactile-genesis
-git pull --no-rebase --no-edit github main
-L=outputs/risk_mvp/task_logs_grasp; N=outputs/risk_mvp/frontend_N; Q=outputs/risk_mvp/frontend_Q; S=outputs/risk_mvp/frontend_S; U=outputs/risk_mvp/frontend_U
-mkdir -p $L && rm -f $L/*
-rm -rf $U && mkdir -p $U
-ls -la $N/snapshots $Q/censorbayes.pt $S/censorbayes_hw.pt 2>&1 | tee $L/0_inputs.txt
-.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py risk_mvp/tests/test_grasp.py 2>&1 | tee $L/0_tests.log
-.venv/bin/python risk_mvp/frontend/e2e.py seq --snapshots $N/snapshots --out $U/seq_q --methods censorbayes censorbayes_prior --censorbayes $Q/censorbayes.pt --instances 8 --grasps 6 --strength glass=10,30 porcelain=15,40 2>&1 | tee $L/1_seq_q.log
-.venv/bin/python risk_mvp/frontend/e2e.py seq --snapshots $N/snapshots --out $U/seq_s --methods censorbayes censorbayes_prior --censorbayes $S/censorbayes_hw.pt --instances 8 --grasps 6 --strength glass=10,30 porcelain=15,40 2>&1 | tee $L/2_seq_s.log
-git status --porcelain | tee $L/2_git_after.txt
-```
-
-### 上传（最后只运行这一次）
-
-```bash
-P=outputs/risk_mvp
-DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_U
-```
-
+## 当前任务：无（等用户确认下一步）
 
 ## 已完成任务（记录，不要再执行）
+
+### 2026-12-09-grasp-U（已完成）
+
+结果在 `tmp-grasp-results/frontend_U/`（提交 d398d2b）。修复接线后重跑 CensorBayes（设置和实例同 P / Q / R）：
+
+| 做法 | 成功 | 压坏 | 掉落 | 第 1 次 → 第 6 次 |
+|---|---|---|---|---|
+| CensorBayes（任务 Q 模型），不更新 | 76% | 3% | 20% | 76% → 77% |
+| CensorBayes（任务 Q 模型）+ 更新 | 76% | 4% | 21% | 76% → 76% |
+| 改起点（任务 S 模型），不更新 | 69% | 4% | 27% | 70% → 68% |
+| 改起点（任务 S 模型）+ 更新 | 76% | 4% | 20% | 70% → 78% |
+| 对照：手写不更新 / 手写 + 更新 | 68% / 76% | 3% / 4% | 29% / 21% | 69% → 68% / 68% → 75% |
+
+- CensorBayes 第 1 次抓就 76%（手写先验 69%），主要来自泡沫砖（100%，手写第 1 次 12%）和柠檬（88%，手写 79%）；草莓更差（不更新 77%、更新 62%，手写 88% / 79%）。泡沫砖不在训练数据里。更新对它没有额外提升。只有一个种子。
+- 改起点后基本等于手写方案，没有提升。
+- 分力器求解成功比例：柠檬 0.79（+ 更新）、泡沫砖 1.0，修复生效；改起点模型不更新时泡沫砖仍 0.06（它和手写先验一样把泡沫砖估得太脆）。
 
 ### 2026-12-09-grasp-T（已完成）
 
