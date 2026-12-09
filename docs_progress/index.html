@@ -368,7 +368,7 @@ ll   = logsumexp(lp + target_loglik, -1)
 <b>Loss = -mean(ll) + λ·(a²+b²+mean(c_r²+e_r²))</b>
     </div>
     <ul class="rules">
-     <li><b>端到端反传</b>：梯度直接穿过解析网格后验回传到 <code>PriorNet</code>（AdamW, lr=5e-4, OneCycleLR, 3000 steps, λ=0.01）。</li>
+     <li><b>端到端反传</b>：梯度直接穿过解析网格后验回传到 <code>PriorNet</code>（AdamW, lr=5e-4, OneCycleLR, 6000 steps, λ=0.01）。</li>
      <li><b>集成 + 熟悉度回退</b>：按物体 Bootstrap 训练 <i>M</i>=5 个成员取总方差；按新物体到最近训练物体的距离 <i>d</i> 算信任权重 <code>w = 1/(1+(d/τ)⁴)</code>，陌生材料自动退回组先验。</li>
     </ul>
    </div>
