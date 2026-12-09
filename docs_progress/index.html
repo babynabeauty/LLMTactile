@@ -471,6 +471,30 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
    <tbody id="nobj"></tbody>
   </table></div>
 
+  <div class="sub-h"><span class="tag lk">排查</span><h3>风险模型为什么不如手写先验（2026-12-09）</h3></div>
+  <p>先排除“接错了”：端到端里喂给 CensorBayes 的区域卡片和训练时用同一套函数拼出（Astra 标签与把握、理由、组别、手写先验特征，几何列都置零），没有发现不一致。再把任务 Q 训练好的模型拿出来，手工改 Astra 的输入看它的反应：</p>
+  <div class="grid-2">
+   <div>
+    <div class="tw"><table>
+     <thead><tr><th>输入（草莓 5 个区域，看第 2 块）</th><th class="n">CensorBayes</th><th class="n">手写规则</th></tr></thead>
+     <tbody>
+      <tr><td>全部“普通”</td><td class="n">1.48 N</td><td class="n">1.00 N</td></tr>
+      <tr><td>第 2 块标“易碎”</td><td class="n us-r">0.99 N</td><td class="n">0.45 N</td></tr>
+      <tr><td>第 2 块标“结实”</td><td class="n us-r">1.48 N</td><td class="n">1.38 N</td></tr>
+      <tr><td colspan="3" class="note" style="padding-top:12px"><b>柠檬：改 Astra 给的安全力范围</b></td></tr>
+      <tr><td>Astra 说 2–8 N</td><td class="n">1.85 N</td><td class="n">4.05 N</td></tr>
+      <tr><td>Astra 说 8–30 N</td><td class="n us-r">2.26 N</td><td class="n">15.5 N</td></tr>
+     </tbody>
+    </table></div>
+    <p class="note">数值为“多大力会坏”的中位数。接触读数和理由文字是手工设定的，不是端到端里的真实卡片（真实卡片在 5090 上）。</p>
+   </div>
+   <div>
+    <p class="so red"><b>模型几乎不理会 Astra</b>：Astra 的数字放大 4 倍，它的估计只变 20%；“易碎”只把弱点从 1.48 N 降到 0.99 N，“结实”完全不起作用。估计基本停在局部易碎组的组平均 1.47 N 附近——所以草莓弱点估得不够低（压坏），柠檬被拉向草莓和桃估得太脆。</p>
+    <p class="so"><b>原因</b>：① 每组只有 3 个训练物体、只有“坏 / 没坏”，学不出“易碎 → 阈值低”；② 网络从组平均出发做修正，而拟合出的组先验认为同一物体各区域强度几乎一样（区域差异 0.01–0.2）；③ 熟悉度回退：对自己的信任只有 0.5–0.74，一半左右被拉回组平均。另外发现泡沫砖不在训练数据里（坚硬组只有网球和汤罐），原因未查。</p>
+    <p class="so"><b>对策（任务 S）</b>：改起点——让网络在<b>手写先验</b>上做修正，熟悉度回退也退回手写先验。没学到东西时它就等于“手写 + 更新”，数据够时再纠正手写规则的误差。</p>
+   </div>
+  </div>
+
   <div class="grid-2" style="margin-top:22px">
    <div class="card">
     <h3>局限</h3>
@@ -483,6 +507,7 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
    <div class="card">
     <h3>下一步</h3>
     <ul class="rules">
+     <li><b>风险模型改起点（任务 S）</b>：在手写先验上做修正，看能否超过手写 + 更新。</li>
      <li><b>滑落收紧</b>：剩下的失败以掉落为主（手写 + 更新：掉落 21%、压坏 4%）。</li>
      <li><b>模块 A</b>：茶杯、汤罐、纸杯的抓法。</li>
      <li>之后：物体扩充后重训风险模型；按压强判损坏；面包用 FEM 软体 + SoftVTBench 形变判定。</li>

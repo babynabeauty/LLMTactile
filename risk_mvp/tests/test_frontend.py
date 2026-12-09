@@ -491,3 +491,38 @@ def test_e2e_censorbayes_cards_and_hazard():
     finally:
         ES.load_model, ES.model_hazard = real
         ES._e2e_cb = False
+
+
+def test_e2e_censorbayes_handwritten_base():
+    """train-cb --base handwritten: an untrained ensemble is the handwritten prior + exact update (the 'bayes' method),
+    and a group-prior ensemble is untouched by the patch."""
+    torch = pytest.importorskip('torch')
+    from risk_mvp import bayes_prior as BP, censor_bayes as CB
+    from risk_mvp.frontend import e2e
+    from risk_mvp.risk_model import TACT_DIM
+    K = 5
+    vlm = {'1': dict(label='fragile', confidence=.8, reason='soft spot'), '3': dict(label='strong', confidence=.6)}
+    vobj = dict(strength='fragile', safe_force_N=[.5, 2.], confidence=.7)
+    rec = dict(thresholds_N=[2.]*K, condition='plain', variant='a', instance=0, vlm=vlm, vlm_object=vobj)
+    tact = np.zeros((K, TACT_DIM))
+    arc = [dict(region=1, broke=True, lower=.2, upper=.6, max_force=.6, hist=None),
+           dict(region=0, broke=False, lower=.8, upper=np.inf, max_force=.8, hist=None)]
+    s = e2e.cb_samples([rec, rec], '012_strawberry', [(tact, {}, {})]*2, [[], arc])
+    e2e.install_hw_base()
+    gp = dict(local=dict(median_N=1.5, sigma_obj=.6, sigma_region=.2))
+    net = CB.PriorNet(s[0]['cards'].shape[1]).eval()           # zero-initialised heads: no correction
+    hw = CB.Ensemble([net], s, dict(gp, **{e2e.HW_BASE: True}))
+    mu_s, sd_s, mu_d, sd_d, _, _ = hw.params(s, K)
+    ref = BP.prior_params(vlm, vobj, K)
+    assert np.isclose(mu_s[0].item(), ref[0]) and np.isclose(sd_s[0].item(), ref[1])
+    assert np.allclose(mu_d[0].numpy(), ref[2], atol=1e-6) and np.allclose(sd_d[0].numpy(), ref[3], atol=1e-6)
+    med_cb = np.exp((CB.X[None, None]*hw.logpost(s, K)[0].exp()).sum(-1).numpy())     # geometric posterior means
+    for b, rows in enumerate(([], arc)):                    # the handwritten 'bayes' belief, on its own grid
+        med_bp = np.exp(BP.posterior(vlm, vobj, K, rows)@BP.X)
+        assert np.allclose(med_cb[b], med_bp, rtol=.03), (b, med_cb[b], med_bp)
+    assert med_cb[1, 1] < med_cb[0, 1] < med_cb[0, 0]          # fragile region lower; a break lowers it further
+    grp = CB.Ensemble([net], s, gp)                            # the group prior: as before
+    assert np.isclose(grp.params(s, K)[0][0].item(), np.log(1.5))
+    train = [dict(s[0], rows=[dict(region=1, broke=True, lower=.2, upper=.6)], arc_rows=[])]*4
+    net2 = CB.train_one(train, dict(gp, **{e2e.HW_BASE: True}), steps=2, batch_size=2)    # trains through the patch
+    assert np.isfinite(CB.Ensemble([net2], train, dict(gp, **{e2e.HW_BASE: True})).hazard(s, K).numpy()).all()

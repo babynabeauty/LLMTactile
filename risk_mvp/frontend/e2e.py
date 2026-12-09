@@ -221,7 +221,8 @@ def cb_train(a):
     """Train CensorBayes as the risk line does (train_risk.py --data multi --no-geometry --model censorbayes, no touch
     probe): base prior = per-group constants fitted to the censored outcomes, M prior networks on top, the familiarity
     fallback. Training objects: multi_data.SPLIT's train objects of the four groups (plum, lightbulb, goose egg and the
-    sesame ring held out). Saves the whole ensemble (torch.save, pickled)."""
+    sesame ring held out). --base handwritten: the networks correct the handwritten prior instead (install_hw_base).
+    Saves the whole ensemble (torch.save, pickled)."""
     import torch
     from risk_mvp import censor_bayes as CB, multi_data as MD
     from risk_mvp.risk_model import GEOM_DIM, N_LABELS, TACT_DIM
@@ -235,10 +236,54 @@ def cb_train(a):
     grp = CB.fit_restricted(train_s, 'grp', tact0, prior_col, seed=a.seed, log=print)
     gp = grp.group_prior_dict()
     print('group priors (censored fit):', json.dumps(gp), flush=True)
+    if a.base == 'handwritten':
+        install_hw_base()
+        gp[HW_BASE] = True
+        print('base prior: the handwritten prior (bayes_prior.prior_params) of every sample', flush=True)
     ens = CB.train(train_s, gp, members=a.members, steps=a.steps, seed=a.seed, lam=.01, device=str(DEVICE), log=print)
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    torch.save(dict(ensemble=ens, group_priors=gp, data=info, members=a.members, steps=a.steps, seed=a.seed), a.out)
+    torch.save(dict(ensemble=ens, group_priors=gp, data=info, members=a.members, steps=a.steps, seed=a.seed,
+                    base=a.base), a.out)
     print(f'familiarity tau {ens.tau:.3f}; WROTE {a.out}')
+
+
+HW_BASE = '_handwritten_base'      # key in the group-prior dict: correct the handwritten prior, not the group prior
+HW_KMAX = 32                       # regions padded to this in the per-sample base vector
+
+
+def install_hw_base():
+    """CensorBayes with the handwritten prior as its starting point (train-cb --base handwritten). The networks learn
+    corrections to each sample's handwritten prior (bayes_prior.prior_params: Astra's safe-force range, x.45 on a
+    fragile region, x1.4 on a strong one; the soft objects' population prior) instead of to the group prior, and the
+    familiarity fallback returns to it, so an untrained or unsure model IS the handwritten 'bayes' method. Patches
+    censor_bayes.group_vec / base_params (risk_mvp/censor_bayes.py is not edited); only a group-prior dict carrying
+    HW_BASE switches, so models trained with the group prior are unchanged."""
+    from risk_mvp import bayes_prior as BP, censor_bayes as CB
+    import torch
+    if getattr(CB, '_e2e_hw', False):
+        return
+    real_vec, real_base = CB.group_vec, CB.base_params
+
+    def group_vec(s, gpri):
+        if not gpri.get(HW_BASE):
+            return real_vec(s, gpri)
+        obj = s['obj']
+        k = len(obj['label'])
+        if k > HW_KMAX:
+            raise ValueError(f'{k} regions > HW_KMAX {HW_KMAX}')
+        mu_s, sd_s, mu_d, sd_d = BP.prior_params(obj.get('vlm') or {}, obj.get('vlm_object') or {}, k,
+                                                 **(obj.get('bayes_kw') or {}))
+        if obj.get('prior_median_N'):                     # soft objects: the population prior
+            mu_s, sd_s = float(np.log(obj['prior_median_N'])), float(obj['prior_sigma'])
+        pad = HW_KMAX-k
+        return [float(mu_s), float(sd_s)]+list(np.pad(mu_d, (0, pad)))+list(np.pad(sd_d, (0, pad), constant_values=1.))
+
+    def base_params(gp, K):
+        if gp.shape[1] == 3:
+            return real_base(gp, K)
+        return gp[:, 0], gp[:, 1], gp[:, 2:2+K], gp[:, 2+HW_KMAX:2+HW_KMAX+K]
+    CB.group_vec, CB.base_params = group_vec, base_params
+    CB._e2e_hw = True
 
 
 def group_of(oid: str) -> str:
@@ -288,6 +333,8 @@ def install_censorbayes():
         ck = torch.load(path, map_location='cpu', weights_only=False)
         if isinstance(ck, dict) and 'ensemble' in ck:
             ens = ck['ensemble']
+            if ens.gpri.get(HW_BASE):
+                install_hw_base()
             # on the CPU (a few dozen samples per grasp); Genesis makes CUDA torch's default device, so hazard()
             # runs under an explicit CPU device context
             ens.device = 'cpu'
@@ -380,7 +427,9 @@ def main():
     c.add_argument('--out', type=Path, required=True)
     c.add_argument('--appearance', type=Path, default=ROOT/'outputs/risk_mvp/appearance')
     c.add_argument('--members', type=int, default=5)
-    c.add_argument('--steps', type=int, default=4000)
+    c.add_argument('--steps', type=int, default=6000)
+    c.add_argument('--base', choices=('group', 'handwritten'), default='group',
+                   help='prior the networks correct: the group prior (as the risk line) or the handwritten prior')
     c.add_argument('--seed', type=int, default=0)
     q = sub.add_parser('seq', help='extra arguments are passed to eval_seq.py')
     q.add_argument('--snapshots', type=Path, required=True)
