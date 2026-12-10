@@ -496,7 +496,7 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
    <tbody id="nobj"></tbody>
   </table></div>
 
-  <div class="sub-h" style="margin-top:30px"><span class="tag ms">软面包</span><h3>软面包：PoseCoder + HandPrior / ForceBelief（2026-12-10，任务 W1b / W2）</h3></div>
+  <div class="sub-h" style="margin-top:30px"><span class="tag ms">软面包</span><h3>软面包：PoseCoder + HandPrior / ForceBelief（2026-12-10，任务 W1b / W2 / W3）</h3></div>
   <p>SoftVTBench 的 6 个面包，FEM 软体仿真，材料是 SoftVTBench 公布的参数，手用 PoseCoder 的抓法（6 个都选包裹抓）。判坏按 SoftVTBench：整体形变 d &gt; τ（τ = 7.1–10.7%）；手指下的压痕深度只记录，不算坏。每个面包 4 个实例（同一种材料，手的位置随机偏 ±3 mm），每个实例连抓 6 次。力：拇指 = 信念里“压坏概率 5%”的力（限制在 0.4–8 N），食指、中指各一半；每次没坏，信念就上移。HandPrior 用的是总体先验（中位数 7 N）：Astra 还没看过这 6 个面包。</p>
   <div class="grid-2" style="margin-top:12px">
    <div><div class="tw"><table>
@@ -508,20 +508,20 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
     </tbody>
    </table></div></div>
    <div><div class="tw"><table>
-    <thead><tr><th>面包</th><th>固定力能拿住（W1b）</th><th class="n">固定</th><th class="n">HandPrior</th><th class="n">ForceBelief</th></tr></thead>
+    <thead><tr><th>面包</th><th>固定力能拿住（W1b）</th><th>改流程后（W3）</th><th class="n">固定</th><th class="n">HandPrior</th><th class="n">ForceBelief</th></tr></thead>
     <tbody>
-      <tr><td>pastry001</td><td>都拿不住</td><td class="n">0%</td><td class="n">0%</td><td class="n">0%</td></tr>
-      <tr><td>pastry002</td><td>都拿不住</td><td class="n">0%</td><td class="n">0%</td><td class="n">0%</td></tr>
-      <tr><td>pastry003</td><td>2、3、4 N</td><td class="n">0%</td><td class="n">83%</td><td class="n">96%</td></tr>
-      <tr><td>pastry005</td><td>3、4 N</td><td class="n">0%</td><td class="n">83%</td><td class="n">83%</td></tr>
-      <tr><td>pastry010</td><td>都拿不住</td><td class="n">0%</td><td class="n">0%</td><td class="n">0%</td></tr>
-      <tr><td>pastry011</td><td>都拿不住</td><td class="n">0%</td><td class="n">25%</td><td class="n">4%</td></tr>
+      <tr><td>pastry001</td><td>都拿不住</td><td>3、4 N</td><td class="n">0%</td><td class="n">0%</td><td class="n">0%</td></tr>
+      <tr><td>pastry002</td><td>都拿不住</td><td>4 N</td><td class="n">0%</td><td class="n">0%</td><td class="n">0%</td></tr>
+      <tr><td>pastry003</td><td>2、3、4 N</td><td>1、2、3、4 N</td><td class="n">0%</td><td class="n">83%</td><td class="n">96%</td></tr>
+      <tr><td>pastry005</td><td>3、4 N</td><td>2、3、4 N</td><td class="n">0%</td><td class="n">83%</td><td class="n">83%</td></tr>
+      <tr><td>pastry010</td><td>都拿不住</td><td>3、4 N</td><td class="n">0%</td><td class="n">0%</td><td class="n">0%</td></tr>
+      <tr><td>pastry011</td><td>都拿不住</td><td>3、4 N</td><td class="n">0%</td><td class="n">25%</td><td class="n">4%</td></tr>
     </tbody>
-   </table></div><p class="note" style="margin-top:6px">W1b：食指 / 中指 1–4 N 各抓 1 次。右三列：W2 每格 24 次抓取的成功率。</p></div>
+   </table></div><p class="note" style="margin-top:6px">W1b、W3：食指 / 中指 1–4 N 各抓 1 次（W3 用改过的抓取流程）。右三列：W2 每格 24 次抓取的成功率（旧流程）。</p></div>
   </div>
   <p class="so"><b>一次都没压坏</b>：d 最大 1.78%，不到 τ 的 1/5。按 SoftVTBench 的标准，我们的手（拇指 ≤ 8 N）捏不坏这些面包，面包上的失败全是掉落。</p>
   <p class="so"><b>接上力控有用，但只在抓法能拿住的面包上</b>：固定力（拇指 2 N）一个都拿不住；HandPrior 和 ForceBelief 每次没坏就把力加大，到第 2–3 次就能拿住 pastry003、005（83–96%），pastry011 部分拿住。ForceBelief 起点更高（拇指 4.8 N，HandPrior 3.6 N），第 1 次成功 12% 对 4%。</p>
-  <p class="so"><b>剩下的问题在抓法</b>：pastry001、002、010 在任何力下都没有三指一起拿住。录像里手的位置偏高，手指在面包上方合拢。软面包仿真里的抓取流程和 PoseCoder 训练时的不同（没有下降过程，无名指和小指一开始就合拢），PoseCoder 的抓法没有直接迁移过来。</p>
+  <p class="so"><b>抓不住是抓取流程的问题，已改</b>：W1b 里 pastry001、002、010、011 在任何力下都没拿住。软面包仿真的抓取流程和 PoseCoder 训练时的刚体流程有两处不同：手直接放到位（刚体是从 12 cm 上方降下来），无名指、小指一开始就合拢（刚体等拇指、食指、中指碰到后才合拢）。W3 把这两处改成和刚体一样，固定力下拿住从 24 次中 5 次升到 14 次，6 个面包在 3–4 N 都能拿住（熊猫脸面包要 4 N）。仍然一次都没压坏（d 最大 1.29%）。W2 是旧流程下跑的。</p>
   <p class="note">每个面包只有一种材料、一个规划位姿；4 个实例只差手的位置。HandPrior 用的是总体先验，不是 Astra 的回答。</p>
 
   <div class="grid-2" style="margin-top:22px">
@@ -538,7 +538,7 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
     <ul class="rules">
      <li><b>滑落收紧</b>：剩下的失败以掉落为主（HandPrior + 更新：掉落 21%、压坏 4%）。</li>
      <li><b>PoseCoder</b>：茶杯、汤罐、纸杯的抓法。</li>
-     <li><b>软面包</b>：让 PoseCoder 的抓法在软面包上拿得住（pastry001、002、010）。</li>
+     <li><b>软面包</b>：用改过的抓取流程重跑 W2（HandPrior / ForceBelief + 更新）。</li>
      <li>之后：物体扩充后重训风险模型；按压强判损坏。</li>
     </ul>
    </div>
