@@ -1,0 +1,9 @@
+Task W2; source 0965962; frontend tests 33 passed (5 warnings).
+W1b: 24/24 records. W2: 432/432 records.
+labels.json exists; keys: ['bread_braid/plain', 'bread_cinnamon_roll/plain', 'bread_kaiser/plain', 'bread_sesame_ring/plain']. No pastry answers: HandPrior uses population prior, not pastry-specific Astra answers.
+Q model unchanged: 6018be5f1b929a4f3b5adeec9d26261d633bbfdcf2e2062af656a44f67d9bf16.
+Timing by batch in timing.json (s_per_tick); full logs retained as pastry*_full.txt.
+Two workers ran disjoint pastry sets. Sequential OOM fallback: False.
+Old W1 is invalid due the corrected pose offset. No training, no default or base changes.
+Only 4 position-jitter instances per pastry, one material per pastry; this is not evidence of broad material generalization.
+Errors: []. Missing records must not be counted as completed grasps.

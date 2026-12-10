@@ -1,0 +1,33 @@
+=== pastry001
+=== pastry002
+=== pastry003
+=== pastry005
+=== pastry010
+=== pastry011
+pastry     fs     force  touch lift mm d_max % tau % R_max  outcome
+pastry001  wrap     1.0      0    -0.3   0.598   7.6 0.079  dropped
+pastry001  wrap     2.0      0    -0.3   0.585   7.6 0.077  dropped
+pastry001  wrap     3.0      0    -0.3   0.502   7.6 0.066  dropped
+pastry001  wrap     4.0      0    -0.3   0.553   7.6 0.073  dropped
+pastry002  wrap     1.0      0    -0.2   1.427   9.3 0.153  dropped
+pastry002  wrap     2.0      0    -0.2   1.475   9.3 0.159  dropped
+pastry002  wrap     3.0      0    -0.1   1.486   9.3 0.160  dropped
+pastry002  wrap     4.0      0    -0.2   1.306   9.3 0.140  dropped
+pastry003  wrap     1.0      0    -0.4   0.428   8.6 0.050  dropped
+pastry003  wrap     2.0      1    40.4   0.416   8.6 0.048  ok
+pastry003  wrap     3.0      1    44.0   0.464   8.6 0.054  ok
+pastry003  wrap     4.0      1    48.6   0.530   8.6 0.062  ok
+pastry005  wrap     1.0      0    -0.8   0.714  10.7 0.067  dropped
+pastry005  wrap     2.0      0    -0.8   0.710  10.7 0.066  dropped
+pastry005  wrap     3.0      1    36.5   0.704  10.7 0.066  ok
+pastry005  wrap     4.0      1    36.9   0.708  10.7 0.066  ok
+pastry010  wrap     1.0      0    -0.3   0.123   8.3 0.015  dropped
+pastry010  wrap     2.0      0    -0.3   0.169   8.3 0.020  dropped
+pastry010  wrap     3.0      0    -0.3   0.133   8.3 0.016  dropped
+pastry010  wrap     4.0      0    -0.3   0.133   8.3 0.016  dropped
+pastry011  wrap     1.0      0    -0.6   0.834   7.1 0.117  dropped
+pastry011  wrap     2.0      0    -0.5   0.363   7.1 0.051  dropped
+pastry011  wrap     3.0      0    -0.6   0.597   7.1 0.084  dropped
+pastry011  wrap     4.0      0    -0.6   0.835   7.1 0.118  dropped
+
+24 grasps: ok 5, broke 0, dropped 19, pre-touch 0
