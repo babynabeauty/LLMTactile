@@ -30,6 +30,10 @@ round:
 Dent depth is recorded, not judged.
   python risk_mvp/frontend/soft_e2e.py w2 --out outputs/risk_mvp/soft_W2       (resumes; then W2.txt / W2.json)
 Two processes may share --out with different --pastries (per-pastry state); w2-table then writes the joint table.
+
+Task W3: --flow rigid on run / w2: the grasp follows two steps of the rigid episode PoseCoder was written against
+(descend from 12 cm above; the wrap's ring and little finger close only after thumb, index and middle touch).
+  python risk_mvp/frontend/soft_e2e.py run --flow rigid --out outputs/risk_mvp/soft_W3
 """
 from __future__ import annotations
 
@@ -71,10 +75,34 @@ def wrist_targets(center0, plan_offset, offsets, base_offset):
     return np.asarray(center0, float)+np.asarray(plan_offset, float)+jitter
 
 
-def install_posecoder(seed: int = 0):
-    """soft_grasp.SoftScene with PoseCoder's finger-set template and wrist pose."""
+FLOWS = ('soft', 'rigid')    # soft: soft_grasp's own flow (W1, W2); rigid: two steps of the rigid episode (W3)
+APPROACH_M, DESCEND_TICKS = .12, 60
+
+
+def smoothstep(i: int, n: int) -> float:
+    x = i/n
+    return x*x*(3-2*x)
+
+
+def aux_step(cur, goal, go, speed_rad_s=None):
+    """grasp/episode.py's ring and little finger: they stay where they are until `go` (every force-controlled finger
+    touches), then move toward the closed posture at AUX_SPEED_RAD_S."""
+    from risk_mvp.grasp.episode import AUX_SPEED_RAD_S
+    step_ = (AUX_SPEED_RAD_S if speed_rad_s is None else speed_rad_s)/60
+    moved = cur+np.clip(goal-cur, -step_, step_)
+    return np.where(np.asarray(go, bool)[:, None], moved, cur)
+
+
+def install_posecoder(seed: int = 0, flow: str = 'soft'):
+    """soft_grasp.SoftScene with PoseCoder's finger-set template and wrist pose. flow 'rigid' (task W3) adds the two
+    steps of the rigid episode PoseCoder was written against (risk_mvp/grasp/episode.py): the open hand starts
+    APPROACH_M above the wrist target and descends to it over DESCEND_TICKS (soft_grasp places it there directly), and
+    the wrap's ring and little finger wait open until thumb, index and middle all touch the object, then close at
+    AUX_SPEED_RAD_S (soft_grasp closes them at the start of the close)."""
     from risk_mvp import soft_grasp as SG
     from risk_mvp.grasp import library as L
+    from risk_mvp.grasp.episode import split_others
+    assert flow in FLOWS, flow
     base = SG.SoftScene
 
     class PoseCoderScene(base):
@@ -88,16 +116,54 @@ def install_posecoder(seed: int = 0):
             super().__init__(a, E, offsets)
             self.align = wrist_targets(self.center0, plan['offset'], offsets, a.offset)
             self.quat = np.tile(np.asarray(plan['quat'], float), (self.N, 1))
-            (Path(a.out)/'posecoder_plan.json').write_text(json.dumps(dict(plan, template=SG.TEMPLATE.name), indent=1)+'\n')
-            print('PoseCoder plan', json.dumps(plan), flush=True)
+            (Path(a.out)/'posecoder_plan.json').write_text(json.dumps(dict(plan, template=SG.TEMPLATE.name, flow=flow),
+                                                                  indent=1)+'\n')
+            print('PoseCoder plan', json.dumps(plan), 'flow', flow, flush=True)
+            flex = [c for f in FINGERS for c in self.cols[f]]
+            others = [k for k in range(6, 18) if k not in flex]
+            self.aux = split_others(self.names, others, self.open_h, self.closed_h)[0] if flow == 'rigid' else []
+            self.aux_goal = self.closed_h[[k-6 for k in self.aux]]
+            self.closing = False
+            self.go = np.zeros(self.N, bool)
+
+        def place(self):
+            super().place()                                   # arm at the wrist target, hand open
+            if flow != 'rigid':
+                return
+            q_al = self.target[:, :6].copy()
+            q_pre = self.ik(self.align+np.array([0, 0, APPROACH_M]))
+            q = self.target.copy()
+            q[:, :6] = q_pre
+            self.robot.set_dofs_position(self.io(q), self.idx, zero_velocity=True)
+            self.target = q.copy()
+            for i in range(1, DESCEND_TICKS+1):               # descend, as grasp/episode.py
+                t = self.target.copy()
+                t[:, :6] = q_pre+smoothstep(i, DESCEND_TICKS)*(q_al-q_pre)
+                self.step(t)
+
+        def step(self, target):
+            if self.aux:
+                target = np.array(target, float)
+                if not self.closing and not np.allclose(target[:, self.aux], self.open_h[[k-6 for k in self.aux]]):
+                    self.closing = True                       # soft_grasp just set the closed posture: the close began
+                if self.closing:
+                    self.go |= (self.pair_n > 0).all(1) if hasattr(self, 'pair_n') else False
+                    cur = getattr(self, 'aux_cur', None)
+                    cur = np.tile(self.open_h[[k-6 for k in self.aux]], (self.N, 1)) if cur is None else cur
+                    self.aux_cur = aux_step(cur, self.aux_goal, self.go)
+                    target[:, self.aux] = self.aux_cur
+            return super().step(target)
 
     SG.SoftScene = PoseCoderScene
     return SG
 
 
 def cmd_one(rest):
-    """soft_grasp.main with PoseCoder's pose; rest = soft_grasp's arguments."""
-    SG = install_posecoder()
+    """soft_grasp.main with PoseCoder's pose; rest = [--flow F] + soft_grasp's arguments."""
+    flow = 'soft'
+    if rest[:1] == ['--flow']:
+        flow, rest = rest[1], rest[2:]
+    SG = install_posecoder(flow=flow)
     sys.argv = ['soft_grasp.py', *rest]
     SG.main()
 
@@ -114,7 +180,8 @@ def cmd_run(a):
         args = ['--shape', f'softvt:soft_pastry{P}', '--softvt', f'pastry{P}', '--grid', '0',
                 '--force-sweep', *[str(f) for f in a.forces], '--out', str(d)]
         with open(a.out/f'pastry{P}.log', 'w') as log:
-            r = subprocess.run([sys.executable, __file__, 'one', *args], stdout=log, stderr=subprocess.STDOUT)
+            r = subprocess.run([sys.executable, __file__, 'one', '--flow', a.flow, *args], stdout=log,
+                               stderr=subprocess.STDOUT)
         if r.returncode:
             print(f'    failed ({r.returncode}), see {a.out}/pastry{P}.log', flush=True)
     cmd_table(a)
@@ -283,10 +350,10 @@ def decide(method, P, tact, rows, ens):
     return float(np.clip(thumb_quantile(H), THUMB_MIN_N, THUMB_MAX_N))
 
 
-def run_batch(d: Path, P: str, index_N, offsets, render: bool, log: Path):
+def run_batch(d: Path, P: str, index_N, offsets, render: bool, log: Path, flow: str = 'soft'):
     """One soft_grasp batch (one env per entry) at PoseCoder's pose; returns (summary run, npz)."""
     d.mkdir(parents=True, exist_ok=True)
-    spec = dict(offsets=[list(map(float, o)) for o in offsets],
+    spec = dict(offsets=[list(map(float, o)) for o in offsets], flow=flow,
                 args=['--shape', f'softvt:soft_pastry{P}', '--softvt', f'pastry{P}', '--grid', '0',
                       '--force-sweep', *[f'{f:.4f}' for f in index_N], '--out', str(d)]+([] if render else ['--no-render']))
     (d/'spec.json').write_text(json.dumps(spec, indent=1)+'\n')
@@ -303,7 +370,7 @@ def run_batch(d: Path, P: str, index_N, offsets, render: bool, log: Path):
 
 def cmd_batch(spec_path):
     spec = json.loads(Path(spec_path).read_text())
-    SG = install_posecoder()
+    SG = install_posecoder(flow=spec.get('flow', 'soft'))
     real = SG.run
     SG.run = lambda a, E, offsets: real(a, E, [np.asarray(o, float) for o in spec['offsets']])
     sys.argv = ['soft_grasp.py', *spec['args']]
@@ -320,7 +387,7 @@ def run_pastry_w2(a, P: str, ens):
     state_p = d/'w2_state.json'
     st = json.loads(state_p.read_text()) if state_p.exists() else dict(tact=None, rows={}, grasps=[])
     if st['tact'] is None:                      # touch probe: every instance once at PROBE_N, before any grasp
-        r, npz = run_batch(d/'probe', P, [PROBE_N]*a.instances, offs, True, log)
+        r, npz = run_batch(d/'probe', P, [PROBE_N]*a.instances, offs, True, log, a.flow)
         st['tact'] = [SD.grasp_features({k: npz[k] for k in ('has', 'fn', 'dent')}, e)[0][0].tolist()
                       for e in range(a.instances)]
         st['probe_touch_s'] = [e['all_touch_s'] for e in r['envs']]
@@ -330,7 +397,7 @@ def run_pastry_w2(a, P: str, ens):
         if any(x['grasp'] == g for x in st['grasps']):
             continue
         thumb = [decide(m, P, st['tact'][i], st['rows'].get(f'{i}:{m}', []), ens) for i, m in envs]
-        r, npz = run_batch(d/f'grasp{g}', P, [t/2 for t in thumb], [offs[i] for i, _ in envs], g == 0, log)
+        r, npz = run_batch(d/f'grasp{g}', P, [t/2 for t in thumb], [offs[i] for i, _ in envs], g == 0, log, a.flow)
         for j, ((i, m), e) in enumerate(zip(envs, r['envs'])):
             row = grasp_row(npz['fn'][:, j, 0], npz['d_pct'][:, j], tau)
             if row is not None:
@@ -402,6 +469,7 @@ def main():
         s.add_argument('--out', type=Path, default=ROOT/'outputs/risk_mvp/soft_W1')
         s.add_argument('--pastries', nargs='*', default=list(PASTRIES))
         s.add_argument('--forces', type=float, nargs='*', default=list(FORCES))
+        s.add_argument('--flow', choices=FLOWS, default='soft', help="'rigid': task W3's grasp flow (install_posecoder)")
     for name in ('w2', 'w2-table'):
         s = sub.add_parser(name)
         s.add_argument('--out', type=Path, default=ROOT/'outputs/risk_mvp/soft_W2')
@@ -410,6 +478,7 @@ def main():
         s.add_argument('--instances', type=int, default=N_INST)
         s.add_argument('--grasps', type=int, default=N_GRASPS)
         s.add_argument('--model', type=Path, default=CB_MODEL, help='ForceBelief (CensorBayes) ensemble, task Q')
+        s.add_argument('--flow', choices=FLOWS, default='soft', help="'rigid': task W3's grasp flow (install_posecoder)")
     a = ap.parse_args()
     dict(run=cmd_run, table=cmd_table, w2=cmd_w2, **{'w2-table': cmd_w2_table})[a.cmd](a)
 

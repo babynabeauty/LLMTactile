@@ -5,7 +5,28 @@
 
 ---
 
-## 当前任务：无（等用户确认下一步）
+## 当前任务：2026-12-10-grasp-W3（软面包：抓取流程改成和刚体一样）
+
+目的：W1b 里 PoseCoder 的抓法在 pastry001、002、010、011 上三指都没一起拿住（录像里手偏高、手指在面包上方合拢）。软面包仿真的抓取流程和 PoseCoder 训练时用的刚体流程（`risk_mvp/grasp/episode.py`）有两处不同，W3 把这两处改成和刚体一样，再按 W1 的设置重跑，看能不能拿住。只做这一步，不训练、不调用编码 agent、不跑力控。
+
+代码已在云端写好（`soft_e2e.py --flow rigid`，`test_frontend.py` 34 个测试通过；只在运行时替换，`soft_grasp.py` 不改）：
+1. **先下降**：手张开先放在腕部目标上方 12 cm，用 60 个控制步降到目标（原来直接放到目标）。
+2. **无名指、小指后合拢**：包裹抓的无名指、小指先保持张开，等拇指、食指、中指都碰到面包后，再以 0.4 rad/s 合拢（原来合拢一开始就到位）。
+
+设置同 W1b：6 个面包 × 食指 / 中指 1、2、3、4 N，判坏 d > τ，压痕只记录。两个进程各跑 3 个面包。
+
+```bash
+cd ~/Documents/ChatGPT/Shiqi/tactile-genesis && git pull github main
+.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py 2>&1 | tail -3
+mkdir -p outputs/risk_mvp/soft_W3
+.venv/bin/python risk_mvp/frontend/soft_e2e.py run --flow rigid --out outputs/risk_mvp/soft_W3 --pastries 001 002 003 > outputs/risk_mvp/soft_W3/terminal_a.txt 2>&1 &
+.venv/bin/python risk_mvp/frontend/soft_e2e.py run --flow rigid --out outputs/risk_mvp/soft_W3 --pastries 005 010 011 > outputs/risk_mvp/soft_W3/terminal_b.txt 2>&1 &
+wait
+.venv/bin/python risk_mvp/frontend/soft_e2e.py table --out outputs/risk_mvp/soft_W3
+FRAMES=1 DEST=tmp-grasp-results bash risk_mvp/share.sh outputs/risk_mvp/soft_W3
+```
+
+要发回（上传命令已包含）：`soft_W3/W1.txt`、`W1.json`、每个面包的 `summary.json`、`posecoder_plan.json`（应写着 `"flow": "rigid"`）、`frames_*.png`、`pastry*.log`、两个 `terminal_*.txt`。某个面包报错就照常上传，日志里有原因。
 
 ## 已完成任务（记录，不要再执行）
 

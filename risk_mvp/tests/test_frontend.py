@@ -650,3 +650,19 @@ def test_soft_e2e_w2_forcebelief_card_runs_through_censorbayes():
     ens.F, ens.loo = ens.F.to('cpu'), ens.loo.to('cpu')
     t = W.decide('forcebelief_update', '001', [.1, .2, 1.], [row], ens)
     assert W.THUMB_MIN_N <= t <= W.THUMB_MAX_N
+
+
+def test_soft_e2e_w3_rigid_flow_helpers():
+    """W3: ring and little finger hold still until every force-controlled finger touches, then close at the rigid
+    episode's speed; the descent is grasp/episode.py's smoothstep."""
+    from risk_mvp.frontend import soft_e2e as W
+    from risk_mvp.grasp.episode import AUX_SPEED_RAD_S
+    cur, goal = np.zeros((2, 4)), np.ones((2, 4))
+    out = W.aux_step(cur, goal, [False, True])
+    assert np.allclose(out[0], 0) and np.allclose(out[1], AUX_SPEED_RAD_S/60)
+    x = cur
+    for _ in range(400):
+        x = W.aux_step(x, goal, [True, True])
+    assert np.allclose(x, goal)
+    assert W.smoothstep(0, 60) == 0 and W.smoothstep(60, 60) == 1 and W.smoothstep(30, 60) == pytest.approx(.5)
+    assert W.FLOWS == ('soft', 'rigid')
