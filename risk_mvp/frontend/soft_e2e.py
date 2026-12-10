@@ -17,8 +17,9 @@ d_max <= tau.
 Writes <out>/pastryXXX/{summary.json, posecoder_plan.json, frames_*.png, *.log} and <out>/W1.txt, <out>/W1.json.
 
 Task W2: the force modules on the pastries, same pose and judge. Per pastry, 4 instances (palm jitter +-3 mm; the
-material is one per FEM batch, so instances differ only in where the hand lands) x 5 methods, grasped 6 times in a
-row, one batch per round (20 envs):
+material is one per FEM batch, so instances differ only in where the hand lands) x the methods (default: fixed,
+handprior_update, forcebelief_update; the no-update variants via --methods), grasped 6 times in a row, one batch per
+round:
   fixed                index / middle 1 N, thumb 2 N (the rigid runs' fixed force)
   handprior(_update)   the handwritten log-normal belief of the thumb threshold (soft_data.soft_object: Astra's
                        answer if outputs/risk_mvp/vlm_soft/labels.json has the pastry, else the population prior)
@@ -28,6 +29,7 @@ row, one batch per round (20 envs):
   _update: every earlier grasp of the env is an exactly censored row, damage judged by d > tau (none: no update).
 Dent depth is recorded, not judged.
   python risk_mvp/frontend/soft_e2e.py w2 --out outputs/risk_mvp/soft_W2       (resumes; then W2.txt / W2.json)
+Two processes may share --out with different --pastries (per-pastry state); w2-table then writes the joint table.
 """
 from __future__ import annotations
 
@@ -158,6 +160,7 @@ def cmd_table(a):
 
 # ---------------------------------------------------------------- task W2: HandPrior / ForceBelief on the pastries
 METHODS = ('fixed', 'handprior', 'handprior_update', 'forcebelief', 'forcebelief_update')
+W2_METHODS = ('fixed', 'handprior_update', 'forcebelief_update')     # the run: with the update only
 N_INST, N_GRASPS, JITTER_MM = 4, 6, 3.
 RISK = .05                      # thumb target = the force the belief breaks with probability RISK
 FIXED_N = 1.                    # index / middle with no force module (thumb 2 N): the rigid runs' fixed force
@@ -403,7 +406,7 @@ def main():
         s = sub.add_parser(name)
         s.add_argument('--out', type=Path, default=ROOT/'outputs/risk_mvp/soft_W2')
         s.add_argument('--pastries', nargs='*', default=list(PASTRIES))
-        s.add_argument('--methods', nargs='*', default=list(METHODS), choices=METHODS)
+        s.add_argument('--methods', nargs='*', default=list(W2_METHODS), choices=METHODS)
         s.add_argument('--instances', type=int, default=N_INST)
         s.add_argument('--grasps', type=int, default=N_GRASPS)
         s.add_argument('--model', type=Path, default=CB_MODEL, help='ForceBelief (CensorBayes) ensemble, task Q')

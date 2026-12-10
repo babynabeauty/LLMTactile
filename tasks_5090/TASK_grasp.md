@@ -7,7 +7,7 @@
 
 ## 当前任务：2026-12-10-grasp-W2（软面包接上 HandPrior / ForceBelief）
 
-先修 W1 的错误再重跑 W1，然后跑 W2。只做下面两步，不训练、不调用编码 agent。代码已在云端写好并测试（53 个测试通过）：`risk_mvp/frontend/soft_e2e.py`。
+先修 W1 的错误再重跑 W1，然后跑 W2。只做下面两步，不训练、不调用编码 agent。代码已在云端写好并测试（`test_frontend.py` 33 个测试通过）：`risk_mvp/frontend/soft_e2e.py`。
 
 **W1 的错误**：`soft_grasp.py` 默认的网球偏移（−15 / +5 / −7.5 mm）被加到了 PoseCoder 的位姿上，W1 里手没放在 PoseCoder 规划的位置（熊猫面包上手掌压在顶上很可能就是这个原因）。已修复，W1 结果作废。
 
@@ -16,23 +16,28 @@
 **第 2 步：W2**
 - 面包：SoftVTBench 6 个面包，PoseCoder 抓法（已修复），判坏 = SoftVTBench 的 d > τ；压痕深度只记录，不算坏。
 - 实例：每个面包 4 个实例。同一批里材料只能有一个，所以实例只靠手的位置随机偏 ±3 mm 区分。
-- 做法（5 种，每种每个实例连抓 6 次，每轮一批 20 个 env）：
-  - `fixed`：食指 / 中指 1 N、拇指 2 N（和刚体端到端的固定力相同）
-  - `handprior` / `handprior_update`：手写先验（有 `outputs/risk_mvp/vlm_soft/labels.json` 时用 Astra 对这个面包的回答，否则用总体先验，中位数 7 N）
-  - `forcebelief` / `forcebelief_update`：任务 Q 的风险模型 `outputs/risk_mvp/frontend_Q/censorbayes.pt`（不要删、不要覆盖），输入同训练时的面包样本；接触读数来自第 1 轮前的一次 1 N 试探抓取
-- 力：拇指 = 信念里“压坏概率 5%”的力（限制在 0.4–8 N），食指、中指各一半。`_update` 用这个 env 之前每次抓取的结果做精确贝叶斯更新（按 d > τ 判坏没坏）。
-- 预计时间：每个面包 7 批（1 次试探 + 6 轮），共 42 批，每批 20 个 env；FEM 慢，估计 8–12 小时。中断后重跑会接着跑。
+- 做法（3 种，每种每个实例连抓 6 次，每轮一批 12 个 env）：
+  - `fixed`：食指 / 中指 1 N、拇指 2 N（和刚体端到端的固定力相同，作对照）
+  - `handprior_update`：手写先验 + 贝叶斯更新（有 `outputs/risk_mvp/vlm_soft/labels.json` 时用 Astra 对这个面包的回答，否则用总体先验，中位数 7 N）
+  - `forcebelief_update`：任务 Q 的风险模型 `outputs/risk_mvp/frontend_Q/censorbayes.pt`（不要删、不要覆盖）+ 贝叶斯更新，输入同训练时的面包样本；接触读数来自第 1 轮前的一次 1 N 试探抓取
+- 力：拇指 = 信念里“压坏概率 5%”的力（限制在 0.4–8 N），食指、中指各一半。更新用这个 env 之前每次抓取的结果（按 d > τ 判坏没坏）。
+- **两个面包同时跑**：两个进程，各跑 3 个面包，写到同一个输出目录（每个面包各自的状态文件，不会冲突）。两个都结束后再出总表。如果显存不够（日志里 out of memory），就停掉第二个，等第一个跑完再跑。
+- 预计时间：每个面包 7 批（1 次试探 + 6 轮），两路并行，估计 3–6 小时。中断后重跑会接着跑。
 
 ```bash
 cd ~/Documents/ChatGPT/Shiqi/tactile-genesis && git pull github main
 .venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py 2>&1 | tail -3
 ls -la outputs/risk_mvp/frontend_Q/censorbayes.pt outputs/risk_mvp/vlm_soft/labels.json
 .venv/bin/python risk_mvp/frontend/soft_e2e.py run --out outputs/risk_mvp/soft_W1b 2>&1 | tee outputs/risk_mvp/soft_W1b_terminal.txt
-.venv/bin/python risk_mvp/frontend/soft_e2e.py w2 --out outputs/risk_mvp/soft_W2 2>&1 | tee outputs/risk_mvp/soft_W2_terminal.txt
+mkdir -p outputs/risk_mvp/soft_W2
+.venv/bin/python risk_mvp/frontend/soft_e2e.py w2 --out outputs/risk_mvp/soft_W2 --pastries 001 002 003 > outputs/risk_mvp/soft_W2/terminal_a.txt 2>&1 &
+.venv/bin/python risk_mvp/frontend/soft_e2e.py w2 --out outputs/risk_mvp/soft_W2 --pastries 005 010 011 > outputs/risk_mvp/soft_W2/terminal_b.txt 2>&1 &
+wait
+.venv/bin/python risk_mvp/frontend/soft_e2e.py w2-table --out outputs/risk_mvp/soft_W2
 FRAMES=1 DEST=tmp-grasp-results bash risk_mvp/share.sh outputs/risk_mvp/soft_W1b outputs/risk_mvp/soft_W2
 ```
 
-要发回（上传命令已包含）：`soft_W1b/W1.txt`、`W1.json`；`soft_W2/W2.txt`、`W2.json`、每个面包的 `w2_state.json`、`pastry*.log`、各轮的 `summary.json` 和第 1 轮的 `frames_*.png`。另外请写明 `labels.json` 是否存在、里面有没有 pastry 的回答（决定 HandPrior 用的是 Astra 还是总体先验）。某个面包报错就照常上传，`pastry*_error.txt` 里有原因。
+要发回（上传命令已包含）：`soft_W1b/W1.txt`、`W1.json`；`soft_W2/W2.txt`、`W2.json`、`terminal_a.txt`、`terminal_b.txt`、每个面包的 `w2_state.json`、`pastry*.log`、各轮的 `summary.json` 和第 1 轮的 `frames_*.png`。另外请写明 `labels.json` 是否存在、里面有没有 pastry 的回答（决定 HandPrior 用的是 Astra 还是总体先验），以及两路并行时每个控制步的秒数（日志里 `s/tick`）。某个面包报错就照常上传，`pastry*_error.txt` 里有原因。
 
 ## 已完成任务（记录，不要再执行）
 
