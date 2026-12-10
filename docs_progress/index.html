@@ -496,6 +496,28 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
    <tbody id="nobj"></tbody>
   </table></div>
 
+  <div class="sub-h" style="margin-top:30px"><span class="tag ms">软面包</span><h3>PoseCoder 抓 SoftVTBench 软面包，两种判坏法（2026-12-10，任务 W1）</h3></div>
+  <p>SoftVTBench 的 6 个面包，用 FEM 软体仿真，材料是 SoftVTBench 公布的参数。手用 PoseCoder 的抓法（6 个都选包裹抓），力固定，食指 / 中指 1–4 N（拇指是两倍）。还没有接 HandPrior / ForceBelief。每格 1 次抓取。</p>
+  <ul style="font-size:14px;line-height:1.7;margin:6px 0 10px">
+   <li><b>判法 A（SoftVTBench 原版）</b>：整体形变 d = 100 × 去掉整体移动后各点位移的 RMS ÷ 外框对角线（%），d &gt; τ 算捏坏，τ 用 SoftVTBench 论文的值。</li>
+   <li><b>判法 B（指下压痕）</b>：保持阶段，每根手指下面面包表面压下去多深，取最深的一根（mm）。压痕超过阈值算捏坏，阈值待定。</li>
+  </ul>
+  <div class="tw"><table>
+   <thead><tr><th>面包</th><th class="n">τ</th><th class="n">1 N</th><th class="n">2 N</th><th class="n">3 N</th><th class="n">4 N</th></tr></thead>
+   <tbody>
+      <tr><td>pastry001<div class="note" style="font-size:11.5px">白色螺旋面包 · 21 g</div></td><td class="n">7.6%</td><td class="n">掉<div class="note" style="font-size:11.5px;font-weight:400">d 0.47% · 没捏住</div></td><td class="n us"><b>拿住</b><div class="note" style="font-size:11.5px;font-weight:400">d 0.54% · 压痕 2.9 mm</div></td><td class="n us"><b>拿住</b><div class="note" style="font-size:11.5px;font-weight:400">d 0.66% · 压痕 3.3 mm</div></td><td class="n us"><b>拿住</b><div class="note" style="font-size:11.5px;font-weight:400">d 0.81% · 压痕 4.2 mm</div></td></tr>
+      <tr><td>pastry002<div class="note" style="font-size:11.5px">熊猫脸面包 · 37 g</div></td><td class="n">9.3%</td><td class="n">掉<div class="note" style="font-size:11.5px;font-weight:400">d 1.76% · 没捏住</div></td><td class="n">掉<div class="note" style="font-size:11.5px;font-weight:400">d 1.75% · 没捏住</div></td><td class="n">掉<div class="note" style="font-size:11.5px;font-weight:400">d 1.74% · 没捏住</div></td><td class="n">掉<div class="note" style="font-size:11.5px;font-weight:400">d 1.75% · 没捏住</div></td></tr>
+      <tr><td>pastry003<div class="note" style="font-size:11.5px">小块巧克力长方面包 · 26 g</div></td><td class="n">8.6%</td><td class="n us"><b>拿住</b><div class="note" style="font-size:11.5px;font-weight:400">d 0.39% · 压痕 1.2 mm</div></td><td class="n us"><b>拿住</b><div class="note" style="font-size:11.5px;font-weight:400">d 0.35% · 压痕 1.8 mm</div></td><td class="n us"><b>拿住</b><div class="note" style="font-size:11.5px;font-weight:400">d 0.39% · 压痕 1.8 mm</div></td><td class="n us"><b>拿住</b><div class="note" style="font-size:11.5px;font-weight:400">d 0.49% · 压痕 2.3 mm</div></td></tr>
+      <tr><td>pastry005<div class="note" style="font-size:11.5px">黄色方形千层面包 · 74 g</div></td><td class="n">10.7%</td><td class="n">掉<div class="note" style="font-size:11.5px;font-weight:400">d 0.59% · 没捏住</div></td><td class="n us"><b>拿住</b><div class="note" style="font-size:11.5px;font-weight:400">d 0.59% · 压痕 1.2 mm</div></td><td class="n us"><b>拿住</b><div class="note" style="font-size:11.5px;font-weight:400">d 0.59% · 压痕 1.5 mm</div></td><td class="n us"><b>拿住</b><div class="note" style="font-size:11.5px;font-weight:400">d 0.60% · 压痕 1.6 mm</div></td></tr>
+      <tr><td>pastry010<div class="note" style="font-size:11.5px">橙色南瓜面包 · 66 g</div></td><td class="n">8.3%</td><td class="n">掉<div class="note" style="font-size:11.5px;font-weight:400">d 0.80% · 压痕 0.7 mm</div></td><td class="n">掉<div class="note" style="font-size:11.5px;font-weight:400">d 0.78% · 压痕 0.8 mm</div></td><td class="n us"><b>拿住</b><div class="note" style="font-size:11.5px;font-weight:400">d 0.73% · 压痕 1.1 mm</div></td><td class="n us"><b>拿住</b><div class="note" style="font-size:11.5px;font-weight:400">d 0.78% · 压痕 1.3 mm</div></td></tr>
+      <tr><td>pastry011<div class="note" style="font-size:11.5px">金黄面包 · 48 g</div></td><td class="n">7.1%</td><td class="n">掉<div class="note" style="font-size:11.5px;font-weight:400">d 0.51% · 压痕 0.8 mm</div></td><td class="n">掉<div class="note" style="font-size:11.5px;font-weight:400">d 0.51% · 压痕 0.9 mm</div></td><td class="n us"><b>拿住</b><div class="note" style="font-size:11.5px;font-weight:400">d 0.49% · 压痕 1.2 mm</div></td><td class="n">掉<div class="note" style="font-size:11.5px;font-weight:400">d 0.43% · 压痕 1.1 mm</div></td></tr>
+   </tbody>
+  </table></div>
+  <p class="so"><b>能拿住</b>：24 次中 13 次。只有 1 N 时大多数面包拿不起来，010、011 要 3 N。熊猫脸面包（pastry002，最大）用任何力都没拿住：手掌压在面包顶上，手指从上面滑过，这是 PoseCoder 的抓法问题。</p>
+  <p class="so"><b>判法 A：一次都没捏坏</b>。d 最大只有 1.76%，不到 τ（7.1–10.7%）的 1/5。d 也基本不随力变化（例如 pastry005 在 1–4 N 下都是 0.59%）：保持时 d 只有约 0.1%，峰值出现在提起、晃动的时候，不是手指捏出来的。SoftVTBench 的二指夹爪示范用了约 55 N，d 也只有 5–6%，我们手指的力小得多。</p>
+  <p class="so"><b>判法 B：压痕随力变深</b>，例如 pastry001 从 2 N 的 2.9 mm 到 4 N 的 4.2 mm，pastry003 从 1 N 的 1.2 mm 到 4 N 的 2.3 mm。用这个判法，“别捏坏”和“拿得住”之间才有取舍，ForceBelief 在面包上才有事可做。</p>
+  <p class="note">只有一个位姿、一个种子；每个面包每个力只抓了 1 次。</p>
+
   <div class="grid-2" style="margin-top:22px">
    <div class="card">
     <h3>局限</h3>
@@ -510,7 +532,8 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
     <ul class="rules">
      <li><b>滑落收紧</b>：剩下的失败以掉落为主（HandPrior + 更新：掉落 21%、压坏 4%）。</li>
      <li><b>PoseCoder</b>：茶杯、汤罐、纸杯的抓法。</li>
-     <li>之后：物体扩充后重训风险模型；按压强判损坏；面包用 FEM 软体 + SoftVTBench 形变判定。</li>
+     <li><b>软面包</b>：定下判法 B 的阈值，再接 HandPrior / ForceBelief，两种判法一起报。</li>
+     <li>之后：物体扩充后重训风险模型；按压强判损坏。</li>
     </ul>
    </div>
   </div>
