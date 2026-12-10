@@ -5,27 +5,18 @@
 
 ---
 
-## 当前任务：2026-12-09-grasp-W1（软面包：PoseCoder 抓法 + SoftVTBench 形变判定）
-
-目的：看 PoseCoder（模块 A，`policies/agent_G.py`）的抓法放到 SoftVTBench 的 FEM 软面包上能不能抓起来，并按 SoftVTBench 记录形变值 d。只做这一步，不接 ForceBelief。
-
-做法（脚本 `risk_mvp/frontend/soft_e2e.py`，只 import 并在运行时替换 `soft_grasp.py` 的手位姿，不改风险模型线代码）：
-- 物体：SoftVTBench 有 τ 的 6 个面包 pastry001 / 002 / 003 / 005 / 010 / 011，材料用 SoftVTBench 公布值（`--softvt`）。
-- 抓法：PoseCoder 从带噪表面点规划（6 个面包都选 wrap），手张开直接放到腕部目标，合拢 → 提起 5 cm → 保持。
-- 力：每个面包一批，每个 env 一个力：食指 / 中指 1、2、3、4 N（拇指 = 两者之和；1 N 就是刚体端到端里的固定力）。
-- 判定（SoftVTBench）：d = 100 × RMS(去掉刚体运动后的节点位移) / 静置形状外框对角线（%）；d_max > τ 算捏坏；成功 = 三指都碰着、提起 > 3.5 cm、合拢前没碰到、且 d_max ≤ τ。
-
-运行（FEM 慢，6 个面包大约要几小时；中断后重跑会跳过已完成的面包）：
-
-```bash
-cd ~/Documents/ChatGPT/Shiqi/tactile-genesis && git pull github main
-.venv/bin/python risk_mvp/frontend/soft_e2e.py run --out outputs/risk_mvp/soft_W1 2>&1 | tee outputs/risk_mvp/soft_W1_terminal.txt
-FRAMES=1 DEST=tmp-grasp-results bash risk_mvp/share.sh outputs/risk_mvp/soft_W1
-```
-
-要发回：`outputs/risk_mvp/soft_W1/W1.txt`（表格）、`W1.json`、每个面包的 `summary.json`、`posecoder_plan.json`、`frames_*.png` 和 `pastry*.log`（上传命令已包含）。如果某个面包报错，照常上传，日志里有原因。
+## 当前任务：无（等用户确认下一步）
 
 ## 已完成任务（记录，不要再执行）
+
+### 2026-12-09-grasp-W1（已完成）
+
+结果在 `tmp-grasp-results/soft_W1/`（提交 6166621）。PoseCoder 抓法（6 个面包都选 wrap）放到 SoftVTBench 的 6 个 FEM 面包上，食指 / 中指 1–4 N（拇指 2 倍），按 SoftVTBench 的 d > τ 判坏：
+
+- 24 次抓取：成功 13、捏坏 0、掉落 11。
+- d_max 只有 0.35–1.76%，τ 是 7.1–10.7%，R_max ≤ 0.19：4 N 也远捏不坏。
+- 能拿起来的力：001 2–4 N；003 1–4 N；005 2–4 N；010 3–4 N；011 3 N。002（熊猫面包，最大）任何力都没拿住：手掌压在面包上面，手指从顶上滑过。
+- 每个面包只有一个位姿、一个种子。
 
 ### 2026-12-09-grasp-V（已完成）
 
