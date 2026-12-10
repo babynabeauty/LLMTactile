@@ -604,3 +604,49 @@ def test_soft_e2e_posecoder_plans_every_pastry():
         p = posecoder_plan(m)
         assert tuple(L.FINGER_SETS[p['finger_set']]['fingers']) == ('thumb', 'index', 'middle')
         assert np.linalg.norm(p['offset']) < .25 and abs(np.linalg.norm(p['quat'])-1) < 1e-6
+
+
+def test_soft_e2e_wrist_target_drops_soft_grasp_base_offset():
+    """W1 bug: soft_grasp's default --offset (the tennis ball's) was added to PoseCoder's pose. Only the jitter stays."""
+    from risk_mvp.frontend.soft_e2e import instance_offsets, wrist_targets
+    from risk_mvp.soft_grasp import TENNIS_OFFSET
+    c, plan = np.array([.5, 0., .1]), np.array([.01, .02, .1])
+    assert np.allclose(wrist_targets(c, plan, [TENNIS_OFFSET]*2, TENNIS_OFFSET), c+plan)
+    offs = np.asarray(instance_offsets('001'))
+    jit = wrist_targets(c, plan, offs, TENNIS_OFFSET)-(c+plan)
+    assert offs.shape == (4, 3) and np.abs(jit).max() <= .003 and np.abs(jit).max() > 0
+
+
+def test_soft_e2e_w2_force_rule_and_rows():
+    """W2: thumb target = 5 % quantile of the belief; a survived grasp raises it; d > tau gives a broke row."""
+    from risk_mvp.frontend import soft_e2e as W
+    q0 = W.thumb_quantile(W.handprior_hazard('001', []))
+    row = dict(region=0, broke=False, lower=5., upper=float('inf'), max_force=5., hist=[0.]*30)
+    q1 = W.decide('handprior_update', '001', None, [row]*3, None)
+    assert 1. < q0 < q1 <= W.THUMB_MAX_N
+    assert W.decide('handprior', '001', None, [row]*3, None) == pytest.approx(min(max(q0, W.THUMB_MIN_N), W.THUMB_MAX_N))
+    assert W.decide('fixed', '001', None, [], None) == 2*W.FIXED_N
+    f = np.r_[np.zeros(5), np.full(50, 3.), np.full(50, 5.)]
+    r = W.grasp_row(f, np.r_[np.zeros(80), np.full(25, 9.)], 8.)
+    assert r['broke'] and r['upper'] >= r['lower'] > 0
+    r = W.grasp_row(f, np.zeros(105), 8.)
+    assert not r['broke'] and r['lower'] == pytest.approx(5.) and np.isinf(r['upper'])
+    assert W.grasp_row(np.zeros(20), np.zeros(20), 8.) is None
+
+
+def test_soft_e2e_w2_forcebelief_card_runs_through_censorbayes():
+    """The deformable card W2 builds has the training cards' width and goes through a CensorBayes ensemble."""
+    from risk_mvp import censor_bayes as CB, multi_data as MD
+    from risk_mvp.frontend import soft_e2e as W
+    row = dict(region=0, broke=False, lower=5., upper=float('inf'), max_force=5., hist=[0.]*30)
+    s = W.forcebelief_sample('001', [.1, .2, 1.], [])
+    assert s['cards'].shape == (1, MD.multi_config().region_dim)
+    S = []
+    for _ in range(4):
+        x = W.forcebelief_sample('001', [.1, .2, 1.], [])
+        x['rows'] = W._rows_np([row])
+        S.append(x)
+    ens = CB.train(S, {g: dict(median_N=7., sigma_obj=.3, sigma_region=.05) for g in MD.GROUPS}, members=1, steps=3)
+    ens.F, ens.loo = ens.F.to('cpu'), ens.loo.to('cpu')
+    t = W.decide('forcebelief_update', '001', [.1, .2, 1.], [row], ens)
+    assert W.THUMB_MIN_N <= t <= W.THUMB_MAX_N
