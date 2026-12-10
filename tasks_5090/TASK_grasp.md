@@ -5,7 +5,26 @@
 
 ---
 
-## 当前任务：无（等用户确认下一步）
+## 当前任务：2026-12-10-grasp-W4（用改过的抓取流程重跑 W2）
+
+目的：W2 是在旧抓取流程下跑的，pastry001、002、010 因为抓法拿不住而全掉。W3 改了抓取流程后 6 个面包都能拿住。W4 用新流程（`--flow rigid`）重跑 W2，其他设置完全同 W2。只做这一步，不训练、不调用编码 agent，代码不用改（`--flow rigid` 已在 W3 用过）。
+
+- 6 个面包 × 4 个实例（手的位置随机偏 ±3 mm）× 3 种做法，每个实例连抓 6 次：`fixed`（拇指 2 N）、`handprior_update`、`forcebelief_update`（任务 Q 模型 `outputs/risk_mvp/frontend_Q/censorbayes.pt`，不要删、不要覆盖）。
+- 力：拇指 = 信念里“压坏概率 5%”的力（0.4–8 N），食指、中指各一半；判坏 d > τ，压痕只记录。
+- 两个进程各跑 3 个面包，估计约 2.5 小时。中断后重跑会接着跑。输出到新目录 `soft_W4`，不要覆盖 `soft_W2`。
+
+```bash
+cd ~/Documents/ChatGPT/Shiqi/tactile-genesis && git pull github main
+.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py 2>&1 | tail -3
+mkdir -p outputs/risk_mvp/soft_W4
+.venv/bin/python risk_mvp/frontend/soft_e2e.py w2 --flow rigid --out outputs/risk_mvp/soft_W4 --pastries 001 002 003 > outputs/risk_mvp/soft_W4/terminal_a.txt 2>&1 &
+.venv/bin/python risk_mvp/frontend/soft_e2e.py w2 --flow rigid --out outputs/risk_mvp/soft_W4 --pastries 005 010 011 > outputs/risk_mvp/soft_W4/terminal_b.txt 2>&1 &
+wait
+.venv/bin/python risk_mvp/frontend/soft_e2e.py w2-table --out outputs/risk_mvp/soft_W4
+FRAMES=1 DEST=tmp-grasp-results bash risk_mvp/share.sh outputs/risk_mvp/soft_W4
+```
+
+要发回（上传命令已包含）：`soft_W4/W2.txt`、`W2.json`、两个 `terminal_*.txt`、每个面包的 `w2_state.json`、`pastry*.log`、各轮的 `summary.json`、试探和第 1 轮的 `frames_*.png`。请确认各轮 `spec.json` 里写着 `"flow": "rigid"`。某个面包报错就照常上传，`pastry*_error.txt` 里有原因。
 
 ## 已完成任务（记录，不要再执行）
 
