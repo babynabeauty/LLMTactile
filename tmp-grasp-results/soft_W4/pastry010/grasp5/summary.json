@@ -1,0 +1,673 @@
+{
+ "config": {
+  "out": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/outputs/risk_mvp/soft_W4/pastry010/grasp5",
+  "E": [
+   220000.0
+  ],
+  "nu": 0.36,
+  "mass_kg": 0.058,
+  "rho": 380.0,
+  "softvt": "pastry010",
+  "force_sweep": [
+   1.0,
+   4.0,
+   4.0,
+   1.0,
+   4.0,
+   4.0,
+   1.0,
+   4.0,
+   4.0,
+   1.0,
+   4.0,
+   4.0
+  ],
+  "settle_s": 0.25,
+  "close_max_s": 4.0,
+  "index_factors": null,
+  "jitter_mm": 0.0,
+  "seed": 0,
+  "tau_pct": 8.3,
+  "mu": 0.8,
+  "hand_mu": 0.8,
+  "radius": 0.0335,
+  "shape": "softvt:soft_pastry010",
+  "shape_scale": 1.0,
+  "flat_mm": 3.0,
+  "maxvolume": 2e-07,
+  "offset": [
+   -0.015,
+   0.005,
+   -0.0075
+  ],
+  "grid": 0.0,
+  "weak_factor": 1.0,
+  "weak_deg": 35.0,
+  "touch_N": 0.2,
+  "force_N": 2.5,
+  "close_speed": 0.25,
+  "press_rad": 0.03,
+  "press_gain": 0.02,
+  "press_min": 0.02,
+  "yield_gain": null,
+  "yield_min": -0.05,
+  "force_readout": "impulse",
+  "force_smooth": 0.5,
+  "finger_kv_scale": 3.0,
+  "fem_alpha": 0.0,
+  "fem_beta": 0.01,
+  "contact_min_N": 0.05,
+  "close_s": 2.5,
+  "ramp_s": 1.0,
+  "lift_s": 1.0,
+  "hold_s": 1.0,
+  "lift_m": 0.05,
+  "dt": 0.0033333333333333335,
+  "debug": false,
+  "no_render": true,
+  "backend": "gpu"
+ },
+ "runs": [
+  {
+   "E": 220000.0,
+   "n_envs": 12,
+   "mass_g": 66.5,
+   "s_per_tick": 0.9863328821707091,
+   "envs": [
+    {
+     "env": 0,
+     "offset_mm": [
+      -17.4,
+      5.2,
+      -5.0
+     ],
+     "success": false,
+     "force_N": 1.0,
+     "index_factor": 1.0,
+     "lifted_mm": 28.692982730387424,
+     "pre_touch": false,
+     "all_touch_s": 1.65,
+     "hold_fn_N": [
+      5.039,
+      0.535,
+      1.632
+     ],
+     "hold_touch_frac": [
+      1.0,
+      0.47,
+      1.0
+     ],
+     "stiffness_N_per_mm": {
+      "thumb": 0.04790000104207185,
+      "index": 2.392445676639473,
+      "middle": 1.9098796149407438
+     },
+     "d_peak_pct": 0.21185205617410177,
+     "d_hold_pct": 0.15962706510616032,
+     "strain_peak": 0.2806230304841788,
+     "strain_hold": 0.21197187853583316,
+     "strain_hold_weak": 0.17014359004719984,
+     "strain_hold_rest": 0.20432558063506046,
+     "strain_peak_weak": 0.2806230304841788,
+     "strain_peak_rest": 0.2731048247080067,
+     "R_max": 0.025524344117361656,
+     "dsr": false,
+     "hold_dent_mm": [
+      1.258,
+      0.129,
+      0.953
+     ],
+     "hold_force_per_dent_N_per_mm": [
+      4.005,
+      4.139,
+      1.713
+     ]
+    },
+    {
+     "env": 1,
+     "offset_mm": [
+      -17.4,
+      5.2,
+      -5.0
+     ],
+     "success": true,
+     "force_N": 4.0,
+     "index_factor": 1.0,
+     "lifted_mm": 47.36513133879578,
+     "pre_touch": false,
+     "all_touch_s": 1.65,
+     "hold_fn_N": [
+      9.386,
+      2.599,
+      3.638
+     ],
+     "hold_touch_frac": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "stiffness_N_per_mm": {
+      "thumb": 0.3187100956073342,
+      "index": 2.5025021416404876,
+      "middle": 1.732157623706289
+     },
+     "d_peak_pct": 0.24458781835097143,
+     "d_hold_pct": 0.216302307345801,
+     "strain_peak": 0.26483974970978896,
+     "strain_hold": 0.24804789368200866,
+     "strain_hold_weak": 0.1497071960061299,
+     "strain_hold_rest": 0.24804789368200866,
+     "strain_peak_weak": 0.20812904847483527,
+     "strain_peak_rest": 0.26483974970978896,
+     "R_max": 0.02946841184951463,
+     "dsr": true,
+     "hold_dent_mm": [
+      1.904,
+      0.801,
+      0.731
+     ],
+     "hold_force_per_dent_N_per_mm": [
+      4.93,
+      3.246,
+      4.979
+     ]
+    },
+    {
+     "env": 2,
+     "offset_mm": [
+      -17.4,
+      5.2,
+      -5.0
+     ],
+     "success": true,
+     "force_N": 4.0,
+     "index_factor": 1.0,
+     "lifted_mm": 47.012397056484744,
+     "pre_touch": false,
+     "all_touch_s": 1.65,
+     "hold_fn_N": [
+      9.713,
+      2.531,
+      2.991
+     ],
+     "hold_touch_frac": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "stiffness_N_per_mm": {
+      "thumb": 0.7309436418995578,
+      "index": 2.915090983849364,
+      "middle": 1.7298843185856636
+     },
+     "d_peak_pct": 0.25145312759715654,
+     "d_hold_pct": 0.21691303066601428,
+     "strain_peak": 0.25381198164966745,
+     "strain_hold": 0.2427701673238928,
+     "strain_hold_weak": 0.18092926207803608,
+     "strain_hold_rest": 0.2427701673238928,
+     "strain_peak_weak": 0.21118568404362803,
+     "strain_peak_rest": 0.25381198164966745,
+     "R_max": 0.030295557541826088,
+     "dsr": true,
+     "hold_dent_mm": [
+      1.928,
+      0.999,
+      0.812
+     ],
+     "hold_force_per_dent_N_per_mm": [
+      5.038,
+      2.533,
+      3.685
+     ]
+    },
+    {
+     "env": 3,
+     "offset_mm": [
+      -12.1,
+      7.1,
+      -6.0
+     ],
+     "success": false,
+     "force_N": 1.0,
+     "index_factor": 1.0,
+     "lifted_mm": 25.938456407385345,
+     "pre_touch": false,
+     "all_touch_s": 1.65,
+     "hold_fn_N": [
+      5.587,
+      0.49,
+      1.859
+     ],
+     "hold_touch_frac": [
+      1.0,
+      0.38,
+      1.0
+     ],
+     "stiffness_N_per_mm": {
+      "thumb": 0.04215425457330179,
+      "index": 1.9304638425845422,
+      "middle": 2.383248945318582
+     },
+     "d_peak_pct": 0.234320843343996,
+     "d_hold_pct": 0.1812763014439886,
+     "strain_peak": 0.43634873964784804,
+     "strain_hold": 0.35080261224556575,
+     "strain_hold_weak": 0.13536528652452412,
+     "strain_hold_rest": 0.35080261224556575,
+     "strain_peak_weak": 0.3097656128484334,
+     "strain_peak_rest": 0.43634873964784804,
+     "R_max": 0.02823142690891518,
+     "dsr": false,
+     "hold_dent_mm": [
+      1.51,
+      0.092,
+      0.984
+     ],
+     "hold_force_per_dent_N_per_mm": [
+      3.699,
+      5.351,
+      1.889
+     ]
+    },
+    {
+     "env": 4,
+     "offset_mm": [
+      -12.1,
+      7.1,
+      -6.0
+     ],
+     "success": false,
+     "force_N": 4.0,
+     "index_factor": 1.0,
+     "lifted_mm": 27.11203442170071,
+     "pre_touch": false,
+     "all_touch_s": 1.6666666666666667,
+     "hold_fn_N": [
+      8.802,
+      0.778,
+      3.04
+     ],
+     "hold_touch_frac": [
+      1.0,
+      0.52,
+      1.0
+     ],
+     "stiffness_N_per_mm": {
+      "thumb": 0.7752367448452477,
+      "index": -1.1772364176984937,
+      "middle": 2.1990982999388784
+     },
+     "d_peak_pct": 0.28707161125563135,
+     "d_hold_pct": 0.26997347798325405,
+     "strain_peak": 0.500974190119572,
+     "strain_hold": 0.4606021814827859,
+     "strain_hold_weak": 0.24660537151395476,
+     "strain_hold_rest": 0.4606021814827859,
+     "strain_peak_weak": 0.29848729817611874,
+     "strain_peak_rest": 0.500974190119572,
+     "R_max": 0.034586941115136306,
+     "dsr": false,
+     "hold_dent_mm": [
+      2.586,
+      0.138,
+      1.529
+     ],
+     "hold_force_per_dent_N_per_mm": [
+      3.404,
+      5.655,
+      1.989
+     ]
+    },
+    {
+     "env": 5,
+     "offset_mm": [
+      -12.1,
+      7.1,
+      -6.0
+     ],
+     "success": false,
+     "force_N": 4.0,
+     "index_factor": 1.0,
+     "lifted_mm": 28.09850177496609,
+     "pre_touch": false,
+     "all_touch_s": 1.7166666666666666,
+     "hold_fn_N": [
+      7.697,
+      0.885,
+      3.144
+     ],
+     "hold_touch_frac": [
+      1.0,
+      0.52,
+      1.0
+     ],
+     "stiffness_N_per_mm": {
+      "thumb": 2.215145385803212,
+      "index": -0.3854213625263205,
+      "middle": 3.0564889959856583
+     },
+     "d_peak_pct": 0.3001285053045159,
+     "d_hold_pct": 0.28065803553621854,
+     "strain_peak": 0.4702413507906722,
+     "strain_hold": 0.40479581037515033,
+     "strain_hold_weak": 0.3000752668815526,
+     "strain_hold_rest": 0.40479581037515033,
+     "strain_peak_weak": 0.34969753410379256,
+     "strain_peak_rest": 0.4702413507906722,
+     "R_max": 0.036160060880062156,
+     "dsr": false,
+     "hold_dent_mm": [
+      2.327,
+      0.063,
+      1.578
+     ],
+     "hold_force_per_dent_N_per_mm": [
+      3.307,
+      14.014,
+      1.993
+     ]
+    },
+    {
+     "env": 6,
+     "offset_mm": [
+      -15.5,
+      5.4,
+      -10.0
+     ],
+     "success": false,
+     "force_N": 1.0,
+     "index_factor": 1.0,
+     "lifted_mm": 25.780664834653965,
+     "pre_touch": false,
+     "all_touch_s": 1.5833333333333333,
+     "hold_fn_N": [
+      6.948,
+      0.496,
+      1.743
+     ],
+     "hold_touch_frac": [
+      1.0,
+      0.57,
+      1.0
+     ],
+     "stiffness_N_per_mm": {
+      "thumb": 0.16756065403034945,
+      "index": 3.6469907774927526,
+      "middle": 1.2536807684556777
+     },
+     "d_peak_pct": 0.20453810276702564,
+     "d_hold_pct": 0.18352306160836027,
+     "strain_peak": 0.248812347045,
+     "strain_hold": 0.22180744437583227,
+     "strain_hold_weak": 0.14195377194932715,
+     "strain_hold_rest": 0.2215999504154216,
+     "strain_peak_weak": 0.22037970437128784,
+     "strain_peak_rest": 0.248812347045,
+     "R_max": 0.024643144911689834,
+     "dsr": false,
+     "hold_dent_mm": [
+      1.489,
+      0.068,
+      1.135
+     ],
+     "hold_force_per_dent_N_per_mm": [
+      4.666,
+      7.285,
+      1.536
+     ]
+    },
+    {
+     "env": 7,
+     "offset_mm": [
+      -15.5,
+      5.4,
+      -10.0
+     ],
+     "success": true,
+     "force_N": 4.0,
+     "index_factor": 1.0,
+     "lifted_mm": 47.96660100685324,
+     "pre_touch": false,
+     "all_touch_s": 1.5833333333333333,
+     "hold_fn_N": [
+      7.902,
+      3.443,
+      2.774
+     ],
+     "hold_touch_frac": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "stiffness_N_per_mm": {
+      "thumb": 1.1412729620678108,
+      "index": 4.139002416968304,
+      "middle": 1.337387709668032
+     },
+     "d_peak_pct": 0.23931279303354674,
+     "d_hold_pct": 0.22341495411499196,
+     "strain_peak": 0.26940991172831563,
+     "strain_hold": 0.2427244732124243,
+     "strain_hold_weak": 0.11597753129353161,
+     "strain_hold_rest": 0.2427244732124243,
+     "strain_peak_weak": 0.18400294943195472,
+     "strain_peak_rest": 0.26940991172831563,
+     "R_max": 0.028832866630547797,
+     "dsr": true,
+     "hold_dent_mm": [
+      2.185,
+      0.751,
+      0.903
+     ],
+     "hold_force_per_dent_N_per_mm": [
+      3.616,
+      4.581,
+      3.071
+     ]
+    },
+    {
+     "env": 8,
+     "offset_mm": [
+      -15.5,
+      5.4,
+      -10.0
+     ],
+     "success": true,
+     "force_N": 4.0,
+     "index_factor": 1.0,
+     "lifted_mm": 46.61709039187117,
+     "pre_touch": false,
+     "all_touch_s": 1.5833333333333333,
+     "hold_fn_N": [
+      9.159,
+      3.558,
+      3.047
+     ],
+     "hold_touch_frac": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "stiffness_N_per_mm": {
+      "thumb": 0.6676040135181353,
+      "index": 3.8161068871661676,
+      "middle": 1.5842105252307788
+     },
+     "d_peak_pct": 0.23958985450479822,
+     "d_hold_pct": 0.20521828606637935,
+     "strain_peak": 0.2703177738315099,
+     "strain_hold": 0.2428636260628895,
+     "strain_hold_weak": 0.11628880448748996,
+     "strain_hold_rest": 0.2428636260628895,
+     "strain_peak_weak": 0.18458325380701657,
+     "strain_peak_rest": 0.2703177738315099,
+     "R_max": 0.02886624753069858,
+     "dsr": true,
+     "hold_dent_mm": [
+      1.907,
+      0.703,
+      0.793
+     ],
+     "hold_force_per_dent_N_per_mm": [
+      4.803,
+      5.062,
+      3.844
+     ]
+    },
+    {
+     "env": 9,
+     "offset_mm": [
+      -14.1,
+      3.6,
+      -5.3
+     ],
+     "success": false,
+     "force_N": 1.0,
+     "index_factor": 1.0,
+     "lifted_mm": 30.750626630152432,
+     "pre_touch": false,
+     "all_touch_s": 1.6166666666666667,
+     "hold_fn_N": [
+      5.828,
+      0.535,
+      1.64
+     ],
+     "hold_touch_frac": [
+      1.0,
+      0.28,
+      1.0
+     ],
+     "stiffness_N_per_mm": {
+      "thumb": 0.10847689657650374,
+      "index": 1.3210998176349737,
+      "middle": 1.7514875348682315
+     },
+     "d_peak_pct": 0.2215096202749168,
+     "d_hold_pct": 0.16915146369153203,
+     "strain_peak": 0.2984875383539196,
+     "strain_hold": 0.2223033249715152,
+     "strain_hold_weak": 0.08794175934596041,
+     "strain_hold_rest": 0.2223033249715152,
+     "strain_peak_weak": 0.25754373166529865,
+     "strain_peak_rest": 0.2984875383539196,
+     "R_max": 0.02668790605721889,
+     "dsr": false,
+     "hold_dent_mm": [
+      1.421,
+      0.091,
+      0.69
+     ],
+     "hold_force_per_dent_N_per_mm": [
+      4.102,
+      5.904,
+      2.375
+     ]
+    },
+    {
+     "env": 10,
+     "offset_mm": [
+      -14.1,
+      3.6,
+      -5.3
+     ],
+     "success": true,
+     "force_N": 4.0,
+     "index_factor": 1.0,
+     "lifted_mm": 42.91200453178362,
+     "pre_touch": false,
+     "all_touch_s": 1.6,
+     "hold_fn_N": [
+      9.353,
+      1.462,
+      2.939
+     ],
+     "hold_touch_frac": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "stiffness_N_per_mm": {
+      "thumb": 0.4606045557680433,
+      "index": 1.1797667838685475,
+      "middle": 1.431047984888962
+     },
+     "d_peak_pct": 0.27252140106338024,
+     "d_hold_pct": 0.25138961161190626,
+     "strain_peak": 0.31915418731181044,
+     "strain_hold": 0.27207942737820895,
+     "strain_hold_weak": 0.13296051685176377,
+     "strain_hold_rest": 0.27207942737820895,
+     "strain_peak_weak": 0.2554561424561326,
+     "strain_peak_rest": 0.31915418731181044,
+     "R_max": 0.03283390374257593,
+     "dsr": true,
+     "hold_dent_mm": [
+      2.046,
+      0.24,
+      1.301
+     ],
+     "hold_force_per_dent_N_per_mm": [
+      4.571,
+      6.095,
+      2.258
+     ]
+    },
+    {
+     "env": 11,
+     "offset_mm": [
+      -14.1,
+      3.6,
+      -5.3
+     ],
+     "success": true,
+     "force_N": 4.0,
+     "index_factor": 1.0,
+     "lifted_mm": 42.448521758295165,
+     "pre_touch": false,
+     "all_touch_s": 1.6166666666666667,
+     "hold_fn_N": [
+      9.539,
+      1.94,
+      2.778
+     ],
+     "hold_touch_frac": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "stiffness_N_per_mm": {
+      "thumb": 0.7031115779041723,
+      "index": 0.9786631115172637,
+      "middle": 1.663018510409939
+     },
+     "d_peak_pct": 0.2714619781228447,
+     "d_hold_pct": 0.24977011636512858,
+     "strain_peak": 0.3301374224653465,
+     "strain_hold": 0.26284724108839036,
+     "strain_hold_weak": 0.15554840247478338,
+     "strain_hold_rest": 0.26284724108839036,
+     "strain_peak_weak": 0.2570589054872199,
+     "strain_peak_rest": 0.3301374224653465,
+     "R_max": 0.03270626242443912,
+     "dsr": true,
+     "hold_dent_mm": [
+      1.942,
+      0.181,
+      1.385
+     ],
+     "hold_force_per_dent_N_per_mm": [
+      4.911,
+      10.725,
+      2.005
+     ]
+    }
+   ],
+   "max_strain_weak_env0": 0.28059037770859474,
+   "max_strain_rest_env0": 0.2734017460573166,
+   "weak_elements": 518,
+   "n_elements": 6756,
+   "n_vertices": 1646
+  }
+ ]
+}

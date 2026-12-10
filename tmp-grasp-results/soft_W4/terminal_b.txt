@@ -1,0 +1,31 @@
+=== pastry005
+  pastry005 grasp 0: fixed 0.00, handprior_update 0.00, forcebelief_update 0.25
+  pastry005 grasp 1: fixed 0.00, handprior_update 1.00, forcebelief_update 1.00
+  pastry005 grasp 2: fixed 0.00, handprior_update 1.00, forcebelief_update 1.00
+  pastry005 grasp 3: fixed 0.00, handprior_update 1.00, forcebelief_update 1.00
+  pastry005 grasp 4: fixed 0.00, handprior_update 1.00, forcebelief_update 1.00
+  pastry005 grasp 5: fixed 0.00, handprior_update 1.00, forcebelief_update 1.00
+=== pastry010
+  pastry010 grasp 0: fixed 0.00, handprior_update 0.00, forcebelief_update 0.00
+  pastry010 grasp 1: fixed 0.00, handprior_update 0.50, forcebelief_update 0.75
+  pastry010 grasp 2: fixed 0.00, handprior_update 0.75, forcebelief_update 0.75
+  pastry010 grasp 3: fixed 0.00, handprior_update 0.75, forcebelief_update 1.00
+  pastry010 grasp 4: fixed 0.00, handprior_update 0.75, forcebelief_update 0.75
+  pastry010 grasp 5: fixed 0.00, handprior_update 0.75, forcebelief_update 0.75
+=== pastry011
+  pastry011 grasp 0: fixed 0.00, handprior_update 0.00, forcebelief_update 0.50
+  pastry011 grasp 1: fixed 0.00, handprior_update 0.75, forcebelief_update 1.00
+  pastry011 grasp 2: fixed 0.00, handprior_update 1.00, forcebelief_update 1.00
+  pastry011 grasp 3: fixed 0.00, handprior_update 1.00, forcebelief_update 1.00
+  pastry011 grasp 4: fixed 0.25, handprior_update 1.00, forcebelief_update 1.00
+  pastry011 grasp 5: fixed 0.00, handprior_update 1.00, forcebelief_update 1.00
+W2: 216 grasps; damage = SoftVTBench d > tau; success = held and not broken
+method                  ok  broke  drop  grasp 1..6 ok                 thumb N  dent mm
+fixed                  1%     0%  99%    0%   0%   0%   0%   8%   0%     2.00     1.63
+handprior_update      74%     0%  26%    0%  75%  92%  92%  92%  92%     6.99     2.46
+forcebelief_update    82%     0%  18%   25%  92%  92% 100%  92%  92%     7.34     2.54
+
+per pastry (ok %, all grasps):
+pastry005  fixed   0%  handprior_update  83%  forcebelief_update  88%
+pastry010  fixed   0%  handprior_update  58%  forcebelief_update  67%
+pastry011  fixed   4%  handprior_update  79%  forcebelief_update  92%
