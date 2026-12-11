@@ -85,7 +85,11 @@ img{display:block;width:100%;height:auto}
 
 /* Panels */
 .tab-btn.active[data-tab="data"]{color:var(--ink);border-bottom-color:var(--ink)}
-.ds{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr)) 18px minmax(0,1fr);gap:10px 10px;align-items:start;margin-top:14px}
+.ds{display:grid;grid-template-columns:140px minmax(0,4fr) 18px minmax(0,2fr);gap:14px 10px;align-items:start;margin-top:14px}
+.ds .blk{display:grid;gap:8px}.ds .blk.tr{grid-template-columns:repeat(4,minmax(0,1fr))}.ds .blk.tt{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ds .ph{aspect-ratio:280/208;border-radius:4px;border:1px dashed var(--rule);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px;color:var(--mut);text-align:center;padding:4px}
+.ds .ph i{font-style:normal;font-size:10.5px;margin-top:3px;padding:0 5px;border-radius:3px;background:var(--rule);color:var(--ink)}
+.ds .te .ph{border:2px dashed var(--lk)}
 .ds .hd{font-size:13px;font-weight:700;color:var(--mut);padding-bottom:2px;border-bottom:2px solid var(--ink)}
 .ds .hd.te{color:var(--lk);border-bottom-color:var(--lk)}
 .ds .gl{font-size:13px;line-height:1.5;padding-top:4px;color:var(--mut)}
@@ -96,7 +100,7 @@ img{display:block;width:100%;height:auto}
 .ds figcaption{font-size:12.5px;margin-top:4px;line-height:1.4}
 .ds figcaption span{display:block;color:var(--mut);font-size:11.5px}
 .ds .alt{display:flex;gap:6px}.ds .alt figure{flex:1}
-@media (max-width:820px){.ds{grid-template-columns:repeat(2,minmax(0,1fr))}.ds .hd,.ds .sp{display:none}.ds .gl{grid-column:1/-1}}
+@media (max-width:820px){.ds{grid-template-columns:minmax(0,1fr)}.ds .hd,.ds .sp{display:none}.ds .blk.tr,.ds .blk.tt{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .panel{display:none}
 .panel.active{display:block}
 .sub-h{display:flex;align-items:center;gap:10px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
@@ -265,34 +269,26 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--rule)}
 <!-- ==================== PANEL 0: DATASET ==================== -->
 <section class="band panel active" id="panel-data">
  <div class="wrap">
-  <div class="sub-h"><span class="tag ms">数据</span><h3>训练集与测试集：四类物体，每类 3 个训练 + 1 个留出</h3></div>
-  <p>物体按“<b>怎么坏</b>”分成四类。每类 3 个物体用来训练，1 个物体<b>完全不参与训练</b>，只用来测试（红框）。PoseCoder 和 ForceBelief 用同一套划分（只有面包的留出物体不同：ForceBelief 是芝麻圈，PoseCoder 是小圆面包）。压坏阈值是仿真里每个实例随机抽取、对方法隐藏的范围。</p>
+  <div class="sub-h"><span class="tag ms">数据</span><h3>训练集与测试集：48 个物体，四类，每类 8 个训练 + 4 个测试</h3></div>
+  <p>物体按“<b>怎么坏</b>”分成四类，每类 12 个：原来的 4 个加新增的 8 个（2026-12-11 整理，新物体的质量、摩擦、损伤阈值还待定，暂无渲染图）。每类 8 个用来训练，4 个<b>完全不参与训练</b>，只用来测试（红框）。<b>PoseCoder 和 ForceBelief 用同一套划分</b>。原来的划分不变：原训练物体仍在训练集，原测试物体仍在测试集，所以现有模型（PoseCoder 任务 G、ForceBelief 任务 Q，只用原来每类 3 个训练）的结果可以直接比较。测试物体在训练集里有形状或材料相近的物体，但不是同一种；每类还留一个形状特别的物体（茄子、冰淇淋脆筒、机器人玩具、橡胶鸭）测试几何泛化。压坏阈值是仿真里每个实例随机抽取、对方法隐藏的范围。</p>
   <div class="ds">
-   <div></div><div class="hd" style="grid-column:span 3">训练（12 个）</div><div class="sp"></div><div class="hd te">测试（没见过）</div>
-   <div class="gl"><b>局部易损</b>软水果：只在被压的地方压伤</div>
-   <figure><img src="img/set_012_strawberry.jpg" alt="草莓" loading="lazy"><figcaption>草莓<span>压坏阈值 0.5–2 N</span></figcaption></figure>
-   <figure><img src="img/set_015_peach.jpg" alt="桃" loading="lazy"><figcaption>桃<span>压坏阈值 0.5–2 N</span></figcaption></figure>
-   <figure><img src="img/set_014_lemon.jpg" alt="柠檬" loading="lazy"><figcaption>柠檬<span>压坏阈值 2–5 N</span></figcaption></figure>
+   <div></div><div class="hd">训练（32 个）</div><div class="sp"></div><div class="hd te">测试（16 个，没见过）</div>
+   <div class="gl"><b>局部易损</b>软水果、蔬菜：只在被压的地方压伤</div>
+   <div class="blk tr"><figure><img src="img/set_012_strawberry.jpg" alt="草莓" loading="lazy"><figcaption>草莓<span>压坏阈值 0.5–2 N</span></figcaption></figure><figure><img src="img/set_015_peach.jpg" alt="桃" loading="lazy"><figcaption>桃<span>压坏阈值 0.5–2 N</span></figcaption></figure><figure><img src="img/set_014_lemon.jpg" alt="柠檬" loading="lazy"><figcaption>柠檬<span>压坏阈值 2–5 N</span></figcaption></figure><figure><div class="ph">香蕉<i>新增</i></div><figcaption>香蕉<span>参数待定</span></figcaption></figure><figure><div class="ph">苹果<i>新增</i></div><figcaption>苹果<span>参数待定</span></figcaption></figure><figure><div class="ph">橙子<i>新增</i></div><figcaption>橙子<span>参数待定</span></figcaption></figure><figure><div class="ph">猕猴桃<i>新增</i></div><figcaption>猕猴桃<span>参数待定</span></figcaption></figure><figure><div class="ph">番茄<i>新增</i></div><figcaption>番茄<span>参数待定</span></figcaption></figure></div>
    <div class="sp"></div>
-   <figure class="te"><img src="img/set_018_plum.jpg" alt="李子" loading="lazy"><figcaption>李子<span>压坏阈值 0.5–2 N</span></figcaption></figure>
-   <div class="gl"><b>整体易碎</b>杯子、灯泡：一处受力过大整体就碎</div>
-   <figure><img src="img/set_paper_cup.jpg" alt="纸杯" loading="lazy"><figcaption>纸杯<span>压坏阈值 0.4–1.5 N</span></figcaption></figure>
-   <figure><img src="img/set_glass_cup.jpg" alt="玻璃杯" loading="lazy"><figcaption>玻璃杯<span>压坏阈值 1.5–4 N</span></figcaption></figure>
-   <figure><img src="img/set_teacup.jpg" alt="茶杯" loading="lazy"><figcaption>茶杯<span>压坏阈值 2–5 N</span></figcaption></figure>
+   <div class="blk tt"><figure class="te"><img src="img/set_018_plum.jpg" alt="李子" loading="lazy"><figcaption>李子<span>压坏阈值 0.5–2 N</span></figcaption></figure><figure class="te"><div class="ph">梨<i>新增</i></div><figcaption>梨<span>参数待定</span></figcaption></figure><figure class="te"><div class="ph">茄子<i>新增</i></div><figcaption>茄子<span>参数待定</span></figcaption></figure><figure class="te"><div class="ph">彩椒<i>新增</i></div><figcaption>彩椒<span>参数待定</span></figcaption></figure></div>
+   <div class="gl"><b>整体易碎</b>薄壁、脆的东西：一处受力过大整体就坏</div>
+   <div class="blk tr"><figure><img src="img/set_paper_cup.jpg" alt="纸杯" loading="lazy"><figcaption>纸杯<span>压坏阈值 0.4–1.5 N</span></figcaption></figure><figure><img src="img/set_glass_cup.jpg" alt="玻璃杯" loading="lazy"><figcaption>玻璃杯<span>压坏阈值 1.5–4 N</span></figcaption></figure><figure><img src="img/set_teacup.jpg" alt="茶杯" loading="lazy"><figcaption>茶杯<span>压坏阈值 2–5 N</span></figcaption></figure><figure><div class="ph">纸筒<i>新增</i></div><figcaption>纸筒<span>参数待定</span></figcaption></figure><figure><div class="ph">空塑料瓶<i>新增</i></div><figcaption>空塑料瓶<span>参数待定</span></figcaption></figure><figure><div class="ph">塑料餐盒<i>新增</i></div><figcaption>塑料餐盒<span>参数待定</span></figcaption></figure><figure><div class="ph">蛋卷<i>新增</i></div><figcaption>蛋卷<span>参数待定</span></figcaption></figure><figure><div class="ph">薄壁花盆<i>新增</i></div><figcaption>薄壁花盆<span>参数待定</span></figcaption></figure></div>
    <div class="sp"></div>
-   <figure class="te"><img src="img/set_lightbulb.jpg" alt="灯泡" loading="lazy"><figcaption>灯泡<span>压坏阈值 1–3 N</span></figcaption></figure>
+   <div class="blk tt"><figure class="te"><img src="img/set_lightbulb.jpg" alt="灯泡" loading="lazy"><figcaption>灯泡<span>压坏阈值 1–3 N</span></figcaption></figure><figure class="te"><div class="ph">塑料杯<i>新增</i></div><figcaption>塑料杯<span>参数待定</span></figcaption></figure><figure class="te"><div class="ph">冰淇淋脆筒<i>新增</i></div><figcaption>冰淇淋脆筒<span>参数待定</span></figcaption></figure><figure class="te"><div class="ph">薄纸盒<i>新增</i></div><figcaption>薄纸盒<span>参数待定</span></figcaption></figure></div>
    <div class="gl"><b>整体坚硬</b>很难压坏，主要问题是拿不住、会掉</div>
-   <figure><img src="img/set_056_tennis_ball.jpg" alt="网球" loading="lazy"><figcaption>网球<span>压坏阈值 15–40 N</span></figcaption></figure>
-   <figure><img src="img/set_061_foam_brick.jpg" alt="泡沫砖" loading="lazy"><figcaption>泡沫砖<span>压坏阈值 15–40 N</span></figcaption></figure>
-   <figure><img src="img/set_005_tomato_soup_can.jpg" alt="汤罐（349 g）" loading="lazy"><figcaption>汤罐（349 g）<span>压坏阈值 30–80 N</span></figcaption></figure>
+   <div class="blk tr"><figure><img src="img/set_056_tennis_ball.jpg" alt="网球" loading="lazy"><figcaption>网球<span>压坏阈值 15–40 N</span></figcaption></figure><figure><img src="img/set_061_foam_brick.jpg" alt="泡沫砖" loading="lazy"><figcaption>泡沫砖<span>压坏阈值 15–40 N</span></figcaption></figure><figure><img src="img/set_005_tomato_soup_can.jpg" alt="汤罐" loading="lazy"><figcaption>汤罐<span>压坏阈值 30–80 N</span></figcaption></figure><figure><div class="ph">金枪鱼罐头<i>新增</i></div><figcaption>金枪鱼罐头<span>参数待定</span></figcaption></figure><figure><div class="ph">木块<i>新增</i></div><figcaption>木块<span>参数待定</span></figcaption></figure><figure><div class="ph">洗护瓶<i>新增</i></div><figcaption>洗护瓶<span>参数待定</span></figcaption></figure><figure><div class="ph">金属文具盒<i>新增</i></div><figcaption>金属文具盒<span>参数待定</span></figcaption></figure><figure><div class="ph">笔筒<i>新增</i></div><figcaption>笔筒<span>参数待定</span></figcaption></figure></div>
    <div class="sp"></div>
-   <figure class="te"><img src="img/set_goose_egg_lying.jpg" alt="横放鹅蛋" loading="lazy"><figcaption>横放鹅蛋<span>压坏阈值 20–45 N</span></figcaption></figure>
-   <div class="gl"><b>可变形</b>面包：一捏就变形（风险模型里用 FEM 软体仿真）</div>
-   <figure><img src="img/set_bread_cinnamon_roll.jpg" alt="肉桂卷" loading="lazy"><figcaption>肉桂卷<span>压坏阈值 3.5–11 N</span></figcaption></figure>
-   <figure><img src="img/set_bread_braid.jpg" alt="辫子面包" loading="lazy"><figcaption>辫子面包<span>压坏阈值 3.5–11 N</span></figcaption></figure>
-   <figure><img src="img/set_bread_kaiser.jpg" alt="凯撒面包" loading="lazy"><figcaption>凯撒面包<span>压坏阈值 3.5–11 N</span></figcaption></figure>
+   <div class="blk tt"><figure class="te"><img src="img/set_goose_egg_lying.jpg" alt="横放鹅蛋" loading="lazy"><figcaption>横放鹅蛋<span>压坏阈值 20–45 N</span></figcaption></figure><figure class="te"><div class="ph">马克杯<i>新增</i></div><figcaption>马克杯<span>参数待定</span></figcaption></figure><figure class="te"><div class="ph">机器人玩具<i>新增</i></div><figcaption>机器人玩具<span>参数待定</span></figcaption></figure><figure class="te"><div class="ph">食品盒<i>新增</i></div><figcaption>食品盒<span>参数待定</span></figcaption></figure></div>
+   <div class="gl"><b>可变形</b>一捏就变形（风险模型里用 FEM 软体仿真；PoseCoder 当刚体）</div>
+   <div class="blk tr"><figure><img src="img/set_bread_cinnamon_roll.jpg" alt="肉桂卷" loading="lazy"><figcaption>肉桂卷<span>压坏阈值 3.5–11 N</span></figcaption></figure><figure><img src="img/set_bread_braid.jpg" alt="辫子面包" loading="lazy"><figcaption>辫子面包<span>压坏阈值 3.5–11 N</span></figcaption></figure><figure><img src="img/set_bread_kaiser.jpg" alt="凯撒面包" loading="lazy"><figcaption>凯撒面包<span>压坏阈值 3.5–11 N</span></figcaption></figure><figure><div class="ph">厨房海绵<i>新增</i></div><figcaption>厨房海绵<span>参数待定</span></figcaption></figure><figure><div class="ph">毛绒兔<i>新增</i></div><figcaption>毛绒兔<span>参数待定</span></figcaption></figure><figure><div class="ph">果冻<i>新增</i></div><figcaption>果冻<span>参数待定</span></figcaption></figure><figure><div class="ph">豆腐<i>新增</i></div><figcaption>豆腐<span>参数待定</span></figcaption></figure><figure><div class="ph">解压球<i>新增</i></div><figcaption>解压球<span>参数待定</span></figcaption></figure></div>
    <div class="sp"></div>
-   <div class="alt"><figure class="te"><img src="img/set_bread_sesame_ring.jpg" alt="芝麻圈" loading="lazy"><figcaption>芝麻圈<span>ForceBelief 留出</span></figcaption></figure><figure class="te"><img src="img/set_bread_semmel.jpg" alt="小圆面包" loading="lazy"><figcaption>小圆面包<span>PoseCoder 留出</span></figcaption></figure></div>
+   <div class="blk tt"><figure class="te"><img src="img/set_bread_sesame_ring.jpg" alt="芝麻圈" loading="lazy"><figcaption>芝麻圈<span>压坏阈值 3.5–11 N</span></figcaption></figure><figure class="te"><div class="ph">杯子蛋糕<i>新增</i></div><figcaption>杯子蛋糕<span>参数待定</span></figcaption></figure><figure class="te"><div class="ph">橡胶鸭<i>新增</i></div><figcaption>橡胶鸭<span>参数待定</span></figcaption></figure><figure class="te"><div class="ph">沐浴海绵<i>新增</i></div><figcaption>沐浴海绵<span>参数待定</span></figcaption></figure></div>
   </div>
 
  </div>

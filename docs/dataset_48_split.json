@@ -1,0 +1,274 @@
+{
+ "date": "2026-12-11",
+ "note": "48-object split, the same for PoseCoder and ForceBelief; ids as docs/dataset_48_readiness.json. The old split is kept (old train in train, old test in test). Soft objects are rigid for PoseCoder.",
+ "groups": {
+  "local_damage": {
+   "name": "局部易损",
+   "train": [
+    {
+     "id": "012_strawberry",
+     "name": "草莓",
+     "new": false
+    },
+    {
+     "id": "015_peach",
+     "name": "桃",
+     "new": false
+    },
+    {
+     "id": "014_lemon",
+     "name": "柠檬",
+     "new": false
+    },
+    {
+     "id": "new_01",
+     "name": "香蕉",
+     "new": true
+    },
+    {
+     "id": "new_02",
+     "name": "苹果",
+     "new": true
+    },
+    {
+     "id": "new_03",
+     "name": "橙子",
+     "new": true
+    },
+    {
+     "id": "new_04",
+     "name": "猕猴桃",
+     "new": true
+    },
+    {
+     "id": "new_06",
+     "name": "番茄",
+     "new": true
+    }
+   ],
+   "test": [
+    {
+     "id": "018_plum",
+     "name": "李子",
+     "new": false
+    },
+    {
+     "id": "new_05",
+     "name": "梨",
+     "new": true
+    },
+    {
+     "id": "new_07",
+     "name": "茄子",
+     "new": true
+    },
+    {
+     "id": "new_08",
+     "name": "彩椒",
+     "new": true
+    }
+   ]
+  },
+  "fragile": {
+   "name": "整体易碎",
+   "train": [
+    {
+     "id": "paper_cup",
+     "name": "纸杯",
+     "new": false
+    },
+    {
+     "id": "glass_cup",
+     "name": "玻璃杯",
+     "new": false
+    },
+    {
+     "id": "teacup",
+     "name": "茶杯",
+     "new": false
+    },
+    {
+     "id": "new_10",
+     "name": "纸筒",
+     "new": true
+    },
+    {
+     "id": "new_11",
+     "name": "空塑料瓶",
+     "new": true
+    },
+    {
+     "id": "new_12",
+     "name": "塑料餐盒",
+     "new": true
+    },
+    {
+     "id": "new_14",
+     "name": "蛋卷",
+     "new": true
+    },
+    {
+     "id": "new_16",
+     "name": "薄壁花盆",
+     "new": true
+    }
+   ],
+   "test": [
+    {
+     "id": "lightbulb",
+     "name": "灯泡",
+     "new": false
+    },
+    {
+     "id": "new_13",
+     "name": "塑料杯",
+     "new": true
+    },
+    {
+     "id": "new_15",
+     "name": "冰淇淋脆筒",
+     "new": true
+    },
+    {
+     "id": "new_09",
+     "name": "薄纸盒",
+     "new": true
+    }
+   ]
+  },
+  "hard": {
+   "name": "整体坚硬",
+   "train": [
+    {
+     "id": "056_tennis_ball",
+     "name": "网球",
+     "new": false
+    },
+    {
+     "id": "061_foam_brick",
+     "name": "泡沫砖",
+     "new": false
+    },
+    {
+     "id": "005_tomato_soup_can",
+     "name": "汤罐",
+     "new": false
+    },
+    {
+     "id": "new_17",
+     "name": "金枪鱼罐头",
+     "new": true
+    },
+    {
+     "id": "new_19",
+     "name": "木块",
+     "new": true
+    },
+    {
+     "id": "new_21",
+     "name": "洗护瓶",
+     "new": true
+    },
+    {
+     "id": "new_22",
+     "name": "金属文具盒",
+     "new": true
+    },
+    {
+     "id": "new_24",
+     "name": "笔筒",
+     "new": true
+    }
+   ],
+   "test": [
+    {
+     "id": "goose_egg_lying",
+     "name": "横放鹅蛋",
+     "new": false
+    },
+    {
+     "id": "new_23",
+     "name": "马克杯",
+     "new": true
+    },
+    {
+     "id": "new_20",
+     "name": "机器人玩具",
+     "new": true
+    },
+    {
+     "id": "new_18",
+     "name": "食品盒",
+     "new": true
+    }
+   ]
+  },
+  "deformable": {
+   "name": "可变形",
+   "train": [
+    {
+     "id": "bread_cinnamon_roll",
+     "name": "肉桂卷",
+     "new": false
+    },
+    {
+     "id": "bread_braid",
+     "name": "辫子面包",
+     "new": false
+    },
+    {
+     "id": "bread_kaiser",
+     "name": "凯撒面包",
+     "new": false
+    },
+    {
+     "id": "new_25",
+     "name": "厨房海绵",
+     "new": true
+    },
+    {
+     "id": "new_28",
+     "name": "毛绒兔",
+     "new": true
+    },
+    {
+     "id": "new_30",
+     "name": "果冻",
+     "new": true
+    },
+    {
+     "id": "new_31",
+     "name": "豆腐",
+     "new": true
+    },
+    {
+     "id": "new_32",
+     "name": "解压球",
+     "new": true
+    }
+   ],
+   "test": [
+    {
+     "id": "bread_sesame_ring",
+     "name": "芝麻圈",
+     "new": false
+    },
+    {
+     "id": "new_27",
+     "name": "杯子蛋糕",
+     "new": true
+    },
+    {
+     "id": "new_29",
+     "name": "橡胶鸭",
+     "new": true
+    },
+    {
+     "id": "new_26",
+     "name": "沐浴海绵",
+     "new": true
+    }
+   ]
+  }
+ }
+}
