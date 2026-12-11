@@ -536,10 +536,9 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
    <div class="card">
     <h3>下一步</h3>
     <ul class="rules">
-     <li><b>滑落收紧</b>：剩下的失败以掉落为主（HandPrior + 更新：掉落 21%、压坏 4%）。</li>
-     <li><b>PoseCoder</b>：茶杯、汤罐、纸杯的抓法。</li>
-     <li><b>软面包</b>：pastry002、010 在 8 N 下也提不到位；HandPrior 还缺 Astra 对这 6 个面包的先验。</li>
-     <li>之后：物体扩充后重训风险模型；按压强判损坏。</li>
+     <li><b>仿真部分到此为止</b>：刚体和软面包都已验证整套方法有效；结果冻结在 <code>docs_progress/RESULTS.md</code>（每个数字对应的任务、数据、模型）。</li>
+     <li><b>系统实验</b>：在仿真里把以上对比做全（更多种子、物体、消融）。</li>
+     <li><b>真机测试</b>：UR7e + XHand 上跑同样的对比。</li>
     </ul>
    </div>
   </div>
