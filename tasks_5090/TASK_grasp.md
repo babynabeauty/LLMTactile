@@ -5,37 +5,25 @@
 
 ---
 
-## 当前任务：2026-12-11-grasp-X4（PoseCoder 用相机定位的中心去抓，成功率掉不掉）
+## 当前任务
 
-**相机内参已更新**：同伴的标定提交（`codex/camera-calibration-20261211`，腕部相机 640×480、fx 392.6、fy 391.6、主点偏离中心）已合并到 main，`stereo_loc.py` 改为用这组内参渲染和计算。云端离线检查：H 位置用新内参仍是 2.8 mm、83%。外参（相机装在手上的位置）没有重新标定。
-
-目的：X3 的 H 位置定位平均 2.9 mm，但杯子、汤罐偏 4–8 mm。直接看对抓取有没有影响：PoseCoder（`policies/agent_G.py`，不改）拿到的物体中心换成 H 两张图算出的中心（表面点暂时还用原来的，跟着中心一起平移），其他和任务 G 的评价完全一样（同样的物体、摆放、种子，力给够 `--hold sufficient`，只看抓的位置好不好）。对照组是原来的特权观测（真实中心 + 3 mm 噪声），同一次重跑。不训练、不调用编码 agent。
-
-- 训练物体：种子 7，每个 24 个摆放（任务 G 是 78%）；留出物体：每个 48 个摆放（任务 G 66%）。
-- 先 `locate` 算出每个摆放的中心（存 `estimates.json`），再 `grasp` 用它跑评价。中断后 `locate` 会跳过已完成的物体。估计共 1–1.5 小时。
-
-```bash
-cd ~/Documents/ChatGPT/Shiqi/tactile-genesis && git pull github main
-.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py 2>&1 | tail -3
-(cd ur7e_xhand_sim && ../.venv/bin/python -m pytest -q test_camera_calibration.py 2>&1 | tail -3)
-X=outputs/risk_mvp/stereo_X4; POL=risk_mvp/frontend/policies/agent_G.py; mkdir -p $X
-# 先用新内参重跑 X3 的 H 位置（约 3 分钟），确认定位还在 2.9 mm 左右
-.venv/bin/python risk_mvp/frontend/stereo_loc.py run --views H --save-masks --out $X/X3_H_newK > $X/X3_H_newK.log 2>&1; tail -6 $X/X3_H_newK/X.txt
-.venv/bin/python risk_mvp/frontend/stereo_loc.py locate --views H --split train --seed 7 --layouts 24 --out $X/est_train 2>&1 | tee $X/locate_train.log
-.venv/bin/python risk_mvp/frontend/stereo_loc.py locate --views H --split holdout --layouts 48 --out $X/est_holdout 2>&1 | tee $X/locate_holdout.log
-.venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split train --seed 7 --out $X/privileged_train 2>&1 | tee $X/privileged_train.log
-.venv/bin/python risk_mvp/frontend/stereo_loc.py grasp --estimates $X/est_train -- run --policy $POL --split train --seed 7 --out $X/located_train 2>&1 | tee $X/located_train.log
-FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split holdout --layouts 48 --out $X/privileged_holdout 2>&1 | tee $X/privileged_holdout.log
-FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/stereo_loc.py grasp --estimates $X/est_holdout -- run --policy $POL --split holdout --layouts 48 --out $X/located_holdout 2>&1 | tee $X/located_holdout.log
-.venv/bin/python risk_mvp/frontend/eval_stages.py compare privileged=$X/privileged_train located=$X/located_train privileged=$X/privileged_holdout located=$X/located_holdout --out $X/compare 2>&1 | tee $X/compare.log
-FRAMES=1 DEST=tmp-grasp-results bash risk_mvp/share.sh $X
-```
-
-新内参的 X3 那一步：如果报错，或 `X.txt` 里“camera pose check”大于 1e-3、hull_z 平均误差大于 5 mm，就停下，只上传 `$X` 等云端看。
-
-要发回（上传命令已包含）：`X3_H_newK/`（X.txt、cases.jsonl、images、masks）、`estimates.json`（两份）、四个评价目录的 `results.json`、`summary.txt`、`located_report.json`、`compare/`、所有 `*.log`。请确认 `located_report.json` 里 not_located 为空（或很少），以及特权组训练物体的结果接近任务 G 的 78%。
+无（等用户确认下一步）
 
 ## 已完成任务（记录，不要再执行）
+
+### 2026-12-11-grasp-X4（已完成）
+
+结果在 `tmp-grasp-results/stereo_X4/`。新内参下先重跑 X3-H：hull_z 平均 2.9 mm、82% ≤ 5 mm，相机位姿检查 1e-7，手没碰桌子。然后 PoseCoder（agent_G，不改）用 H 两张图算出的中心去抓，对照组是特权观测，同样的摆放：
+
+| | 摆放 | 特权观测 | 相机定位 |
+|---|---|---|---|
+| 训练物体 | 288 | 74% | 74% |
+| 留出物体 | 192 | 64% | 62% |
+
+- 每个摆放逐一对比：训练 288 个里 285 个结果完全相同，3 个变了（都在辫子面包，2 个变好 1 个变坏）；留出 192 个里 9 个变了（3 个变好 6 个变坏，鹅蛋、Semmel、灯泡），留出物体的定位误差都不大（0.6–3.9 mm），所以这几个变化更像仿真本身的随机差异，不是定位造成的。
+- 定位误差最大的茶杯（平均 8.2 mm）和汤罐（5.2 mm）抓取结果和特权组一个不差。
+- 结论：用相机定位代替特权中心，抓取成功率不掉。
+- 特权组训练物体 74%，比任务 G 记录的 78% 低 4 个点（288 个摆放，约 1.6 个标准误）；两组在同一次运行里对比，不影响上面的结论。
 
 ### 2026-12-11-grasp-X3（已完成）
 
