@@ -5,28 +5,16 @@
 
 ---
 
-## 当前任务：2026-12-11-grasp-X（腕部相机双目定位：先检验定位准不准）
-
-目的：现在 PoseCoder 拿到的“相机观测”是真实物体中心加噪声，属于特权信息，不利于 sim2real。X 只检验用腕部相机两张图三角化定位物体中心准不准，不改抓取、不训练、不调用编码 agent。
-
-- 做法：抓取前，手臂把腕部相机移到两个位姿，都对准“物体通常摆放的位置”（不是物体的真实位置）：一个远（40 cm），一个近且偏到一侧（28 cm）。相机位姿由腕部连杆的正运动学和真机腕部相机的标定（`ur7e_xhand_sim/cameras.py`）给出。每张图里物体的掩码先用仿真的分割图（特权，已约定）；掩码中心给出一条射线，两条射线三角化得到物体中心，和真实中心（包围盒中心）比，单位 mm。
-- 物体：四类的训练物体和留出物体，加横放小鸡蛋，共 17 个；每个物体 8 个摆放（在常用位置 ±5 cm 内平移，朝向随机）。合格线：误差 ≤ 5 mm。同时记录用掩码外框中心的结果。
-- 先单个物体试跑，确认没报错、图像合理，再跑全部（估计 20–30 分钟）。中断后重跑会跳过已完成的物体。
-
-```bash
-cd ~/Documents/ChatGPT/Shiqi/tactile-genesis && git pull github main
-.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py 2>&1 | tail -3
-mkdir -p outputs/risk_mvp/stereo_X
-.venv/bin/python risk_mvp/frontend/stereo_loc.py run --out outputs/risk_mvp/stereo_X_smoke --objects 014_lemon --placements 1 2>&1 | tail -20
-.venv/bin/python risk_mvp/frontend/stereo_loc.py run --out outputs/risk_mvp/stereo_X > outputs/risk_mvp/stereo_X/terminal.txt 2>&1
-FRAMES=1 DEST=tmp-grasp-results bash risk_mvp/share.sh outputs/risk_mvp/stereo_X
-```
-
-试跑那一步：如果报错，或者 `X.txt` 最后两行里“camera pose check”大于 1e-3、“mask centroid vs projected true centre”中位数大于 20 px（说明相机约定不对），就不要跑全部，直接把 `stereo_X_smoke` 也上传，等云端修。
-
-要发回（上传命令已包含）：`stereo_X/X.txt`、`X.json`、`cases.jsonl`、`terminal.txt`、`images/*.png`（每个物体前 2 个摆放的两张图：绿框是掩码，绿圈是掩码中心，红圈是真实中心投影）、各物体的 `*_error.txt`（如果有）。
+## 当前任务：无（等用户确认下一步）
 
 ## 已完成任务（记录，不要再执行）
+
+### 2026-12-11-grasp-X（已完成）
+
+结果在 `tmp-grasp-results/stereo_X/`（提交 633c30b），136 / 136 条，约 2 分钟。腕部相机两张图、仿真分割掩码中心三角化：
+
+- 误差平均 7.2 mm，≤ 5 mm 的 49%。水平平均 1.9 mm（91% ≤ 5 mm），高度有系统偏差：高物体偏高（玻璃杯 +20、灯泡 +15、纸杯 +13、汤罐 +10 mm），扁面包偏低（−5 到 −12 mm）。
+- 相机约定正确（位姿核对 5.6e-8，柠檬 0.7 mm）。
 
 ### 2026-12-10-grasp-W4（已完成）
 
