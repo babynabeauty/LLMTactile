@@ -17,7 +17,7 @@ from .v1_env import V1VecEnv, cpu, quaternion_matrix
 from .v1_label import COLLECTION, record_check
 from .v1_task import SamplerConfig, V1Config, hand_shape_joints
 from .control_protocol import V1_RATES, current_control_protocol
-from cameras import camera_kwargs, load_camera_views
+from cameras import camera_kwargs, configure_intrinsics, load_camera_views
 
 
 def json_default(value):
@@ -81,7 +81,7 @@ class RecordedV1Env(V1VecEnv):
 
     def _configure_rendering(self):
         self.camera_views, self.camera_source = load_camera_views()
-        self.video_cameras = {name: self.scene.add_camera(**camera_kwargs(self.camera_views[name]), env_idx=0)
+        self.video_cameras = {name: configure_intrinsics(self.scene.add_camera(**camera_kwargs(self.camera_views[name]), env_idx=0), self.camera_views[name])
                               for name in ('scene_front', 'scene_left', 'wrist')}
         self.video_cameras['detail'] = self.scene.add_camera(res=(480, 480),
             pos=(1, 1, 1), lookat=(0, 0, 0), fov=50, GUI=False, env_idx=0)

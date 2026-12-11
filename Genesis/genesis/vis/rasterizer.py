@@ -42,18 +42,24 @@ class Rasterizer(RBC):
         self.visualizer = self._context.visualizer
 
     def add_camera(self, camera):
-        self._camera_nodes[camera.uid] = self._context.add_node(
-            pyrender.PerspectiveCamera(
+        K = getattr(camera, '_intrinsics_override', None)
+        if K is None:
+            projection = pyrender.PerspectiveCamera(
                 yfov=np.deg2rad(camera.fov),
                 znear=camera.near,
                 zfar=camera.far,
                 aspectRatio=camera.aspect_ratio,
-            ),
-        )
+            )
+        else:
+            projection = pyrender.IntrinsicsCamera(fx=K[0, 0], fy=K[1, 1], cx=K[0, 2], cy=K[1, 2],
+                                                   znear=camera.near, zfar=camera.far)
+        self._camera_nodes[camera.uid] = self._context.add_node(projection)
         self._camera_targets[camera.uid] = pyrender.Renderer(camera.res[0], camera.res[1], self._context.jit)
 
     def update_camera(self, camera):
-        self._camera_nodes[camera.uid].camera.yfov = np.deg2rad(camera.fov)
+        projection = self._camera_nodes[camera.uid].camera
+        if isinstance(projection, pyrender.PerspectiveCamera):
+            projection.yfov = np.deg2rad(camera.fov)
         self._context.set_node_pose(self._camera_nodes[camera.uid], camera.transform)
         self._context.update_camera_frustum(camera)
 
