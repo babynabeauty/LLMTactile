@@ -1,6 +1,0 @@
-two-view triangulation, error to the true centre (mm); pass = <= 5 mm (unseen counts as fail)
-object                         n seen | centroid mean    max    xy      z  pass | box mean    max  pass
-014_lemon                      1    1 |           0.7    0.7   0.4    0.6  100% |      2.6    2.6  100%
-ALL                            1    1 |           0.7    0.7     -      -  100% |      2.6    2.6  100%
-camera pose check (my pose vs Genesis, max abs): 5.58e-08; mask centroid vs projected true centre: median 0.4 px, max 0.5 px
-baseline between the views: 14.4 cm; IK error (max over views): 0.1 mm
