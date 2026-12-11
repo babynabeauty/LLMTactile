@@ -5,26 +5,20 @@
 
 ---
 
-## 当前任务：2026-12-11-grasp-X3（换两个拍照位置 + 新的高度算法）
-
-目的：X 的两个位置都从同一侧斜着往下看，高度估不准。云端用 X2 的掩码离线试了 10 组位置（离线计算和真实掩码重合，IoU 约 0.99；复算 X 得 6.8 mm，实测 7.2 mm），最好的两组：
-- **H**：40 cm 正上方往下看 + 30 cm 侧面低处（仰角 5°，绕开 60°）。离线平均 2.8 mm，≤ 5 mm 84%。
-- **J**：35 cm 斜上方 + 30 cm 侧面低处（仰角 10°），两个方向差 90°。离线 3.4 mm，83%。
-
-新算法 `hull_z`：水平位置仍用两张图的掩码中心三角化；高度 = 用两张图的轮廓在桌面上“雕”出物体形状，取形状的中间（底面是桌面）。X3 在 5090 上用真实渲染检验这两组位置，并检查：手臂到不到得了、看的时候手碰不碰桌子和物体、物体有没有被碰动。不改抓取、不训练、不调用编码 agent。每组约 2–3 分钟。
-
-```bash
-cd ~/Documents/ChatGPT/Shiqi/tactile-genesis && git pull github main
-.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py 2>&1 | tail -3
-mkdir -p outputs/risk_mvp/stereo_X3_H outputs/risk_mvp/stereo_X3_J
-.venv/bin/python risk_mvp/frontend/stereo_loc.py run --views H --save-masks --out outputs/risk_mvp/stereo_X3_H > outputs/risk_mvp/stereo_X3_H/terminal.txt 2>&1
-.venv/bin/python risk_mvp/frontend/stereo_loc.py run --views J --save-masks --out outputs/risk_mvp/stereo_X3_J > outputs/risk_mvp/stereo_X3_J/terminal.txt 2>&1
-FRAMES=1 DEST=tmp-grasp-results bash risk_mvp/share.sh outputs/risk_mvp/stereo_X3_H outputs/risk_mvp/stereo_X3_J
-```
-
-要发回（上传命令已包含）：两个目录的 `X.txt`、`X.json`、`cases.jsonl`、`terminal.txt`、`masks/`、`hulls/`、`images/`（每个物体前 2 个摆放）。请看一眼几张 `images/*.png`，确认两张图里都看得到物体、手没挡住。`X.txt` 最后几行有：雕出的高度误差、看的时候手碰桌子 / 碰物体的次数、物体被碰动的次数。
+## 当前任务：无（等用户确认下一步）
 
 ## 已完成任务（记录，不要再执行）
+
+### 2026-12-11-grasp-X3（已完成）
+
+结果在 `tmp-grasp-results/stereo_X3_H/`、`stereo_X3_J/`。新算法 `hull_z`（水平用掩码中心三角化，高度取雕出形状的中间）：
+
+- **H**（40 cm 正上方 + 30 cm 侧面低处 5°）：平均 2.9 mm，≤ 5 mm 81%，和离线预测一致（2.8 mm、84%）。雕出的高度误差 3.0 mm。手没碰桌子、没碰物体，物体没动。不合格的只有三个杯子和汤罐（水平偏 4–8 mm；茶杯的“真实中心”含把手）。
+- **J**：低处那个位置 136 / 136 次手碰到桌子，作废；平均 6.1 mm，41%。
+
+### 2026-12-11-grasp-X2（已完成）
+
+结果在 `tmp-grasp-results/stereo_X2/`，数字和 X 完全相同，多存了掩码、相机参数和凸包，供云端离线试拍照位置。
 
 ### 2026-12-11-grasp-X（已完成）
 
