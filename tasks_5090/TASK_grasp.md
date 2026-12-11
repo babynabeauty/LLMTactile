@@ -5,7 +5,28 @@
 
 ---
 
-## 当前任务：无（等用户确认下一步）
+## 当前任务：2026-12-11-grasp-X4（PoseCoder 用相机定位的中心去抓，成功率掉不掉）
+
+目的：X3 的 H 位置定位平均 2.9 mm，但杯子、汤罐偏 4–8 mm。直接看对抓取有没有影响：PoseCoder（`policies/agent_G.py`，不改）拿到的物体中心换成 H 两张图算出的中心（表面点暂时还用原来的，跟着中心一起平移），其他和任务 G 的评价完全一样（同样的物体、摆放、种子，力给够 `--hold sufficient`，只看抓的位置好不好）。对照组是原来的特权观测（真实中心 + 3 mm 噪声），同一次重跑。不训练、不调用编码 agent。
+
+- 训练物体：种子 7，每个 24 个摆放（任务 G 是 78%）；留出物体：每个 48 个摆放（任务 G 66%）。
+- 先 `locate` 算出每个摆放的中心（存 `estimates.json`），再 `grasp` 用它跑评价。中断后 `locate` 会跳过已完成的物体。估计共 1–1.5 小时。
+
+```bash
+cd ~/Documents/ChatGPT/Shiqi/tactile-genesis && git pull github main
+.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py 2>&1 | tail -3
+X=outputs/risk_mvp/stereo_X4; POL=risk_mvp/frontend/policies/agent_G.py; mkdir -p $X
+.venv/bin/python risk_mvp/frontend/stereo_loc.py locate --views H --split train --seed 7 --layouts 24 --out $X/est_train 2>&1 | tee $X/locate_train.log
+.venv/bin/python risk_mvp/frontend/stereo_loc.py locate --views H --split holdout --layouts 48 --out $X/est_holdout 2>&1 | tee $X/locate_holdout.log
+.venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split train --seed 7 --out $X/privileged_train 2>&1 | tee $X/privileged_train.log
+.venv/bin/python risk_mvp/frontend/stereo_loc.py grasp --estimates $X/est_train -- run --policy $POL --split train --seed 7 --out $X/located_train 2>&1 | tee $X/located_train.log
+FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/eval_stages.py run --policy $POL --split holdout --layouts 48 --out $X/privileged_holdout 2>&1 | tee $X/privileged_holdout.log
+FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/stereo_loc.py grasp --estimates $X/est_holdout -- run --policy $POL --split holdout --layouts 48 --out $X/located_holdout 2>&1 | tee $X/located_holdout.log
+.venv/bin/python risk_mvp/frontend/eval_stages.py compare privileged=$X/privileged_train located=$X/located_train privileged=$X/privileged_holdout located=$X/located_holdout --out $X/compare 2>&1 | tee $X/compare.log
+FRAMES=1 DEST=tmp-grasp-results bash risk_mvp/share.sh $X
+```
+
+要发回（上传命令已包含）：`estimates.json`（两份）、四个评价目录的 `results.json`、`summary.txt`、`located_report.json`、`compare/`、所有 `*.log`。请确认 `located_report.json` 里 not_located 为空（或很少），以及特权组训练物体的结果接近任务 G 的 78%。
 
 ## 已完成任务（记录，不要再执行）
 

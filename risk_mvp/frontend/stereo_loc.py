@@ -10,6 +10,9 @@ object centre (bounding-box centre, GraspScene.object_pose), the centre module A
 
   python risk_mvp/frontend/stereo_loc.py run --out outputs/risk_mvp/stereo_X
   python risk_mvp/frontend/stereo_loc.py table --out outputs/risk_mvp/stereo_X
+  # task X4: module A (agent_G) grasps with the centre from the two views (H) instead of the true centre + noise
+  python risk_mvp/frontend/stereo_loc.py locate --views H --split train --seed 7 --layouts 24 --out DIR/est_train
+  python risk_mvp/frontend/stereo_loc.py grasp --estimates DIR/est_train -- run --policy P --split train --seed 7 ...
 Writes cases.jsonl (one line per object x placement), images/<object>_<placement>.png (both views, mask outlined,
 true centre projected), X.txt / X.json (per object: mean / max error, share within PASS_MM).
 """
@@ -298,6 +301,128 @@ def run_object(oid, a, mount, view, f_cases):
     return rows
 
 
+# ---------------------------------------------------------------- task X4: the grasp program on located centres
+def arm_poses(sc, target, mount, views):
+    """Arm joints of each view (best roll); the same for every placement."""
+    best = None
+    for roll in ROLLS_DEG:
+        qs, errs = [], []
+        for pos, R in view_cameras(target, views=views, roll_deg=roll):
+            wp, wq = wrist_for_camera(pos, R, mount)
+            q, err = sc.ik(wp[None], wq[None])
+            qs.append(q[0])
+            errs.append(float(np.linalg.norm(np.asarray(err).reshape(-1)[:3])))
+        if best is None or max(errs) < max(best[2]):
+            best = (roll, qs, errs)
+    return best
+
+
+def look(sc, cam, K, res, arm_qs, mount, support_z):
+    """Move the camera to each view, mask the object, triangulate and carve: (estimate, shape, per-view info)."""
+    views, rays, info = [], [], []
+    for q_arm in arm_qs:
+        q = sc.home.copy()
+        q[:6] = q_arm
+        sc.robot.set_dofs_position(q[None], sc.idx, zero_velocity=True)
+        sc.step(q[None], 1)
+        fc = sc.finger_contacts()
+        wp, wq = sc.wrist_pose()
+        cpos, Rc = camera_from_wrist(wp[0], wq[0], mount)
+        cam.set_pose(pos=cpos, lookat=cpos+Rc[:, 2], up=-Rc[:, 1])
+        out = cam.render(rgb=True, segmentation=True, force_render=True)
+        mask = object_mask(out[2], sc.scene.segmentation_idx_dict, sc.obj.idx)
+        c = mask_centroid(mask)
+        info.append(dict(mask_px=int(mask.sum()), hand_table_N=float(fc['table_robot_N'][0])))
+        if c is None:
+            return None, None, info
+        views.append((cpos, Rc, mask))
+        rays.append(pixel_ray(K, cpos, Rc, c))
+    tri, _ = triangulate(rays)
+    est, shape = hull_centre(tri, carve(views, K, res, support_z, tri[:2]), support_z)
+    return est, shape, info
+
+
+def cmd_locate(a):
+    """Located centre of every layout harness.layouts would grasp (same objects, seed, layouts) -> estimates.json."""
+    from cameras import load_camera_views
+    from risk_mvp import objects as O
+    from risk_mvp.scene import TABLE_TOP_Z, GraspScene
+    view = load_camera_views()[0]['wrist']
+    mount = mount_of(view)
+    res = tuple(view['resolution'])
+    K = intrinsics(res, view['fov_y_deg'])
+    a.out.mkdir(parents=True, exist_ok=True)
+    path = a.out/'estimates.json'
+    est = json.loads(path.read_text()) if path.exists() else {}
+    seed = H.SPLIT_SEED[a.split] if a.seed is None else a.seed
+    for oid in a.objects or H.SPLITS[a.split]:
+        if oid in est:
+            continue
+        O.download([oid])
+        sc = GraspScene(oid, 1, backend=a.backend, cameras=[dict(offset=(0., 0., .5), fov=view['fov_y_deg'])], cam_res=res)
+        target = sc.center0.copy()
+        target[2] = sc.center0[2]-sc.info['extent_m'][2]/2+NOMINAL_LIFT_M
+        sc.reset()
+        roll, arm_qs, ik_errs = arm_poses(sc, target, mount, VIEW_SETS[a.views])
+        support_z = float(TABLE_TOP_Z+(sc.info.get('stand') or {}).get('lift', 0.))
+        rows = {}
+        for l in H.layouts(oid, a.layouts, seed):
+            centre = sc.center0+np.array([*l['shift_xy'], 0.])          # = SimRunner.centers[layout]
+            sc.reset(center=centre[None], yaw=np.deg2rad([l['yaw_deg']]))
+            sc.step(sc.target, SETTLE_TICKS)
+            settled = sc.object_pose()[0][0]
+            e, shape, info = look(sc, sc.cams[0], K, res, arm_qs, mount, support_z)
+            rows[str(l['layout'])] = dict(layout=l['layout'], nominal_centre=centre.tolist(), settled_centre=settled.tolist(),
+                                          est=None if e is None else e.tolist(), shape=shape, views=info,
+                                          err_mm=None if e is None else float(np.linalg.norm(e-settled)*1e3))
+        est[oid] = dict(views_set=a.views, seed=seed, roll_deg=roll, ik_err_m=ik_errs, layouts=rows)
+        errs = [r['err_mm'] for r in rows.values() if r['err_mm'] is not None]
+        print(oid, f'located {len(errs)}/{len(rows)}, mean error {np.mean(errs):.1f} mm' if errs else 'not located', flush=True)
+        path.write_text(json.dumps(est))
+
+
+def install_located_centres(est_path):
+    """Patch harness.api.observe: the measured centre becomes the located one (the surface points keep their noise and
+    move with it, as api.observe builds them about the measured centre). Unlocated layouts keep the true centre +
+    noise and are listed in the returned report."""
+    from risk_mvp.frontend import api
+    est = json.loads(Path(est_path).read_text())
+    table = {}
+    for oid, d in est.items():
+        for r in d['layouts'].values():
+            table[tuple(np.round(r['nominal_centre'], 6))] = (oid, r['layout'], r['est'])
+    real = api.observe
+    report = dict(located=0, not_located=[])
+
+    def observe(true_center, hull_world, rng, attempt=0):
+        o = real(true_center, hull_world, rng, attempt)
+        hit = table.get(tuple(np.round(np.asarray(true_center, float), 6)))
+        if hit is None:
+            raise KeyError(f'no located centre for {np.round(true_center, 4)} (run locate with the same split / seed / layouts)')
+        oid, layout, e = hit
+        if e is None:
+            report['not_located'].append((oid, layout))
+            return o
+        shift = np.asarray(e, float)-o['center']
+        o['center'] = np.asarray(e, float)
+        o['points'] = o['points']-shift
+        report['located'] += 1
+        return o
+    api.observe = observe
+    return report
+
+
+def cmd_grasp(a):
+    """eval_stages.py with the located centres (its own arguments after --)."""
+    from risk_mvp.frontend import eval_stages
+    report = install_located_centres(Path(a.estimates)/'estimates.json')
+    sys.argv = ['eval_stages.py']+a.rest
+    eval_stages.main()
+    out = Path(a.rest[a.rest.index('--out')+1])
+    (out/'located_report.json').write_text(json.dumps(report))
+    print('located observations', report['located'], 'not located', len(report['not_located']), flush=True)
+
+
 def save_mask(path, mask):
     from PIL import Image
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -420,8 +545,21 @@ def main(argv=None):
             s.add_argument('--seed', type=int, default=0)
             s.add_argument('--views', choices=sorted(VIEW_SETS), default='X', help='the two camera poses (task X3: H, J)')
             s.add_argument('--backend', default='gpu')
+    lo = sub.add_parser('locate', help='task X4: located centre of every layout the grasp evaluation uses')
+    lo.add_argument('--views', choices=sorted(VIEW_SETS), default='H')
+    lo.add_argument('--split', choices=list(H.SPLITS), default='train')
+    lo.add_argument('--objects', nargs='*')
+    lo.add_argument('--layouts', type=int, default=24)
+    lo.add_argument('--seed', type=int, default=None)
+    lo.add_argument('--out', type=Path, required=True)
+    lo.add_argument('--backend', default='gpu')
+    g = sub.add_parser('grasp', help='task X4: eval_stages.py run with the located centres; its arguments after --')
+    g.add_argument('--estimates', required=True, help='the locate --out directory')
+    g.add_argument('rest', nargs=argparse.REMAINDER)
     a = ap.parse_args(argv)
-    (cmd_run if a.cmd == 'run' else cmd_table)(a)
+    if a.cmd == 'grasp' and a.rest[:1] == ['--']:
+        a.rest = a.rest[1:]
+    dict(run=cmd_run, table=cmd_table, locate=cmd_locate, grasp=cmd_grasp)[a.cmd](a)
 
 
 if __name__ == '__main__':

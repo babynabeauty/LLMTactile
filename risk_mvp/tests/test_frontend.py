@@ -745,3 +745,31 @@ def test_stereo_loc_x3_carve_finds_height_of_a_sphere_on_the_table():
     assert np.linalg.norm(est-centre) < .003
     assert abs(shape['height_m']-2*rad) < .005
     assert X.hull_centre(tri, np.zeros((0, 3)), table) == (None, None)
+
+
+def test_stereo_loc_x4_located_centre_replaces_the_measured_one(tmp_path):
+    """Task X4: the patched observe reports the located centre; world surface points (points + centre) are unchanged."""
+    import json
+    import numpy as np
+    from risk_mvp.frontend import api
+    from risk_mvp.frontend import stereo_loc as X
+    true_c = np.array([-.5, -.13, .23])
+    est = true_c+np.array([.004, -.002, .003])
+    (tmp_path/'estimates.json').write_text(json.dumps({'014_lemon': dict(layouts={'0': dict(
+        layout=0, nominal_centre=true_c.tolist(), est=est.tolist())})}))
+    real = api.observe
+    try:
+        hull = np.random.default_rng(0).normal(0, .02, (50, 3))
+        o0 = real(true_c, hull, np.random.default_rng(1))
+        rep = X.install_located_centres(tmp_path/'estimates.json')
+        o1 = api.observe(true_c, hull, np.random.default_rng(1))
+        assert np.allclose(o1['center'], est)
+        assert np.allclose(o1['points']+o1['center'], o0['points']+o0['center'])
+        assert rep['located'] == 1
+        try:
+            api.observe(true_c+.1, hull, np.random.default_rng(1))
+            assert False
+        except KeyError:
+            pass
+    finally:
+        api.observe = real
