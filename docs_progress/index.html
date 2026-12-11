@@ -526,39 +526,6 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
   <p class="so"><b>ForceBelief 第 1 次更准</b>：起点拇指 4.7 N，HandPrior 3.6 N，第 1 次成功 46% 对 29%（pastry001、005、011 差别最大）。之后两者都加到 8 N 上限，差别消失。剩下的失败集中在 pastry002（熊猫脸面包）和 pastry010：8 N 下也只提起 23–35 mm，没到成功线。</p>
   <p class="note">每个面包只有一种材料、一个规划位姿；4 个实例只差手的位置；一个种子。面包从来不坏，所以这里的“更新”实际只是不断加力。ForceBelief 训练时见过 pastry001、003、011 的材料（借给了训练用的面包）。</p>
 
-  <div class="sub-h" style="margin-top:30px"><span class="tag ms">定位</span><h3>腕部相机两张图定位物体（2026-12-11，任务 X）</h3></div>
-  <p>目的：去掉 PoseCoder 的特权观测（真实中心加噪声）。抓取前手臂把腕部相机移到两个位姿（40 cm 远处和 28 cm 近处偏一侧，相距 14 cm），都对准物体通常摆放的位置；相机位姿由手臂正运动学和真机腕部相机的标定得到。每张图里物体的掩码先用仿真分割（特权，之后再换），掩码中心各给一条射线，两条射线的交点就是估计的物体中心。17 个物体 × 8 个摆放（±5 cm 平移，朝向随机），和真实中心（包围盒中心）比。合格：误差 ≤ 5 mm。</p>
-  <div class="grid-2" style="margin-top:12px">
-   <div><div class="tw"><table>
-    <thead><tr><th>物体</th><th class="n">误差 mm</th><th class="n">水平</th><th class="n">高度（+ 偏高）</th><th class="n">合格</th></tr></thead>
-    <tbody>
-      <tr><td>草莓</td><td class="n">3.3</td><td class="n">1.3</td><td class="n">-3.0</td><td class="n">100%</td></tr>
-      <tr><td>桃</td><td class="n">1.4</td><td class="n">1.0</td><td class="n">-0.5</td><td class="n">100%</td></tr>
-      <tr><td>柠檬</td><td class="n">1.4</td><td class="n">0.9</td><td class="n">-0.4</td><td class="n">100%</td></tr>
-      <tr><td>纸杯</td><td class="n">14.2</td><td class="n">2.6</td><td class="n">+13.4</td><td class="n">0%</td></tr>
-      <tr><td>玻璃杯</td><td class="n">20.5</td><td class="n">2.0</td><td class="n">+20.2</td><td class="n">0%</td></tr>
-      <tr><td>茶杯</td><td class="n">8.9</td><td class="n">7.3</td><td class="n">+4.6</td><td class="n">12%</td></tr>
-      <tr><td>网球</td><td class="n">0.9</td><td class="n">0.7</td><td class="n">-0.1</td><td class="n">100%</td></tr>
-      <tr><td>泡沫砖</td><td class="n">4.7</td><td class="n">2.9</td><td class="n">+0.2</td><td class="n">62%</td></tr>
-      <tr><td>汤罐</td><td class="n">11.7</td><td class="n">3.1</td><td class="n">+10.4</td><td class="n">0%</td></tr>
-      <tr><td>肉桂卷</td><td class="n">11.6</td><td class="n">1.1</td><td class="n">-11.5</td><td class="n">0%</td></tr>
-      <tr><td>辫子面包</td><td class="n">8.1</td><td class="n">2.4</td><td class="n">-7.7</td><td class="n">0%</td></tr>
-      <tr><td>凯撒面包</td><td class="n">6.9</td><td class="n">1.0</td><td class="n">-6.8</td><td class="n">0%</td></tr>
-      <tr><td>李子</td><td class="n">4.1</td><td class="n">0.6</td><td class="n">-4.1</td><td class="n">88%</td></tr>
-      <tr><td>灯泡</td><td class="n">15.1</td><td class="n">1.6</td><td class="n">+15.0</td><td class="n">0%</td></tr>
-      <tr><td>横放鹅蛋</td><td class="n">2.6</td><td class="n">2.2</td><td class="n">-0.9</td><td class="n">100%</td></tr>
-      <tr><td>小圆面包</td><td class="n">5.1</td><td class="n">0.8</td><td class="n">-5.0</td><td class="n">62%</td></tr>
-      <tr><td>横放小鸡蛋</td><td class="n">1.2</td><td class="n">1.0</td><td class="n">-0.2</td><td class="n">100%</td></tr>
-      <tr><td><b>全部（136 次）</b></td><td class="n">7.2</td><td class="n">1.9</td><td class="n">平均偏 6.4</td><td class="n">49%</td></tr>
-    </tbody>
-   </table></div></div>
-   <div>
-    <p class="so"><b>水平位置准</b>：水平误差平均 1.9 mm，91% 在 5 mm 内；超过的主要是茶杯（把手把掩码中心拉偏）。相机几何本身没问题：柠檬、网球、鸡蛋只差 1 mm 左右。</p>
-    <p class="so"><b>高度有系统偏差</b>：两张图都是从机器人这一侧斜着往下看，看到的轮廓中心不等于物体的包围盒中心。高的物体估高了（玻璃杯 +20 mm、灯泡 +15、纸杯 +13、汤罐 +10），扁的面包估低了（−5 到 −12 mm）。总合格率 49%，不合格几乎都是高度。</p>
-    <p class="so"><b>改法</b>：物体是放在桌上的，底面高度已知。用两张图的轮廓加桌面约束“雕”出物体的大致形状（视觉外壳），中心取这个形状的包围盒中心；同一个形状还能代替 PoseCoder 现在用的特权表面点。</p>
-   </div>
-  </div>
-
   <div class="grid-2" style="margin-top:22px">
    <div class="card">
     <h3>局限</h3>
