@@ -666,3 +666,48 @@ def test_soft_e2e_w3_rigid_flow_helpers():
     assert np.allclose(x, goal)
     assert W.smoothstep(0, 60) == 0 and W.smoothstep(60, 60) == 1 and W.smoothstep(30, 60) == pytest.approx(.5)
     assert W.FLOWS == ('soft', 'rigid')
+
+
+def test_stereo_loc_geometry_round_trip_and_triangulation():
+    """Task X: wrist pose <-> camera pose round trip; two-view triangulation of a sphere's silhouette centroid."""
+    import numpy as np
+    from risk_mvp.frontend import stereo_loc as X
+    view = dict(position_m=[.058, 0., -.032], lookat_m=[.70, .02, .73], up=[-.76, -.01, .65],
+                resolution=[640, 362], fov_y_deg=58.7)
+    mount = X.mount_of(view)
+    R = mount[1]
+    assert np.allclose(R.T@R, np.eye(3), atol=1e-9) and np.isclose(np.linalg.det(R), 1.)
+    target = np.array([-.5, -.13, .17])
+    cams = X.view_cameras(target, roll_deg=90.)
+    for pos, Rc in cams:
+        wp, wq = X.wrist_for_camera(pos, Rc, mount)
+        p2, R2 = X.camera_from_wrist(wp, wq, mount)
+        assert np.allclose(p2, pos, atol=1e-9) and np.allclose(R2, Rc, atol=1e-9)
+        assert np.allclose(Rc[:, 2], X.unit(target-pos))          # every view looks at the nominal point
+    assert np.linalg.norm(cams[0][0]-cams[1][0]) > .1              # real baseline, not along one ray
+    K = X.intrinsics(view['resolution'], view['fov_y_deg'])
+    centre, rad = target+np.array([.03, -.02, -.01]), .03            # the object is NOT at the nominal point
+    rays = []
+    for pos, Rc in cams:
+        W, Hh = view['resolution']
+        u, v = np.meshgrid(np.arange(W)+.5, np.arange(Hh)+.5)
+        d = np.stack([(u-K[0, 2])/K[0, 0], (v-K[1, 2])/K[1, 1], np.ones_like(u)], -1)@Rc.T
+        d /= np.linalg.norm(d, axis=-1, keepdims=True)
+        oc = centre-pos
+        t = d@oc
+        mask = np.linalg.norm(oc-t[..., None]*d, axis=-1) < rad      # pixels whose ray hits the sphere
+        c = X.mask_centroid(mask)
+        assert np.linalg.norm(c-X.project(K, pos, Rc, centre[None])[0]) < 1.5
+        rays.append(X.pixel_ray(K, pos, Rc, c))
+    est, gap = X.triangulate(rays)
+    assert np.linalg.norm(est-centre) < .002 and gap < .002
+    pl = X.placements('014_lemon', 8)
+    assert len(pl) == 8 and all(abs(s) <= X.SHIFT_M for p in pl for s in p['shift_xy'])
+    assert pl == X.placements('014_lemon', 8)
+    seg = np.array([[0, 3, 4], [5, 3, 0]])
+    m = X.object_mask(seg, {0: -1, 3: (7, 9), 4: (7, 10), 5: (2, 1)}, 7)
+    assert m.tolist() == [[False, True, True], [False, True, False]]
+    rows = [dict(object='a', centroid=dict(err_mm=3., err_xy_mm=2., err_z_mm=1.), box=dict(err_mm=6., err_xy_mm=5., err_z_mm=1.)),
+            dict(object='a', error='unseen')]
+    s = X.summarize(rows)
+    assert s['a']['centroid']['pass_rate'] == .5 and s['a']['box']['pass_rate'] == 0. and s['ALL']['seen'] == 1

@@ -1,0 +1,349 @@
+"""Task X (5090): locate the object from two wrist-camera images (two-view triangulation), no object state.
+
+Before the grasp the arm moves the wrist camera to two poses looking at the NOMINAL workspace point (where objects
+are put; not the object's true position): a far one and a closer one off to the side (approach + a sideways step,
+so the two rays are not parallel). Each pose's camera pose comes from the wrist link (forward kinematics, as on the
+real arm) and the camera mount (ur7e_xhand_sim/cameras.py: the real wrist camera's calibration). In each image the
+object's mask is taken from the simulator's segmentation (privileged for now, as agreed), its centroid gives a ray,
+and the two rays are triangulated (midpoint of the shortest segment between them). Error = distance to the true
+object centre (bounding-box centre, GraspScene.object_pose), the centre module A's plan is built around.
+
+  python risk_mvp/frontend/stereo_loc.py run --out outputs/risk_mvp/stereo_X
+  python risk_mvp/frontend/stereo_loc.py table --out outputs/risk_mvp/stereo_X
+Writes cases.jsonl (one line per object x placement), images/<object>_<placement>.png (both views, mask outlined,
+true centre projected), X.txt / X.json (per object: mean / max error, share within PASS_MM).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'ur7e_xhand_sim'))
+sys.path.insert(0, str(ROOT))
+
+from risk_mvp.frontend import harness as H  # noqa: E402
+
+PASS_MM = 5.
+N_PLACEMENTS = 8
+SHIFT_M = .05                     # placements: object moved up to 5 cm in x and y from the nominal point, any yaw
+NOMINAL_LIFT_M = .04              # the cameras aim at the nominal point 4 cm above the table top
+# the two views: (distance from the nominal point, elevation, azimuth offset from the robot side), degrees
+VIEWS = ((.40, 55., -12.), (.28, 60., 12.))
+ROLLS_DEG = (0., 90., 180., 270.)  # camera roll about its optical axis: the one the arm reaches best is used
+SETTLE_TICKS = 60
+OBJECTS = H.SPLITS['train']+H.SPLITS['holdout']+H.SPLITS['extra']
+
+
+# ---------------------------------------------------------------- geometry (pure numpy, tested)
+def unit(v):
+    v = np.asarray(v, float)
+    return v/np.linalg.norm(v)
+
+
+def quat_wxyz_to_mat(q):
+    w, x, y, z = unit(q)
+    return np.array([[1-2*(y*y+z*z), 2*(x*y-w*z), 2*(x*z+w*y)],
+                     [2*(x*y+w*z), 1-2*(x*x+z*z), 2*(y*z-w*x)],
+                     [2*(x*z-w*y), 2*(y*z+w*x), 1-2*(x*x+y*y)]])
+
+
+def mat_to_quat_wxyz(R):
+    from scipy.spatial.transform import Rotation
+    x, y, z, w = Rotation.from_matrix(np.asarray(R, float)).as_quat()
+    return np.array([w, x, y, z])
+
+
+def optical_frame(forward, up):
+    """Camera axes as columns (x right, y down, z forward) from a forward direction and an up hint."""
+    z = unit(forward)
+    y = -np.asarray(up, float)
+    y = unit(y-np.dot(y, z)*z)
+    return np.stack([np.cross(y, z), y, z], 1)
+
+
+def mount_of(view):
+    """(position, rotation (optical axes as columns)) of the camera in the wrist link frame."""
+    p = np.asarray(view['position_m'], float)
+    return p, optical_frame(np.asarray(view['lookat_m'], float)-p, view['up'])
+
+
+def camera_from_wrist(wrist_pos, wrist_quat_wxyz, mount):
+    """World camera position and optical axes from the wrist link pose (forward kinematics) and the mount."""
+    Rw = quat_wxyz_to_mat(wrist_quat_wxyz)
+    p, Rm = mount
+    return np.asarray(wrist_pos, float)+Rw@p, Rw@Rm
+
+
+def wrist_for_camera(cam_pos, R_cam, mount):
+    """Wrist link pose (position, quaternion wxyz) that puts the camera at cam_pos with optical axes R_cam."""
+    p, Rm = mount
+    Rw = np.asarray(R_cam, float)@Rm.T
+    return np.asarray(cam_pos, float)-Rw@p, mat_to_quat_wxyz(Rw)
+
+
+def view_cameras(target, base_xy=(0., 0.), views=VIEWS, roll_deg=0.):
+    """World (camera position, optical axes) of each view, looking at target from the robot's side."""
+    target = np.asarray(target, float)
+    az0 = np.arctan2(base_xy[1]-target[1], base_xy[0]-target[0])
+    out = []
+    for dist, elev, daz in views:
+        az, el = az0+np.deg2rad(daz), np.deg2rad(elev)
+        pos = target+dist*np.array([np.cos(el)*np.cos(az), np.cos(el)*np.sin(az), np.sin(el)])
+        R = optical_frame(target-pos, (0., 0., 1.))
+        r = np.deg2rad(roll_deg)
+        Rz = np.array([[np.cos(r), -np.sin(r), 0.], [np.sin(r), np.cos(r), 0.], [0., 0., 1.]])
+        out.append((pos, R@Rz))
+    return out
+
+
+def intrinsics(res, fov_y_deg):
+    """Pinhole matrix of a Genesis camera: f from the vertical field of view, principal point at the centre."""
+    W, H_ = res
+    f = .5*H_/np.tan(np.deg2rad(fov_y_deg)/2)
+    return np.array([[f, 0., W/2], [0., f, H_/2], [0., 0., 1.]])
+
+
+def project(K, cam_pos, R_cam, X):
+    """Pixel (u, v) of world points X (N, 3)."""
+    Xc = (np.atleast_2d(X)-cam_pos)@R_cam
+    uv = Xc[:, :2]/Xc[:, 2:3]
+    return uv*K[[0, 1], [0, 1]]+K[:2, 2]
+
+
+def pixel_ray(K, cam_pos, R_cam, uv):
+    """(origin, unit direction) in the world of the ray through pixel uv (continuous coordinates)."""
+    d = np.array([(uv[0]-K[0, 2])/K[0, 0], (uv[1]-K[1, 2])/K[1, 1], 1.])
+    return np.asarray(cam_pos, float), unit(R_cam@d)
+
+
+def triangulate(rays):
+    """Least-squares point closest to all rays (origin, unit dir); also the largest ray-to-point distance."""
+    A, b = np.zeros((3, 3)), np.zeros(3)
+    for o, d in rays:
+        P = np.eye(3)-np.outer(d, d)
+        A += P
+        b += P@o
+    X = np.linalg.solve(A, b)
+    gap = max(np.linalg.norm((np.eye(3)-np.outer(d, d))@(X-o)) for o, d in rays)
+    return X, float(gap)
+
+
+def mask_centroid(mask):
+    """(u, v) centroid of a boolean mask in continuous pixel coordinates (pixel centres at +0.5), or None."""
+    v, u = np.nonzero(mask)
+    if len(u) == 0:
+        return None
+    return np.array([u.mean()+.5, v.mean()+.5])
+
+
+def mask_box_centre(mask):
+    v, u = np.nonzero(mask)
+    if len(u) == 0:
+        return None
+    return np.array([(u.min()+u.max()+1)/2, (v.min()+v.max()+1)/2])
+
+
+def placements(oid, n, seed=0, shift=SHIFT_M):
+    out = []
+    for i in range(n):
+        r = H.rng_for(seed, oid, i, 'stereo')
+        out.append(dict(placement=i, shift_xy=r.uniform(-shift, shift, 2).tolist(), yaw_deg=float(r.uniform(0, 360))))
+    return out
+
+
+# ---------------------------------------------------------------- simulation
+def object_mask(seg, seg_map, obj_idx):
+    seg = np.asarray(seg).squeeze()
+    ids = [i for i, k in seg_map.items()
+           if (k[0] if isinstance(k, (tuple, list)) else k) == obj_idx]
+    return np.isin(seg, ids)
+
+
+def run_object(oid, a, mount, view, f_cases):
+    from risk_mvp import objects as O
+    from risk_mvp.scene import GraspScene
+    O.download([oid])
+    res = tuple(view['resolution'])
+    sc = GraspScene(oid, 1, backend=a.backend, cameras=[dict(offset=(0., 0., .5), fov=view['fov_y_deg'])], cam_res=res)
+    cam = sc.cams[0]
+    K = intrinsics(res, view['fov_y_deg'])
+    target = sc.center0.copy()
+    target[2] = sc.center0[2]-sc.info['extent_m'][2]/2+NOMINAL_LIFT_M
+    sc.reset()
+    # the arm pose of each view (same for every placement: it does not know where the object is)
+    best = None
+    for roll in ROLLS_DEG:
+        qs, errs = [], []
+        for pos, R in view_cameras(target, roll_deg=roll):
+            wp, wq = wrist_for_camera(pos, R, mount)
+            q, err = sc.ik(wp[None], wq[None])
+            qs.append(q[0])
+            errs.append(float(np.linalg.norm(np.asarray(err).reshape(-1)[:3])))
+        if best is None or max(errs) < max(best[2]):
+            best = (roll, qs, errs)
+    roll, arm_qs, ik_errs = best
+    rows = []
+    for pl in placements(oid, a.placements, a.seed):
+        sc.reset(center=(sc.center0+np.array([*pl['shift_xy'], 0.]))[None], yaw=np.deg2rad([pl['yaw_deg']]))
+        sc.step(sc.target, SETTLE_TICKS)
+        true_c = sc.object_pose()[0][0]
+        rays_c, rays_b, views_out, imgs = [], [], [], []
+        for vi, q_arm in enumerate(arm_qs):
+            q = sc.home.copy()
+            q[:6] = q_arm
+            sc.robot.set_dofs_position(q[None], sc.idx, zero_velocity=True)
+            sc.step(q[None], 1)
+            wp, wq = sc.wrist_pose()
+            cpos, Rc = camera_from_wrist(wp[0], wq[0], mount)
+            cam.set_pose(pos=cpos, lookat=cpos+Rc[:, 2], up=-Rc[:, 1])
+            out = cam.render(rgb=True, segmentation=True, force_render=True)
+            rgb, seg = np.asarray(out[0]).squeeze(), out[2]
+            mask = object_mask(seg, sc.scene.segmentation_idx_dict, sc.obj.idx)
+            c, bx = mask_centroid(mask), mask_box_centre(mask)
+            true_px = project(K, cpos, Rc, true_c[None])[0]
+            T = np.asarray(cam.transform, float).reshape(-1, 4, 4)[0]      # Genesis camera pose (OpenGL axes)
+            pose_check = float(max(np.abs(T[:3, 3]-cpos).max(), np.abs(T[:3, 0]-Rc[:, 0]).max(),
+                                   np.abs(T[:3, 1]+Rc[:, 1]).max(), np.abs(T[:3, 2]+Rc[:, 2]).max()))
+            border = bool(mask.any() and (mask[0].any() or mask[-1].any() or mask[:, 0].any() or mask[:, -1].any()))
+            views_out.append(dict(view=vi, cam_pos=cpos.tolist(), mask_px=int(mask.sum()), touches_border=border,
+                                  centroid_px=None if c is None else c.tolist(),
+                                  true_centre_px=true_px.tolist(),
+                                  centroid_off_px=None if c is None else float(np.linalg.norm(c-true_px)),
+                                  genesis_pose_check=pose_check))
+            if c is not None:
+                rays_c.append(pixel_ray(K, cpos, Rc, c))
+                rays_b.append(pixel_ray(K, cpos, Rc, bx))
+            imgs.append((rgb, mask, c, true_px))
+        row = dict(object=oid, split=next(s for s, ids in H.SPLITS.items() if oid in ids), **pl, roll_deg=roll,
+                   ik_err_m=ik_errs, true_centre=true_c.tolist(), views=views_out,
+                   baseline_m=float(np.linalg.norm(np.subtract(views_out[0]['cam_pos'], views_out[1]['cam_pos']))))
+        if len(rays_c) == 2:
+            for name, rays in (('centroid', rays_c), ('box', rays_b)):
+                X, gap = triangulate(rays)
+                e = X-true_c
+                row[name] = dict(est=X.tolist(), err_mm=float(np.linalg.norm(e)*1e3), err_xy_mm=float(np.linalg.norm(e[:2])*1e3),
+                                 err_z_mm=float(e[2]*1e3), ray_gap_mm=gap*1e3)
+        else:
+            row['error'] = 'object not seen in both views'
+        f_cases.write(json.dumps(row)+'\n')
+        f_cases.flush()
+        rows.append(row)
+        print(oid, pl['placement'], row.get('centroid', {}).get('err_mm', row.get('error')), flush=True)
+        if pl['placement'] < a.images:
+            save_views(a.out/'images'/f'{oid}_{pl["placement"]}.png', imgs)
+    return rows
+
+
+def save_views(path, imgs):
+    from PIL import Image, ImageDraw
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tiles = []
+    for rgb, mask, c, true_px in imgs:
+        im = Image.fromarray(np.asarray(rgb)[..., :3].astype(np.uint8))
+        edge = mask & ~(np.roll(mask, 1, 0) & np.roll(mask, -1, 0) & np.roll(mask, 1, 1) & np.roll(mask, -1, 1))
+        arr = np.asarray(im).copy()
+        arr[edge] = (0, 255, 0)
+        im = Image.fromarray(arr)
+        d = ImageDraw.Draw(im)
+        for p, col in ((c, (0, 255, 0)), (true_px, (255, 0, 0))):
+            if p is not None:
+                d.ellipse([p[0]-4, p[1]-4, p[0]+4, p[1]+4], outline=col, width=2)
+        tiles.append(im)
+    W = sum(t.width for t in tiles)
+    out = Image.new('RGB', (W, max(t.height for t in tiles)))
+    x = 0
+    for t in tiles:
+        out.paste(t, (x, 0))
+        x += t.width
+    out.save(path)
+
+
+def cmd_run(a):
+    from cameras import load_camera_views
+    view = load_camera_views()[0]['wrist']
+    mount = mount_of(view)
+    a.out.mkdir(parents=True, exist_ok=True)
+    done = set()
+    cases = a.out/'cases.jsonl'
+    if cases.exists():
+        done = {json.loads(l)['object'] for l in cases.read_text().splitlines() if l.strip()}
+    with open(cases, 'a') as f:
+        for oid in a.objects:
+            if oid in done:
+                continue
+            try:
+                run_object(oid, a, mount, view, f)
+            except Exception as ex:          # noqa: BLE001  keep going; the reason is uploaded
+                import traceback
+                (a.out/f'{oid}_error.txt').write_text(traceback.format_exc())
+                print(oid, 'error', ex, flush=True)
+    cmd_table(a)
+
+
+def summarize(rows, pass_mm=PASS_MM):
+    out = {}
+    for oid in dict.fromkeys(r['object'] for r in rows):
+        rs = [r for r in rows if r['object'] == oid]
+        ok = [r for r in rs if 'centroid' in r]
+        s = dict(n=len(rs), seen=len(ok))
+        for m in ('centroid', 'box'):
+            e = np.array([r[m]['err_mm'] for r in ok])
+            s[m] = dict(mean_mm=float(e.mean()) if len(e) else None, max_mm=float(e.max()) if len(e) else None,
+                        pass_rate=float((e <= pass_mm).sum()/len(rs)) if rs else None,
+                        mean_xy_mm=float(np.mean([r[m]['err_xy_mm'] for r in ok])) if ok else None,
+                        mean_z_mm=float(np.mean([r[m]['err_z_mm'] for r in ok])) if ok else None)
+        out[oid] = s
+    allr = [r for r in rows if 'centroid' in r]
+    out['ALL'] = dict(n=len(rows), seen=len(allr), **{m: dict(
+        mean_mm=float(np.mean([r[m]['err_mm'] for r in allr])) if allr else None,
+        max_mm=float(np.max([r[m]['err_mm'] for r in allr])) if allr else None,
+        pass_rate=float(sum(r[m]['err_mm'] <= pass_mm for r in allr)/max(len(rows), 1))) for m in ('centroid', 'box')})
+    return out
+
+
+def cmd_table(a):
+    rows = [json.loads(l) for l in (a.out/'cases.jsonl').read_text().splitlines() if l.strip()]
+    s = summarize(rows)
+    (a.out/'X.json').write_text(json.dumps(s, indent=1))
+    lines = [f'two-view triangulation, error to the true centre (mm); pass = <= {PASS_MM:.0f} mm (unseen counts as fail)',
+             f'{"object":28s} {"n":>3s} {"seen":>4s} | {"centroid mean":>13s} {"max":>6s} {"xy":>5s} {"z":>6s} {"pass":>5s} | '
+             f'{"box mean":>8s} {"max":>6s} {"pass":>5s}']
+    f = lambda v, w=6, p=1: f'{v:{w}.{p}f}' if v is not None else ' '*(w-1)+'-'
+    for oid, v in s.items():
+        c, b = v['centroid'], v['box']
+        lines.append(f'{oid:28s} {v["n"]:3d} {v["seen"]:4d} | {f(c["mean_mm"], 13)} {f(c["max_mm"])} '
+                     f'{f(c.get("mean_xy_mm"), 5)} {f(c.get("mean_z_mm"))} {f(100*c["pass_rate"], 4, 0)}% | '
+                     f'{f(b["mean_mm"], 8)} {f(b["max_mm"])} {f(100*b["pass_rate"], 4, 0)}%')
+    chk = [v['genesis_pose_check'] for r in rows for v in r['views']]
+    off = [v['centroid_off_px'] for r in rows for v in r['views'] if v['centroid_off_px'] is not None]
+    lines.append(f'camera pose check (my pose vs Genesis, max abs): {max(chk):.2e}; mask centroid vs projected true '
+                 f'centre: median {np.median(off):.1f} px, max {np.max(off):.1f} px')
+    lines.append(f'baseline between the views: {np.mean([r["baseline_m"] for r in rows])*100:.1f} cm; '
+                 f'IK error (max over views): {max(max(r["ik_err_m"]) for r in rows)*1e3:.1f} mm')
+    (a.out/'X.txt').write_text('\n'.join(lines)+'\n')
+    print('\n'.join(lines))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    for name in ('run', 'table'):
+        s = sub.add_parser(name)
+        s.add_argument('--out', type=Path, default=ROOT/'outputs/risk_mvp/stereo_X')
+        if name == 'run':
+            s.add_argument('--objects', nargs='+', default=list(OBJECTS))
+            s.add_argument('--placements', type=int, default=N_PLACEMENTS)
+            s.add_argument('--images', type=int, default=2, help='save the views of the first N placements')
+            s.add_argument('--seed', type=int, default=0)
+            s.add_argument('--backend', default='gpu')
+    a = ap.parse_args(argv)
+    (cmd_run if a.cmd == 'run' else cmd_table)(a)
+
+
+if __name__ == '__main__':
+    main()
