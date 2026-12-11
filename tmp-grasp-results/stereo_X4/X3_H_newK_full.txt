@@ -1,0 +1,198 @@
+[38;5;226m[Genesis] [21:34:30] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [21:34:30] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [21:34:30] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [21:34:30] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [21:34:30] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [21:34:30] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [21:34:30] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [21:34:30] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+/tmp/tactile-X4-3c1a281/.venv/lib/python3.12/site-packages/quadrants/lang/ast/ast_transformers/function_def_transformer.py:715: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+  return index == 0 and isinstance(stmt, ast.Expr) and isinstance(stmt.value, (ast.Constant, ast.Str))
+012_strawberry 0 centroid 2.0831252188227545 hull_z 1.671346955118634
+012_strawberry 1 centroid 1.3496220559062317 hull_z 1.432867917759732
+012_strawberry 2 centroid 1.925285656398653 hull_z 1.564797691329705
+012_strawberry 3 centroid 1.898075040747453 hull_z 1.6079745645914845
+012_strawberry 4 centroid 1.3375035252529759 hull_z 0.6698093170159019
+012_strawberry 5 centroid 1.424285093430604 hull_z 0.8042173889301617
+012_strawberry 6 centroid 1.2047798788964459 hull_z 1.3990925961048257
+012_strawberry 7 centroid 2.442048731346751 hull_z 1.9315416450491079
+Exception ignored in: <function Visualizer.__del__ at 0x7f7aa4b61ee0>
+Traceback (most recent call last):
+  File "/tmp/tactile-X4-3c1a281/Genesis/genesis/vis/visualizer.py", line 109, in __del__
+    self.destroy()
+  File "/tmp/tactile-X4-3c1a281/Genesis/genesis/vis/visualizer.py", line 117, in destroy
+    self._rasterizer.destroy()
+  File "/tmp/tactile-X4-3c1a281/Genesis/genesis/vis/rasterizer.py", line 173, in destroy
+    restore_context = self._renderer.save_current_context()
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tactile-X4-3c1a281/Genesis/genesis/ext/pyrender/offscreen.py", line 63, in save_current_context
+    return self._platform.save_current_context()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'save_current_context'
+Exception ignored in: <function Scene.__del__ at 0x7f7aa4b63880>
+Traceback (most recent call last):
+  File "/tmp/tactile-X4-3c1a281/Genesis/genesis/engine/scene.py", line 274, in __del__
+    self.destroy()
+  File "/tmp/tactile-X4-3c1a281/Genesis/genesis/engine/scene.py", line 292, in destroy
+    self._visualizer.destroy()
+  File "/tmp/tactile-X4-3c1a281/Genesis/genesis/vis/visualizer.py", line 117, in destroy
+    self._rasterizer.destroy()
+  File "/tmp/tactile-X4-3c1a281/Genesis/genesis/vis/rasterizer.py", line 173, in destroy
+    restore_context = self._renderer.save_current_context()
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tactile-X4-3c1a281/Genesis/genesis/ext/pyrender/offscreen.py", line 63, in save_current_context
+    return self._platform.save_current_context()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'save_current_context'
+015_peach 0 centroid 1.5237652528501455 hull_z 1.5015637725545992
+015_peach 1 centroid 1.3707729144610867 hull_z 1.3331506555281418
+015_peach 2 centroid 0.8821896432682931 hull_z 1.066769734984835
+015_peach 3 centroid 0.8150974051949326 hull_z 0.6731814731339004
+015_peach 4 centroid 0.8008672947156151 hull_z 0.547911813019974
+015_peach 5 centroid 1.1070018728759807 hull_z 1.2928326349799615
+015_peach 6 centroid 0.759237099122737 hull_z 0.954483730317892
+015_peach 7 centroid 0.913068588949464 hull_z 1.13253767988217
+014_lemon 0 centroid 0.797332085312081 hull_z 1.0201973749315505
+014_lemon 1 centroid 0.5168022151975551 hull_z 0.6980245004254266
+014_lemon 2 centroid 0.8147750831612653 hull_z 1.0333662601393576
+014_lemon 3 centroid 0.612176470641102 hull_z 0.881602848492808
+014_lemon 4 centroid 1.3873941455468337 hull_z 1.4590302164252946
+014_lemon 5 centroid 0.7043460032637326 hull_z 0.8340892527999867
+014_lemon 6 centroid 0.7932455891885253 hull_z 0.9249045070411729
+014_lemon 7 centroid 0.7120899138653941 hull_z 0.8737840041221927
+paper_cup 0 centroid 3.993688197289272 hull_z 4.45729579392085
+paper_cup 1 centroid 2.6816065612824738 hull_z 3.4418332900528363
+paper_cup 2 centroid 7.22891912488938 hull_z 7.335914951841025
+paper_cup 3 centroid 1.8188588995882606 hull_z 2.1143785938644895
+paper_cup 4 centroid 3.3565822286169036 hull_z 3.5516252165497906
+paper_cup 5 centroid 5.120029547275525 hull_z 5.270831724531083
+paper_cup 6 centroid 4.096361930388973 hull_z 4.596842331014363
+paper_cup 7 centroid 4.012207232746844 hull_z 4.149312968481621
+glass_cup 0 centroid 6.840315150470716 hull_z 6.108984717201247
+glass_cup 1 centroid 9.376776933714181 hull_z 8.549381003765676
+glass_cup 2 centroid 8.737903162516698 hull_z 8.173936574374894
+glass_cup 3 centroid 6.004097666871699 hull_z 5.266090615538014
+glass_cup 4 centroid 6.914987238629641 hull_z 5.839345808577873
+glass_cup 5 centroid 8.516428994570715 hull_z 7.696820862524404
+glass_cup 6 centroid 8.221109237136998 hull_z 7.337014760509391
+glass_cup 7 centroid 6.025237964434618 hull_z 4.474856813102595
+teacup 0 centroid 6.996006217246727 hull_z 6.985234599915516
+teacup 1 centroid 6.2332285081554275 hull_z 6.226822815936014
+teacup 2 centroid 7.848694603065616 hull_z 7.808525001829428
+teacup 3 centroid 9.273031218625528 hull_z 9.251827229608255
+teacup 4 centroid 6.104460082793046 hull_z 6.063362661813401
+teacup 5 centroid 10.800170525888035 hull_z 10.780214205924016
+teacup 6 centroid 8.716035091891124 hull_z 8.706019511929474
+teacup 7 centroid 7.402791689107711 hull_z 7.3944902008945075
+056_tennis_ball 0 centroid 0.43862571360904223 hull_z 0.3057667629899587
+056_tennis_ball 1 centroid 0.43762545595832203 hull_z 0.327143528891321
+056_tennis_ball 2 centroid 0.6728697912787758 hull_z 0.5082088784292823
+056_tennis_ball 3 centroid 0.3607730789057039 hull_z 0.14493847264987686
+056_tennis_ball 4 centroid 0.46143518004826584 hull_z 0.32608333292101854
+056_tennis_ball 5 centroid 0.7114446017055853 hull_z 0.5629918949525218
+056_tennis_ball 6 centroid 0.5251596277463867 hull_z 0.3298274385606988
+056_tennis_ball 7 centroid 0.3944481517200119 hull_z 0.18591288671879666
+061_foam_brick 0 centroid 4.3255022473140885 hull_z 2.408006573370316
+061_foam_brick 1 centroid 2.3434714173422146 hull_z 1.7703783068687466
+061_foam_brick 2 centroid 2.9775017329032085 hull_z 2.375751010859093
+061_foam_brick 3 centroid 2.608701303870111 hull_z 2.462567008576106
+061_foam_brick 4 centroid 2.60118719076177 hull_z 2.1813548349959255
+061_foam_brick 5 centroid 2.651802045278272 hull_z 2.09048587327993
+061_foam_brick 6 centroid 4.945859246555995 hull_z 3.5562658717124545
+061_foam_brick 7 centroid 2.224266412579206 hull_z 1.806033057432914
+005_tomato_soup_can 0 centroid 6.646106544275249 hull_z 7.335730106782377
+005_tomato_soup_can 1 centroid 6.6540005887565 hull_z 7.346334928572372
+005_tomato_soup_can 2 centroid 3.7791700835582733 hull_z 5.59548101468594
+005_tomato_soup_can 3 centroid 4.346927775121397 hull_z 5.998076141098492
+005_tomato_soup_can 4 centroid 4.154217539078947 hull_z 6.574260344811127
+005_tomato_soup_can 5 centroid 3.2528525104766235 hull_z 5.256915578517108
+005_tomato_soup_can 6 centroid 6.792990911586366 hull_z 7.470537892778784
+005_tomato_soup_can 7 centroid 2.5186948982098114 hull_z 5.7158889281946195
+bread_cinnamon_roll_rigid 0 centroid 6.795417981969005 hull_z 1.5520351631246039
+bread_cinnamon_roll_rigid 1 centroid 6.897230952506556 hull_z 1.5461168080244374
+bread_cinnamon_roll_rigid 2 centroid 7.237332547225603 hull_z 1.658657801397438
+bread_cinnamon_roll_rigid 3 centroid 6.568124259836805 hull_z 1.4776517869437427
+bread_cinnamon_roll_rigid 4 centroid 6.278889939852205 hull_z 1.705751821011469
+bread_cinnamon_roll_rigid 5 centroid 7.172214256126727 hull_z 1.5412391373172212
+bread_cinnamon_roll_rigid 6 centroid 6.785875022777442 hull_z 1.7572580800666124
+bread_cinnamon_roll_rigid 7 centroid 7.221832209379245 hull_z 1.6790864590428756
+bread_braid_rigid 0 centroid 4.2788147199729964 hull_z 3.4995347077500516
+bread_braid_rigid 1 centroid 4.161656084396301 hull_z 2.8765410284216735
+bread_braid_rigid 2 centroid 3.9338719399561297 hull_z 2.8163577947785354
+bread_braid_rigid 3 centroid 3.725771957992256 hull_z 1.6450978956649551
+bread_braid_rigid 4 centroid 5.07511350862186 hull_z 2.842265328693046
+bread_braid_rigid 5 centroid 3.568273827317297 hull_z 2.4612375801769635
+bread_braid_rigid 6 centroid 3.6067702250395794 hull_z 2.479318014777206
+bread_braid_rigid 7 centroid 4.932763959942306 hull_z 2.5048043275639835
+bread_kaiser_rigid 0 centroid 4.176573832021027 hull_z 2.5196623403147087
+bread_kaiser_rigid 1 centroid 4.038489744261606 hull_z 1.3990070667385657
+bread_kaiser_rigid 2 centroid 4.355314669351224 hull_z 3.447002039561604
+bread_kaiser_rigid 3 centroid 4.3397472177810865 hull_z 2.5296942206453625
+bread_kaiser_rigid 4 centroid 3.3064690066375 hull_z 2.2109157088277347
+bread_kaiser_rigid 5 centroid 3.6151028946623827 hull_z 1.494437474893741
+bread_kaiser_rigid 6 centroid 3.740789980460346 hull_z 2.214106422113351
+bread_kaiser_rigid 7 centroid 4.279544955114832 hull_z 2.5401200192635587
+018_plum 0 centroid 2.035054452111517 hull_z 0.6930391695259999
+018_plum 1 centroid 2.3030202305101635 hull_z 0.5971764567426991
+018_plum 2 centroid 2.404804676817733 hull_z 0.6085617651984443
+018_plum 3 centroid 2.0490933223211925 hull_z 0.6076234957354784
+018_plum 4 centroid 2.4851025567870315 hull_z 0.7289621334180699
+018_plum 5 centroid 2.3605583052367645 hull_z 0.6422885220577623
+018_plum 6 centroid 2.3557214565878746 hull_z 0.6007329237076541
+018_plum 7 centroid 2.509733429028362 hull_z 0.6691180505356542
+lightbulb 0 centroid 7.723331675006793 hull_z 2.0055315491296257
+lightbulb 1 centroid 8.049077760052484 hull_z 3.1082004880206284
+lightbulb 2 centroid 8.070218537638562 hull_z 3.278502254053824
+lightbulb 3 centroid 7.817378841750461 hull_z 2.0301688592262614
+lightbulb 4 centroid 7.842111713154324 hull_z 2.3117797521050467
+lightbulb 5 centroid 8.041437723769434 hull_z 3.2335693735158024
+lightbulb 6 centroid 7.80957511629794 hull_z 2.1720564799167015
+lightbulb 7 centroid 7.801306921002579 hull_z 2.29904604177186
+goose_egg_lying 0 centroid 2.724703335704535 hull_z 2.844689675285798
+goose_egg_lying 1 centroid 1.4502594331921514 hull_z 1.7109563084998776
+goose_egg_lying 2 centroid 1.9235366520723025 hull_z 2.7385167647810826
+goose_egg_lying 3 centroid 2.338693470923657 hull_z 2.568628493327733
+goose_egg_lying 4 centroid 1.1166095412843624 hull_z 1.1857484575029296
+goose_egg_lying 5 centroid 1.6975416352454178 hull_z 1.8516867809626456
+goose_egg_lying 6 centroid 1.9248639365348326 hull_z 2.102413744282996
+goose_egg_lying 7 centroid 1.7061099269105184 hull_z 1.921395148344835
+bread_semmel_rigid 0 centroid 2.5738940851812786 hull_z 3.907547237013734
+bread_semmel_rigid 1 centroid 2.787864596296534 hull_z 3.8012181642765266
+bread_semmel_rigid 2 centroid 3.0501948134867067 hull_z 3.7946555434205798
+bread_semmel_rigid 3 centroid 2.1094482313126126 hull_z 3.836593154419732
+bread_semmel_rigid 4 centroid 2.439597687120365 hull_z 3.8878362983516555
+bread_semmel_rigid 5 centroid 2.478766872929705 hull_z 4.813940215676399
+bread_semmel_rigid 6 centroid 2.7564068285765138 hull_z 4.823583233886758
+bread_semmel_rigid 7 centroid 2.2703948175147475 hull_z 3.8165648024941876
+egg_lying 0 centroid 1.2150847315477504 hull_z 2.36614069997928
+egg_lying 1 centroid 1.2484984702512782 hull_z 1.64669403796252
+egg_lying 2 centroid 1.098003025057959 hull_z 2.346390110513318
+egg_lying 3 centroid 1.3168428424481293 hull_z 2.4567610991836712
+egg_lying 4 centroid 1.2453334545499795 hull_z 2.3970319988083704
+egg_lying 5 centroid 1.3603452688199114 hull_z 2.4592442438853355
+egg_lying 6 centroid 1.0903884265890704 hull_z 2.3431959121552546
+egg_lying 7 centroid 1.1712750647991599 hull_z 2.3810788234033518
+two-view triangulation, error to the true centre (mm); pass = <= 5 mm (unseen counts as fail)
+object                         n seen | centroid mean    max    xy      z  pass | hull_z mean    max    xy      z  pass
+012_strawberry                 8    8 |           1.7    2.4   0.9   -1.4  100% |         1.4    1.9   0.9    1.0  100%
+015_peach                      8    8 |           1.0    1.5   0.8   -0.7  100% |         1.1    1.5   0.8    0.6  100%
+014_lemon                      8    8 |           0.8    1.4   0.7   -0.3  100% |         1.0    1.5   0.7    0.6  100%
+paper_cup                      8    8 |           4.0    7.2   3.9    0.9   75% |         4.4    7.3   3.9    1.8   75%
+glass_cup                      8    8 |           7.6    9.4   5.9    4.5    0% |         6.7    8.5   5.9    2.7   12%
+teacup                         8    8 |           7.9   10.8   7.9   -0.6    0% |         7.9   10.8   7.9   -0.3    0%
+056_tennis_ball                8    8 |           0.5    0.7   0.3   -0.4  100% |         0.3    0.6   0.3   -0.0  100%
+061_foam_brick                 8    8 |           3.1    4.9   1.6   -2.6  100% |         2.3    3.6   1.6    1.7  100%
+005_tomato_soup_can            8    8 |           4.8    6.8   4.8   -0.0   62% |         6.4    7.5   4.8    4.0    0%
+bread_cinnamon_roll_rigid      8    8 |           6.9    7.2   1.1   -6.8    0% |         1.6    1.8   1.1    1.2  100%
+bread_braid_rigid              8    8 |           4.2    5.1   1.2   -3.9   88% |         2.6    3.5   1.2    2.3  100%
+bread_kaiser_rigid             8    8 |           4.0    4.4   1.1   -3.8  100% |         2.3    3.4   1.1    2.0  100%
+018_plum                       8    8 |           2.3    2.5   0.2   -2.3  100% |         0.6    0.7   0.2    0.6  100%
+lightbulb                      8    8 |           7.9    8.1   1.1    7.8    0% |         2.6    3.3   1.1    2.3  100%
+goose_egg_lying                8    8 |           1.9    2.7   1.8    0.1  100% |         2.1    2.8   1.8    1.0  100%
+bread_semmel_rigid             8    8 |           2.6    3.1   0.6   -2.5  100% |         4.1    4.8   0.6    4.0  100%
+egg_lying                      8    8 |           1.2    1.4   1.2    0.1  100% |         2.3    2.5   1.2    1.9  100%
+ALL                          136  136 |           3.7   10.8     -      -   72% |         2.9   10.8     -      -   82%
+camera pose check (my pose vs Genesis, max abs): 1.05e-07; mask centroid vs projected true centre: median 1.6 px, max 11.8 px
+baseline between the views: 46.8 cm; IK error (max over views): 0.0 mm
+carved height error (mean abs): 3.0 mm
+hand touching the table while looking: 0 / 272 views; touching the object: 0; object moved > 1 mm: 0 / 136 placements

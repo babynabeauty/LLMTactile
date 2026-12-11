@@ -1,0 +1,26 @@
+| split | policy | layouts | reach | touch | held | held at 1st attempt | attempts |
+|---|---|---|---|---|---|---|---|
+| train | privileged | 288 | 100% | 99% | 74% | 74% | 1.00 |
+| train | located | 288 | 100% | 99% | 74% | 74% | 1.00 |
+| holdout | privileged | 192 | 100% | 93% | 64% | 64% | 1.00 |
+| holdout | located | 192 | 100% | 93% | 62% | 62% | 1.00 |
+
+| split | object | privileged | located |
+|---|---|---|---|
+| train | 012_strawberry | 92% | 92% |
+| train | 015_peach | 92% | 92% |
+| train | 014_lemon | 100% | 100% |
+| train | paper_cup | 92% | 92% |
+| train | glass_cup | 100% | 100% |
+| train | teacup | 100% | 100% |
+| train | 056_tennis_ball | 96% | 96% |
+| train | 061_foam_brick | 100% | 100% |
+| train | 005_tomato_soup_can | 58% | 58% |
+| train | bread_cinnamon_roll_rigid | 4% | 4% |
+| train | bread_braid_rigid | 42% | 46% |
+| train | bread_kaiser_rigid | 12% | 12% |
+| holdout | 018_plum | 98% | 98% |
+| holdout | lightbulb | 83% | 85% |
+| holdout | goose_egg_lying | 58% | 54% |
+| holdout | bread_semmel_rigid | 15% | 10% |
+WROTE /tmp/tactile-X4-3c1a281/outputs/risk_mvp/stereo_X4/compare/compare.png /tmp/tactile-X4-3c1a281/outputs/risk_mvp/stereo_X4/compare/compare.md

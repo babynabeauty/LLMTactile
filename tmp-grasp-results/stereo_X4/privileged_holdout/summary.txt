@@ -1,0 +1,6 @@
+risk_mvp/frontend/policies/agent_G.py on holdout (seed 1000, 48 layouts per object, hold force sufficient k=4)
+ALL                n=192  reach 100%  touch 93%  held 64%  (first attempt held 64%, attempts 1.00)  last outcome: held 122, lost_lift 45, lost_hold 12, lost_close 8, never_touched 5
+018_plum           n= 48  reach 100%  touch 100%  held 98%  (first attempt held 98%, attempts 1.00)  last outcome: held 47, lost_hold 1
+bread_semmel_rigid n= 48  reach 100%  touch 98%  held 15%  (first attempt held 15%, attempts 1.00)  last outcome: lost_lift 39, held 7, never_touched 1, lost_hold 1
+goose_egg_lying    n= 48  reach 100%  touch 90%  held 58%  (first attempt held 58%, attempts 1.00)  last outcome: held 28, lost_hold 9, lost_lift 6, never_touched 4, lost_close 1
+lightbulb          n= 48  reach 100%  touch 85%  held 83%  (first attempt held 83%, attempts 1.00)  last outcome: held 40, lost_close 7, lost_hold 1
