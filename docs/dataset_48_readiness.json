@@ -1,0 +1,2808 @@
+{
+  "scope": "48 objects; Genesis build includes one internal warm-up step and resets; no grasp experiments",
+  "objects": [
+    {
+      "id": "012_strawberry",
+      "name": "草莓",
+      "group": "局部易损",
+      "kind": "existing",
+      "geometry_path": "risk_mvp/assets/ycb/012_strawberry/google_16k/textured.obj",
+      "dimensions_mm": [
+        45.22,
+        45.29,
+        45.68
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "012_strawberry",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/ycb/012_strawberry/google_16k/textured.obj",
+        "size_xyz_mm": [
+          45.22,
+          45.29,
+          45.68
+        ],
+        "bounds_m": [
+          [
+            -0.023475,
+            -0.006866,
+            -0.000217
+          ],
+          [
+            0.021749,
+            0.03842,
+            0.045458
+          ]
+        ],
+        "faces": 16384,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/012_strawberry/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 2574
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": {
+        "value": 0.8,
+        "status": "existing Genesis base, not measured; may vary by instance",
+        "source": "risk_mvp/scene.py"
+      },
+      "mass_g": {
+        "value": 18.0,
+        "status": "existing simulation nominal; instance may be randomized",
+        "source": "risk_mvp/objects.py CATALOG"
+      },
+      "damage": {
+        "range_N": [
+          0.5,
+          2.0
+        ],
+        "status": "existing hand-set category prior; not measured damage, region and instance vary",
+        "source": "risk_mvp/objects.py CATEGORIES"
+      }
+    },
+    {
+      "id": "015_peach",
+      "name": "桃子",
+      "group": "局部易损",
+      "kind": "existing",
+      "geometry_path": "risk_mvp/assets/ycb/015_peach/google_16k/textured.obj",
+      "dimensions_mm": [
+        62.12,
+        62.63,
+        58.64
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "015_peach",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/ycb/015_peach/google_16k/textured.obj",
+        "size_xyz_mm": [
+          62.12,
+          62.63,
+          58.64
+        ],
+        "bounds_m": [
+          [
+            -0.045332,
+            -0.025683,
+            -0.000215
+          ],
+          [
+            0.016791,
+            0.036949,
+            0.05843
+          ]
+        ],
+        "faces": 16384,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/015_peach/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 11668
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": {
+        "value": 0.8,
+        "status": "existing Genesis base, not measured; may vary by instance",
+        "source": "risk_mvp/scene.py"
+      },
+      "mass_g": {
+        "value": 33.0,
+        "status": "existing simulation nominal; instance may be randomized",
+        "source": "risk_mvp/objects.py CATALOG"
+      },
+      "damage": {
+        "range_N": [
+          0.5,
+          2.0
+        ],
+        "status": "existing hand-set category prior; not measured damage, region and instance vary",
+        "source": "risk_mvp/objects.py CATEGORIES"
+      }
+    },
+    {
+      "id": "014_lemon",
+      "name": "柠檬",
+      "group": "局部易损",
+      "kind": "existing",
+      "geometry_path": "risk_mvp/assets/ycb/014_lemon/google_16k/textured.obj",
+      "dimensions_mm": [
+        60.59,
+        59.3,
+        53.02
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "014_lemon",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/ycb/014_lemon/google_16k/textured.obj",
+        "size_xyz_mm": [
+          60.59,
+          59.3,
+          53.02
+        ],
+        "bounds_m": [
+          [
+            -0.040873,
+            -0.007996,
+            -0.000235
+          ],
+          [
+            0.019715,
+            0.051303,
+            0.052782
+          ]
+        ],
+        "faces": 16384,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/014_lemon/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 7482
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": {
+        "value": 0.8,
+        "status": "existing Genesis base, not measured; may vary by instance",
+        "source": "risk_mvp/scene.py"
+      },
+      "mass_g": {
+        "value": 29.0,
+        "status": "existing simulation nominal; instance may be randomized",
+        "source": "risk_mvp/objects.py CATALOG"
+      },
+      "damage": {
+        "range_N": [
+          2.0,
+          5.0
+        ],
+        "status": "existing hand-set category prior; not measured damage, region and instance vary",
+        "source": "risk_mvp/objects.py CATEGORIES"
+      }
+    },
+    {
+      "id": "018_plum",
+      "name": "李子",
+      "group": "局部易损",
+      "kind": "existing",
+      "geometry_path": "risk_mvp/assets/ycb/018_plum/google_16k/textured.obj",
+      "dimensions_mm": [
+        57.19,
+        54.94,
+        53.04
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "018_plum",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/ycb/018_plum/google_16k/textured.obj",
+        "size_xyz_mm": [
+          57.19,
+          54.94,
+          53.04
+        ],
+        "bounds_m": [
+          [
+            -0.036413,
+            -0.008047,
+            -0.000297
+          ],
+          [
+            0.020777,
+            0.046894,
+            0.052743
+          ]
+        ],
+        "faces": 16384,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/018_plum/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 5812
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": {
+        "value": 0.8,
+        "status": "existing Genesis base, not measured; may vary by instance",
+        "source": "risk_mvp/scene.py"
+      },
+      "mass_g": {
+        "value": 25.0,
+        "status": "existing simulation nominal; instance may be randomized",
+        "source": "risk_mvp/objects.py CATALOG"
+      },
+      "damage": {
+        "range_N": [
+          0.5,
+          2.0
+        ],
+        "status": "existing hand-set category prior; not measured damage, region and instance vary",
+        "source": "risk_mvp/objects.py CATEGORIES"
+      }
+    },
+    {
+      "id": "paper_cup",
+      "name": "纸杯",
+      "group": "薄壁与脆弱结构",
+      "kind": "existing",
+      "geometry_path": "risk_mvp/assets/ycb/paper_cup/google_16k/textured.obj",
+      "dimensions_mm": [
+        68.5,
+        68.5,
+        82.0
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "paper_cup",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/ycb/paper_cup/google_16k/textured.obj",
+        "size_xyz_mm": [
+          68.5,
+          68.5,
+          82.0
+        ],
+        "bounds_m": [
+          [
+            -0.03425077,
+            -0.03425077,
+            -0.041
+          ],
+          [
+            0.03425077,
+            0.03425077,
+            0.041
+          ]
+        ],
+        "faces": 1296,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/paper_cup/nonconvex_surface_candidate.obj",
+        "candidate_type": "nonconvex surface only; cavity preserved; dynamic solver compatibility unverified"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": {
+        "value": 0.8,
+        "status": "existing Genesis base, not measured; may vary by instance",
+        "source": "risk_mvp/scene.py"
+      },
+      "mass_g": {
+        "value": 10.0,
+        "status": "existing simulation nominal; instance may be randomized",
+        "source": "risk_mvp/objects.py CATALOG"
+      },
+      "damage": {
+        "range_N": [
+          0.4,
+          1.5
+        ],
+        "status": "existing hand-set category prior; not measured damage, region and instance vary",
+        "source": "risk_mvp/objects.py CATEGORIES"
+      }
+    },
+    {
+      "id": "glass_cup",
+      "name": "玻璃杯",
+      "group": "薄壁与脆弱结构",
+      "kind": "existing",
+      "geometry_path": "risk_mvp/assets/ycb/glass_cup/google_16k/textured.obj",
+      "dimensions_mm": [
+        56.05,
+        56.05,
+        100.0
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "glass_cup",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/ycb/glass_cup/google_16k/textured.obj",
+        "size_xyz_mm": [
+          56.05,
+          56.05,
+          100.0
+        ],
+        "bounds_m": [
+          [
+            -0.02802293,
+            -0.02802293,
+            -0.05
+          ],
+          [
+            0.02802293,
+            0.02802293,
+            0.05
+          ]
+        ],
+        "faces": 1276,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/glass_cup/nonconvex_surface_candidate.obj",
+        "candidate_type": "nonconvex surface only; cavity preserved; dynamic solver compatibility unverified"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": {
+        "value": 0.8,
+        "status": "existing Genesis base, not measured; may vary by instance",
+        "source": "risk_mvp/scene.py"
+      },
+      "mass_g": {
+        "value": 150.0,
+        "status": "existing simulation nominal; instance may be randomized",
+        "source": "risk_mvp/objects.py CATALOG"
+      },
+      "damage": {
+        "range_N": [
+          1.5,
+          4.0
+        ],
+        "status": "existing hand-set category prior; not measured damage, region and instance vary",
+        "source": "risk_mvp/objects.py CATEGORIES"
+      }
+    },
+    {
+      "id": "teacup",
+      "name": "陶瓷茶杯",
+      "group": "薄壁与脆弱结构",
+      "kind": "existing",
+      "geometry_path": "risk_mvp/assets/ycb/teacup/google_16k/textured.obj",
+      "dimensions_mm": [
+        95.13,
+        77.98,
+        65.0
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "teacup",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/ycb/teacup/google_16k/textured.obj",
+        "size_xyz_mm": [
+          95.13,
+          77.98,
+          65.0
+        ],
+        "bounds_m": [
+          [
+            -0.04756598,
+            -0.03898833,
+            -0.0325
+          ],
+          [
+            0.04756598,
+            0.03898833,
+            0.0325
+          ]
+        ],
+        "faces": 8052,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/teacup/nonconvex_surface_candidate.obj",
+        "candidate_type": "nonconvex surface only; cavity preserved; dynamic solver compatibility unverified"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": {
+        "value": 0.8,
+        "status": "existing Genesis base, not measured; may vary by instance",
+        "source": "risk_mvp/scene.py"
+      },
+      "mass_g": {
+        "value": 120.0,
+        "status": "existing simulation nominal; instance may be randomized",
+        "source": "risk_mvp/objects.py CATALOG"
+      },
+      "damage": {
+        "range_N": [
+          2.0,
+          5.0
+        ],
+        "status": "existing hand-set category prior; not measured damage, region and instance vary",
+        "source": "risk_mvp/objects.py CATEGORIES"
+      }
+    },
+    {
+      "id": "lightbulb",
+      "name": "灯泡",
+      "group": "薄壁与脆弱结构",
+      "kind": "existing",
+      "geometry_path": "risk_mvp/assets/ycb/lightbulb/google_16k/textured.obj",
+      "dimensions_mm": [
+        65.91,
+        65.91,
+        110.0
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "lightbulb",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/ycb/lightbulb/google_16k/textured.obj",
+        "size_xyz_mm": [
+          65.91,
+          65.91,
+          110.0
+        ],
+        "bounds_m": [
+          [
+            -0.03295607,
+            -0.03295607,
+            -0.055
+          ],
+          [
+            0.03295607,
+            0.03295607,
+            0.055
+          ]
+        ],
+        "faces": 15377,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/lightbulb/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 1154
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": {
+        "value": 0.8,
+        "status": "existing Genesis base, not measured; may vary by instance",
+        "source": "risk_mvp/scene.py"
+      },
+      "mass_g": {
+        "value": 30.0,
+        "status": "existing simulation nominal; instance may be randomized",
+        "source": "risk_mvp/objects.py CATALOG"
+      },
+      "damage": {
+        "range_N": [
+          1.0,
+          3.0
+        ],
+        "status": "existing hand-set category prior; not measured damage, region and instance vary",
+        "source": "risk_mvp/objects.py CATEGORIES"
+      }
+    },
+    {
+      "id": "056_tennis_ball",
+      "name": "网球",
+      "group": "坚固物体",
+      "kind": "existing",
+      "geometry_path": "risk_mvp/assets/ycb/056_tennis_ball/google_16k/textured.obj",
+      "dimensions_mm": [
+        66.98,
+        67.03,
+        66.46
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "056_tennis_ball",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/ycb/056_tennis_ball/google_16k/textured.obj",
+        "size_xyz_mm": [
+          66.98,
+          67.03,
+          66.46
+        ],
+        "bounds_m": [
+          [
+            -0.025276,
+            -0.077793,
+            -9.7e-05
+          ],
+          [
+            0.041699,
+            -0.010763,
+            0.06636
+          ]
+        ],
+        "faces": 16384,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/056_tennis_ball/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 7166
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": {
+        "value": 0.8,
+        "status": "existing Genesis base, not measured; may vary by instance",
+        "source": "risk_mvp/scene.py"
+      },
+      "mass_g": {
+        "value": 58.0,
+        "status": "existing simulation nominal; instance may be randomized",
+        "source": "risk_mvp/objects.py CATALOG"
+      },
+      "damage": {
+        "range_N": [
+          15.0,
+          40.0
+        ],
+        "status": "existing hand-set category prior; not measured damage, region and instance vary",
+        "source": "risk_mvp/objects.py CATEGORIES"
+      }
+    },
+    {
+      "id": "061_foam_brick",
+      "name": "泡沫块",
+      "group": "坚固物体",
+      "kind": "existing",
+      "geometry_path": "risk_mvp/assets/ycb/061_foam_brick/google_16k/textured.obj",
+      "dimensions_mm": [
+        52.56,
+        77.87,
+        51.19
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "061_foam_brick",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/ycb/061_foam_brick/google_16k/textured.obj",
+        "size_xyz_mm": [
+          52.56,
+          77.87,
+          51.19
+        ],
+        "bounds_m": [
+          [
+            -0.044541,
+            -0.021737,
+            -0.000346
+          ],
+          [
+            0.008019,
+            0.056137,
+            0.050847
+          ]
+        ],
+        "faces": 16384,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/061_foam_brick/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 726
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": {
+        "value": 0.8,
+        "status": "existing Genesis base, not measured; may vary by instance",
+        "source": "risk_mvp/scene.py"
+      },
+      "mass_g": {
+        "value": 28.0,
+        "status": "existing simulation nominal; instance may be randomized",
+        "source": "risk_mvp/objects.py CATALOG"
+      },
+      "damage": {
+        "range_N": [
+          15.0,
+          40.0
+        ],
+        "status": "existing hand-set category prior; not measured damage, region and instance vary",
+        "source": "risk_mvp/objects.py CATEGORIES"
+      }
+    },
+    {
+      "id": "005_tomato_soup_can",
+      "name": "番茄汤罐头",
+      "group": "坚固物体",
+      "kind": "existing",
+      "geometry_path": "risk_mvp/assets/ycb/005_tomato_soup_can/google_16k/textured.obj",
+      "dimensions_mm": [
+        67.91,
+        67.74,
+        101.86
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "005_tomato_soup_can",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/ycb/005_tomato_soup_can/google_16k/textured.obj",
+        "size_xyz_mm": [
+          67.91,
+          67.74,
+          101.86
+        ],
+        "bounds_m": [
+          [
+            -0.043124,
+            0.050146,
+            7.9e-05
+          ],
+          [
+            0.024787,
+            0.117889,
+            0.101934
+          ]
+        ],
+        "faces": 16384,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/005_tomato_soup_can/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 1414
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": {
+        "value": 0.8,
+        "status": "existing Genesis base, not measured; may vary by instance",
+        "source": "risk_mvp/scene.py"
+      },
+      "mass_g": {
+        "value": 349.0,
+        "status": "existing simulation nominal; instance may be randomized",
+        "source": "risk_mvp/objects.py CATALOG"
+      },
+      "damage": {
+        "range_N": [
+          30.0,
+          80.0
+        ],
+        "status": "existing hand-set category prior; not measured damage, region and instance vary",
+        "source": "risk_mvp/objects.py CATEGORIES"
+      }
+    },
+    {
+      "id": "goose_egg_lying",
+      "name": "鹅蛋（横放）",
+      "group": "坚固物体",
+      "kind": "existing",
+      "geometry_path": "risk_mvp/assets/ycb/goose_egg_lying/google_16k/textured.obj",
+      "dimensions_mm": [
+        55.53,
+        76.95,
+        55.66
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "goose_egg_lying",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/ycb/goose_egg_lying/google_16k/textured.obj",
+        "size_xyz_mm": [
+          55.53,
+          76.95,
+          55.66
+        ],
+        "bounds_m": [
+          [
+            -0.027764,
+            -0.038475,
+            -0.027832
+          ],
+          [
+            0.027764,
+            0.038475,
+            0.027832
+          ]
+        ],
+        "faces": 13440,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/goose_egg_lying/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 13266
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": {
+        "value": 0.8,
+        "status": "existing Genesis base, not measured; may vary by instance",
+        "source": "risk_mvp/scene.py"
+      },
+      "mass_g": {
+        "value": 150.0,
+        "status": "existing simulation nominal; instance may be randomized",
+        "source": "risk_mvp/objects.py CATALOG"
+      },
+      "damage": {
+        "range_N": [
+          40.0,
+          90.0
+        ],
+        "status": "existing hand-set category prior; not measured damage, region and instance vary",
+        "source": "risk_mvp/objects.py CATEGORIES"
+      }
+    },
+    {
+      "id": "bread_cinnamon_roll",
+      "name": "肉桂卷",
+      "group": "柔软可压缩",
+      "kind": "existing",
+      "geometry_path": "configs/v1/objaverse_assets/bread_cinnamon_roll/textured.obj",
+      "dimensions_mm": [
+        70.0,
+        69.69,
+        46.21
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "bread_cinnamon_roll",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/configs/v1/objaverse_assets/bread_cinnamon_roll/textured.obj",
+        "size_xyz_mm": [
+          70.0,
+          69.69,
+          46.21
+        ],
+        "bounds_m": [
+          [
+            -0.035,
+            -0.0348471,
+            -0.02310258
+          ],
+          [
+            0.035,
+            0.0348471,
+            0.02310258
+          ]
+        ],
+        "faces": 5714,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate_surface_watertight": true,
+        "candidate_surface_faces": 2668,
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/bread_cinnamon_roll/fem_candidate_surface.obj",
+        "candidate_type": "voxel-filled solid FEM surface; loses holes and internal structure",
+        "tetrahedra": 8770,
+        "tet_vertices": 2183,
+        "min_tet_volume_m3": 5.7458808281512185e-11,
+        "total_tet_volume_m3": 0.00010576827866773604,
+        "tets": "risk_mvp/assets/expansion_48/preflight_v1/meshes/bread_cinnamon_roll/fem_candidate_tets.msh"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": "pass",
+      "elasticity": {
+        "E_Pa": 60000.0,
+        "nu": 0.35,
+        "density_kg_m3": 240.0,
+        "status": "transferred SoftVTBench simulated pastry values; not measurements of this bread",
+        "source": "risk_mvp/soft_collect.py; configs/v1/softvtbench_materials.json"
+      },
+      "friction": {
+        "value": 0.8,
+        "status": "existing soft_grasp default; not measured",
+        "source": "risk_mvp/soft_grasp.py"
+      },
+      "mass_g": null,
+      "damage": {
+        "range_N": [
+          3.5,
+          11
+        ],
+        "status": "synthetic per-instance thumb-force threshold correlated with E, clipped; not measured",
+        "source": "risk_mvp/soft_collect.py"
+      }
+    },
+    {
+      "id": "bread_braid",
+      "name": "编织面包",
+      "group": "柔软可压缩",
+      "kind": "existing",
+      "geometry_path": "configs/v1/objaverse_assets/bread_braid/textured.obj",
+      "dimensions_mm": [
+        90.0,
+        53.43,
+        31.82
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "bread_braid",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/configs/v1/objaverse_assets/bread_braid/textured.obj",
+        "size_xyz_mm": [
+          90.0,
+          53.43,
+          31.82
+        ],
+        "bounds_m": [
+          [
+            -0.045,
+            -0.0267138,
+            -0.01591234
+          ],
+          [
+            0.045,
+            0.0267138,
+            0.01591234
+          ]
+        ],
+        "faces": 49950,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate_surface_watertight": true,
+        "candidate_surface_faces": 2260,
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/bread_braid/fem_candidate_surface.obj",
+        "candidate_type": "voxel-filled solid FEM surface; loses holes and internal structure",
+        "tetrahedra": 6947,
+        "tet_vertices": 1783,
+        "min_tet_volume_m3": 1.5777536976092845e-11,
+        "total_tet_volume_m3": 7.998686879888477e-05,
+        "tets": "risk_mvp/assets/expansion_48/preflight_v1/meshes/bread_braid/fem_candidate_tets.msh"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": "pass",
+      "elasticity": {
+        "E_Pa": 75000.0,
+        "nu": 0.36,
+        "density_kg_m3": 280.0,
+        "status": "transferred SoftVTBench simulated pastry values; not measurements of this bread",
+        "source": "risk_mvp/soft_collect.py; configs/v1/softvtbench_materials.json"
+      },
+      "friction": {
+        "value": 0.8,
+        "status": "existing soft_grasp default; not measured",
+        "source": "risk_mvp/soft_grasp.py"
+      },
+      "mass_g": null,
+      "damage": {
+        "range_N": [
+          3.5,
+          11
+        ],
+        "status": "synthetic per-instance thumb-force threshold correlated with E, clipped; not measured",
+        "source": "risk_mvp/soft_collect.py"
+      }
+    },
+    {
+      "id": "bread_kaiser",
+      "name": "凯撒面包",
+      "group": "柔软可压缩",
+      "kind": "existing",
+      "geometry_path": "configs/v1/objaverse_assets/bread_kaiser/textured.obj",
+      "dimensions_mm": [
+        70.0,
+        68.08,
+        33.99
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "bread_kaiser",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/configs/v1/objaverse_assets/bread_kaiser/textured.obj",
+        "size_xyz_mm": [
+          70.0,
+          68.08,
+          33.99
+        ],
+        "bounds_m": [
+          [
+            -0.035,
+            -0.03404082,
+            -0.0169975
+          ],
+          [
+            0.035,
+            0.03404082,
+            0.0169975
+          ]
+        ],
+        "faces": 4670,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate_surface_watertight": true,
+        "candidate_surface_faces": 2248,
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/bread_kaiser/fem_candidate_surface.obj",
+        "candidate_type": "voxel-filled solid FEM surface; loses holes and internal structure",
+        "tetrahedra": 6920,
+        "tet_vertices": 1764,
+        "min_tet_volume_m3": 4.3740837446322774e-11,
+        "total_tet_volume_m3": 9.459938183151403e-05,
+        "tets": "risk_mvp/assets/expansion_48/preflight_v1/meshes/bread_kaiser/fem_candidate_tets.msh"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": "pass",
+      "elasticity": {
+        "E_Pa": 180000.0,
+        "nu": 0.37,
+        "density_kg_m3": 350.0,
+        "status": "transferred SoftVTBench simulated pastry values; not measurements of this bread",
+        "source": "risk_mvp/soft_collect.py; configs/v1/softvtbench_materials.json"
+      },
+      "friction": {
+        "value": 0.8,
+        "status": "existing soft_grasp default; not measured",
+        "source": "risk_mvp/soft_grasp.py"
+      },
+      "mass_g": null,
+      "damage": {
+        "range_N": [
+          3.5,
+          11
+        ],
+        "status": "synthetic per-instance thumb-force threshold correlated with E, clipped; not measured",
+        "source": "risk_mvp/soft_collect.py"
+      }
+    },
+    {
+      "id": "bread_sesame_ring",
+      "name": "芝麻面包圈",
+      "group": "柔软可压缩",
+      "kind": "existing",
+      "geometry_path": "configs/v1/objaverse_assets/bread_sesame_ring/textured.obj",
+      "dimensions_mm": [
+        66.72,
+        75.0,
+        21.34
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "bread_sesame_ring",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/configs/v1/objaverse_assets/bread_sesame_ring/textured.obj",
+        "size_xyz_mm": [
+          66.72,
+          75.0,
+          21.34
+        ],
+        "bounds_m": [
+          [
+            -0.03335834,
+            -0.0375,
+            -0.01066809
+          ],
+          [
+            0.03335834,
+            0.0375,
+            0.01066809
+          ]
+        ],
+        "faces": 2880,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate_surface_watertight": true,
+        "candidate_surface_faces": 2108,
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/bread_sesame_ring/fem_candidate_surface.obj",
+        "candidate_type": "voxel-filled solid FEM surface; loses holes and internal structure",
+        "tetrahedra": 5673,
+        "tet_vertices": 1531,
+        "min_tet_volume_m3": 7.01046320172669e-11,
+        "total_tet_volume_m3": 5.8947792780591435e-05,
+        "tets": "risk_mvp/assets/expansion_48/preflight_v1/meshes/bread_sesame_ring/fem_candidate_tets.msh"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": "pass",
+      "elasticity": {
+        "E_Pa": 110000.0,
+        "nu": 0.38,
+        "density_kg_m3": 320.0,
+        "status": "transferred SoftVTBench simulated pastry values; not measurements of this bread",
+        "source": "risk_mvp/soft_collect.py; configs/v1/softvtbench_materials.json"
+      },
+      "friction": {
+        "value": 0.8,
+        "status": "existing soft_grasp default; not measured",
+        "source": "risk_mvp/soft_grasp.py"
+      },
+      "mass_g": null,
+      "damage": {
+        "range_N": [
+          3.5,
+          11
+        ],
+        "status": "synthetic per-instance thumb-force threshold correlated with E, clipped; not measured",
+        "source": "risk_mvp/soft_collect.py"
+      }
+    },
+    {
+      "id": "new_01",
+      "name": "香蕉",
+      "group": "局部易损",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/01/visual.glb",
+      "dimensions_mm": [
+        108.94,
+        178.45,
+        36.74
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_01",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/01/visual.glb",
+        "size_xyz_mm": [
+          108.94,
+          178.45,
+          36.74
+        ],
+        "bounds_m": [
+          [
+            -0.05447099839544296,
+            -0.08922349746847152,
+            -1.4092773172394435e-11
+          ],
+          [
+            0.05447100366258621,
+            0.08922350321388245,
+            0.036739998424768446
+          ]
+        ],
+        "faces": 16384,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_01/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 6714
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "YCB CC BY 4.0",
+      "visual_limitations": "源尺寸已知；压伤参数待建",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand",
+      "external_reference_mass": {
+        "value_g": 66,
+        "scope": "塑料水果",
+        "status": "measured reference instance; not assigned to new simulation or target real counterpart",
+        "source": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2016/Archive/EECS-2016-142.pdf#page=82"
+      }
+    },
+    {
+      "id": "new_02",
+      "name": "苹果",
+      "group": "局部易损",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/02/visual.glb",
+      "dimensions_mm": [
+        75.45,
+        74.87,
+        71.89
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_02",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/02/visual.glb",
+        "size_xyz_mm": [
+          75.45,
+          74.87,
+          71.89
+        ],
+        "bounds_m": [
+          [
+            -0.037723999681711196,
+            -0.03743549815106392,
+            5.198642623154004e-12
+          ],
+          [
+            0.037723999259233476,
+            0.03743550175142288,
+            0.07188900237607956
+          ]
+        ],
+        "faces": 16384,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_02/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 8744
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "YCB CC BY 4.0",
+      "visual_limitations": "源尺寸已知；压伤参数待建",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand",
+      "external_reference_mass": {
+        "value_g": 68,
+        "scope": "塑料水果",
+        "status": "measured reference instance; not assigned to new simulation or target real counterpart",
+        "source": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2016/Archive/EECS-2016-142.pdf#page=82"
+      }
+    },
+    {
+      "id": "new_03",
+      "name": "橙子",
+      "group": "局部易损",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/03/visual.glb",
+      "dimensions_mm": [
+        72.16,
+        73.99,
+        71.35
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_03",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/03/visual.glb",
+        "size_xyz_mm": [
+          72.16,
+          73.99,
+          71.35
+        ],
+        "bounds_m": [
+          [
+            -0.03607900110125542,
+            -0.03699300076007843,
+            3.354623924565342e-12
+          ],
+          [
+            0.036079000262022015,
+            0.03699300055265427,
+            0.07135199752855301
+          ]
+        ],
+        "faces": 16384,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_03/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 11052
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "YCB CC BY 4.0",
+      "visual_limitations": "源尺寸已知；压伤参数待建",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand",
+      "external_reference_mass": {
+        "value_g": 47,
+        "scope": "塑料水果",
+        "status": "measured reference instance; not assigned to new simulation or target real counterpart",
+        "source": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2016/Archive/EECS-2016-142.pdf#page=82"
+      }
+    },
+    {
+      "id": "new_04",
+      "name": "猕猴桃",
+      "group": "局部易损",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/04/visual.glb",
+      "dimensions_mm": [
+        75.0,
+        59.28,
+        52.9
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_04",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/04/visual.glb",
+        "size_xyz_mm": [
+          75.0,
+          59.28,
+          52.9
+        ],
+        "bounds_m": [
+          [
+            -0.0375,
+            -0.029637960874182703,
+            0.0
+          ],
+          [
+            0.0375,
+            0.029637960874182703,
+            0.05289902112009316
+          ]
+        ],
+        "faces": 60000,
+        "parts": 3,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_04/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 2550
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "Objaverse CC BY",
+      "visual_limitations": "须标定单位、尺度及易损参数",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_05",
+      "name": "梨",
+      "group": "局部易损",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/05/visual.glb",
+      "dimensions_mm": [
+        66.55,
+        100.46,
+        65.66
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_05",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/05/visual.glb",
+        "size_xyz_mm": [
+          66.55,
+          100.46,
+          65.66
+        ],
+        "bounds_m": [
+          [
+            -0.03327299880266189,
+            -0.050227499801635746,
+            4.885718213462273e-12
+          ],
+          [
+            0.03327299999864074,
+            0.050227501194953915,
+            0.06566300223255157
+          ]
+        ],
+        "faces": 16384,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_05/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 9028
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "YCB CC BY 4.0",
+      "visual_limitations": "源尺寸已知；压伤参数待建",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand",
+      "external_reference_mass": {
+        "value_g": 49,
+        "scope": "塑料水果",
+        "status": "measured reference instance; not assigned to new simulation or target real counterpart",
+        "source": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2016/Archive/EECS-2016-142.pdf#page=82"
+      }
+    },
+    {
+      "id": "new_06",
+      "name": "番茄",
+      "group": "局部易损",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/06/visual.glb",
+      "dimensions_mm": [
+        80.0,
+        76.44,
+        69.88
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_06",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/06/visual.glb",
+        "size_xyz_mm": [
+          80.0,
+          76.44,
+          69.88
+        ],
+        "bounds_m": [
+          [
+            -0.039999999999999994,
+            -0.03822228054140965,
+            0.0
+          ],
+          [
+            0.039999999999999994,
+            0.03822228054140965,
+            0.06987897035446938
+          ]
+        ],
+        "faces": 53798,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_06/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 12144
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "Objaverse CC BY",
+      "visual_limitations": "须标定单位、尺度及易损参数",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_07",
+      "name": "茄子",
+      "group": "局部易损",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/07/visual.glb",
+      "dimensions_mm": [
+        213.4,
+        77.01,
+        76.33
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_07",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/07/visual.glb",
+        "size_xyz_mm": [
+          213.4,
+          77.01,
+          76.33
+        ],
+        "bounds_m": [
+          [
+            -0.10670216381549835,
+            -0.03850413300096989,
+            0.0
+          ],
+          [
+            0.10670216381549835,
+            0.03850413300096989,
+            0.07633201777935028
+          ]
+        ],
+        "faces": 7676,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_07/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 1938
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "Grab3D CC0",
+      "visual_limitations": "风格化，约 21 cm；需验证可抓性",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_08",
+      "name": "彩椒",
+      "group": "局部易损",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/08/visual.glb",
+      "dimensions_mm": [
+        85.62,
+        90.0,
+        66.35
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_08",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/08/visual.glb",
+        "size_xyz_mm": [
+          85.62,
+          90.0,
+          66.35
+        ],
+        "bounds_m": [
+          [
+            -0.04281033565733955,
+            -0.044999999999999984,
+            0.0
+          ],
+          [
+            0.04281033565733955,
+            0.045,
+            0.06635441141975396
+          ]
+        ],
+        "faces": 15996,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_08/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 3532
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "Objaverse CC BY",
+      "visual_limitations": "已拆分，需尺度标定和网格检查",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_09",
+      "name": "薄纸盒",
+      "group": "薄壁与脆弱结构",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/09/visual.glb",
+      "dimensions_mm": [
+        74.02,
+        29.61,
+        116.6
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_09",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/09/visual.glb",
+        "size_xyz_mm": [
+          74.02,
+          29.61,
+          116.6
+        ],
+        "bounds_m": [
+          [
+            -0.03700750154845238,
+            -0.014807499594471455,
+            -1.455993652033083e-09
+          ],
+          [
+            0.037007501149253844,
+            0.014807500295855999,
+            0.11659499857261657
+          ]
+        ],
+        "faces": 7562,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_09/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 646
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "GSO/Kubric CC BY-SA 4.0（源清单）",
+      "visual_limitations": "纸盒视觉，压溃物性及内容物待确认",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_10",
+      "name": "纸筒",
+      "group": "薄壁与脆弱结构",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/10/visual.glb",
+      "dimensions_mm": [
+        50.0,
+        50.0,
+        100.0
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_10",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/10/visual.glb",
+        "size_xyz_mm": [
+          50.0,
+          50.0,
+          100.0
+        ],
+        "bounds_m": [
+          [
+            -0.02500000037252903,
+            -0.02500000037252903,
+            -7.450580569168253e-10
+          ],
+          [
+            0.02500000037252903,
+            0.02500000037252903,
+            0.10000000074505806
+          ]
+        ],
+        "faces": 1024,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_10/nonconvex_surface_candidate.obj",
+        "candidate_type": "nonconvex surface only; cavity preserved; dynamic solver compatibility unverified"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "项目生成几何",
+      "visual_limitations": "几何原型；尺寸假设，屈曲物性未建",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_11",
+      "name": "空薄塑料瓶",
+      "group": "薄壁与脆弱结构",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/11/visual.glb",
+      "dimensions_mm": [
+        51.28,
+        51.28,
+        200.0
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_11",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/11/visual.glb",
+        "size_xyz_mm": [
+          51.28,
+          51.28,
+          200.0
+        ],
+        "bounds_m": [
+          [
+            -0.025639000391389846,
+            -0.025639000391389822,
+            0.0
+          ],
+          [
+            0.025639000391389846,
+            0.025639000391389822,
+            0.20000000000000007
+          ]
+        ],
+        "faces": 4912,
+        "parts": 2,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_11/nonconvex_surface_candidate.obj",
+        "candidate_type": "nonconvex surface only; cavity preserved; dynamic solver compatibility unverified"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "Objaverse CC BY",
+      "visual_limitations": "尺度、空心与屈曲物性待确认",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_12",
+      "name": "薄塑料餐盒",
+      "group": "薄壁与脆弱结构",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/12/visual.glb",
+      "dimensions_mm": [
+        148.05,
+        152.4,
+        51.01
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_12",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/12/visual.glb",
+        "size_xyz_mm": [
+          148.05,
+          152.4,
+          51.01
+        ],
+        "bounds_m": [
+          [
+            -0.07402285937534028,
+            -0.07620000028226218,
+            3.4600463770170786e-11
+          ],
+          [
+            0.07402285937534028,
+            0.0761999991342184,
+            0.051007377276943704
+          ]
+        ],
+        "faces": 44640,
+        "parts": 80,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_12/nonconvex_surface_candidate.obj",
+        "candidate_type": "nonconvex surface only; cavity preserved; dynamic solver compatibility unverified"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "projectsim CC BY 4.0",
+      "visual_limitations": "约 24×24×8 cm，偏大；刚体模型，转换与可抓性待核",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_13",
+      "name": "薄塑料杯",
+      "group": "薄壁与脆弱结构",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/13/visual.glb",
+      "dimensions_mm": [
+        90.18,
+        90.18,
+        100.0
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_13",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/13/visual.glb",
+        "size_xyz_mm": [
+          90.18,
+          90.18,
+          100.0
+        ],
+        "bounds_m": [
+          [
+            -0.045091371804239076,
+            -0.045091371804239076,
+            0.0
+          ],
+          [
+            0.045091371804239076,
+            0.045091371804239076,
+            0.10000000000000002
+          ]
+        ],
+        "faces": 7162,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_13/nonconvex_surface_candidate.obj",
+        "candidate_type": "nonconvex surface only; cavity preserved; dynamic solver compatibility unverified"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "Objaverse CC BY",
+      "visual_limitations": "塑料杯外观；薄壁变形待建",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_14",
+      "name": "粗蛋卷",
+      "group": "薄壁与脆弱结构",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/14/visual.glb",
+      "dimensions_mm": [
+        38.15,
+        36.24,
+        93.49
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_14",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/14/visual.glb",
+        "size_xyz_mm": [
+          38.15,
+          36.24,
+          93.49
+        ],
+        "bounds_m": [
+          [
+            -0.01907716230379217,
+            -0.018120148369358442,
+            0.0
+          ],
+          [
+            0.019077162303792167,
+            0.018120148369358442,
+            0.09348694454253373
+          ]
+        ],
+        "faces": 598,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_14/nonconvex_surface_candidate.obj",
+        "candidate_type": "nonconvex surface only; cavity preserved; dynamic solver compatibility unverified"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "项目生成几何",
+      "visual_limitations": "100×30 mm 中空几何原型，不是实物扫描；待测量及外观处理",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_15",
+      "name": "空冰淇淋脆筒",
+      "group": "薄壁与脆弱结构",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/15/visual.glb",
+      "dimensions_mm": [
+        62.97,
+        62.97,
+        100.0
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_15",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/15/visual.glb",
+        "size_xyz_mm": [
+          62.97,
+          62.97,
+          100.0
+        ],
+        "bounds_m": [
+          [
+            -0.03148625567252389,
+            -0.03148625281401807,
+            0.0
+          ],
+          [
+            0.03148625567252389,
+            0.031486252814018095,
+            0.1
+          ]
+        ],
+        "faces": 84,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_15/nonconvex_surface_candidate.obj",
+        "candidate_type": "nonconvex surface only; cavity preserved; dynamic solver compatibility unverified"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "Objaverse CC BY",
+      "visual_limitations": "低多边形拆分模型；尺寸、薄壳和破坏待核",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_16",
+      "name": "薄壁花盆",
+      "group": "薄壁与脆弱结构",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/16/visual.glb",
+      "dimensions_mm": [
+        94.11,
+        94.21,
+        86.44
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_16",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/16/visual.glb",
+        "size_xyz_mm": [
+          94.11,
+          94.21,
+          86.44
+        ],
+        "bounds_m": [
+          [
+            -0.04705400138627053,
+            -0.0471065014363575,
+            -2.7717590028730754e-10
+          ],
+          [
+            0.04705399901141166,
+            0.04710649999367714,
+            0.0864350010663128
+          ]
+        ],
+        "faces": 15368,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_16/nonconvex_surface_candidate.obj",
+        "candidate_type": "nonconvex surface only; cavity preserved; dynamic solver compatibility unverified"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "GSO/Kubric CC BY-SA 4.0（源清单）",
+      "visual_limitations": "替代大号膨化棒；原品塑料，薄壁破坏未建",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_17",
+      "name": "金枪鱼罐头",
+      "group": "坚固物体",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/17/visual.glb",
+      "dimensions_mm": [
+        85.56,
+        85.54,
+        33.54
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_17",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/17/visual.glb",
+        "size_xyz_mm": [
+          85.56,
+          85.54,
+          33.54
+        ],
+        "bounds_m": [
+          [
+            -0.04277950161838531,
+            -0.04277000012922287,
+            -5.622208124403394e-11
+          ],
+          [
+            0.04277949957406521,
+            0.04277000022006035,
+            0.033537999903440474
+          ]
+        ],
+        "faces": 16384,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_17/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 1334
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "YCB CC BY 4.0",
+      "visual_limitations": "高度约 34 mm；需验证可抓性",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand",
+      "external_reference_mass": {
+        "value_g": 171,
+        "scope": "YCB 原实例",
+        "status": "measured reference instance; not assigned to new simulation or target real counterpart",
+        "source": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2016/Archive/EECS-2016-142.pdf#page=82"
+      }
+    },
+    {
+      "id": "new_18",
+      "name": "小食品盒",
+      "group": "坚固物体",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/18/visual.glb",
+      "dimensions_mm": [
+        89.4,
+        101.11,
+        30.07
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_18",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/18/visual.glb",
+        "size_xyz_mm": [
+          89.4,
+          101.11,
+          30.07
+        ],
+        "bounds_m": [
+          [
+            -0.044702002739906314,
+            -0.050553998594284055,
+            -1.7154961804398405e-11
+          ],
+          [
+            0.04470199909210205,
+            0.0505540010881424,
+            0.03007399970114231
+          ]
+        ],
+        "faces": 16384,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_18/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 760
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "YCB CC BY 4.0",
+      "visual_limitations": "厚约 30 mm；需验证可抓性",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand",
+      "external_reference_mass": {
+        "value_g": 97,
+        "scope": "YCB 原实例",
+        "status": "measured reference instance; not assigned to new simulation or target real counterpart",
+        "source": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2016/Archive/EECS-2016-142.pdf#page=82"
+      }
+    },
+    {
+      "id": "new_19",
+      "name": "木块",
+      "group": "坚固物体",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/19/visual.glb",
+      "dimensions_mm": [
+        73.14,
+        72.83,
+        145.0
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_19",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/19/visual.glb",
+        "size_xyz_mm": [
+          73.14,
+          72.83,
+          145.0
+        ],
+        "bounds_m": [
+          [
+            -0.03657219834463003,
+            -0.0364127693967935,
+            -7.789371361463515e-13
+          ],
+          [
+            0.03657219556248487,
+            0.0364127719274657,
+            0.14499999889509643
+          ]
+        ],
+        "faces": 16384,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_19/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 928
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "YCB CC BY 4.0",
+      "visual_limitations": "约 104×104×206 mm；可能偏大",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand",
+      "external_reference_mass": {
+        "value_g": 729,
+        "scope": "原实例；本模型已缩小",
+        "status": "measured reference instance; not assigned to new simulation or target real counterpart",
+        "source": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2016/Archive/EECS-2016-142.pdf#page=82"
+      }
+    },
+    {
+      "id": "new_20",
+      "name": "塑料机器人玩具",
+      "group": "坚固物体",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/20/visual.glb",
+      "dimensions_mm": [
+        69.47,
+        45.81,
+        79.18
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_20",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/20/visual.glb",
+        "size_xyz_mm": [
+          69.47,
+          45.81,
+          79.18
+        ],
+        "bounds_m": [
+          [
+            -0.03473550066980362,
+            -0.022903499995884896,
+            -3.875732443314739e-10
+          ],
+          [
+            0.03473550095525742,
+            0.022903500253739356,
+            0.07918399906144141
+          ]
+        ],
+        "faces": 10310,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_20/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 1460
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "GSO/Kubric CC BY-SA 4.0（源清单）",
+      "visual_limitations": "外观是机器人；源文件名误为恐龙",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_21",
+      "name": "洗护瓶",
+      "group": "坚固物体",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/21/visual.glb",
+      "dimensions_mm": [
+        51.07,
+        32.4,
+        160.0
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_21",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/21/visual.glb",
+        "size_xyz_mm": [
+          51.07,
+          32.4,
+          160.0
+        ],
+        "bounds_m": [
+          [
+            -0.025536722767479522,
+            -0.016201199487327105,
+            0.0
+          ],
+          [
+            0.025536722767479522,
+            0.016201199487327105,
+            0.16
+          ]
+        ],
+        "faces": 7520,
+        "parts": 2,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_21/convex_hull_candidate.obj",
+        "candidate_type": "single convex hull; approximate, removes concavities; contact fidelity unverified",
+        "candidate_faces": 1914
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "Grab3D CC0",
+      "visual_limitations": "约 68×43×212 mm；风格化，须验证姿态与质量",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_22",
+      "name": "金属文具盒",
+      "group": "坚固物体",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/22/visual.glb",
+      "dimensions_mm": [
+        231.3,
+        99.3,
+        34.0
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_22",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/22/visual.glb",
+        "size_xyz_mm": [
+          231.3,
+          99.3,
+          34.0
+        ],
+        "bounds_m": [
+          [
+            -0.1156499981880188,
+            -0.04964999887538755,
+            -1.947537542667857e-16
+          ],
+          [
+            0.1156499981880188,
+            0.049650001941196086,
+            0.03400002586052844
+          ]
+        ],
+        "faces": 26200,
+        "parts": 24,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_22/nonconvex_surface_candidate.obj",
+        "candidate_type": "nonconvex surface only; cavity preserved; dynamic solver compatibility unverified"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "projectsim CC BY 4.0",
+      "visual_limitations": "约 230×100×30 mm；偏长偏薄，需转格式、验证",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_23",
+      "name": "马克杯",
+      "group": "坚固物体",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/23/visual.glb",
+      "dimensions_mm": [
+        116.98,
+        93.13,
+        81.3
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_23",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/23/visual.glb",
+        "size_xyz_mm": [
+          116.98,
+          93.13,
+          81.3
+        ],
+        "bounds_m": [
+          [
+            -0.058492001765251156,
+            -0.046565499489426614,
+            2.362579110213453e-11
+          ],
+          [
+            0.058492000526905064,
+            0.04656550068664551,
+            0.08130299919319153
+          ]
+        ],
+        "faces": 16384,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_23/nonconvex_surface_candidate.obj",
+        "candidate_type": "nonconvex surface only; cavity preserved; dynamic solver compatibility unverified"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "YCB CC BY 4.0",
+      "visual_limitations": "杯把和空腔的碰撞需检查",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand",
+      "external_reference_mass": {
+        "value_g": 118,
+        "scope": "YCB 原实例",
+        "status": "measured reference instance; not assigned to new simulation or target real counterpart",
+        "source": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2016/Archive/EECS-2016-142.pdf#page=82"
+      }
+    },
+    {
+      "id": "new_24",
+      "name": "笔筒",
+      "group": "坚固物体",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/24/visual.glb",
+      "dimensions_mm": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_24",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/24/visual.glb",
+        "size_xyz_mm": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "bounds_m": [
+          [
+            -0.04999995231628418,
+            -0.050000011920928955,
+            0.0
+          ],
+          [
+            0.04999995231628418,
+            0.050000011920928955,
+            0.10000000149011612
+          ]
+        ],
+        "faces": 764,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_24/nonconvex_surface_candidate.obj",
+        "candidate_type": "nonconvex surface only; cavity preserved; dynamic solver compatibility unverified"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": null,
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "Objaverse CC BY",
+      "visual_limitations": "已从文具组合分离；单位、尺寸待确认",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_25",
+      "name": "厨房海绵",
+      "group": "柔软可压缩",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/25/visual.glb",
+      "dimensions_mm": [
+        110.0,
+        73.53,
+        27.5
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_25",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/25/visual.glb",
+        "size_xyz_mm": [
+          110.0,
+          73.53,
+          27.5
+        ],
+        "bounds_m": [
+          [
+            -0.055,
+            -0.036765808092585714,
+            0.0
+          ],
+          [
+            0.055,
+            0.036765808092585714,
+            0.027500011189290574
+          ]
+        ],
+        "faces": 276,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate_surface_watertight": true,
+        "candidate_surface_faces": 3608,
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_25/fem_candidate_surface.obj",
+        "candidate_type": "voxel-filled solid FEM surface; loses holes and internal structure",
+        "tetrahedra": 10568,
+        "tet_vertices": 2678,
+        "min_tet_volume_m3": 1.7801057271544904e-10,
+        "total_tet_volume_m3": 0.00019149306643296378,
+        "tets": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_25/fem_candidate_tets.msh"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": "pass",
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "Objaverse CC BY",
+      "visual_limitations": "低多边形外观；弹性、质量、损伤需另定",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_26",
+      "name": "天然沐浴海绵",
+      "group": "柔软可压缩",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/26/visual.glb",
+      "dimensions_mm": [
+        120.0,
+        79.21,
+        77.22
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_26",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/26/visual.glb",
+        "size_xyz_mm": [
+          120.0,
+          79.21,
+          77.22
+        ],
+        "bounds_m": [
+          [
+            -0.06,
+            -0.039606829620702694,
+            0.0
+          ],
+          [
+            0.06,
+            0.03960682962070272,
+            0.07722272171571645
+          ]
+        ],
+        "faces": 334828,
+        "parts": 4,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate_surface_watertight": true,
+        "candidate_surface_faces": 5400,
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_26/fem_candidate_surface.obj",
+        "candidate_type": "voxel-filled solid FEM surface; loses holes and internal structure",
+        "tetrahedra": 21654,
+        "tet_vertices": 5028,
+        "min_tet_volume_m3": 4.687334600021657e-11,
+        "total_tet_volume_m3": 0.0003390146457087033,
+        "tets": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_26/fem_candidate_tets.msh"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": "pass",
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "Objaverse CC0",
+      "visual_limitations": "原扫描物约 12 cm；高面数、吸水及软体参数待定",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_27",
+      "name": "杯子蛋糕",
+      "group": "柔软可压缩",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/27/visual.glb",
+      "dimensions_mm": [
+        86.33,
+        87.16,
+        90.0
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_27",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/27/visual.glb",
+        "size_xyz_mm": [
+          86.33,
+          87.16,
+          90.0
+        ],
+        "bounds_m": [
+          [
+            -0.043164862171928775,
+            -0.04358026499362615,
+            0.0
+          ],
+          [
+            0.043164862171928775,
+            0.04358026499362613,
+            0.09000000000000001
+          ]
+        ],
+        "faces": 163219,
+        "parts": 6,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate_surface_watertight": true,
+        "candidate_surface_faces": 5328,
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_27/fem_candidate_surface.obj",
+        "candidate_type": "voxel-filled solid FEM surface; loses holes and internal structure",
+        "tetrahedra": 21717,
+        "tet_vertices": 4998,
+        "min_tet_volume_m3": 7.75706504021266e-11,
+        "total_tet_volume_m3": 0.0003549264218754258,
+        "tets": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_27/fem_candidate_tets.msh"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": "pass",
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "Objaverse CC BY",
+      "visual_limitations": "组合食物和纸托；统一软体是近似，尺寸待核",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_28",
+      "name": "小毛绒兔",
+      "group": "柔软可压缩",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/28/visual.glb",
+      "dimensions_mm": [
+        80.43,
+        90.25,
+        130.0
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_28",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/28/visual.glb",
+        "size_xyz_mm": [
+          80.43,
+          90.25,
+          130.0
+        ],
+        "bounds_m": [
+          [
+            -0.040213593499434,
+            -0.04512739587608547,
+            0.0
+          ],
+          [
+            0.040213593499434,
+            0.04512739587608547,
+            0.13
+          ]
+        ],
+        "faces": 3472,
+        "parts": 6,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate_surface_watertight": true,
+        "candidate_surface_faces": 5462,
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_28/fem_candidate_surface.obj",
+        "candidate_type": "voxel-filled solid FEM surface; loses holes and internal structure",
+        "tetrahedra": 17073,
+        "tet_vertices": 4367,
+        "min_tet_volume_m3": 5.41214071620985e-11,
+        "total_tet_volume_m3": 0.00020116917662328952,
+        "tets": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_28/fem_candidate_tets.msh"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": "pass",
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "Objaverse CC BY",
+      "visual_limitations": "风格化，尺度待核；填充物非均质",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_29",
+      "name": "橡胶鸭",
+      "group": "柔软可压缩",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/29/visual.glb",
+      "dimensions_mm": [
+        69.19,
+        90.0,
+        75.52
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_29",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/29/visual.glb",
+        "size_xyz_mm": [
+          69.19,
+          90.0,
+          75.52
+        ],
+        "bounds_m": [
+          [
+            -0.03459527497641784,
+            -0.045000000000000005,
+            0.0
+          ],
+          [
+            0.03459527497641784,
+            0.045,
+            0.075518951176497
+          ]
+        ],
+        "faces": 3534,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate_surface_watertight": true,
+        "candidate_surface_faces": 3632,
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_29/fem_candidate_surface.obj",
+        "candidate_type": "voxel-filled solid FEM surface; loses holes and internal structure",
+        "tetrahedra": 12862,
+        "tet_vertices": 3125,
+        "min_tet_volume_m3": 7.42260232632902e-11,
+        "total_tet_volume_m3": 0.00017796997092570143,
+        "tets": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_29/fem_candidate_tets.msh"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": "pass",
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "Objaverse CC BY",
+      "visual_limitations": "空心柔性壳；均匀实体 FEM 不等价，须单独建模或替换",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_30",
+      "name": "大果冻",
+      "group": "柔软可压缩",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/30/visual.glb",
+      "dimensions_mm": [
+        85.0,
+        84.78,
+        52.98
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_30",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/30/visual.glb",
+        "size_xyz_mm": [
+          85.0,
+          84.78,
+          52.98
+        ],
+        "bounds_m": [
+          [
+            -0.0425,
+            -0.0423918618648018,
+            0.0
+          ],
+          [
+            0.0425,
+            0.0423918618648018,
+            0.05298404845535186
+          ]
+        ],
+        "faces": 576,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": false,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate_surface_watertight": true,
+        "candidate_surface_faces": 5668,
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_30/fem_candidate_surface.obj",
+        "candidate_type": "voxel-filled solid FEM surface; loses holes and internal structure",
+        "tetrahedra": 11856,
+        "tet_vertices": 3493,
+        "min_tet_volume_m3": 2.9690479794221784e-12,
+        "total_tet_volume_m3": 6.61720710287858e-05,
+        "tets": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_30/fem_candidate_tets.msh"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": "pass",
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "Objaverse CC BY",
+      "visual_limitations": "与盘子分离；外形约 14 cm，非水密，抓取及物性待核",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_31",
+      "name": "豆腐块",
+      "group": "柔软可压缩",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/31/visual.glb",
+      "dimensions_mm": [
+        80.0,
+        70.0,
+        45.0
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_31",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/31/visual.glb",
+        "size_xyz_mm": [
+          80.0,
+          70.0,
+          45.0
+        ],
+        "bounds_m": [
+          [
+            -0.03999999910593033,
+            -0.03500000014901161,
+            -8.940696724635266e-10
+          ],
+          [
+            0.03999999910593033,
+            0.03500000014901161,
+            0.04500000089406967
+          ]
+        ],
+        "faces": 12,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate_surface_watertight": true,
+        "candidate_surface_faces": 3512,
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_31/fem_candidate_surface.obj",
+        "candidate_type": "voxel-filled solid FEM surface; loses holes and internal structure",
+        "tetrahedra": 12031,
+        "tet_vertices": 2876,
+        "min_tet_volume_m3": 5.478120182762435e-10,
+        "total_tet_volume_m3": 0.00024033510747489134,
+        "tets": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_31/fem_candidate_tets.msh"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": "pass",
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "项目生成几何",
+      "visual_limitations": "80×70×45 mm 几何原型；材质、纹理、损伤与真实尺寸待定",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    },
+    {
+      "id": "new_32",
+      "name": "软解压球",
+      "group": "柔软可压缩",
+      "kind": "new",
+      "geometry_path": "risk_mvp/assets/expansion_48/visual_v1/32/visual.glb",
+      "dimensions_mm": [
+        70.0,
+        70.0,
+        70.0
+      ],
+      "dimensions_status": "geometry bounding box; not real-object measurement",
+      "mesh_audit": {
+        "id": "new_32",
+        "path": "/home/sai/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets/expansion_48/visual_v1/32/visual.glb",
+        "size_xyz_mm": [
+          70.0,
+          70.0,
+          70.0
+        ],
+        "bounds_m": [
+          [
+            -0.03500000014901161,
+            -0.03500000014901161,
+            -1.490116086078075e-10
+          ],
+          [
+            0.03500000014901161,
+            0.03500000014901161,
+            0.07000000014901162
+          ]
+        ],
+        "faces": 5120,
+        "parts": 1,
+        "raw_watertight": false,
+        "welded_watertight": true,
+        "winding_consistent": true,
+        "note": "Vertex welding is topology-only; no physical validity established.",
+        "candidate_surface_watertight": true,
+        "candidate_surface_faces": 3320,
+        "candidate": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_32/fem_candidate_surface.obj",
+        "candidate_type": "voxel-filled solid FEM surface; loses holes and internal structure",
+        "tetrahedra": 12807,
+        "tet_vertices": 3058,
+        "min_tet_volume_m3": 6.165266655166626e-11,
+        "total_tet_volume_m3": 0.00017342719044170318,
+        "tets": "risk_mvp/assets/expansion_48/preflight_v1/meshes/new_32/fem_candidate_tets.msh"
+      },
+      "genesis_rigid_build": "pass",
+      "genesis_fem_build": "pass",
+      "elasticity": null,
+      "friction": null,
+      "mass_g": null,
+      "damage": null,
+      "visual_source": "项目生成几何",
+      "visual_limitations": "直径 70 mm 几何原型；柔软材料和表面未校准",
+      "size_provenance": "prepared visual model; may be rescaled, not measured in hand"
+    }
+  ]
+}

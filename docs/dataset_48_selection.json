@@ -1,0 +1,453 @@
+{
+  "scope": "32 provisional additional visual candidates; not simulation ready",
+  "objects": [
+    {
+      "category": "局部易损",
+      "slot": 1,
+      "name": "香蕉",
+      "geometry_path": "risk_mvp/assets/expansion_48/ycb/011_banana/google_16k/textured.obj",
+      "source": "YCB CC BY 4.0",
+      "limitations": "源尺寸已知；压伤参数待建",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/01/visual.glb",
+      "prepared_size_xyz_mm": [
+        108.94,
+        178.45,
+        36.74
+      ]
+    },
+    {
+      "category": "局部易损",
+      "slot": 2,
+      "name": "苹果",
+      "geometry_path": "risk_mvp/assets/expansion_48/ycb/013_apple/google_16k/textured.obj",
+      "source": "YCB CC BY 4.0",
+      "limitations": "源尺寸已知；压伤参数待建",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/02/visual.glb",
+      "prepared_size_xyz_mm": [
+        75.45,
+        74.87,
+        71.89
+      ]
+    },
+    {
+      "category": "局部易损",
+      "slot": 3,
+      "name": "橙子",
+      "geometry_path": "risk_mvp/assets/expansion_48/ycb/017_orange/google_16k/textured.obj",
+      "source": "YCB CC BY 4.0",
+      "limitations": "源尺寸已知；压伤参数待建",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/03/visual.glb",
+      "prepared_size_xyz_mm": [
+        72.16,
+        73.99,
+        71.35
+      ]
+    },
+    {
+      "category": "局部易损",
+      "slot": 4,
+      "name": "猕猴桃",
+      "geometry_path": "risk_mvp/assets/expansion_48/objaverse/kiwi/source.glb",
+      "source": "Objaverse CC BY",
+      "limitations": "须标定单位、尺度及易损参数",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/04/visual.glb",
+      "prepared_size_xyz_mm": [
+        75.0,
+        59.28,
+        52.9
+      ]
+    },
+    {
+      "category": "局部易损",
+      "slot": 5,
+      "name": "梨",
+      "geometry_path": "risk_mvp/assets/expansion_48/ycb/016_pear/google_16k/textured.obj",
+      "source": "YCB CC BY 4.0",
+      "limitations": "源尺寸已知；压伤参数待建",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/05/visual.glb",
+      "prepared_size_xyz_mm": [
+        66.55,
+        100.46,
+        65.66
+      ]
+    },
+    {
+      "category": "局部易损",
+      "slot": 6,
+      "name": "番茄",
+      "geometry_path": "risk_mvp/assets/expansion_48/objaverse/tomato/source.glb",
+      "source": "Objaverse CC BY",
+      "limitations": "须标定单位、尺度及易损参数",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/06/visual.glb",
+      "prepared_size_xyz_mm": [
+        80.0,
+        76.44,
+        69.88
+      ]
+    },
+    {
+      "category": "局部易损",
+      "slot": 7,
+      "name": "茄子",
+      "geometry_path": "risk_mvp/assets/expansion_48/grab3d/eggplant/source.glb",
+      "source": "Grab3D CC0",
+      "limitations": "风格化，约 21 cm；需验证可抓性",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/07/visual.glb",
+      "prepared_size_xyz_mm": [
+        213.4,
+        77.01,
+        76.33
+      ]
+    },
+    {
+      "category": "局部易损",
+      "slot": 8,
+      "name": "彩椒",
+      "geometry_path": "risk_mvp/assets/expansion_48/objaverse/bell_pepper/derived_isolated.glb",
+      "source": "Objaverse CC BY",
+      "limitations": "已拆分，需尺度标定和网格检查",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/08/visual.glb",
+      "prepared_size_xyz_mm": [
+        85.62,
+        90.0,
+        66.35
+      ]
+    },
+    {
+      "category": "薄壁与脆弱结构",
+      "slot": 1,
+      "name": "薄纸盒",
+      "geometry_path": "risk_mvp/assets/expansion_48/gso/Crayola_Crayons_24_count/visual_geometry.obj",
+      "source": "GSO/Kubric CC BY-SA 4.0（源清单）",
+      "limitations": "纸盒视觉，压溃物性及内容物待确认",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/09/visual.glb",
+      "prepared_size_xyz_mm": [
+        74.02,
+        29.62,
+        116.6
+      ]
+    },
+    {
+      "category": "薄壁与脆弱结构",
+      "slot": 2,
+      "name": "纸筒",
+      "geometry_path": "risk_mvp/assets/expansion_48/procedural/paper_tube/source.glb",
+      "source": "项目生成几何",
+      "limitations": "几何原型；尺寸假设，屈曲物性未建",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/10/visual.glb",
+      "prepared_size_xyz_mm": [
+        50.0,
+        50.0,
+        100.0
+      ]
+    },
+    {
+      "category": "薄壁与脆弱结构",
+      "slot": 3,
+      "name": "空薄塑料瓶",
+      "geometry_path": "risk_mvp/assets/expansion_48/objaverse/water_bottle/source.glb",
+      "source": "Objaverse CC BY",
+      "limitations": "尺度、空心与屈曲物性待确认",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/11/visual.glb",
+      "prepared_size_xyz_mm": [
+        51.28,
+        51.28,
+        200.0
+      ]
+    },
+    {
+      "category": "薄壁与脆弱结构",
+      "slot": 4,
+      "name": "薄塑料餐盒",
+      "geometry_path": "risk_mvp/assets/expansion_48/projectsim/clamshell_food_container/simready_usd/clamshell_food_container.usd",
+      "source": "projectsim CC BY 4.0",
+      "limitations": "约 24×24×8 cm，偏大；刚体模型，转换与可抓性待核",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/12/visual.glb",
+      "prepared_size_xyz_mm": [
+        148.05,
+        152.4,
+        51.01
+      ]
+    },
+    {
+      "category": "薄壁与脆弱结构",
+      "slot": 5,
+      "name": "薄塑料杯",
+      "geometry_path": "risk_mvp/assets/expansion_48/objaverse/plastic_cup/source.glb",
+      "source": "Objaverse CC BY",
+      "limitations": "塑料杯外观；薄壁变形待建",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/13/visual.glb",
+      "prepared_size_xyz_mm": [
+        90.18,
+        90.18,
+        100.0
+      ]
+    },
+    {
+      "category": "薄壁与脆弱结构",
+      "slot": 6,
+      "name": "粗蛋卷",
+      "geometry_path": "risk_mvp/assets/expansion_48/procedural/wafer_roll_proxy/source.glb",
+      "source": "项目生成几何",
+      "limitations": "100×30 mm 中空几何原型，不是实物扫描；待测量及外观处理",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/14/visual.glb",
+      "prepared_size_xyz_mm": [
+        38.15,
+        36.24,
+        93.49
+      ]
+    },
+    {
+      "category": "薄壁与脆弱结构",
+      "slot": 7,
+      "name": "空冰淇淋脆筒",
+      "geometry_path": "risk_mvp/assets/expansion_48/objaverse/sweets_pack/derived_Horn_low_Ice_cream2_0.glb",
+      "source": "Objaverse CC BY",
+      "limitations": "低多边形拆分模型；尺寸、薄壳和破坏待核",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/15/visual.glb",
+      "prepared_size_xyz_mm": [
+        62.97,
+        62.97,
+        100.0
+      ]
+    },
+    {
+      "category": "薄壁与脆弱结构",
+      "slot": 8,
+      "name": "薄壁花盆",
+      "geometry_path": "risk_mvp/assets/expansion_48/gso/Ecoforms_Plant_Pot_GP9_SAND/visual_geometry.obj",
+      "source": "GSO/Kubric CC BY-SA 4.0（源清单）",
+      "limitations": "替代大号膨化棒；原品塑料，薄壁破坏未建",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/16/visual.glb",
+      "prepared_size_xyz_mm": [
+        94.11,
+        94.21,
+        86.44
+      ]
+    },
+    {
+      "category": "坚固物体",
+      "slot": 1,
+      "name": "金枪鱼罐头",
+      "geometry_path": "risk_mvp/assets/expansion_48/ycb/007_tuna_fish_can/google_16k/textured.obj",
+      "source": "YCB CC BY 4.0",
+      "limitations": "高度约 34 mm；需验证可抓性",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/17/visual.glb",
+      "prepared_size_xyz_mm": [
+        85.56,
+        85.54,
+        33.54
+      ]
+    },
+    {
+      "category": "坚固物体",
+      "slot": 2,
+      "name": "小食品盒",
+      "geometry_path": "risk_mvp/assets/expansion_48/ycb/009_gelatin_box/google_16k/textured.obj",
+      "source": "YCB CC BY 4.0",
+      "limitations": "厚约 30 mm；需验证可抓性",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/18/visual.glb",
+      "prepared_size_xyz_mm": [
+        89.4,
+        101.11,
+        30.07
+      ]
+    },
+    {
+      "category": "坚固物体",
+      "slot": 3,
+      "name": "木块",
+      "geometry_path": "risk_mvp/assets/expansion_48/ycb/036_wood_block/google_16k/textured.obj",
+      "source": "YCB CC BY 4.0",
+      "limitations": "约 104×104×206 mm；可能偏大",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/19/visual.glb",
+      "prepared_size_xyz_mm": [
+        73.14,
+        72.83,
+        145.0
+      ]
+    },
+    {
+      "category": "坚固物体",
+      "slot": 4,
+      "name": "塑料机器人玩具",
+      "geometry_path": "risk_mvp/assets/expansion_48/gso/Great_Dinos_Triceratops_Toy/visual_geometry.obj",
+      "source": "GSO/Kubric CC BY-SA 4.0（源清单）",
+      "limitations": "外观是机器人；源文件名误为恐龙",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/20/visual.glb",
+      "prepared_size_xyz_mm": [
+        69.47,
+        45.81,
+        79.18
+      ]
+    },
+    {
+      "category": "坚固物体",
+      "slot": 5,
+      "name": "洗护瓶",
+      "geometry_path": "risk_mvp/assets/expansion_48/grab3d/shampoo-bottle/source.glb",
+      "source": "Grab3D CC0",
+      "limitations": "约 68×43×212 mm；风格化，须验证姿态与质量",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/21/visual.glb",
+      "prepared_size_xyz_mm": [
+        51.07,
+        32.4,
+        160.0
+      ]
+    },
+    {
+      "category": "坚固物体",
+      "slot": 6,
+      "name": "金属文具盒",
+      "geometry_path": "risk_mvp/assets/expansion_48/projectsim/hinged_pencil_case/simready_usd/hinged_pencil_case.usd",
+      "source": "projectsim CC BY 4.0",
+      "limitations": "约 230×100×30 mm；偏长偏薄，需转格式、验证",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/22/visual.glb",
+      "prepared_size_xyz_mm": [
+        231.3,
+        99.3,
+        34.0
+      ]
+    },
+    {
+      "category": "坚固物体",
+      "slot": 7,
+      "name": "马克杯",
+      "geometry_path": "risk_mvp/assets/expansion_48/ycb/025_mug/google_16k/textured.obj",
+      "source": "YCB CC BY 4.0",
+      "limitations": "杯把和空腔的碰撞需检查",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/23/visual.glb",
+      "prepared_size_xyz_mm": [
+        116.98,
+        93.13,
+        81.3
+      ]
+    },
+    {
+      "category": "坚固物体",
+      "slot": 8,
+      "name": "笔筒",
+      "geometry_path": "risk_mvp/assets/expansion_48/objaverse/pencil_holder/derived_isolated.glb",
+      "source": "Objaverse CC BY",
+      "limitations": "已从文具组合分离；单位、尺寸待确认",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/24/visual.glb",
+      "prepared_size_xyz_mm": [
+        100.0,
+        100.0,
+        100.0
+      ]
+    },
+    {
+      "category": "柔软可压缩",
+      "slot": 1,
+      "name": "厨房海绵",
+      "geometry_path": "risk_mvp/assets/expansion_48/objaverse/sponge_lowpoly/source.glb",
+      "source": "Objaverse CC BY",
+      "limitations": "低多边形外观；弹性、质量、损伤需另定",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/25/visual.glb",
+      "prepared_size_xyz_mm": [
+        110.0,
+        73.53,
+        27.5
+      ]
+    },
+    {
+      "category": "柔软可压缩",
+      "slot": 2,
+      "name": "天然沐浴海绵",
+      "geometry_path": "risk_mvp/assets/expansion_48/objaverse/bath_sponge/source.glb",
+      "source": "Objaverse CC0",
+      "limitations": "原扫描物约 12 cm；高面数、吸水及软体参数待定",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/26/visual.glb",
+      "prepared_size_xyz_mm": [
+        120.0,
+        79.21,
+        77.22
+      ]
+    },
+    {
+      "category": "柔软可压缩",
+      "slot": 3,
+      "name": "杯子蛋糕",
+      "geometry_path": "risk_mvp/assets/expansion_48/objaverse/cupcake_scan/source.glb",
+      "source": "Objaverse CC BY",
+      "limitations": "组合食物和纸托；统一软体是近似，尺寸待核",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/27/visual.glb",
+      "prepared_size_xyz_mm": [
+        86.33,
+        87.16,
+        90.0
+      ]
+    },
+    {
+      "category": "柔软可压缩",
+      "slot": 4,
+      "name": "小毛绒兔",
+      "geometry_path": "risk_mvp/assets/expansion_48/objaverse/bunny_plush/source.glb",
+      "source": "Objaverse CC BY",
+      "limitations": "风格化，尺度待核；填充物非均质",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/28/visual.glb",
+      "prepared_size_xyz_mm": [
+        80.43,
+        90.25,
+        130.0
+      ]
+    },
+    {
+      "category": "柔软可压缩",
+      "slot": 5,
+      "name": "橡胶鸭",
+      "geometry_path": "risk_mvp/assets/expansion_48/objaverse/rubber_duck/source.glb",
+      "source": "Objaverse CC BY",
+      "limitations": "空心柔性壳；均匀实体 FEM 不等价，须单独建模或替换",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/29/visual.glb",
+      "prepared_size_xyz_mm": [
+        69.19,
+        90.0,
+        75.52
+      ]
+    },
+    {
+      "category": "柔软可压缩",
+      "slot": 6,
+      "name": "大果冻",
+      "geometry_path": "risk_mvp/assets/expansion_48/objaverse/jelly/derived_jelly_body.glb",
+      "source": "Objaverse CC BY",
+      "limitations": "与盘子分离；外形约 14 cm，非水密，抓取及物性待核",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/30/visual.glb",
+      "prepared_size_xyz_mm": [
+        85.0,
+        84.78,
+        52.98
+      ]
+    },
+    {
+      "category": "柔软可压缩",
+      "slot": 7,
+      "name": "豆腐块",
+      "geometry_path": "risk_mvp/assets/expansion_48/procedural/tofu_block/source.glb",
+      "source": "项目生成几何",
+      "limitations": "80×70×45 mm 几何原型；材质、纹理、损伤与真实尺寸待定",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/31/visual.glb",
+      "prepared_size_xyz_mm": [
+        80.0,
+        70.0,
+        45.0
+      ]
+    },
+    {
+      "category": "柔软可压缩",
+      "slot": 8,
+      "name": "软解压球",
+      "geometry_path": "risk_mvp/assets/expansion_48/procedural/stress_ball/source.glb",
+      "source": "项目生成几何",
+      "limitations": "直径 70 mm 几何原型；柔软材料和表面未校准",
+      "prepared_visual_path": "risk_mvp/assets/expansion_48/visual_v1/32/visual.glb",
+      "prepared_size_xyz_mm": [
+        70.0,
+        70.0,
+        70.0
+      ]
+    }
+  ]
+}
