@@ -5,45 +5,31 @@
 
 ---
 
-## 当前任务：2026-12-11-grasp-X5（48 个物体：PoseCoder 用特权中心 vs 相机定位中心）
+## 当前任务
 
-目的：X4 在 16 个老物体上证明了相机定位不让抓取变差。这次换成 48 个物体（`docs/dataset_48_split.json`：每类 8 个训练 + 4 个测试），看 PoseCoder（`policies/agent_G.py`，不改、不重训）在新物体上抓得怎样，以及定位在新物体上还准不准、会不会让抓取变差。不训练，不调用编码 agent。
-
-- **新物体接进仿真**（`risk_mvp/frontend/x5.py prepare`）：32 个新物体的 `visual_v1/NN/visual.glb` 转成 `risk_mvp/assets/ycb/new_NN/google_16k/textured.obj`，物理用凸包，和老物体一样。可变形的新物体这里当刚体（和面包一样）。
-- **质量**：新物体用 `docs/dataset_48_nominal_parameter_review_v8.json` 里的 `mass_g.value`；老 16 个保持原来的质量（这样和 X4 可比，两者的差别写在 `prepare.json` 里）。摩擦、质量浮动照旧每个摆放随机；不判损伤。
-- **划分**：48 物体划分只在这次运行里替换 `harness.SPLITS` 的 train / holdout（`harness.py` 不改），老面包用 `_rigid` 刚体版。训练物体种子 7、每个 24 个摆放（768 个）；测试物体每个 48 个摆放（768 个）。老物体的摆放和 X4 完全相同。
-- **定位**：H 两个位置不变；雕形状的空间放大到水平 ±13 cm、高 22 cm（新物体最长 23 cm、最高 20 cm），老物体结果不受影响。
-- 预计有问题的（只记录，不修）：太扁的（香蕉、文具盒、金枪鱼罐头约 34–37 mm 高）、太大的（餐盒、茄子）、太细的（蛋卷）。
-- 估计共约 1 小时（准备约 5 分钟，定位约 15 分钟，四次评价约 40 分钟）。
-
-**注意**：`risk_mvp/assets/`（含 `expansion_48/` 和转换后的模型）和 `docs/dataset_48_nominal_parameter_review_v8.json` 都只在主目录里。如果在别的 worktree 里跑，先把这两样链接过去（`ln -s ~/Documents/ChatGPT/Shiqi/tactile-genesis/risk_mvp/assets risk_mvp/assets`；评审文件可以用 `--review <绝对路径>` 指定，放在子命令前面）。
-
-```bash
-cd ~/Documents/ChatGPT/Shiqi/tactile-genesis && git pull github main
-ls docs/dataset_48_nominal_parameter_review_v8.json risk_mvp/assets/expansion_48/visual_v1 | head -3
-.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py 2>&1 | tail -3
-X=outputs/risk_mvp/stereo_X5; POL=risk_mvp/frontend/policies/agent_G.py; mkdir -p $X
-# 1. 新物体：转换 + 检查（尺寸、放在桌上稳不稳）
-.venv/bin/python risk_mvp/frontend/x5.py prepare --out $X/prepare 2>&1 | tee $X/prepare.log
-# 2. 定位
-.venv/bin/python risk_mvp/frontend/x5.py stereo -- locate --views H --split train --seed 7 --layouts 24 --out $X/est_train 2>&1 | tee $X/locate_train.log
-.venv/bin/python risk_mvp/frontend/x5.py stereo -- locate --views H --split holdout --layouts 48 --out $X/est_holdout 2>&1 | tee $X/locate_holdout.log
-# 3. 抓取：特权中心 / 定位中心
-.venv/bin/python risk_mvp/frontend/x5.py eval -- run --policy $POL --split train --seed 7 --out $X/privileged_train 2>&1 | tee $X/privileged_train.log
-.venv/bin/python risk_mvp/frontend/x5.py stereo -- grasp --estimates $X/est_train -- run --policy $POL --split train --seed 7 --out $X/located_train 2>&1 | tee $X/located_train.log
-FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/x5.py eval -- run --policy $POL --split holdout --layouts 48 --out $X/privileged_holdout 2>&1 | tee $X/privileged_holdout.log
-FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/x5.py stereo -- grasp --estimates $X/est_holdout -- run --policy $POL --split holdout --layouts 48 --out $X/located_holdout 2>&1 | tee $X/located_holdout.log
-# 4. 汇总：训练 / 测试 x 老 16 / 新 32 / 全部，及每个物体
-.venv/bin/python risk_mvp/frontend/x5.py report --dir $X 2>&1 | tee $X/report.log
-.venv/bin/python risk_mvp/frontend/eval_stages.py compare privileged=$X/privileged_train located=$X/located_train privileged=$X/privileged_holdout located=$X/located_holdout --out $X/compare 2>&1 | tee $X/compare.log
-DEST=tmp-grasp-results bash risk_mvp/share.sh $X
-```
-
-第 1 步：`prepare.txt` 最后一行列出尺寸不对（差 > 3 mm）和放在桌上不稳（倾斜 > 10° 或滑开 > 10 mm）的物体。**尺寸不对的就停下**，只上传 `$X`；不稳的照常往下跑（记录下来，之后再看）。评审文件里缺某个新物体的质量时，`prepare` 会报错停下，也直接上传。
-
-要发回（上传命令已包含）：`prepare/`、两份 `estimates.json`、四个评价目录的 `results.json`、`summary.txt`、`located_report.json`、`report.md` / `report.json`、`compare/`、所有 `*.log`。请确认 `located_report.json` 里 not_located 为空（或很少）。
+无（等用户确认下一步）
 
 ## 已完成任务（记录，不要再执行）
+
+### 2026-12-11-grasp-X5（已完成）
+
+结果在 `tmp-grasp-results/stereo_X5/`（`report.json` 有每个物体）。32 个新物体尺寸全部对上；番茄（倾斜 25°）、茄子（19°）、粗蛋卷（71°，立着会倒）放在桌上不稳。定位全部成功（not_located 为空）。
+
+| | 物体 | 摆放 | 特权中心 | 相机定位 |
+|---|---|---|---|---|
+| 训练 | 老 16 中的 12 个 | 288 | 75% | 74% |
+| 训练 | 新 20 个 | 480 | 28% | 28% |
+| 测试 | 老 4 个 | 192 | 59% | 59% |
+| 测试 | 新 12 个 | 576 | 16% | 16% |
+
+- 相机定位和特权中心几乎每个物体都一样：定位不是问题。定位误差大的是香蕉 22 mm、茄子 24 mm（又扁又长）、文具盒 11 mm、马克杯 11 mm（把手）、木块 10 mm，但抓取结果也没差。
+- 老物体和 X4 一致（训练 74–75%；李子、灯泡、鹅蛋相同），新物体接入没有影响老物体。
+- PoseCoder（agent_G，只在老 12 个训练物体上调过）在新物体上基本不行。失败方式：
+  - 手还没合拢就先碰到物体（pre_touch，几乎 100%）：空塑料瓶（20 cm 高）、餐盒（15 cm 宽）、花盆、笔筒、文具盒、薄塑料杯、马克杯，都是大或宽的物体。
+  - 手指碰不到（never_touched）：香蕉（37 mm 高）、粗蛋卷（倒下）、芝麻面包圈（21 mm）。
+  - 抬起时掉（lost_lift）：金枪鱼罐头、小食品盒（30–34 mm 扁）、面包、海绵、橡胶鸭、茄子；合拢时掉（lost_close）：木块（450 g）、冰淇淋脆筒。
+  - 抓得好的新物体：纸筒、薄纸盒、豆腐 100%，解压球 96%，苹果 88%。
+- 评审文件里老水果的质量比现在仿真用的大很多（草莓 43 vs 18 g、桃 117 vs 33 g、柠檬 95 vs 29 g、李子 62.5 vs 25 g）；这次老物体仍用原质量。
 
 ### 2026-12-11-grasp-X4（已完成）
 
