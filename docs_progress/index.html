@@ -500,8 +500,7 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
 
   <div class="sub-h" style="margin-top:30px"><span class="tag ms">软面包</span><h3>软面包：PoseCoder + HandPrior / ForceBelief（2026-12-11，任务 W3 / W4）</h3></div>
   <p>SoftVTBench 的 6 个面包，FEM 软体仿真，材料用 SoftVTBench 公布的参数。手用 PoseCoder 的抓法（6 个都选包裹抓），抓取流程和刚体一样：从 12 cm 上方降下；无名指、小指等拇指、食指、中指碰到后才合拢。判坏按 SoftVTBench：整体形变 d &gt; τ（τ = 7.1–10.7%）；手指下的压痕深度只记录，不算坏。每个面包 4 个实例（同一种材料，手的位置随机偏 ±3 mm），每个实例连抓 6 次。力：拇指 = 信念里“压坏概率 5%”的力（限制在 0.4–8 N），食指、中指各一半；每次没坏，信念就上移。HandPrior 用的是总体先验（中位数 7 N）：Astra 还没看过这 6 个面包。</p>
-  <div class="grid-2" style="margin-top:12px">
-   <div><div class="tw"><table>
+  <div style="margin:12px 0 16px;max-width:640px"><div class="tw"><table>
     <thead><tr><th>做法（W4，共 432 次抓取）</th><th class="n">成功</th><th class="n">压坏</th><th class="n">掉落</th><th class="n">第 1 → 6 次</th><th class="n">拇指力</th></tr></thead>
     <tbody>
       <tr><td>PoseCoder + 固定力（拇指 2 N）</td><td class="n">6%</td><td class="n">0%</td><td class="n">94%</td><td class="n">4% → 4%</td><td class="n">2.0 → 2.0 N</td></tr>
@@ -509,18 +508,6 @@ log median_r = μ_g + w_g · [touch(3维), log Astra_r]
       <tr><td><b>ForceBelief + 贝叶斯更新</b></td><td class="n">82%</td><td class="n">0%</td><td class="n">18%</td><td class="n">46% → 83%</td><td class="n">4.7 → 8.0 N</td></tr>
     </tbody>
    </table></div></div>
-   <div><div class="tw"><table>
-    <thead><tr><th>面包</th><th>固定力能拿住（W3）</th><th class="n">固定</th><th class="n">HandPrior</th><th class="n">ForceBelief</th><th class="n">HandPrior 第 1 次</th><th class="n">ForceBelief 第 1 次</th></tr></thead>
-    <tbody>
-      <tr><td>pastry001</td><td>3、4 N</td><td class="n">0%</td><td class="n">96%</td><td class="n">100%</td><td class="n">75%</td><td class="n">100%</td></tr>
-      <tr><td>pastry002</td><td>4 N</td><td class="n">0%</td><td class="n">58%</td><td class="n">46%</td><td class="n">0%</td><td class="n">0%</td></tr>
-      <tr><td>pastry003</td><td>1、2、3、4 N</td><td class="n">29%</td><td class="n">100%</td><td class="n">100%</td><td class="n">100%</td><td class="n">100%</td></tr>
-      <tr><td>pastry005</td><td>2、3、4 N</td><td class="n">0%</td><td class="n">83%</td><td class="n">88%</td><td class="n">0%</td><td class="n">25%</td></tr>
-      <tr><td>pastry010</td><td>3、4 N</td><td class="n">0%</td><td class="n">58%</td><td class="n">67%</td><td class="n">0%</td><td class="n">0%</td></tr>
-      <tr><td>pastry011</td><td>3、4 N</td><td class="n">4%</td><td class="n">79%</td><td class="n">92%</td><td class="n">0%</td><td class="n">50%</td></tr>
-    </tbody>
-   </table></div><p class="note" style="margin-top:6px">W3：食指 / 中指 1–4 N 各抓 1 次。其余列是 W4 的成功率：每格 24 次抓取；“第 1 次”每格 4 次。</p></div>
-  </div>
   <p class="so"><b>一次都没压坏</b>：d 最大 1.53%，不到 τ 的 1/5。按 SoftVTBench 的标准，我们的手（拇指 ≤ 8 N）捏不坏这些面包，失败全是掉落。压痕：拿住时平均约 4 mm（固定力 1.7 mm）。</p>
   <p class="so"><b>接上力控有用</b>：固定力（拇指 2 N）只拿住 6%；HandPrior 和 ForceBelief 每次没坏就加力，到第 2–3 次基本拿住，总成功 79% / 82%。</p>
   <p class="so"><b>ForceBelief 第 1 次更准</b>：起点拇指 4.7 N，HandPrior 3.6 N，第 1 次成功 46% 对 29%（pastry001、005、011 差别最大）。之后两者都加到 8 N 上限，差别消失。剩下的失败集中在 pastry002（熊猫脸面包）和 pastry010：8 N 下也只提起 23–35 mm，没到成功线。</p>
