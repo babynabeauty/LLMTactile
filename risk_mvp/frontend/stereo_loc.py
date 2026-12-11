@@ -34,6 +34,12 @@ SHIFT_M = .05                     # placements: object moved up to 5 cm in x and
 NOMINAL_LIFT_M = .04              # the cameras aim at the nominal point 4 cm above the table top
 # the two views: (distance from the nominal point, elevation, azimuth offset from the robot side), degrees
 VIEWS = ((.40, 55., -12.), (.28, 60., 12.))
+# task X3: the pairs found offline from X2's masks (convex-hull silhouettes): one view from high up, one low from the side
+VIEW_SETS = dict(X=VIEWS,
+                 H=((.40, 85., 0.), (.30, 5., 60.)),       # straight down + low side (5 deg) 60 deg round
+                 J=((.35, 60., -45.), (.30, 10., 45.)))    # high oblique + low side (10 deg), 90 deg apart
+VOXEL_M = .002
+CARVE_XY_M, CARVE_TOP_M = .08, .16   # carve box: +-8 cm round the triangulated centre, 16 cm above the support
 ROLLS_DEG = (0., 90., 180., 270.)  # camera roll about its optical axis: the one the arm reaches best is used
 SETTLE_TICKS = 60
 OBJECTS = H.SPLITS['train']+H.SPLITS['holdout']+H.SPLITS['extra']
@@ -148,6 +154,35 @@ def mask_box_centre(mask):
     return np.array([(u.min()+u.max()+1)/2, (v.min()+v.max()+1)/2])
 
 
+def carve(views, K, res, support_z, centre_xy, voxel=VOXEL_M, half=CARVE_XY_M, top=CARVE_TOP_M):
+    """Visual hull on the support plane: voxel centres (N, 3) inside every view's mask. views: (cam_pos, R_cam, mask)."""
+    W, Hh = res
+    xs = np.arange(centre_xy[0]-half, centre_xy[0]+half, voxel)
+    ys = np.arange(centre_xy[1]-half, centre_xy[1]+half, voxel)
+    zs = np.arange(support_z+voxel/2, support_z+top, voxel)
+    P = np.stack(np.meshgrid(xs, ys, zs, indexing='ij'), -1).reshape(-1, 3)
+    keep = np.ones(len(P), bool)
+    for pos, Rc, m in views:
+        Xc = (P-np.asarray(pos, float))@np.asarray(Rc, float)
+        z = np.where(Xc[:, 2] > 1e-6, Xc[:, 2], np.nan)
+        u, v = Xc[:, 0]/z*K[0, 0]+K[0, 2], Xc[:, 1]/z*K[1, 1]+K[1, 2]
+        ok = np.isfinite(u) & np.isfinite(v) & (u >= 0) & (u < W) & (v >= 0) & (v < Hh)
+        inside = np.zeros(len(P), bool)
+        inside[ok] = np.asarray(m, bool)[v[ok].astype(int), u[ok].astype(int)]
+        keep &= inside
+    return P[keep]
+
+
+def hull_centre(tri_centre, voxels, support_z):
+    """Task X3 estimate: x, y from the triangulated mask centroids; z = middle of the carved shape, which stands on
+    the support (bottom = support_z, top = highest carved voxel). Also the carved height and footprint (m)."""
+    if len(voxels) == 0:
+        return None, None
+    top = voxels[:, 2].max()+VOXEL_M/2
+    est = np.r_[np.asarray(tri_centre, float)[:2], (support_z+top)/2]
+    return est, dict(height_m=float(top-support_z), footprint_m=np.ptp(voxels[:, :2], 0).tolist(), n_voxels=int(len(voxels)))
+
+
 def placements(oid, n, seed=0, shift=SHIFT_M):
     out = []
     for i in range(n):
@@ -179,7 +214,7 @@ def run_object(oid, a, mount, view, f_cases):
     best = None
     for roll in ROLLS_DEG:
         qs, errs = [], []
-        for pos, R in view_cameras(target, roll_deg=roll):
+        for pos, R in view_cameras(target, views=VIEW_SETS[a.views], roll_deg=roll):
             wp, wq = wrist_for_camera(pos, R, mount)
             q, err = sc.ik(wp[None], wq[None])
             qs.append(q[0])
@@ -198,12 +233,15 @@ def run_object(oid, a, mount, view, f_cases):
         sc.step(sc.target, SETTLE_TICKS)
         pose_c, pose_R = sc.object_pose()
         true_c = pose_c[0]
-        rays_c, rays_b, views_out, imgs = [], [], [], []
+        rays_c, rays_b, views_out, imgs, carve_views = [], [], [], [], []
         for vi, q_arm in enumerate(arm_qs):
             q = sc.home.copy()
             q[:6] = q_arm
             sc.robot.set_dofs_position(q[None], sc.idx, zero_velocity=True)
             sc.step(q[None], 1)
+            fc = sc.finger_contacts()                   # the hand must not touch the table or the object while looking
+            touch_table = float(fc['table_robot_N'][0])
+            touch_obj = float(fc['other_robot_obj_N'][0]+sum(fc[f]['fn'][0] for f in sc.finger_link))
             wp, wq = sc.wrist_pose()
             cpos, Rc = camera_from_wrist(wp[0], wq[0], mount)
             cam.set_pose(pos=cpos, lookat=cpos+Rc[:, 2], up=-Rc[:, 1])
@@ -222,12 +260,17 @@ def run_object(oid, a, mount, view, f_cases):
                                   centroid_px=None if c is None else c.tolist(),
                                   true_centre_px=true_px.tolist(),
                                   centroid_off_px=None if c is None else float(np.linalg.norm(c-true_px)),
-                                  genesis_pose_check=pose_check))
+                                  genesis_pose_check=pose_check, hand_table_N=touch_table, hand_object_N=touch_obj))
+            carve_views.append((cpos, Rc, mask))
             if c is not None:
                 rays_c.append(pixel_ray(K, cpos, Rc, c))
                 rays_b.append(pixel_ray(K, cpos, Rc, bx))
             imgs.append((rgb, mask, c, true_px))
-        row = dict(object=oid, split=next(s for s, ids in H.SPLITS.items() if oid in ids), **pl, roll_deg=roll,
+        moved_mm = float(np.linalg.norm(sc.object_pose()[0][0]-true_c)*1e3)
+        support_z = float(TABLE_TOP_Z+(sc.info.get('stand') or {}).get('lift', 0.))
+        row = dict(object=oid, split=next(s for s, ids in H.SPLITS.items() if oid in ids), **pl, views_set=a.views,
+                   roll_deg=roll, object_moved_mm=moved_mm,
+                   true_height_m=float(np.ptp((np.asarray(sc.info['mesh'].convex_hull.vertices, float)@pose_R[0].T)[:, 2])),
                    K=K.tolist(), resolution=list(res), table_top_z=float(TABLE_TOP_Z), stand_lift_m=float((sc.info.get('stand') or {}).get('lift', 0.)), object_R=pose_R[0].tolist(),
                    ik_err_m=ik_errs, true_centre=true_c.tolist(), views=views_out,
                    baseline_m=float(np.linalg.norm(np.subtract(views_out[0]['cam_pos'], views_out[1]['cam_pos']))))
@@ -237,12 +280,19 @@ def run_object(oid, a, mount, view, f_cases):
                 e = X-true_c
                 row[name] = dict(est=X.tolist(), err_mm=float(np.linalg.norm(e)*1e3), err_xy_mm=float(np.linalg.norm(e[:2])*1e3),
                                  err_z_mm=float(e[2]*1e3), ray_gap_mm=gap*1e3)
+            est, shape = hull_centre(np.array(row['centroid']['est']), carve(carve_views, K, res, support_z,
+                                                                              row['centroid']['est'][:2]), support_z)
+            if est is not None:
+                e = est-true_c
+                row['hull_z'] = dict(est=est.tolist(), err_mm=float(np.linalg.norm(e)*1e3), err_xy_mm=float(np.linalg.norm(e[:2])*1e3),
+                                     err_z_mm=float(e[2]*1e3), **shape)
         else:
             row['error'] = 'object not seen in both views'
         f_cases.write(json.dumps(row)+'\n')
         f_cases.flush()
         rows.append(row)
-        print(oid, pl['placement'], row.get('centroid', {}).get('err_mm', row.get('error')), flush=True)
+        print(oid, pl['placement'], 'centroid', row.get('centroid', {}).get('err_mm', row.get('error')),
+              'hull_z', row.get('hull_z', {}).get('err_mm'), flush=True)
         if pl['placement'] < a.images:
             save_views(a.out/'images'/f'{oid}_{pl["placement"]}.png', imgs)
     return rows
@@ -300,24 +350,26 @@ def cmd_run(a):
     cmd_table(a)
 
 
+METHODS = ('centroid', 'box', 'hull_z')
+
+
 def summarize(rows, pass_mm=PASS_MM):
     out = {}
     for oid in dict.fromkeys(r['object'] for r in rows):
         rs = [r for r in rows if r['object'] == oid]
-        ok = [r for r in rs if 'centroid' in r]
-        s = dict(n=len(rs), seen=len(ok))
-        for m in ('centroid', 'box'):
+        s = dict(n=len(rs), seen=len([r for r in rs if 'centroid' in r]))
+        for m in METHODS:
+            ok = [r for r in rs if m in r]
             e = np.array([r[m]['err_mm'] for r in ok])
             s[m] = dict(mean_mm=float(e.mean()) if len(e) else None, max_mm=float(e.max()) if len(e) else None,
                         pass_rate=float((e <= pass_mm).sum()/len(rs)) if rs else None,
                         mean_xy_mm=float(np.mean([r[m]['err_xy_mm'] for r in ok])) if ok else None,
                         mean_z_mm=float(np.mean([r[m]['err_z_mm'] for r in ok])) if ok else None)
         out[oid] = s
-    allr = [r for r in rows if 'centroid' in r]
-    out['ALL'] = dict(n=len(rows), seen=len(allr), **{m: dict(
-        mean_mm=float(np.mean([r[m]['err_mm'] for r in allr])) if allr else None,
-        max_mm=float(np.max([r[m]['err_mm'] for r in allr])) if allr else None,
-        pass_rate=float(sum(r[m]['err_mm'] <= pass_mm for r in allr)/max(len(rows), 1))) for m in ('centroid', 'box')})
+    out['ALL'] = dict(n=len(rows), seen=len([r for r in rows if 'centroid' in r]), **{m: dict(
+        mean_mm=float(np.mean([r[m]['err_mm'] for r in rows if m in r])) if any(m in r for r in rows) else None,
+        max_mm=float(np.max([r[m]['err_mm'] for r in rows if m in r])) if any(m in r for r in rows) else None,
+        pass_rate=float(sum(r[m]['err_mm'] <= pass_mm for r in rows if m in r)/max(len(rows), 1))) for m in METHODS})
     return out
 
 
@@ -327,19 +379,28 @@ def cmd_table(a):
     (a.out/'X.json').write_text(json.dumps(s, indent=1))
     lines = [f'two-view triangulation, error to the true centre (mm); pass = <= {PASS_MM:.0f} mm (unseen counts as fail)',
              f'{"object":28s} {"n":>3s} {"seen":>4s} | {"centroid mean":>13s} {"max":>6s} {"xy":>5s} {"z":>6s} {"pass":>5s} | '
-             f'{"box mean":>8s} {"max":>6s} {"pass":>5s}']
+             f'{"hull_z mean":>11s} {"max":>6s} {"xy":>5s} {"z":>6s} {"pass":>5s}']
     f = lambda v, w=6, p=1: f'{v:{w}.{p}f}' if v is not None else ' '*(w-1)+'-'
     for oid, v in s.items():
-        c, b = v['centroid'], v['box']
+        c, b = v['centroid'], v.get('hull_z') or {}
+        pr = lambda d: f(100*d['pass_rate'], 4, 0)+'%' if d.get('pass_rate') is not None else '    -'
         lines.append(f'{oid:28s} {v["n"]:3d} {v["seen"]:4d} | {f(c["mean_mm"], 13)} {f(c["max_mm"])} '
-                     f'{f(c.get("mean_xy_mm"), 5)} {f(c.get("mean_z_mm"))} {f(100*c["pass_rate"], 4, 0)}% | '
-                     f'{f(b["mean_mm"], 8)} {f(b["max_mm"])} {f(100*b["pass_rate"], 4, 0)}%')
+                     f'{f(c.get("mean_xy_mm"), 5)} {f(c.get("mean_z_mm"))} {pr(c)} | '
+                     f'{f(b.get("mean_mm"), 11)} {f(b.get("max_mm"))} {f(b.get("mean_xy_mm"), 5)} {f(b.get("mean_z_mm"))} {pr(b)}')
     chk = [v['genesis_pose_check'] for r in rows for v in r['views']]
     off = [v['centroid_off_px'] for r in rows for v in r['views'] if v['centroid_off_px'] is not None]
     lines.append(f'camera pose check (my pose vs Genesis, max abs): {max(chk):.2e}; mask centroid vs projected true '
                  f'centre: median {np.median(off):.1f} px, max {np.max(off):.1f} px')
     lines.append(f'baseline between the views: {np.mean([r["baseline_m"] for r in rows])*100:.1f} cm; '
                  f'IK error (max over views): {max(max(r["ik_err_m"]) for r in rows)*1e3:.1f} mm')
+    hz = [r for r in rows if 'hull_z' in r]
+    if hz:
+        lines.append(f'carved height error (mean abs): {np.mean([abs(r["hull_z"]["height_m"]-r["true_height_m"]) for r in hz])*1e3:.1f} mm')
+    vs = [v for r in rows for v in r['views']]
+    if vs and 'hand_table_N' in vs[0]:
+        lines.append(f'hand touching the table while looking: {sum(v["hand_table_N"] > 0 for v in vs)} / {len(vs)} views; '
+                     f'touching the object: {sum(v["hand_object_N"] > 0 for v in vs)}; object moved > 1 mm: '
+                     f'{sum(r.get("object_moved_mm", 0) > 1 for r in rows)} / {len(rows)} placements')
     (a.out/'X.txt').write_text('\n'.join(lines)+'\n')
     print('\n'.join(lines))
 
@@ -357,6 +418,7 @@ def main(argv=None):
             s.add_argument('--save-masks', action='store_true',
                            help='task X2: every object mask as a 1-bit png, camera K / R in cases.jsonl, the hulls')
             s.add_argument('--seed', type=int, default=0)
+            s.add_argument('--views', choices=sorted(VIEW_SETS), default='X', help='the two camera poses (task X3: H, J)')
             s.add_argument('--backend', default='gpu')
     a = ap.parse_args(argv)
     (cmd_run if a.cmd == 'run' else cmd_table)(a)

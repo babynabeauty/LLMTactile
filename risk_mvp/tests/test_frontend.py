@@ -722,3 +722,26 @@ def test_stereo_loc_mask_png_round_trip(tmp_path):
     m[100:150, 200:260] = True
     X.save_mask(tmp_path/'m.png', m)
     assert (np.asarray(Image.open(tmp_path/'m.png')).astype(bool) == m).all()
+
+
+def test_stereo_loc_x3_carve_finds_height_of_a_sphere_on_the_table():
+    """Task X3: views H (straight down + low side) carve a sphere standing on the table; its centre and height."""
+    import numpy as np
+    from risk_mvp.frontend import stereo_loc as X
+    res, K = (640, 362), X.intrinsics((640, 362), 58.7)
+    table = .2
+    centre, rad = np.array([-.48, -.15, table+.03]), .03
+    views, rays = [], []
+    for pos, Rc in X.view_cameras(np.array([-.5, -.1333, table+X.NOMINAL_LIFT_M]), views=X.VIEW_SETS['H']):
+        u, v = np.meshgrid(np.arange(res[0])+.5, np.arange(res[1])+.5)
+        d = np.stack([(u-K[0, 2])/K[0, 0], (v-K[1, 2])/K[1, 1], np.ones_like(u)], -1)@Rc.T
+        d /= np.linalg.norm(d, axis=-1, keepdims=True)
+        oc = centre-pos
+        mask = np.linalg.norm(oc-(d@oc)[..., None]*d, axis=-1) < rad
+        views.append((pos, Rc, mask))
+        rays.append(X.pixel_ray(K, pos, Rc, X.mask_centroid(mask)))
+    tri, _ = X.triangulate(rays)
+    est, shape = X.hull_centre(tri, X.carve(views, K, res, table, tri[:2]), table)
+    assert np.linalg.norm(est-centre) < .003
+    assert abs(shape['height_m']-2*rad) < .005
+    assert X.hull_centre(tri, np.zeros((0, 3)), table) == (None, None)
