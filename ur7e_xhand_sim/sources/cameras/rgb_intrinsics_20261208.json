@@ -1,0 +1,27 @@
+{
+  "schema": "sim_rgb_camera_intrinsics_v1",
+  "source": "sim2real_scene_reference_20261208/scene_reference.json, color streams",
+  "reference": "2026-12-08 three-view RGB pinhole preview, 640x480",
+  "note": "Extrinsic poses remain those in cfg_reg_xhand.yaml. Right distortion is recorded but the selected preview did not apply distortion.",
+  "views": {
+    "scene_front": {
+      "serial": "347622074420", "width": 640, "height": 480,
+      "fx": 606.449951171875, "fy": 606.171142578125,
+      "cx": 323.8404541015625, "cy": 234.1532440185547,
+      "distortion_model": "inverse_brown_conrady", "distortion_coefficients": [0, 0, 0, 0, 0]
+    },
+    "scene_left": {
+      "serial": "347622075196", "width": 640, "height": 480,
+      "fx": 607.6844482421875, "fy": 607.2891235351562,
+      "cx": 328.4449462890625, "cy": 248.81956481933594,
+      "distortion_model": "inverse_brown_conrady", "distortion_coefficients": [0, 0, 0, 0, 0]
+    },
+    "wrist": {
+      "serial": "409122273624", "width": 640, "height": 480,
+      "fx": 392.60467529296875, "fy": 391.6151428222656,
+      "cx": 315.921875, "cy": 242.8590850830078,
+      "distortion_model": "inverse_brown_conrady",
+      "distortion_coefficients": [-0.05195791274309158, 0.05858183279633522, -0.00044049875577911735, -0.00019583984976634383, -0.01967320404946804]
+    }
+  }
+}

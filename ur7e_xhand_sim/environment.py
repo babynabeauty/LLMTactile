@@ -13,7 +13,7 @@ from PIL import Image
 import genesis as gs
 
 from build_assets import HERE, ARM_JOINTS, HAND_JOINTS, build
-from cameras import load_camera_views, camera_kwargs
+from cameras import load_camera_views, camera_kwargs, configure_intrinsics
 from platform_asset import build_platform, PLATFORM_POSITION, FLOOR_Z, TABLE_TOP_Z
 from residual_rl.multiobject_geometry import ObjectSpec
 from residual_rl.solver_profile import normalize_solver_profile, read_solver_readback, validate_solver_readback
@@ -168,9 +168,9 @@ class Sandbox:
                 normal_stiffness=500.,normal_damping=1.,normal_exponent=1.2,
                 shear_scalar=2.,twist_scalar=0.,draw_debug=False))
         self.camera_views,self.camera_source=load_camera_views()
-        self.camera=self.scene.add_camera(**camera_kwargs(self.camera_views['scene_front']))
-        self.rear_camera=self.scene.add_camera(**camera_kwargs(self.camera_views['scene_left']))
-        self.wrist_camera=self.scene.add_camera(**camera_kwargs(self.camera_views['wrist']))
+        self.camera=configure_intrinsics(self.scene.add_camera(**camera_kwargs(self.camera_views['scene_front'])),self.camera_views['scene_front'])
+        self.rear_camera=configure_intrinsics(self.scene.add_camera(**camera_kwargs(self.camera_views['scene_left'])),self.camera_views['scene_left'])
+        self.wrist_camera=configure_intrinsics(self.scene.add_camera(**camera_kwargs(self.camera_views['wrist'])),self.camera_views['wrist'])
         self.wrist_camera_mount=self.camera_views['wrist']
         # Offsets and up vectors live in the palm frame (+X palm normal, +Z fingers).
         # Update from measured link pose, including rotation, on every rendered frame.

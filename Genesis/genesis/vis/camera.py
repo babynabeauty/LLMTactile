@@ -148,6 +148,9 @@ class Camera(RBC):
             self._raytracer = self._visualizer.raytracer
             self._batch_renderer = self._visualizer.batch_renderer
 
+        if getattr(self, '_intrinsics_override', None) is not None and (self._raytracer is not None or self._batch_renderer is not None):
+            gs.raise_exception('Calibrated camera intrinsics currently require the rasterizer backend.')
+
         if self._batch_renderer is not None:
             self._is_batched = self._visualizer.scene.n_envs > 0
             if self._env_idx is not None:
@@ -501,9 +504,8 @@ class Camera(RBC):
 
     def distance_center_to_plane(self, center_dis):
         width, height = self.res
-        fx = fy = self.f
-        cx = self.cx
-        cy = self.cy
+        K = self.intrinsics
+        fx, fy, cx, cy = K[0, 0], K[1, 1], K[0, 2], K[1, 2]
 
         if isinstance(center_dis, np.ndarray):
             v, u = np.meshgrid(np.arange(height, dtype=np.int32), np.arange(width, dtype=np.int32), indexing="ij")
@@ -552,9 +554,8 @@ class Camera(RBC):
 
         # Convert OpenGL projection matrix to camera intrinsics
         width, height = self.res
-        fx = fy = self.f
-        cx = self.cx
-        cy = self.cy
+        K = self.intrinsics
+        fx, fy, cx, cy = K[0, 0], K[1, 1], K[0, 2], K[1, 2]
 
         # Mask out invalid depth
         mask = (self.near < depth_arr) & (depth_arr < self.far * (1.0 - 1e-3))
@@ -1002,13 +1003,25 @@ class Camera(RBC):
     @cached_property
     def intrinsics(self):
         """The current intrinsics matrix of the camera."""
-        res = np.array([[self.f, 0, self.cx], [0, self.f, self.cy], [0, 0, 1]])
+        calibrated = getattr(self, '_intrinsics_override', None)
+        res = (np.array([[self.f, 0, self.cx], [0, self.f, self.cy], [0, 0, 1]])
+               if calibrated is None else np.array(calibrated, dtype=float, copy=True))
         res.flags.writeable = False
         return res
 
     @cached_property
     def projection_matrix(self):
         """Return the projection matrix for this camera."""
+        calibrated = getattr(self, '_intrinsics_override', None)
+        if calibrated is not None:
+            width, height = self.res
+            fx, fy, cx, cy = calibrated[0, 0], calibrated[1, 1], calibrated[0, 2], calibrated[1, 2]
+            n, f = self.near, self.far
+            res = np.array([[2*fx/width, 0, 1-2*cx/width, 0],
+                            [0, 2*fy/height, 2*cy/height-1, 0],
+                            [0, 0, (f+n)/(n-f), 2*f*n/(n-f)], [0, 0, -1, 0]])
+            res.flags.writeable = False
+            return res
         a = self._aspect_ratio
         t = np.tan(np.deg2rad(0.5 * self._fov))
         n = self.near

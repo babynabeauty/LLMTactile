@@ -5,6 +5,8 @@
 
 在仿真机的仓库根目录执行。方案见 `PLAN_v1.md`。
 
+三路策略相机统一使用 `sources/cameras/rgb_intrinsics_20261208.json` 中的 RGB 内参；真机深度流应保留自身内参；真机入口需单独部署和验证。范围及验证见 [相机参数说明](../docs/camera_calibration_20261211.md)。
+
 ## 0. 准备
 
 ```bash
