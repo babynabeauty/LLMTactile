@@ -5,7 +5,19 @@
 
 ---
 
-## 当前任务：无（等用户确认下一步）
+## 当前任务：2026-12-11-grasp-X2（重跑 X，存下掩码和相机参数）
+
+目的：X 的高度有系统偏差（轮廓中心不等于物体中心）。云端要离线试“用两张图的轮廓加桌面雕出物体形状”的做法，需要每次的掩码。X2 和 X 完全相同（同样的 17 个物体 × 8 个摆放），只多存：每张图的物体掩码（1 位 png）、相机内参和朝向（写在 `cases.jsonl`）、每个物体的凸包（`hulls/`，只用于云端核对形状）。不改抓取、不训练、不调用编码 agent。约 2 分钟。
+
+```bash
+cd ~/Documents/ChatGPT/Shiqi/tactile-genesis && git pull github main
+.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py 2>&1 | tail -3
+mkdir -p outputs/risk_mvp/stereo_X2
+.venv/bin/python risk_mvp/frontend/stereo_loc.py run --save-masks --out outputs/risk_mvp/stereo_X2 > outputs/risk_mvp/stereo_X2/terminal.txt 2>&1
+FRAMES=1 DEST=tmp-grasp-results bash risk_mvp/share.sh outputs/risk_mvp/stereo_X2
+```
+
+要发回（上传命令已包含）：`stereo_X2/X.txt`、`X.json`、`cases.jsonl`、`terminal.txt`、`masks/*.png`（272 张）、`hulls/*.json`（17 个）、`images/*.png`。请确认 `X.txt` 的数字和任务 X 相同（同样的摆放，应当一致）。
 
 ## 已完成任务（记录，不要再执行）
 

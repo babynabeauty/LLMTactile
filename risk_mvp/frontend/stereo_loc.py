@@ -166,7 +166,7 @@ def object_mask(seg, seg_map, obj_idx):
 
 def run_object(oid, a, mount, view, f_cases):
     from risk_mvp import objects as O
-    from risk_mvp.scene import GraspScene
+    from risk_mvp.scene import TABLE_TOP_Z, GraspScene
     O.download([oid])
     res = tuple(view['resolution'])
     sc = GraspScene(oid, 1, backend=a.backend, cameras=[dict(offset=(0., 0., .5), fov=view['fov_y_deg'])], cam_res=res)
@@ -187,11 +187,17 @@ def run_object(oid, a, mount, view, f_cases):
         if best is None or max(errs) < max(best[2]):
             best = (roll, qs, errs)
     roll, arm_qs, ik_errs = best
+    if a.save_masks:                  # the object's convex hull about its box centre (object frame), for shape checks
+        (a.out/'hulls').mkdir(parents=True, exist_ok=True)
+        (a.out/'hulls'/f'{oid}.json').write_text(json.dumps(dict(
+            object=oid, extent_m=list(map(float, sc.info['extent_m'])),
+            hull_obj=np.round(np.asarray(sc.info['mesh'].convex_hull.vertices, float), 5).tolist())))
     rows = []
     for pl in placements(oid, a.placements, a.seed):
         sc.reset(center=(sc.center0+np.array([*pl['shift_xy'], 0.]))[None], yaw=np.deg2rad([pl['yaw_deg']]))
         sc.step(sc.target, SETTLE_TICKS)
-        true_c = sc.object_pose()[0][0]
+        pose_c, pose_R = sc.object_pose()
+        true_c = pose_c[0]
         rays_c, rays_b, views_out, imgs = [], [], [], []
         for vi, q_arm in enumerate(arm_qs):
             q = sc.home.copy()
@@ -210,7 +216,9 @@ def run_object(oid, a, mount, view, f_cases):
             pose_check = float(max(np.abs(T[:3, 3]-cpos).max(), np.abs(T[:3, 0]-Rc[:, 0]).max(),
                                    np.abs(T[:3, 1]+Rc[:, 1]).max(), np.abs(T[:3, 2]+Rc[:, 2]).max()))
             border = bool(mask.any() and (mask[0].any() or mask[-1].any() or mask[:, 0].any() or mask[:, -1].any()))
-            views_out.append(dict(view=vi, cam_pos=cpos.tolist(), mask_px=int(mask.sum()), touches_border=border,
+            if a.save_masks:
+                save_mask(a.out/'masks'/f'{oid}_{pl["placement"]}_v{vi}.png', mask)
+            views_out.append(dict(view=vi, cam_pos=cpos.tolist(), R_cam=Rc.tolist(), mask_px=int(mask.sum()), touches_border=border,
                                   centroid_px=None if c is None else c.tolist(),
                                   true_centre_px=true_px.tolist(),
                                   centroid_off_px=None if c is None else float(np.linalg.norm(c-true_px)),
@@ -220,6 +228,7 @@ def run_object(oid, a, mount, view, f_cases):
                 rays_b.append(pixel_ray(K, cpos, Rc, bx))
             imgs.append((rgb, mask, c, true_px))
         row = dict(object=oid, split=next(s for s, ids in H.SPLITS.items() if oid in ids), **pl, roll_deg=roll,
+                   K=K.tolist(), resolution=list(res), table_top_z=float(TABLE_TOP_Z), stand_lift_m=float((sc.info.get('stand') or {}).get('lift', 0.)), object_R=pose_R[0].tolist(),
                    ik_err_m=ik_errs, true_centre=true_c.tolist(), views=views_out,
                    baseline_m=float(np.linalg.norm(np.subtract(views_out[0]['cam_pos'], views_out[1]['cam_pos']))))
         if len(rays_c) == 2:
@@ -237,6 +246,12 @@ def run_object(oid, a, mount, view, f_cases):
         if pl['placement'] < a.images:
             save_views(a.out/'images'/f'{oid}_{pl["placement"]}.png', imgs)
     return rows
+
+
+def save_mask(path, mask):
+    from PIL import Image
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.asarray(mask, bool)).save(path)
 
 
 def save_views(path, imgs):
@@ -339,6 +354,8 @@ def main(argv=None):
             s.add_argument('--objects', nargs='+', default=list(OBJECTS))
             s.add_argument('--placements', type=int, default=N_PLACEMENTS)
             s.add_argument('--images', type=int, default=2, help='save the views of the first N placements')
+            s.add_argument('--save-masks', action='store_true',
+                           help='task X2: every object mask as a 1-bit png, camera K / R in cases.jsonl, the hulls')
             s.add_argument('--seed', type=int, default=0)
             s.add_argument('--backend', default='gpu')
     a = ap.parse_args(argv)

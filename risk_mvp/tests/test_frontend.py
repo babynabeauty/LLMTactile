@@ -711,3 +711,14 @@ def test_stereo_loc_geometry_round_trip_and_triangulation():
             dict(object='a', error='unseen')]
     s = X.summarize(rows)
     assert s['a']['centroid']['pass_rate'] == .5 and s['a']['box']['pass_rate'] == 0. and s['ALL']['seen'] == 1
+
+
+def test_stereo_loc_mask_png_round_trip(tmp_path):
+    """Task X2: masks saved as 1-bit png come back unchanged."""
+    import numpy as np
+    from PIL import Image
+    from risk_mvp.frontend import stereo_loc as X
+    m = np.zeros((362, 640), bool)
+    m[100:150, 200:260] = True
+    X.save_mask(tmp_path/'m.png', m)
+    assert (np.asarray(Image.open(tmp_path/'m.png')).astype(bool) == m).all()
