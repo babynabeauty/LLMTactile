@@ -5,36 +5,21 @@
 
 ---
 
-## 当前任务：2026-12-11-censor-A1（32 个新物体的 Astra 软硬度评估）
+## 当前任务
 
-**可以和抓取线的 X4 同时跑**（用户要求）：出图只占几分钟 GPU、显存很小；问 Astra 走网络，不用 GPU。
-
-目的：ForceBelief 的输入里有 Astra 对每个区域的判断（易碎／普通／结实 + 置信度 + 理由）和对整个物体的判断（安全力范围、材质）。老的 16 个物体已经有了（`outputs/risk_mvp/vlm_cues/labels.json`、`outputs/risk_mvp/vlm_soft/labels.json`），这次给 32 个新物体补上，做法和老物体完全一样：
-
-- 物体清单和模型路径读 `docs/dataset_48_readiness.json`（`kind` 为 `new` 的 32 个，`geometry_path` 是 `risk_mvp/assets/expansion_48/visual_v1/NN/visual.glb`，带纹理）。
-- 刚体三类（局部易损、薄壁与脆弱结构、坚固物体，24 个）：分 5 个区域，用风险线对没有抓取快照的物体的默认分法（凸包，`partition(k=5, seed=0)`），四个方向的图上标区域编号。
-- 柔软可压缩（8 个）：整个物体算 1 个区域，和老面包一样；提问时告诉 Astra"这是软的、可变形的物体"（`hints.json`，和老面包同一句话）。
-- 问 Astra：`vlm_query.py` 不改，同样的提示词，每个物体问 3 次（共 96 次调用，4 个并行）。
-- 老物体不重问。不训练，不跑仿真抓取，不调用编码 agent 做别的事。
-
-```bash
-cd ~/Documents/ChatGPT/Shiqi/tactile-genesis && git pull github main
-.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py 2>&1 | tail -3
-A=outputs/risk_mvp/censor_A1; mkdir -p $A outputs/risk_mvp/task_logs_censor
-# 1. 出图（约 5 分钟）
-.venv/bin/python risk_mvp/frontend/new_objects_sheets.py --out $A/sheets 2>&1 | tee $A/sheets.log
-# 2. 问 Astra（约 30–60 分钟；中断后重跑同一条命令会接着问）
-.venv/bin/python risk_mvp/vlm_query.py --images $A/sheets --out $A/vlm --hints $A/sheets/hints.json 2>&1 | tee $A/vlm.log
-cp $A/*.log outputs/risk_mvp/task_logs_censor/
-DEST=tmp-censor-results bash risk_mvp/share.sh $A/sheets $A/vlm outputs/risk_mvp/task_logs_censor
-```
-
-**第 1 步之后先看检查**：`sheets.log` 最后一行 `checks failed` 应为 `none`。每个物体有两项检查：模型尺寸和 `dimensions_mm` 差多少、Genesis 里物体的包围盒和文件里的差多少（朝向装反或原点偏了会在这里看出来），超过 3 mm 记为 `CHECK FAILED`。**有失败就停下，不要问 Astra**，直接上传 `$A/sheets` 和日志。再打开 `$A/sheets/sheet.png` 看一眼：32 个物体都应该正着立在桌上、有纹理，刚体物体上有区域编号。
-
-要上传的内容：`sheets/`（`summary.json`、`hints.json`、每个物体的 `<id>_plain.png`、`sheet.png`），`vlm/`（`labels.json`、`vlm_labels.png`、每个物体的 `<id>_plain.json`），以及日志。
+无（等用户确认下一步）
 
 ---
 
 ## 已完成任务（记录，不要再执行）
 
-（暂无）
+### 2026-12-11-censor-A1（已完成）
+
+结果在 `tmp-censor-results/`（`sheets/`、`vlm/labels.json`、`task_logs_censor/`）。运行在 commit 8d1e861 的独立 worktree 里。
+
+- **模型**：命令没指定 `--model`，codex 用了本机默认的 gpt-6.1-terra（reasoning effort xhigh），不是 Astra；`vlm_labels.png` 标题里的 "Astra" 是脚本写死的。用户确认这批结果照样用。
+- 出图检查全部通过（包围盒最大差 2.1 mm），32 个物体都正立、有纹理。96 次回答全部解析成功。梨（new_05）的 4 号区域四个方向都看不到，没有标签。
+- 整体判断：普通 14、易碎 11、结实 7。区域标签大多是"普通"。
+- 和我们的分类对不上、之后要留意的：纸筒判成木头、结实（5–15 N，渲染出来像木头）；小食品盒判成薄纸盒、易碎（我们归在坚固物体）；厨房海绵判成结实（5–10 N）、毛绒兔结实（2–8 N）；水果除番茄外都是"普通 2–4 N"。果冻、豆腐、解压球的模型是纯色几何体，外观信息很少。
+- 力范围是模型看图给的先验，不是测出来的损伤阈值。
+
