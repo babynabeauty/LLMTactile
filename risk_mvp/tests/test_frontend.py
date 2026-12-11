@@ -773,3 +773,17 @@ def test_stereo_loc_x4_located_centre_replaces_the_measured_one(tmp_path):
             pass
     finally:
         api.observe = real
+
+
+def test_stereo_loc_uses_the_calibrated_wrist_intrinsics():
+    """2026-12-11 calibration: the wrist view's K is the calibrated one (640x480, off-centre principal point)."""
+    import sys
+    import numpy as np
+    from risk_mvp.frontend import stereo_loc as X
+    sys.path.insert(0, str(X.ROOT/'ur7e_xhand_sim'))
+    from cameras import load_camera_views
+    v = load_camera_views()[0]['wrist']
+    K = X.K_of(v)
+    assert v['resolution'] == [640, 480]
+    assert np.allclose(K, v['intrinsics']) and abs(K[0, 2]-320) > 1
+    assert np.allclose(X.K_of(dict(resolution=[640, 362], fov_y_deg=58.7)), X.intrinsics((640, 362), 58.7))

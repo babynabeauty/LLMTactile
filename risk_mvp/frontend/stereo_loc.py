@@ -117,6 +117,33 @@ def intrinsics(res, fov_y_deg):
     return np.array([[f, 0., W/2], [0., f, H_/2], [0., 0., 1.]])
 
 
+def K_of(view):
+    """The camera matrix of a view: the calibrated one (ur7e_xhand_sim/cameras.py, 'intrinsics', from 2026-12-11)
+    when the view has it, else the symmetric pinhole of its vertical field of view."""
+    if view.get('intrinsics') is not None:
+        return np.asarray(view['intrinsics'], float)
+    return intrinsics(view['resolution'], view['fov_y_deg'])
+
+
+def wrist_scene(oid, view, backend):
+    """GraspScene with one free camera that renders with the wrist view's calibrated K (set before the scene is built,
+    as cameras.configure_intrinsics requires; GraspScene builds in its constructor, so add_camera is wrapped)."""
+    import genesis as gs
+    from cameras import configure_intrinsics
+    from risk_mvp.scene import GraspScene
+    real = gs.Scene.add_camera
+
+    def add_camera(self, *args, **kw):
+        cam = real(self, *args, **kw)
+        return configure_intrinsics(cam, view) if view.get('intrinsics') is not None else cam
+    gs.Scene.add_camera = add_camera
+    try:
+        return GraspScene(oid, 1, backend=backend, cameras=[dict(offset=(0., 0., .5), fov=view['fov_y_deg'])],
+                          cam_res=tuple(view['resolution']))
+    finally:
+        gs.Scene.add_camera = real
+
+
 def project(K, cam_pos, R_cam, X):
     """Pixel (u, v) of world points X (N, 3)."""
     Xc = (np.atleast_2d(X)-cam_pos)@R_cam
@@ -204,12 +231,12 @@ def object_mask(seg, seg_map, obj_idx):
 
 def run_object(oid, a, mount, view, f_cases):
     from risk_mvp import objects as O
-    from risk_mvp.scene import TABLE_TOP_Z, GraspScene
+    from risk_mvp.scene import TABLE_TOP_Z
     O.download([oid])
     res = tuple(view['resolution'])
-    sc = GraspScene(oid, 1, backend=a.backend, cameras=[dict(offset=(0., 0., .5), fov=view['fov_y_deg'])], cam_res=res)
+    sc = wrist_scene(oid, view, a.backend)
     cam = sc.cams[0]
-    K = intrinsics(res, view['fov_y_deg'])
+    K = K_of(view)
     target = sc.center0.copy()
     target[2] = sc.center0[2]-sc.info['extent_m'][2]/2+NOMINAL_LIFT_M
     sc.reset()
@@ -346,11 +373,11 @@ def cmd_locate(a):
     """Located centre of every layout harness.layouts would grasp (same objects, seed, layouts) -> estimates.json."""
     from cameras import load_camera_views
     from risk_mvp import objects as O
-    from risk_mvp.scene import TABLE_TOP_Z, GraspScene
+    from risk_mvp.scene import TABLE_TOP_Z
     view = load_camera_views()[0]['wrist']
     mount = mount_of(view)
     res = tuple(view['resolution'])
-    K = intrinsics(res, view['fov_y_deg'])
+    K = K_of(view)
     a.out.mkdir(parents=True, exist_ok=True)
     path = a.out/'estimates.json'
     est = json.loads(path.read_text()) if path.exists() else {}
@@ -359,7 +386,7 @@ def cmd_locate(a):
         if oid in est:
             continue
         O.download([oid])
-        sc = GraspScene(oid, 1, backend=a.backend, cameras=[dict(offset=(0., 0., .5), fov=view['fov_y_deg'])], cam_res=res)
+        sc = wrist_scene(oid, view, a.backend)
         target = sc.center0.copy()
         target[2] = sc.center0[2]-sc.info['extent_m'][2]/2+NOMINAL_LIFT_M
         sc.reset()
