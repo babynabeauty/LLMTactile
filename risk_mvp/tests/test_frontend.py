@@ -809,3 +809,52 @@ def test_new_objects_sheets_lists_32_and_writes_what_vlm_query_reads(tmp_path):
     assert NS.regions_of(soft, box)[1] is None
     rec = NS.summary_entry(soft, None, {0}, 4., None, 'y.png')
     assert rec['regions']['centroid'] == [[0., 0., 0.]] and not rec['ok']
+
+
+def test_x5_splits_masses_install_and_report(tmp_path, monkeypatch):
+    """Task grasp-X5: the 48-object split in sim ids (old breads -> _rigid), masses from the review in any of its
+    shapes, the new objects registered, harness.SPLITS and the carve box replaced, and the old / new report."""
+    from risk_mvp import objects as O
+    from risk_mvp.frontend import x5, stereo_loc as S
+    sp = x5.splits48()
+    assert len(sp['train']) == 32 and len(sp['holdout']) == 16 and 'bread_sesame_ring_rigid' in sp['holdout']
+    assert sum(o.startswith('new_') for o in sp['train']+sp['holdout']) == 32
+    ids = x5.new_ids(x5.readiness())
+    for shape in ({'objects': [dict(id=o, mass_g=dict(value=100.)) for o in ids]},
+                  [dict(id=o, mass_g=100.) for o in ids], {o: dict(mass_g=dict(value=100.)) for o in ids}):
+        (tmp_path/'r.json').write_text(json.dumps(shape))
+        assert x5.review_masses(tmp_path/'r.json') == {o: 100. for o in ids}
+    (tmp_path/'r.json').write_text(json.dumps([dict(id=o, mass_g=dict(value=None)) for o in ids]))
+    with pytest.raises(SystemExit):
+        x5.register(x5.review_masses(tmp_path/'r.json'))
+    (tmp_path/'r.json').write_text(json.dumps({o: dict(mass_g=dict(value=120.)) for o in ids}))
+    old = dict(train=H.SPLITS['train'], holdout=H.SPLITS['holdout']), S.OBJECTS, S.CARVE_XY_M, S.CARVE_TOP_M
+    try:
+        x5.install(tmp_path/'r.json')
+        assert H.SPLITS['train'] == tuple(sp['train']) and S.CARVE_XY_M == .13 and S.CARVE_TOP_M == .22
+        assert abs(O.CATALOG['new_01']['mass_kg']-.12) < 1e-9 and H.threshold_range('new_25') == O.CATEGORIES['bread']
+        assert len(H.layouts('new_07', 3, 7)) == 3
+    finally:
+        H.SPLITS.update(old[0])
+        S.OBJECTS, S.CARVE_XY_M, S.CARVE_TOP_M = old[1:]
+        for o in ids:
+            O.CATALOG.pop(o, None)
+    for pol, held in (('privileged', (1, 1, 0, 1)), ('located', (1, 0, 0, 1))):
+        recs = [dict(object=o, layout=i, held=bool(h), final='held' if h else 'lost_lift')
+                for i, (o, h) in enumerate(zip(('teacup', 'teacup', 'new_01', 'new_01'), held))]
+        (tmp_path/f'{pol}_train').mkdir()
+        (tmp_path/f'{pol}_train'/'results.json').write_text(json.dumps(dict(records=recs)))
+    r = x5.report(tmp_path)
+    t = {row['objects']: row for row in r['table']}
+    assert t['old 16']['privileged'] == 1 and t['old 16']['located'] == .5 and t['new 32']['located'] == .5
+    assert t['all 48']['n'] == 4 and r['objects']['new_01']['outcomes'] == {'lost_lift': 1, 'held': 1}
+
+
+def test_stereo_loc_carve_box_follows_the_module_constants(monkeypatch):
+    from risk_mvp.frontend import stereo_loc as S
+    K = np.array([[300., 0, 160], [0, 300., 120], [0, 0, 1]])
+    view = (np.array([0., 0., 1.]), np.diag([1., -1., -1.]), np.ones((240, 320), bool))
+    n_small = len(S.carve([view], K, (320, 240), 0., (0., 0.)))
+    monkeypatch.setattr(S, 'CARVE_XY_M', .13)
+    monkeypatch.setattr(S, 'CARVE_TOP_M', .22)
+    assert len(S.carve([view], K, (320, 240), 0., (0., 0.))) > n_small

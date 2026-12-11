@@ -184,8 +184,11 @@ def mask_box_centre(mask):
     return np.array([(u.min()+u.max()+1)/2, (v.min()+v.max()+1)/2])
 
 
-def carve(views, K, res, support_z, centre_xy, voxel=VOXEL_M, half=CARVE_XY_M, top=CARVE_TOP_M):
-    """Visual hull on the support plane: voxel centres (N, 3) inside every view's mask. views: (cam_pos, R_cam, mask)."""
+def carve(views, K, res, support_z, centre_xy, voxel=VOXEL_M, half=None, top=None):
+    """Visual hull on the support plane: voxel centres (N, 3) inside every view's mask. views: (cam_pos, R_cam, mask).
+    half / top: the carve box (default the module's CARVE_XY_M / CARVE_TOP_M, read at call time: task X5 widens it)."""
+    half = CARVE_XY_M if half is None else half
+    top = CARVE_TOP_M if top is None else top
     W, Hh = res
     xs = np.arange(centre_xy[0]-half, centre_xy[0]+half, voxel)
     ys = np.arange(centre_xy[1]-half, centre_xy[1]+half, voxel)
