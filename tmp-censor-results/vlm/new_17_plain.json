@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"\u91d1\u67aa\u9c7c\u7f50\u5934\",\"material\":\"\u91d1\u5c5e\u7f50\u4f53\u4e0e\u91d1\u5c5e\u76d6\",\"strength\":\"strong\",\"safe_force_N\":[3,8],\"confidence\":0.63},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"\u5e73\u6574\u91d1\u5c5e\u76d6\uff0c\u672a\u89c1\u660e\u663e\u51f9\u9677\u3002\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"\u7f50\u8eab\u4fa7\u58c1\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"\u7f50\u8eab\u4fa7\u58c1\u5e73\u6574\uff0c\u672a\u89c1\u660e\u663e\u53d8\u5f62\u3002\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.62,\"reason\":\"\u9760\u8fd1\u7f50\u4f53\u4e0a\u7f18\uff0c\u8868\u9762\u672a\u89c1\u635f\u4f24\u3002\"},{\"id\":4,\"label\":\"strong\",\"confidence\":0.7,\"reason\":\"\u4f4d\u4e8e\u76d6\u5b50\u8fb9\u7f18\u7684\u73af\u5f62\u51f8\u8d77\u9644\u8fd1\u3002\"}]}",
+  "parsed": {
+   "object": {
+    "name": "\u91d1\u67aa\u9c7c\u7f50\u5934",
+    "material": "\u91d1\u5c5e\u7f50\u4f53\u4e0e\u91d1\u5c5e\u76d6",
+    "strength": "strong",
+    "safe_force_N": [
+     3.0,
+     8.0
+    ],
+    "confidence": 0.63
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "\u5e73\u6574\u91d1\u5c5e\u76d6\uff0c\u672a\u89c1\u660e\u663e\u51f9\u9677\u3002"
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "\u7f50\u8eab\u4fa7\u58c1\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "\u7f50\u8eab\u4fa7\u58c1\u5e73\u6574\uff0c\u672a\u89c1\u660e\u663e\u53d8\u5f62\u3002"
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.62,
+     "reason": "\u9760\u8fd1\u7f50\u4f53\u4e0a\u7f18\uff0c\u8868\u9762\u672a\u89c1\u635f\u4f24\u3002"
+    },
+    "4": {
+     "label": "strong",
+     "confidence": 0.7,
+     "reason": "\u4f4d\u4e8e\u76d6\u5b50\u8fb9\u7f18\u7684\u73af\u5f62\u51f8\u8d77\u9644\u8fd1\u3002"
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"Tuna can\",\"material\":\"Metal\",\"strength\":\"strong\",\"safe_force_N\":[5,12],\"confidence\":0.74},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.82,\"reason\":\"Flat metal lid with no visible dents.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.82,\"reason\":\"Undamaged metal side wall beneath the label.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.82,\"reason\":\"Undamaged metal side wall beneath the label.\"},{\"id\":3,\"label\":\"strong\",\"confidence\":0.7,\"reason\":\"Upper edge appears reinforced by the can seam.\"},{\"id\":4,\"label\":\"strong\",\"confidence\":0.76,\"reason\":\"Raised concentric lid ridges provide local reinforcement.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Tuna can",
+    "material": "Metal",
+    "strength": "strong",
+    "safe_force_N": [
+     5.0,
+     12.0
+    ],
+    "confidence": 0.74
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.82,
+     "reason": "Flat metal lid with no visible dents."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.82,
+     "reason": "Undamaged metal side wall beneath the label."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.82,
+     "reason": "Undamaged metal side wall beneath the label."
+    },
+    "3": {
+     "label": "strong",
+     "confidence": 0.7,
+     "reason": "Upper edge appears reinforced by the can seam."
+    },
+    "4": {
+     "label": "strong",
+     "confidence": 0.76,
+     "reason": "Raised concentric lid ridges provide local reinforcement."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"Tuna can\",\"material\":\"Metal can with paper or printed label\",\"strength\":\"strong\",\"safe_force_N\":[6,10],\"confidence\":0.7},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.82,\"reason\":\"Flat metal lid appears intact, with no visible dents.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"Smooth cylindrical metal sidewall shows no obvious damage.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"Labeled metal sidewall appears intact and undented.\"},{\"id\":3,\"label\":\"strong\",\"confidence\":0.78,\"reason\":\"Raised rolled rim reinforces the edge of the lid.\"},{\"id\":4,\"label\":\"strong\",\"confidence\":0.8,\"reason\":\"Raised concentric rim provides additional reinforcement.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Tuna can",
+    "material": "Metal can with paper or printed label",
+    "strength": "strong",
+    "safe_force_N": [
+     6.0,
+     10.0
+    ],
+    "confidence": 0.7
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.82,
+     "reason": "Flat metal lid appears intact, with no visible dents."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "Smooth cylindrical metal sidewall shows no obvious damage."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "Labeled metal sidewall appears intact and undented."
+    },
+    "3": {
+     "label": "strong",
+     "confidence": 0.78,
+     "reason": "Raised rolled rim reinforces the edge of the lid."
+    },
+    "4": {
+     "label": "strong",
+     "confidence": 0.8,
+     "reason": "Raised concentric rim provides additional reinforcement."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"banana\",\"material\":\"banana flesh and peel\",\"strength\":\"normal\",\"safe_force_N\":[1,3],\"confidence\":0.68},\"regions\":[{\"id\":0,\"label\":\"strong\",\"confidence\":0.7,\"reason\":\"Green stem and its base appear thicker and firmer.\"},{\"id\":1,\"label\":\"fragile\",\"confidence\":0.67,\"reason\":\"Brown discoloration is visible near the tapered tip.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.86,\"reason\":\"Broad yellow peel appears intact and evenly colored.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.77,\"reason\":\"Inner curved peel shows no obvious damage.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.83,\"reason\":\"Yellow peel appears intact without visible dents.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "banana",
+    "material": "banana flesh and peel",
+    "strength": "normal",
+    "safe_force_N": [
+     1.0,
+     3.0
+    ],
+    "confidence": 0.68
+   },
+   "regions": {
+    "0": {
+     "label": "strong",
+     "confidence": 0.7,
+     "reason": "Green stem and its base appear thicker and firmer."
+    },
+    "1": {
+     "label": "fragile",
+     "confidence": 0.67,
+     "reason": "Brown discoloration is visible near the tapered tip."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.86,
+     "reason": "Broad yellow peel appears intact and evenly colored."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.77,
+     "reason": "Inner curved peel shows no obvious damage."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.83,
+     "reason": "Yellow peel appears intact without visible dents."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"banana\",\"material\":\"banana flesh and peel\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.68},\"regions\":[{\"id\":0,\"label\":\"strong\",\"confidence\":0.7,\"reason\":\"Green stem and narrow stem junction appear firmer.\"},{\"id\":1,\"label\":\"fragile\",\"confidence\":0.56,\"reason\":\"Brown discoloration at the tip may indicate bruising.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.83,\"reason\":\"Yellow peel appears smooth and intact.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.76,\"reason\":\"Inner curve appears intact without obvious damage.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.82,\"reason\":\"Yellow peel appears intact with no obvious bruising.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "banana",
+    "material": "banana flesh and peel",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.68
+   },
+   "regions": {
+    "0": {
+     "label": "strong",
+     "confidence": 0.7,
+     "reason": "Green stem and narrow stem junction appear firmer."
+    },
+    "1": {
+     "label": "fragile",
+     "confidence": 0.56,
+     "reason": "Brown discoloration at the tip may indicate bruising."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.83,
+     "reason": "Yellow peel appears smooth and intact."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.76,
+     "reason": "Inner curve appears intact without obvious damage."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.82,
+     "reason": "Yellow peel appears intact with no obvious bruising."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"banana\",\"material\":\"banana peel and soft flesh\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.68},\"regions\":[{\"id\":0,\"label\":\"strong\",\"confidence\":0.65,\"reason\":\"Green stem end appears firmer than the surrounding fruit.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Rounded tip has natural darker coloration, with no clear damage.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.83,\"reason\":\"Smooth yellow peel with no visible bruising or dents.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Inner curve appears intact, with no obvious crease or bruise.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.83,\"reason\":\"Smooth yellow surface appears similar to the rest of the fruit.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "banana",
+    "material": "banana peel and soft flesh",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.68
+   },
+   "regions": {
+    "0": {
+     "label": "strong",
+     "confidence": 0.65,
+     "reason": "Green stem end appears firmer than the surrounding fruit."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Rounded tip has natural darker coloration, with no clear damage."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.83,
+     "reason": "Smooth yellow peel with no visible bruising or dents."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Inner curve appears intact, with no obvious crease or bruise."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.83,
+     "reason": "Smooth yellow surface appears similar to the rest of the fruit."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"Disposable cup\",\"material\":\"Thin plastic\",\"strength\":\"fragile\",\"safe_force_N\":[0.5,1.5],\"confidence\":0.65},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Thin, smooth side wall with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.67,\"reason\":\"Upper cup surface appears intact and uniform.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.68,\"reason\":\"Smooth inner surface with no visible damage.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.67,\"reason\":\"Inner surface and rim appear intact.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"Lower wall has molded ribs and no visible damage.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Disposable cup",
+    "material": "Thin plastic",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.5,
+     1.5
+    ],
+    "confidence": 0.65
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Thin, smooth side wall with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.67,
+     "reason": "Upper cup surface appears intact and uniform."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.68,
+     "reason": "Smooth inner surface with no visible damage."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.67,
+     "reason": "Inner surface and rim appear intact."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "Lower wall has molded ribs and no visible damage."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"disposable cup\",\"material\":\"thin plastic\",\"strength\":\"fragile\",\"safe_force_N\":[0.5,1.5],\"confidence\":0.67},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"Thin, smooth cup wall with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.76,\"reason\":\"Upper wall appears intact and similar in thickness.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"Interior surface appears smooth and undamaged.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"Interior surface near the rim appears intact.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.68,\"reason\":\"Lower wall has ribs but no clear damage or reinforcement.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "disposable cup",
+    "material": "thin plastic",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.5,
+     1.5
+    ],
+    "confidence": 0.67
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "Thin, smooth cup wall with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.76,
+     "reason": "Upper wall appears intact and similar in thickness."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "Interior surface appears smooth and undamaged."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "Interior surface near the rim appears intact."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.68,
+     "reason": "Lower wall has ribs but no clear damage or reinforcement."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"Disposable cup\",\"material\":\"Thin plastic\",\"strength\":\"fragile\",\"safe_force_N\":[0.3,1.5],\"confidence\":0.68},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"Smooth lower wall with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Upper cup surface appears intact.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.76,\"reason\":\"Inner surface appears smooth and undamaged.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Upper surface and rim appear intact.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.71,\"reason\":\"Lower wall has molded ridges and no visible damage.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Disposable cup",
+    "material": "Thin plastic",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.3,
+     1.5
+    ],
+    "confidence": 0.68
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "Smooth lower wall with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Upper cup surface appears intact."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.76,
+     "reason": "Inner surface appears smooth and undamaged."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Upper surface and rim appear intact."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.71,
+     "reason": "Lower wall has molded ridges and no visible damage."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

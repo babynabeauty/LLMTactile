@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"tomato\",\"material\":\"ripe tomato flesh and skin\",\"strength\":\"fragile\",\"safe_force_N\":[0.5,1.5],\"confidence\":0.68},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Smooth red surface with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Red skin appears intact; no clear bruising.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.66,\"reason\":\"Stem area and surrounding skin show no clear damage.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.76,\"reason\":\"Skin appears smooth and intact.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Red surface shows no clear bruise or dent.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "tomato",
+    "material": "ripe tomato flesh and skin",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.5,
+     1.5
+    ],
+    "confidence": 0.68
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Smooth red surface with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Red skin appears intact; no clear bruising."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.66,
+     "reason": "Stem area and surrounding skin show no clear damage."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.76,
+     "reason": "Skin appears smooth and intact."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Red surface shows no clear bruise or dent."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"Tomato\",\"material\":\"Soft flesh with thin skin\",\"strength\":\"fragile\",\"safe_force_N\":[0.3,1.5],\"confidence\":0.75},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.66,\"reason\":\"Smooth red surface with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.69,\"reason\":\"Red surface appears intact across views.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"Surface appears intact; stem scar is visible nearby.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Smooth red skin without a clear bruise or dent.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"Red skin shows slight color variation but no clear damage.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Tomato",
+    "material": "Soft flesh with thin skin",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.3,
+     1.5
+    ],
+    "confidence": 0.75
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.66,
+     "reason": "Smooth red surface with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.69,
+     "reason": "Red surface appears intact across views."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "Surface appears intact; stem scar is visible nearby."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Smooth red skin without a clear bruise or dent."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "Red skin shows slight color variation but no clear damage."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"tomato\",\"material\":\"thin skin and soft flesh\",\"strength\":\"normal\",\"safe_force_N\":[2,3],\"confidence\":0.62},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"Smooth lower surface with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Skin appears intact, with no clear bruising.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"Stem scar is visible; surrounding skin appears intact.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.68,\"reason\":\"Darker red surface appears smooth and intact.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Surface appears intact without a clear dent or bruise.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "tomato",
+    "material": "thin skin and soft flesh",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     3.0
+    ],
+    "confidence": 0.62
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "Smooth lower surface with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Skin appears intact, with no clear bruising."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "Stem scar is visible; surrounding skin appears intact."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.68,
+     "reason": "Darker red surface appears smooth and intact."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Surface appears intact without a clear dent or bruise."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

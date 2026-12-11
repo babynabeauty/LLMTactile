@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"kiwifruit\",\"material\":\"fuzzy skin and soft fruit flesh\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.65},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.68,\"reason\":\"Skin appears intact, with no clear localized damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.67,\"reason\":\"Surface looks intact and similar to surrounding skin.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"No obvious bruise, split, or dent is visible.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.58,\"reason\":\"Visible skin appears intact; the region is only partly seen.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"Broad, uniformly textured surface without obvious damage.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "kiwifruit",
+    "material": "fuzzy skin and soft fruit flesh",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.65
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.68,
+     "reason": "Skin appears intact, with no clear localized damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.67,
+     "reason": "Surface looks intact and similar to surrounding skin."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "No obvious bruise, split, or dent is visible."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.58,
+     "reason": "Visible skin appears intact; the region is only partly seen."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "Broad, uniformly textured surface without obvious damage."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"kiwifruit\",\"material\":\"fuzzy skin and soft fruit flesh\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.62},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.76,\"reason\":\"Intact skin with no clear bruising or dents.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Slightly uneven end, with no clear damage.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.68,\"reason\":\"Skin appears intact; darker markings do not clearly indicate bruising.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.64,\"reason\":\"Visible surface appears intact, though partly shaded.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"Even, intact skin without visible damage.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "kiwifruit",
+    "material": "fuzzy skin and soft fruit flesh",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.62
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.76,
+     "reason": "Intact skin with no clear bruising or dents."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Slightly uneven end, with no clear damage."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.68,
+     "reason": "Skin appears intact; darker markings do not clearly indicate bruising."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.64,
+     "reason": "Visible surface appears intact, though partly shaded."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "Even, intact skin without visible damage."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"kiwifruit\",\"material\":\"fuzzy skin and soft fruit flesh\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.7},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.77,\"reason\":\"Surface appears intact, with no clear dents or bruises.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Slightly uneven surface, but no clear damage.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"Skin appears intact and similar to surrounding areas.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.68,\"reason\":\"Visible edge appears intact, with no obvious bruising.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.83,\"reason\":\"Uniform, intact skin across several views.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "kiwifruit",
+    "material": "fuzzy skin and soft fruit flesh",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.7
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.77,
+     "reason": "Surface appears intact, with no clear dents or bruises."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Slightly uneven surface, but no clear damage."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "Skin appears intact and similar to surrounding areas."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.68,
+     "reason": "Visible edge appears intact, with no obvious bruising."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.83,
+     "reason": "Uniform, intact skin across several views."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

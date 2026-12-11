@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"orange\",\"material\":\"citrus peel and flesh\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.62},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.76,\"reason\":\"Peel appears intact, with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"Surface appears intact and similar to surrounding peel.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Even peel with no obvious bruise or dent.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.74,\"reason\":\"Textured peel appears intact across views.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Mottled surface shows no clear bruise or damage.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "orange",
+    "material": "citrus peel and flesh",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.62
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.76,
+     "reason": "Peel appears intact, with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "Surface appears intact and similar to surrounding peel."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Even peel with no obvious bruise or dent."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.74,
+     "reason": "Textured peel appears intact across views."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Mottled surface shows no clear bruise or damage."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"orange\",\"material\":\"citrus peel and pulp\",\"strength\":\"strong\",\"safe_force_N\":[5,8],\"confidence\":0.62},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Peel appears intact, with no clear damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"Surface appears intact and similar to surrounding peel.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.74,\"reason\":\"Peel has typical texture and no visible bruise.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.74,\"reason\":\"Surface appears intact, with ordinary peel texture.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.68,\"reason\":\"Darker surface appears intact; no clear bruise or dent.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "orange",
+    "material": "citrus peel and pulp",
+    "strength": "strong",
+    "safe_force_N": [
+     5.0,
+     8.0
+    ],
+    "confidence": 0.62
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Peel appears intact, with no clear damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "Surface appears intact and similar to surrounding peel."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.74,
+     "reason": "Peel has typical texture and no visible bruise."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.74,
+     "reason": "Surface appears intact, with ordinary peel texture."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.68,
+     "reason": "Darker surface appears intact; no clear bruise or dent."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"\u6a59\u5b50\",\"material\":\"\u679c\u76ae\u548c\u679c\u8089\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.68},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"\u679c\u76ae\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.77,\"reason\":\"\u8868\u9762\u5b8c\u6574\uff0c\u7eb9\u7406\u4e0e\u5468\u56f4\u76f8\u4f3c\u3002\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"\u679c\u76ae\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u51f9\u9677\u3002\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.79,\"reason\":\"\u8868\u9762\u7eb9\u7406\u6b63\u5e38\uff0c\u65e0\u660e\u663e\u6de4\u4f24\u3002\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"\u989c\u8272\u7565\u6df1\uff0c\u672a\u89c1\u660e\u663e\u7834\u635f\u6216\u51f9\u9677\u3002\"}]}",
+  "parsed": {
+   "object": {
+    "name": "\u6a59\u5b50",
+    "material": "\u679c\u76ae\u548c\u679c\u8089",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.68
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "\u679c\u76ae\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.77,
+     "reason": "\u8868\u9762\u5b8c\u6574\uff0c\u7eb9\u7406\u4e0e\u5468\u56f4\u76f8\u4f3c\u3002"
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "\u679c\u76ae\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u51f9\u9677\u3002"
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.79,
+     "reason": "\u8868\u9762\u7eb9\u7406\u6b63\u5e38\uff0c\u65e0\u660e\u663e\u6de4\u4f24\u3002"
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "\u989c\u8272\u7565\u6df1\uff0c\u672a\u89c1\u660e\u663e\u7834\u635f\u6216\u51f9\u9677\u3002"
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

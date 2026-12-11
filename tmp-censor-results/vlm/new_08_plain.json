@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"green bell pepper\",\"material\":\"fresh vegetable flesh and skin\",\"strength\":\"normal\",\"safe_force_N\":[0.5,3],\"confidence\":0.55},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.68,\"reason\":\"Smooth, intact skin with no obvious damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Intact curved surface with no visible bruising.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Broad, smooth surface with no visible dents.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.67,\"reason\":\"Slight surface texture but no obvious damage.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.6,\"reason\":\"Rounded lower surface appears intact.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "green bell pepper",
+    "material": "fresh vegetable flesh and skin",
+    "strength": "normal",
+    "safe_force_N": [
+     0.5,
+     3.0
+    ],
+    "confidence": 0.55
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.68,
+     "reason": "Smooth, intact skin with no obvious damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Intact curved surface with no visible bruising."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Broad, smooth surface with no visible dents."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.67,
+     "reason": "Slight surface texture but no obvious damage."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.6,
+     "reason": "Rounded lower surface appears intact."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"green bell pepper\",\"material\":\"fresh pepper flesh and skin\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.68},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Smooth, firm-looking skin with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Rounded surface with no clear bruising or dents.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.76,\"reason\":\"Broad, smooth surface with consistent green color.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.71,\"reason\":\"Slightly textured skin without obvious damage.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.62,\"reason\":\"Lower rounded surface appears intact, though partly shaded.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "green bell pepper",
+    "material": "fresh pepper flesh and skin",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.68
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Smooth, firm-looking skin with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Rounded surface with no clear bruising or dents."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.76,
+     "reason": "Broad, smooth surface with consistent green color."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.71,
+     "reason": "Slightly textured skin without obvious damage."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.62,
+     "reason": "Lower rounded surface appears intact, though partly shaded."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"Green bell pepper\",\"material\":\"Fleshy vegetable skin and hollow walls\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.7},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Surface near the stem appears intact, with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Smooth, intact surface with no obvious bruising.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"Firm-looking curved surface without visible damage.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Even green surface with no clear dents or bruises.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"Lower surface appears intact, though partly obscured.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Green bell pepper",
+    "material": "Fleshy vegetable skin and hollow walls",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.7
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Surface near the stem appears intact, with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Smooth, intact surface with no obvious bruising."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "Firm-looking curved surface without visible damage."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Even green surface with no clear dents or bruises."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "Lower surface appears intact, though partly obscured."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

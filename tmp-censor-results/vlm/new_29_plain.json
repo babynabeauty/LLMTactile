@@ -1,0 +1,77 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"rubber duck toy\",\"material\":\"soft rubber or flexible plastic\",\"strength\":\"normal\",\"safe_force_N\":[2,5],\"confidence\":0.55},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"Smooth, uniformly shaped surface with no visible damage or unusually weak areas.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "rubber duck toy",
+    "material": "soft rubber or flexible plastic",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     5.0
+    ],
+    "confidence": 0.55
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "Smooth, uniformly shaped surface with no visible damage or unusually weak areas."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"\u6a61\u76ae\u9e2d\",\"material\":\"\u8f6f\u6a61\u80f6\u6216\u8f6f\u5851\u6599\",\"strength\":\"strong\",\"safe_force_N\":[5,8],\"confidence\":0.5},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"\u8868\u9762\u5b8c\u6574\u5149\u6ed1\uff0c\u672a\u89c1\u660e\u663e\u7834\u635f\u6216\u8584\u5f31\u533a\u57df\u3002\"}]}",
+  "parsed": {
+   "object": {
+    "name": "\u6a61\u76ae\u9e2d",
+    "material": "\u8f6f\u6a61\u80f6\u6216\u8f6f\u5851\u6599",
+    "strength": "strong",
+    "safe_force_N": [
+     5.0,
+     8.0
+    ],
+    "confidence": 0.5
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "\u8868\u9762\u5b8c\u6574\u5149\u6ed1\uff0c\u672a\u89c1\u660e\u663e\u7834\u635f\u6216\u8584\u5f31\u533a\u57df\u3002"
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"rubber duck\",\"material\":\"soft rubber or flexible plastic\",\"strength\":\"normal\",\"safe_force_N\":[0.5,4],\"confidence\":0.58},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Surface appears uniform, with no visible damage or distinctly weak areas.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "rubber duck",
+    "material": "soft rubber or flexible plastic",
+    "strength": "normal",
+    "safe_force_N": [
+     0.5,
+     4.0
+    ],
+    "confidence": 0.58
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Surface appears uniform, with no visible damage or distinctly weak areas."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

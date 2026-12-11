@@ -1,0 +1,26 @@
+{
+  "task": "2026-12-11-censor-A1",
+  "source_commit": "8d1e86160de18d4e9a97db2ece514fb795dd413f",
+  "objects": 32,
+  "rigid_objects": 24,
+  "soft_objects": 8,
+  "valid_answers": 96,
+  "failed_answers": 0,
+  "frontend_tests_passed": 40,
+  "max_size_err_mm": 0.0,
+  "max_box_err_mm": 2.11,
+  "actual_model": "gpt-6.1-terra",
+  "reasoning_effort": "xhigh",
+  "model_selection": "Unmodified task command: no --model; used local Codex default. NOT an Astra run.",
+  "object_strength_counts": {
+    "normal": 14,
+    "fragile": 11,
+    "strong": 7
+  },
+  "invisible_region": {
+    "object": "new_05",
+    "region": 4
+  },
+  "soft_hint_source": "configs/v1/softvt_vlm_hints.json:_default (as supplied by new_objects_sheets.py)",
+  "scope": "No training, no grasp simulation, no old16 queries, no source changes."
+}

@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"\u642a\u74f7\u676f\",\"material\":\"\u7591\u4f3c\u642a\u74f7\u91d1\u5c5e\",\"strength\":\"strong\",\"safe_force_N\":[5,15],\"confidence\":0.68},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.74,\"reason\":\"\u676f\u8eab\u8868\u9762\u5b8c\u6574\uff0c\u65e0\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"\u676f\u58c1\u548c\u676f\u53e3\u5747\u5300\uff0c\u65e0\u660e\u663e\u53d8\u5f62\u3002\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.82,\"reason\":\"\u4e0b\u90e8\u676f\u58c1\u5b8c\u6574\uff0c\u672a\u89c1\u51f9\u9677\u3002\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.77,\"reason\":\"\u4e0a\u90e8\u676f\u58c1\u53ca\u5185\u4fa7\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.76,\"reason\":\"\u676f\u53e3\u548c\u5185\u58c1\u5b8c\u6574\uff0c\u65e0\u660e\u663e\u88c2\u7eb9\u3002\"}]}",
+  "parsed": {
+   "object": {
+    "name": "\u642a\u74f7\u676f",
+    "material": "\u7591\u4f3c\u642a\u74f7\u91d1\u5c5e",
+    "strength": "strong",
+    "safe_force_N": [
+     5.0,
+     15.0
+    ],
+    "confidence": 0.68
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.74,
+     "reason": "\u676f\u8eab\u8868\u9762\u5b8c\u6574\uff0c\u65e0\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "\u676f\u58c1\u548c\u676f\u53e3\u5747\u5300\uff0c\u65e0\u660e\u663e\u53d8\u5f62\u3002"
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.82,
+     "reason": "\u4e0b\u90e8\u676f\u58c1\u5b8c\u6574\uff0c\u672a\u89c1\u51f9\u9677\u3002"
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.77,
+     "reason": "\u4e0a\u90e8\u676f\u58c1\u53ca\u5185\u4fa7\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.76,
+     "reason": "\u676f\u53e3\u548c\u5185\u58c1\u5b8c\u6574\uff0c\u65e0\u660e\u663e\u88c2\u7eb9\u3002"
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"\u5e26\u628a\u624b\u7684\u676f\u5b50\",\"material\":\"\u7591\u4f3c\u91c9\u9762\u9676\u74f7\",\"strength\":\"strong\",\"safe_force_N\":[5,10],\"confidence\":0.58},\"regions\":[{\"id\":0,\"label\":\"fragile\",\"confidence\":0.68,\"reason\":\"\u628a\u624b\u8f83\u7ec6\uff0c\u8fde\u63a5\u5904\u627f\u529b\u9762\u79ef\u8f83\u5c0f\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"\u676f\u58c1\u548c\u676f\u53e3\u5b8c\u6574\uff0c\u65e0\u660e\u663e\u635f\u4f24\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"\u4e0b\u90e8\u676f\u58c1\u5b8c\u6574\uff0c\u672a\u89c1\u88c2\u7eb9\u6216\u51f9\u9677\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"\u4e0a\u90e8\u676f\u58c1\u53ca\u676f\u53e3\u672a\u89c1\u660e\u663e\u635f\u4f24\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"\u676f\u53e3\u8fb9\u7f18\u5b8c\u6574\uff0c\u672a\u89c1\u7f3a\u53e3\u6216\u88c2\u7eb9\"}]}",
+  "parsed": {
+   "object": {
+    "name": "\u5e26\u628a\u624b\u7684\u676f\u5b50",
+    "material": "\u7591\u4f3c\u91c9\u9762\u9676\u74f7",
+    "strength": "strong",
+    "safe_force_N": [
+     5.0,
+     10.0
+    ],
+    "confidence": 0.58
+   },
+   "regions": {
+    "0": {
+     "label": "fragile",
+     "confidence": 0.68,
+     "reason": "\u628a\u624b\u8f83\u7ec6\uff0c\u8fde\u63a5\u5904\u627f\u529b\u9762\u79ef\u8f83\u5c0f"
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "\u676f\u58c1\u548c\u676f\u53e3\u5b8c\u6574\uff0c\u65e0\u660e\u663e\u635f\u4f24"
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "\u4e0b\u90e8\u676f\u58c1\u5b8c\u6574\uff0c\u672a\u89c1\u88c2\u7eb9\u6216\u51f9\u9677"
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "\u4e0a\u90e8\u676f\u58c1\u53ca\u676f\u53e3\u672a\u89c1\u660e\u663e\u635f\u4f24"
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "\u676f\u53e3\u8fb9\u7f18\u5b8c\u6574\uff0c\u672a\u89c1\u7f3a\u53e3\u6216\u88c2\u7eb9"
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"\u642a\u74f7\u676f\",\"material\":\"\u7591\u4f3c\u642a\u74f7\u6d82\u5c42\u91d1\u5c5e\",\"strength\":\"strong\",\"safe_force_N\":[5,12],\"confidence\":0.66},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.69,\"reason\":\"\u676f\u67c4\u5b8c\u6574\uff0c\u8fde\u63a5\u5904\u65e0\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"\u676f\u58c1\u4e0e\u8fb9\u7f18\u5747\u5300\uff0c\u65e0\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.83,\"reason\":\"\u4e0b\u90e8\u676f\u58c1\u5b8c\u6574\uff0c\u65e0\u660e\u663e\u51f9\u9677\u3002\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"\u4e0a\u90e8\u676f\u58c1\u5b8c\u6574\uff0c\u65e0\u660e\u663e\u53d8\u5f62\u3002\"},{\"id\":4,\"label\":\"strong\",\"confidence\":0.68,\"reason\":\"\u676f\u53e3\u8fb9\u7f18\u5377\u66f2\u52a0\u539a\u3002\"}]}",
+  "parsed": {
+   "object": {
+    "name": "\u642a\u74f7\u676f",
+    "material": "\u7591\u4f3c\u642a\u74f7\u6d82\u5c42\u91d1\u5c5e",
+    "strength": "strong",
+    "safe_force_N": [
+     5.0,
+     12.0
+    ],
+    "confidence": 0.66
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.69,
+     "reason": "\u676f\u67c4\u5b8c\u6574\uff0c\u8fde\u63a5\u5904\u65e0\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "\u676f\u58c1\u4e0e\u8fb9\u7f18\u5747\u5300\uff0c\u65e0\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.83,
+     "reason": "\u4e0b\u90e8\u676f\u58c1\u5b8c\u6574\uff0c\u65e0\u660e\u663e\u51f9\u9677\u3002"
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "\u4e0a\u90e8\u676f\u58c1\u5b8c\u6574\uff0c\u65e0\u660e\u663e\u53d8\u5f62\u3002"
+    },
+    "4": {
+     "label": "strong",
+     "confidence": 0.68,
+     "reason": "\u676f\u53e3\u8fb9\u7f18\u5377\u66f2\u52a0\u539a\u3002"
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

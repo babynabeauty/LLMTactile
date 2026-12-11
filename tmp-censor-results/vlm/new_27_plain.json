@@ -1,0 +1,77 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"Chocolate cupcake\",\"material\":\"Soft cake, frosting, and marshmallow decorations\",\"strength\":\"fragile\",\"safe_force_N\":[0.2,1.0],\"confidence\":0.82},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Single visible region; no distinct weaker area is identified.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Chocolate cupcake",
+    "material": "Soft cake, frosting, and marshmallow decorations",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.2,
+     1.0
+    ],
+    "confidence": 0.82
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Single visible region; no distinct weaker area is identified."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"Chocolate cupcake\",\"material\":\"Cake, frosting, and toppings\",\"strength\":\"fragile\",\"safe_force_N\":[0.2,1.0],\"confidence\":0.84},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Single numbered region; soft frosting and cake show no visible damage.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Chocolate cupcake",
+    "material": "Cake, frosting, and toppings",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.2,
+     1.0
+    ],
+    "confidence": 0.84
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Single numbered region; soft frosting and cake show no visible damage."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"Chocolate cupcake\",\"material\":\"Soft cake and frosting\",\"strength\":\"fragile\",\"safe_force_N\":[0.2,1.0],\"confidence\":0.82},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Soft frosting appears intact, with no clear localized weakness.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Chocolate cupcake",
+    "material": "Soft cake and frosting",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.2,
+     1.0
+    ],
+    "confidence": 0.82
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Soft frosting appears intact, with no clear localized weakness."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

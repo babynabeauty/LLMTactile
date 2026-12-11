@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"Android robot figurine\",\"material\":\"likely plastic\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.52},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"Rounded head appears intact and supported.\"},{\"id\":1,\"label\":\"fragile\",\"confidence\":0.55,\"reason\":\"Small feet protrude from the body with narrow attachments.\"},{\"id\":2,\"label\":\"fragile\",\"confidence\":0.6,\"reason\":\"Protruding arm and its attachment appear relatively slender.\"},{\"id\":3,\"label\":\"fragile\",\"confidence\":0.6,\"reason\":\"Protruding arm has a narrow attachment to the body.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.62,\"reason\":\"Broad body and collar show no visible damage.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Android robot figurine",
+    "material": "likely plastic",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.52
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "Rounded head appears intact and supported."
+    },
+    "1": {
+     "label": "fragile",
+     "confidence": 0.55,
+     "reason": "Small feet protrude from the body with narrow attachments."
+    },
+    "2": {
+     "label": "fragile",
+     "confidence": 0.6,
+     "reason": "Protruding arm and its attachment appear relatively slender."
+    },
+    "3": {
+     "label": "fragile",
+     "confidence": 0.6,
+     "reason": "Protruding arm has a narrow attachment to the body."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.62,
+     "reason": "Broad body and collar show no visible damage."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"Android robot figurine\",\"material\":\"plastic\",\"strength\":\"strong\",\"safe_force_N\":[5,10],\"confidence\":0.55},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Rounded dome appears intact and continuous.\"},{\"id\":1,\"label\":\"fragile\",\"confidence\":0.65,\"reason\":\"Small projecting feet have narrow attachments.\"},{\"id\":2,\"label\":\"fragile\",\"confidence\":0.7,\"reason\":\"Arm projects from the body with a narrow joint.\"},{\"id\":3,\"label\":\"fragile\",\"confidence\":0.7,\"reason\":\"Arm is slender and attached by a small joint.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"Main body appears intact, with a visible upper seam.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Android robot figurine",
+    "material": "plastic",
+    "strength": "strong",
+    "safe_force_N": [
+     5.0,
+     10.0
+    ],
+    "confidence": 0.55
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Rounded dome appears intact and continuous."
+    },
+    "1": {
+     "label": "fragile",
+     "confidence": 0.65,
+     "reason": "Small projecting feet have narrow attachments."
+    },
+    "2": {
+     "label": "fragile",
+     "confidence": 0.7,
+     "reason": "Arm projects from the body with a narrow joint."
+    },
+    "3": {
+     "label": "fragile",
+     "confidence": 0.7,
+     "reason": "Arm is slender and attached by a small joint."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "Main body appears intact, with a visible upper seam."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"Android robot figurine\",\"material\":\"Plastic\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.58},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Rounded head appears smooth and intact.\"},{\"id\":1,\"label\":\"fragile\",\"confidence\":0.62,\"reason\":\"Small projecting feet may bend at their attachments.\"},{\"id\":2,\"label\":\"fragile\",\"confidence\":0.67,\"reason\":\"Projecting arm has a narrow attachment to the body.\"},{\"id\":3,\"label\":\"fragile\",\"confidence\":0.67,\"reason\":\"Projecting arm has a narrow attachment to the body.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.62,\"reason\":\"Circular rim appears continuous and supported by the body.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Android robot figurine",
+    "material": "Plastic",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.58
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Rounded head appears smooth and intact."
+    },
+    "1": {
+     "label": "fragile",
+     "confidence": 0.62,
+     "reason": "Small projecting feet may bend at their attachments."
+    },
+    "2": {
+     "label": "fragile",
+     "confidence": 0.67,
+     "reason": "Projecting arm has a narrow attachment to the body."
+    },
+    "3": {
+     "label": "fragile",
+     "confidence": 0.67,
+     "reason": "Projecting arm has a narrow attachment to the body."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.62,
+     "reason": "Circular rim appears continuous and supported by the body."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

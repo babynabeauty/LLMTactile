@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"\u7eb8\u676f\",\"material\":\"\u6a21\u5851\u7eb8\u6d46\u6216\u539a\u7eb8\",\"strength\":\"fragile\",\"safe_force_N\":[0.5,1.5],\"confidence\":0.66},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"\u676f\u53e3\u548c\u5185\u58c1\u5b8c\u6574\uff0c\u65e0\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"\u676f\u8eab\u8868\u9762\u5747\u5300\uff0c\u65e0\u660e\u663e\u51f9\u9677\u3002\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"\u4e0a\u90e8\u676f\u58c1\u5b8c\u6574\uff0c\u539a\u5ea6\u770b\u8d77\u6765\u5747\u5300\u3002\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.74,\"reason\":\"\u676f\u53e3\u9644\u8fd1\u5b8c\u6574\uff0c\u65e0\u660e\u663e\u6298\u75d5\u3002\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"\u676f\u8eab\u8868\u9762\u5747\u5300\uff0c\u65e0\u660e\u663e\u635f\u4f24\u3002\"}]}",
+  "parsed": {
+   "object": {
+    "name": "\u7eb8\u676f",
+    "material": "\u6a21\u5851\u7eb8\u6d46\u6216\u539a\u7eb8",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.5,
+     1.5
+    ],
+    "confidence": 0.66
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "\u676f\u53e3\u548c\u5185\u58c1\u5b8c\u6574\uff0c\u65e0\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "\u676f\u8eab\u8868\u9762\u5747\u5300\uff0c\u65e0\u660e\u663e\u51f9\u9677\u3002"
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "\u4e0a\u90e8\u676f\u58c1\u5b8c\u6574\uff0c\u539a\u5ea6\u770b\u8d77\u6765\u5747\u5300\u3002"
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.74,
+     "reason": "\u676f\u53e3\u9644\u8fd1\u5b8c\u6574\uff0c\u65e0\u660e\u663e\u6298\u75d5\u3002"
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "\u676f\u8eab\u8868\u9762\u5747\u5300\uff0c\u65e0\u660e\u663e\u635f\u4f24\u3002"
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"Disposable cup\",\"material\":\"Paper or molded plant fiber\",\"strength\":\"fragile\",\"safe_force_N\":[0.3,1.5],\"confidence\":0.7},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Uniform upper wall with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.76,\"reason\":\"Lower wall appears intact and evenly formed.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Upper wall and rim show no obvious weakness.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Upper wall appears intact, with no visible creases.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.76,\"reason\":\"Outer wall appears intact and similar to the surrounding material.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Disposable cup",
+    "material": "Paper or molded plant fiber",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.3,
+     1.5
+    ],
+    "confidence": 0.7
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Uniform upper wall with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.76,
+     "reason": "Lower wall appears intact and evenly formed."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Upper wall and rim show no obvious weakness."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Upper wall appears intact, with no visible creases."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.76,
+     "reason": "Outer wall appears intact and similar to the surrounding material."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"\u7eb8\u6d46\u676f\",\"material\":\"\u6a21\u5851\u7eb8\u6d46\",\"strength\":\"fragile\",\"safe_force_N\":[0.5,1.5],\"confidence\":0.68},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.71,\"reason\":\"\u676f\u53e3\u53ca\u5185\u58c1\u672a\u89c1\u660e\u663e\u635f\u4f24\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.77,\"reason\":\"\u676f\u8eab\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u51f9\u9677\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"\u676f\u53e3\u9644\u8fd1\u672a\u89c1\u660e\u663e\u88c2\u7eb9\u6216\u6298\u75d5\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"\u4e0a\u90e8\u676f\u58c1\u672a\u89c1\u660e\u663e\u635f\u4f24\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.77,\"reason\":\"\u676f\u8eab\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\"}]}",
+  "parsed": {
+   "object": {
+    "name": "\u7eb8\u6d46\u676f",
+    "material": "\u6a21\u5851\u7eb8\u6d46",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.5,
+     1.5
+    ],
+    "confidence": 0.68
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.71,
+     "reason": "\u676f\u53e3\u53ca\u5185\u58c1\u672a\u89c1\u660e\u663e\u635f\u4f24"
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.77,
+     "reason": "\u676f\u8eab\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u51f9\u9677"
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "\u676f\u53e3\u9644\u8fd1\u672a\u89c1\u660e\u663e\u88c2\u7eb9\u6216\u6298\u75d5"
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "\u4e0a\u90e8\u676f\u58c1\u672a\u89c1\u660e\u663e\u635f\u4f24"
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.77,
+     "reason": "\u676f\u8eab\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24"
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

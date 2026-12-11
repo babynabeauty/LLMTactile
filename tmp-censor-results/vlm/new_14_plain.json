@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"\u6761\u7eb9\u5a01\u5316\u5377\",\"material\":\"\u5a01\u5316\u997c\u53ca\u5de7\u514b\u529b\u6d82\u5c42\",\"strength\":\"fragile\",\"safe_force_N\":[0.2,1.0],\"confidence\":0.47},\"regions\":[{\"id\":0,\"label\":\"fragile\",\"confidence\":0.59,\"reason\":\"\u9760\u8fd1\u4e2d\u7a7a\u5f00\u53e3\uff0c\u8fb9\u7f18\u8f83\u8584\u3002\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.57,\"reason\":\"\u672b\u7aef\u5706\u949d\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.66,\"reason\":\"\u8868\u9762\u5b8c\u6574\uff0c\u7c97\u7ec6\u5747\u5300\u3002\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.67,\"reason\":\"\u8868\u9762\u5b8c\u6574\uff0c\u672a\u89c1\u88c2\u7eb9\u6216\u51f9\u9677\u3002\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"\u8868\u9762\u5b8c\u6574\uff0c\u4e0e\u76f8\u90bb\u533a\u57df\u76f8\u4f3c\u3002\"}]}",
+  "parsed": {
+   "object": {
+    "name": "\u6761\u7eb9\u5a01\u5316\u5377",
+    "material": "\u5a01\u5316\u997c\u53ca\u5de7\u514b\u529b\u6d82\u5c42",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.2,
+     1.0
+    ],
+    "confidence": 0.47
+   },
+   "regions": {
+    "0": {
+     "label": "fragile",
+     "confidence": 0.59,
+     "reason": "\u9760\u8fd1\u4e2d\u7a7a\u5f00\u53e3\uff0c\u8fb9\u7f18\u8f83\u8584\u3002"
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.57,
+     "reason": "\u672b\u7aef\u5706\u949d\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.66,
+     "reason": "\u8868\u9762\u5b8c\u6574\uff0c\u7c97\u7ec6\u5747\u5300\u3002"
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.67,
+     "reason": "\u8868\u9762\u5b8c\u6574\uff0c\u672a\u89c1\u88c2\u7eb9\u6216\u51f9\u9677\u3002"
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "\u8868\u9762\u5b8c\u6574\uff0c\u4e0e\u76f8\u90bb\u533a\u57df\u76f8\u4f3c\u3002"
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"\u6761\u7eb9\u5a01\u5316\u5377\",\"material\":\"\u5a01\u5316\u997c\u5e72\uff0c\u53ef\u80fd\u542b\u5de7\u514b\u529b\",\"strength\":\"fragile\",\"safe_force_N\":[0.5,1.5],\"confidence\":0.52},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u7834\u635f\u3002\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.68,\"reason\":\"\u672b\u7aef\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u88c2\u7eb9\u3002\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.77,\"reason\":\"\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.77,\"reason\":\"\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.74,\"reason\":\"\u5916\u5f62\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002\"}]}",
+  "parsed": {
+   "object": {
+    "name": "\u6761\u7eb9\u5a01\u5316\u5377",
+    "material": "\u5a01\u5316\u997c\u5e72\uff0c\u53ef\u80fd\u542b\u5de7\u514b\u529b",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.5,
+     1.5
+    ],
+    "confidence": 0.52
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u7834\u635f\u3002"
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.68,
+     "reason": "\u672b\u7aef\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u88c2\u7eb9\u3002"
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.77,
+     "reason": "\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.77,
+     "reason": "\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.74,
+     "reason": "\u5916\u5f62\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002"
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"Rolled wafer stick\",\"material\":\"Crisp wafer with chocolate coating\",\"strength\":\"fragile\",\"safe_force_N\":[0.2,1.0],\"confidence\":0.63},\"regions\":[{\"id\":0,\"label\":\"fragile\",\"confidence\":0.59,\"reason\":\"Near the open rim, where the thin wafer is less supported.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.61,\"reason\":\"End appears intact, with no visible cracks or dents.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"Striped surface appears intact and consistent with the rest.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"Striped surface appears intact, with no visible damage.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Surface appears intact and similar to adjacent regions.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Rolled wafer stick",
+    "material": "Crisp wafer with chocolate coating",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.2,
+     1.0
+    ],
+    "confidence": 0.63
+   },
+   "regions": {
+    "0": {
+     "label": "fragile",
+     "confidence": 0.59,
+     "reason": "Near the open rim, where the thin wafer is less supported."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.61,
+     "reason": "End appears intact, with no visible cracks or dents."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "Striped surface appears intact and consistent with the rest."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "Striped surface appears intact, with no visible damage."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Surface appears intact and similar to adjacent regions."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

@@ -1,0 +1,77 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"wrinkled organic object\",\"material\":\"soft organic material\",\"strength\":\"fragile\",\"safe_force_N\":[0.2,1.5],\"confidence\":0.35},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"Wrinkled, uneven surface with no distinct weaker or stronger area visible.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "wrinkled organic object",
+    "material": "soft organic material",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.2,
+     1.5
+    ],
+    "confidence": 0.35
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "Wrinkled, uneven surface with no distinct weaker or stronger area visible."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"wrinkled organic object\",\"material\":\"soft organic material\",\"strength\":\"fragile\",\"safe_force_N\":[0.3,1.5],\"confidence\":0.43},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"Wrinkled surface appears similarly textured throughout, with no clearly weaker area.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "wrinkled organic object",
+    "material": "soft organic material",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.3,
+     1.5
+    ],
+    "confidence": 0.43
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "Wrinkled surface appears similarly textured throughout, with no clearly weaker area."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"wrinkled soft object\",\"material\":\"soft organic-looking material\",\"strength\":\"fragile\",\"safe_force_N\":[0.3,1.5],\"confidence\":0.35},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.55,\"reason\":\"Wrinkled surface appears broadly uniform, with no clearly weaker area.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "wrinkled soft object",
+    "material": "soft organic-looking material",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.3,
+     1.5
+    ],
+    "confidence": 0.35
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.55,
+     "reason": "Wrinkled surface appears broadly uniform, with no clearly weaker area."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

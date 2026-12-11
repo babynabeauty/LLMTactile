@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"\u5706\u67f1\u5f62\u6728\u5757\",\"material\":\"\u6728\u6750\uff08\u63a8\u6d4b\uff09\",\"strength\":\"strong\",\"safe_force_N\":[5,10],\"confidence\":0.45},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"\u9876\u90e8\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"\u5e95\u90e8\u4fa7\u9762\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002\"}]}",
+  "parsed": {
+   "object": {
+    "name": "\u5706\u67f1\u5f62\u6728\u5757",
+    "material": "\u6728\u6750\uff08\u63a8\u6d4b\uff09",
+    "strength": "strong",
+    "safe_force_N": [
+     5.0,
+     10.0
+    ],
+    "confidence": 0.45
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "\u9876\u90e8\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "\u5e95\u90e8\u4fa7\u9762\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002"
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"\u5706\u67f1\u4f53\",\"material\":\"\u6728\u8d28\uff0c\u5177\u4f53\u6750\u8d28\u4e0d\u786e\u5b9a\",\"strength\":\"strong\",\"safe_force_N\":[5,15],\"confidence\":0.5},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"\u9876\u90e8\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u51f9\u9677\u6216\u88c2\u7eb9\u3002\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u8584\u5f31\u5904\u3002\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"\u8868\u9762\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"\u5e95\u90e8\u4fa7\u9762\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002\"}]}",
+  "parsed": {
+   "object": {
+    "name": "\u5706\u67f1\u4f53",
+    "material": "\u6728\u8d28\uff0c\u5177\u4f53\u6750\u8d28\u4e0d\u786e\u5b9a",
+    "strength": "strong",
+    "safe_force_N": [
+     5.0,
+     15.0
+    ],
+    "confidence": 0.5
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "\u9876\u90e8\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u51f9\u9677\u6216\u88c2\u7eb9\u3002"
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "\u8868\u9762\u5747\u5300\uff0c\u672a\u89c1\u660e\u663e\u8584\u5f31\u5904\u3002"
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "\u8868\u9762\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "\u5e95\u90e8\u4fa7\u9762\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002"
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"Cylindrical block\",\"material\":\"Wood-like material\",\"strength\":\"strong\",\"safe_force_N\":[5,15],\"confidence\":0.57},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Flat top appears intact, with no visible cracks.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.83,\"reason\":\"Smooth lower surface with no visible damage.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.84,\"reason\":\"Uniform surface with no visible dents or cracks.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.84,\"reason\":\"Smooth side with no visible weak spots.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.83,\"reason\":\"Lower side appears intact and uniform.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Cylindrical block",
+    "material": "Wood-like material",
+    "strength": "strong",
+    "safe_force_N": [
+     5.0,
+     15.0
+    ],
+    "confidence": 0.57
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Flat top appears intact, with no visible cracks."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.83,
+     "reason": "Smooth lower surface with no visible damage."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.84,
+     "reason": "Uniform surface with no visible dents or cracks."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.84,
+     "reason": "Smooth side with no visible weak spots."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.83,
+     "reason": "Lower side appears intact and uniform."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

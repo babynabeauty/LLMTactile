@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"Crayon box\",\"material\":\"Thin paperboard with crayons inside\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.65},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.64,\"reason\":\"Upper box panels appear intact and similarly thin.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.63,\"reason\":\"Lower panels and edges show no obvious damage.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.66,\"reason\":\"Lower printed panels appear intact.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.64,\"reason\":\"Broad printed panels show no visible dents or creases.\"},{\"id\":4,\"label\":\"fragile\",\"confidence\":0.76,\"reason\":\"Thin projecting top flap can bend easily.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Crayon box",
+    "material": "Thin paperboard with crayons inside",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.65
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.64,
+     "reason": "Upper box panels appear intact and similarly thin."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.63,
+     "reason": "Lower panels and edges show no obvious damage."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.66,
+     "reason": "Lower printed panels appear intact."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.64,
+     "reason": "Broad printed panels show no visible dents or creases."
+    },
+    "4": {
+     "label": "fragile",
+     "confidence": 0.76,
+     "reason": "Thin projecting top flap can bend easily."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"Crayon box\",\"material\":\"Thin paperboard with crayons inside\",\"strength\":\"fragile\",\"safe_force_N\":[0.5,2.0],\"confidence\":0.65},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.63,\"reason\":\"Upper paperboard panels appear intact.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Lower panels appear intact and supported by the box contents.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Paperboard panels show no obvious damage.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Front and side panels appear intact.\"},{\"id\":4,\"label\":\"fragile\",\"confidence\":0.79,\"reason\":\"Thin projecting hanging tab and top flap can bend easily.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Crayon box",
+    "material": "Thin paperboard with crayons inside",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.5,
+     2.0
+    ],
+    "confidence": 0.65
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.63,
+     "reason": "Upper paperboard panels appear intact."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Lower panels appear intact and supported by the box contents."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Paperboard panels show no obvious damage."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Front and side panels appear intact."
+    },
+    "4": {
+     "label": "fragile",
+     "confidence": 0.79,
+     "reason": "Thin projecting hanging tab and top flap can bend easily."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"Crayon box\",\"material\":\"Thin printed cardboard\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.55},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"Upper box panels and folded edges appear intact.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"Lower cardboard panels show no obvious damage.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.66,\"reason\":\"Lower side and broad panels appear intact.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.67,\"reason\":\"Printed middle panels have no visible dents or creases.\"},{\"id\":4,\"label\":\"fragile\",\"confidence\":0.78,\"reason\":\"Thin projecting top flap can bend easily.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Crayon box",
+    "material": "Thin printed cardboard",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.55
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "Upper box panels and folded edges appear intact."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "Lower cardboard panels show no obvious damage."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.66,
+     "reason": "Lower side and broad panels appear intact."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.67,
+     "reason": "Printed middle panels have no visible dents or creases."
+    },
+    "4": {
+     "label": "fragile",
+     "confidence": 0.78,
+     "reason": "Thin projecting top flap can bend easily."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"Eggplant\",\"material\":\"Flesh and skin, with a green stem and calyx\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.72},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.88,\"reason\":\"Smooth, intact purple skin over the main body.\"},{\"id\":1,\"label\":\"strong\",\"confidence\":0.75,\"reason\":\"Thick green stem appears firmer than the flesh.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.84,\"reason\":\"Smooth, unmarked skin on the body.\"},{\"id\":3,\"label\":\"fragile\",\"confidence\":0.55,\"reason\":\"Small discolored mark nearby may indicate a bruise.\"},{\"id\":4,\"label\":\"fragile\",\"confidence\":0.69,\"reason\":\"Thin green calyx leaves could crease or tear under pressure.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Eggplant",
+    "material": "Flesh and skin, with a green stem and calyx",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.72
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.88,
+     "reason": "Smooth, intact purple skin over the main body."
+    },
+    "1": {
+     "label": "strong",
+     "confidence": 0.75,
+     "reason": "Thick green stem appears firmer than the flesh."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.84,
+     "reason": "Smooth, unmarked skin on the body."
+    },
+    "3": {
+     "label": "fragile",
+     "confidence": 0.55,
+     "reason": "Small discolored mark nearby may indicate a bruise."
+    },
+    "4": {
+     "label": "fragile",
+     "confidence": 0.69,
+     "reason": "Thin green calyx leaves could crease or tear under pressure."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"eggplant\",\"material\":\"plant tissue\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.65},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.84,\"reason\":\"Smooth, intact flesh with no obvious dents.\"},{\"id\":1,\"label\":\"fragile\",\"confidence\":0.77,\"reason\":\"Thin protruding stem could bend or break.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"Smooth side of the flesh with no visible damage.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Rounded flesh; a small mark is visible nearby.\"},{\"id\":4,\"label\":\"fragile\",\"confidence\":0.72,\"reason\":\"Thin leafy calyx around the narrow neck.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "eggplant",
+    "material": "plant tissue",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.65
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.84,
+     "reason": "Smooth, intact flesh with no obvious dents."
+    },
+    "1": {
+     "label": "fragile",
+     "confidence": 0.77,
+     "reason": "Thin protruding stem could bend or break."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "Smooth side of the flesh with no visible damage."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Rounded flesh; a small mark is visible nearby."
+    },
+    "4": {
+     "label": "fragile",
+     "confidence": 0.72,
+     "reason": "Thin leafy calyx around the narrow neck."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"Eggplant\",\"material\":\"Flesh with skin, leafy calyx, and stem\",\"strength\":\"normal\",\"safe_force_N\":[1,3],\"confidence\":0.75},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.87,\"reason\":\"Smooth, plump skin with no obvious damage.\"},{\"id\":1,\"label\":\"strong\",\"confidence\":0.78,\"reason\":\"Thick stem appears firmer than the surrounding flesh.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"Smooth skin with no visible dents or bruising.\"},{\"id\":3,\"label\":\"fragile\",\"confidence\":0.58,\"reason\":\"Small dark mark may indicate a blemish or bruise.\"},{\"id\":4,\"label\":\"fragile\",\"confidence\":0.73,\"reason\":\"Thin leafy calyx can crease or tear under pressure.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Eggplant",
+    "material": "Flesh with skin, leafy calyx, and stem",
+    "strength": "normal",
+    "safe_force_N": [
+     1.0,
+     3.0
+    ],
+    "confidence": 0.75
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.87,
+     "reason": "Smooth, plump skin with no obvious damage."
+    },
+    "1": {
+     "label": "strong",
+     "confidence": 0.78,
+     "reason": "Thick stem appears firmer than the surrounding flesh."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "Smooth skin with no visible dents or bruising."
+    },
+    "3": {
+     "label": "fragile",
+     "confidence": 0.58,
+     "reason": "Small dark mark may indicate a blemish or bruise."
+    },
+    "4": {
+     "label": "fragile",
+     "confidence": 0.73,
+     "reason": "Thin leafy calyx can crease or tear under pressure."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

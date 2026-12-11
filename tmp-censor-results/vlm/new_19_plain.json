@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"rectangular wooden block\",\"material\":\"wood\",\"strength\":\"strong\",\"safe_force_N\":[10,40],\"confidence\":0.87},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.86,\"reason\":\"Uniform wood surface with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.81,\"reason\":\"Solid-looking lower wood surface with minor natural markings.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"Lower wood surface has a small knot but no visible damage.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.84,\"reason\":\"Exposed end grain appears intact and solid.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.86,\"reason\":\"Wood grain appears intact without visible cracks or dents.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "rectangular wooden block",
+    "material": "wood",
+    "strength": "strong",
+    "safe_force_N": [
+     10.0,
+     40.0
+    ],
+    "confidence": 0.87
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.86,
+     "reason": "Uniform wood surface with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.81,
+     "reason": "Solid-looking lower wood surface with minor natural markings."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "Lower wood surface has a small knot but no visible damage."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.84,
+     "reason": "Exposed end grain appears intact and solid."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.86,
+     "reason": "Wood grain appears intact without visible cracks or dents."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"wooden block\",\"material\":\"wood\",\"strength\":\"strong\",\"safe_force_N\":[10,30],\"confidence\":0.88},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.86,\"reason\":\"Solid-looking wood with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.84,\"reason\":\"Wood surface appears intact near the base.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"Small grain marks, with no obvious cracks or damage.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.85,\"reason\":\"Exposed end grain appears intact and solid.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.87,\"reason\":\"Continuous wood grain with no visible damage.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "wooden block",
+    "material": "wood",
+    "strength": "strong",
+    "safe_force_N": [
+     10.0,
+     30.0
+    ],
+    "confidence": 0.88
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.86,
+     "reason": "Solid-looking wood with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.84,
+     "reason": "Wood surface appears intact near the base."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "Small grain marks, with no obvious cracks or damage."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.85,
+     "reason": "Exposed end grain appears intact and solid."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.87,
+     "reason": "Continuous wood grain with no visible damage."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"rectangular wooden block\",\"material\":\"wood\",\"strength\":\"strong\",\"safe_force_N\":[10,30],\"confidence\":0.82},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.85,\"reason\":\"Solid wood surface with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.82,\"reason\":\"Solid lower surface with no obvious damage.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"Wood grain and a small mark; no clear structural weakness.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.83,\"reason\":\"Flat, solid end grain with no visible cracks.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.83,\"reason\":\"Solid wood face with no obvious damage.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "rectangular wooden block",
+    "material": "wood",
+    "strength": "strong",
+    "safe_force_N": [
+     10.0,
+     30.0
+    ],
+    "confidence": 0.82
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.85,
+     "reason": "Solid wood surface with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.82,
+     "reason": "Solid lower surface with no obvious damage."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "Wood grain and a small mark; no clear structural weakness."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.83,
+     "reason": "Flat, solid end grain with no visible cracks."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.83,
+     "reason": "Solid wood face with no obvious damage."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

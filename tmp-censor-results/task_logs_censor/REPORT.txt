@@ -1,0 +1,11 @@
+censor-A1 execution report
+
+32 new objects; 96/96 answers parsed successfully. Frontend tests: 40 passed. All geometry checks passed (max bbox error 2.11 mm). Sheets and label plot visually checked.
+
+MODEL PROVENANCE: The exact supplied command leaves --model unset. All 96 logs report gpt-6.1-terra, reasoning effort xhigh, not Astra. The unchanged plotting script hardcodes Astra in its title; that title does not identify the actual model. Do not treat this run as an Astra baseline.
+
+Pear new_05 region4 is not visible in the four views and is not assigned a label. Soft objects have one region only; the plot uses shared five-column layout, so columns1-4 are not applicable. Soft hints match the supplied script and config _default.
+
+Force ranges are visual model priors, not measured safety thresholds. Original outputs preserved without relabeling.
+
+The main checkout had unrelated local modifications and could not safely pull. Executed fetched github/main commit 8d1e86160de18d4e9a97db2ece514fb795dd413f in isolated worktree codex/censor-a1-20261211. Shared existing assets and Python environment; PYTHONPATH set to isolated source.

@@ -1,0 +1,77 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"rabbit toy\",\"material\":\"soft material, possibly fabric with stuffing\",\"strength\":\"strong\",\"safe_force_N\":[0,8],\"confidence\":0.48},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"The toy appears intact, with no visible damage or unusually weak area.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "rabbit toy",
+    "material": "soft material, possibly fabric with stuffing",
+    "strength": "strong",
+    "safe_force_N": [
+     0.0,
+     8.0
+    ],
+    "confidence": 0.48
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "The toy appears intact, with no visible damage or unusually weak area."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"Stuffed rabbit toy\",\"material\":\"Plush fabric and soft stuffing\",\"strength\":\"strong\",\"safe_force_N\":[5,10],\"confidence\":0.52},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Soft-looking body with no visible tears, dents, or damaged areas.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Stuffed rabbit toy",
+    "material": "Plush fabric and soft stuffing",
+    "strength": "strong",
+    "safe_force_N": [
+     5.0,
+     10.0
+    ],
+    "confidence": 0.52
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Soft-looking body with no visible tears, dents, or damaged areas."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"Soft rabbit toy\",\"material\":\"Soft foam or rubber\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.55},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.76,\"reason\":\"The region covers the toy; no obvious damage or localized weakness is visible.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Soft rabbit toy",
+    "material": "Soft foam or rubber",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.55
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.76,
+     "reason": "The region covers the toy; no obvious damage or localized weakness is visible."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"\u5706\u67f1\u5f62\u7bee\u7b52\",\"material\":\"\u7591\u4f3c\u7f16\u7ec7\u7ea4\u7ef4\",\"strength\":\"normal\",\"safe_force_N\":[2,5],\"confidence\":0.48},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"\u8868\u9762\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"\u4fa7\u58c1\u7eb9\u7406\u5747\u5300\uff0c\u65e0\u660e\u663e\u51f9\u9677\u3002\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.68,\"reason\":\"\u7b52\u53e3\u8fb9\u7f18\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u7834\u635f\u3002\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"\u4fa7\u58c1\u5f62\u72b6\u5e73\u6574\uff0c\u65e0\u660e\u663e\u635f\u4f24\u3002\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"\u4fa7\u58c1\u7eb9\u7406\u5747\u5300\uff0c\u65e0\u660e\u663e\u7834\u635f\u3002\"}]}",
+  "parsed": {
+   "object": {
+    "name": "\u5706\u67f1\u5f62\u7bee\u7b52",
+    "material": "\u7591\u4f3c\u7f16\u7ec7\u7ea4\u7ef4",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     5.0
+    ],
+    "confidence": 0.48
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "\u8868\u9762\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "\u4fa7\u58c1\u7eb9\u7406\u5747\u5300\uff0c\u65e0\u660e\u663e\u51f9\u9677\u3002"
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.68,
+     "reason": "\u7b52\u53e3\u8fb9\u7f18\u5b8c\u6574\uff0c\u672a\u89c1\u660e\u663e\u7834\u635f\u3002"
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "\u4fa7\u58c1\u5f62\u72b6\u5e73\u6574\uff0c\u65e0\u660e\u663e\u635f\u4f24\u3002"
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "\u4fa7\u58c1\u7eb9\u7406\u5747\u5300\uff0c\u65e0\u660e\u663e\u7834\u635f\u3002"
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"Decorative cylindrical container\",\"material\":\"Possibly ceramic\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.4},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"Surface appears intact, with no visible cracks or dents.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Outer wall appears uniform and undamaged.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"Rim and inner wall show no obvious damage.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Outer wall appears intact and similar to surrounding areas.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Outer wall shows no visible cracks or dents.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Decorative cylindrical container",
+    "material": "Possibly ceramic",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.4
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "Surface appears intact, with no visible cracks or dents."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Outer wall appears uniform and undamaged."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "Rim and inner wall show no obvious damage."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Outer wall appears intact and similar to surrounding areas."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Outer wall shows no visible cracks or dents."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"patterned cup\",\"material\":\"possibly paperboard\",\"strength\":\"normal\",\"safe_force_N\":[2,5],\"confidence\":0.42},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Uniform surface with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Lower wall appears intact and uniform.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.68,\"reason\":\"Rim and inner surface show no visible damage.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Lower wall has no visible dents or creases.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Wall appears intact and similar to surrounding areas.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "patterned cup",
+    "material": "possibly paperboard",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     5.0
+    ],
+    "confidence": 0.42
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Uniform surface with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Lower wall appears intact and uniform."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.68,
+     "reason": "Rim and inner surface show no visible damage."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Lower wall has no visible dents or creases."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Wall appears intact and similar to surrounding areas."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

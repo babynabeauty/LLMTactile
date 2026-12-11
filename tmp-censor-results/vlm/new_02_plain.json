@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"apple\",\"material\":\"apple flesh and skin\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.65},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.76,\"reason\":\"Smooth skin with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.74,\"reason\":\"Skin appears intact, with no clear bruising.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"Smooth lower surface with no obvious dents.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Surface appears intact; no distinct weak area is visible.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"Skin appears smooth and undamaged.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "apple",
+    "material": "apple flesh and skin",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.65
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.76,
+     "reason": "Smooth skin with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.74,
+     "reason": "Skin appears intact, with no clear bruising."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "Smooth lower surface with no obvious dents."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Surface appears intact; no distinct weak area is visible."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "Skin appears smooth and undamaged."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"Apple\",\"material\":\"Apple skin and flesh\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.62},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"Smooth red skin with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"Intact surface with no obvious bruising.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.76,\"reason\":\"Smooth lower surface without visible damage.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Natural top indentation; no clear bruise or break.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.77,\"reason\":\"Intact skin and natural curvature without obvious damage.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Apple",
+    "material": "Apple skin and flesh",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.62
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "Smooth red skin with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "Intact surface with no obvious bruising."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.76,
+     "reason": "Smooth lower surface without visible damage."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Natural top indentation; no clear bruise or break."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.77,
+     "reason": "Intact skin and natural curvature without obvious damage."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"apple\",\"material\":\"apple skin and flesh\",\"strength\":\"normal\",\"safe_force_N\":[0.5,2.5],\"confidence\":0.65},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"Smooth skin with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"Intact surface without visible bruising or dents.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.74,\"reason\":\"Smooth lower surface with no obvious damage.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Natural top indentation; no obvious damage.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.74,\"reason\":\"Intact skin, including the natural indentation near the stem.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "apple",
+    "material": "apple skin and flesh",
+    "strength": "normal",
+    "safe_force_N": [
+     0.5,
+     2.5
+    ],
+    "confidence": 0.65
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "Smooth skin with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "Intact surface without visible bruising or dents."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.74,
+     "reason": "Smooth lower surface with no obvious damage."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Natural top indentation; no obvious damage."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.74,
+     "reason": "Intact skin, including the natural indentation near the stem."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

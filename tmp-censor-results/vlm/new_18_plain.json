@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"Jell-O gelatin box\",\"material\":\"thin paperboard\",\"strength\":\"fragile\",\"safe_force_N\":[0.5,2],\"confidence\":0.68},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.76,\"reason\":\"Printed paperboard panel; no obvious damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Side panel appears intact, with no visible dents.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.74,\"reason\":\"Side panel appears intact and similar to the other panels.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Side panel shows no obvious damage.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.76,\"reason\":\"Printed paperboard panel appears intact.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Jell-O gelatin box",
+    "material": "thin paperboard",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.5,
+     2.0
+    ],
+    "confidence": 0.68
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.76,
+     "reason": "Printed paperboard panel; no obvious damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Side panel appears intact, with no visible dents."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.74,
+     "reason": "Side panel appears intact and similar to the other panels."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Side panel shows no obvious damage."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.76,
+     "reason": "Printed paperboard panel appears intact."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"Jell-O gelatin box\",\"material\":\"thin paperboard carton\",\"strength\":\"fragile\",\"safe_force_N\":[0.3,1.5],\"confidence\":0.55},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Flat printed panel with no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Side panel appears intact and uncreased.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Side panel appears intact and uncreased.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Side panel shows no obvious dents or tears.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Printed panel appears intact, with no obvious creases.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Jell-O gelatin box",
+    "material": "thin paperboard carton",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.3,
+     1.5
+    ],
+    "confidence": 0.55
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Flat printed panel with no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Side panel appears intact and uncreased."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Side panel appears intact and uncreased."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Side panel shows no obvious dents or tears."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Printed panel appears intact, with no obvious creases."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"Jell-O gelatin box\",\"material\":\"thin paperboard carton\",\"strength\":\"fragile\",\"safe_force_N\":[0.5,2.0],\"confidence\":0.65},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"Flat paperboard panel; no visible damage.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Printed carton surface near an edge; no clear damage.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.76,\"reason\":\"Printed side panel appears intact.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"Side panel appears intact, with no obvious creases.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"Printed top panel appears intact.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Jell-O gelatin box",
+    "material": "thin paperboard carton",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.5,
+     2.0
+    ],
+    "confidence": 0.65
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "Flat paperboard panel; no visible damage."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Printed carton surface near an edge; no clear damage."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.76,
+     "reason": "Printed side panel appears intact."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "Side panel appears intact, with no obvious creases."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "Printed top panel appears intact."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

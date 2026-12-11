@@ -1,0 +1,122 @@
+[
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"pear\",\"material\":\"fruit flesh and skin\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.62},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Narrow stem end; no clear damage to surrounding skin.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Rounded surface with no obvious bruising.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Smooth, intact surface with no visible dents.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Broad, smooth surface with no obvious damage.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "pear",
+    "material": "fruit flesh and skin",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.62
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Narrow stem end; no clear damage to surrounding skin."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Rounded surface with no obvious bruising."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Smooth, intact surface with no visible dents."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Broad, smooth surface with no obvious damage."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"pear\",\"material\":\"fruit flesh and skin\",\"strength\":\"normal\",\"safe_force_N\":[1,3],\"confidence\":0.65},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.66,\"reason\":\"Narrow end appears intact, with no clear bruising.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Rounded surface shows no obvious damage.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"Smooth skin with no visible dents or bruises.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"Broad surface appears intact and evenly colored.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "pear",
+    "material": "fruit flesh and skin",
+    "strength": "normal",
+    "safe_force_N": [
+     1.0,
+     3.0
+    ],
+    "confidence": 0.65
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.66,
+     "reason": "Narrow end appears intact, with no clear bruising."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Rounded surface shows no obvious damage."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "Smooth skin with no visible dents or bruises."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "Broad surface appears intact and evenly colored."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"pear\",\"material\":\"fruit flesh with skin\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.66},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.72,\"reason\":\"Narrow end has a small stem mark; surrounding skin appears intact.\"},{\"id\":1,\"label\":\"normal\",\"confidence\":0.68,\"reason\":\"Rounded surface has slight natural markings but no clear bruise.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"Smooth skin with no visible damage.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"Broad surface appears intact and free of obvious bruising.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "pear",
+    "material": "fruit flesh with skin",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.66
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.72,
+     "reason": "Narrow end has a small stem mark; surrounding skin appears intact."
+    },
+    "1": {
+     "label": "normal",
+     "confidence": 0.68,
+     "reason": "Rounded surface has slight natural markings but no clear bruise."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "Smooth skin with no visible damage."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "Broad surface appears intact and free of obvious bruising."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

@@ -1,0 +1,25 @@
+/usr/local/bin/codex exec --skip-git-repo-check --sandbox read-only Reply with the single word: ok
+
+ok
+Reading additional input from stdin...
+2026-12-11T14:03:15.964842Z  WARN codex_skills::interface: ignoring interface.icon_small: icon path with '..' must resolve under plugin assets/
+2026-12-11T14:03:15.965513Z  WARN codex_skills::interface: ignoring interface.icon_large: icon path with '..' must resolve under plugin assets/
+OpenAI Codex v0.162.1
+--------
+workdir: /tmp/tmpdi72fd6q
+model: gpt-6.1-terra
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: xhigh
+reasoning summaries: none
+session id: 01a2656a-4c35-7001-8ede-a29c08a0bf34
+--------
+user
+Reply with the single word: ok
+2026-12-11T14:03:16.484986Z  WARN codex_skills::interface: ignoring interface.icon_small: icon path with '..' must resolve under plugin assets/
+2026-12-11T14:03:16.485016Z  WARN codex_skills::interface: ignoring interface.icon_large: icon path with '..' must resolve under plugin assets/
+codex
+ok
+tokens used
+8,814

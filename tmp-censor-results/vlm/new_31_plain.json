@@ -1,0 +1,77 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"Soft block\",\"material\":\"Foam-like material, uncertain\",\"strength\":\"normal\",\"safe_force_N\":[0.5,3.0],\"confidence\":0.35},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Uniform surface with no visible damage, dents, or weak areas.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Soft block",
+    "material": "Foam-like material, uncertain",
+    "strength": "normal",
+    "safe_force_N": [
+     0.5,
+     3.0
+    ],
+    "confidence": 0.35
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Uniform surface with no visible damage, dents, or weak areas."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"Soft block\",\"material\":\"Unknown soft material\",\"strength\":\"fragile\",\"safe_force_N\":[0.5,1.5],\"confidence\":0.2},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Uniform surface with no visible damage or locally weak features.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Soft block",
+    "material": "Unknown soft material",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.5,
+     1.5
+    ],
+    "confidence": 0.2
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Uniform surface with no visible damage or locally weak features."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"soft block\",\"material\":\"unknown soft material\",\"strength\":\"fragile\",\"safe_force_N\":[0.2,1.5],\"confidence\":0.25},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Uniform surface with no visible damage or weaker areas.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "soft block",
+    "material": "unknown soft material",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.2,
+     1.5
+    ],
+    "confidence": 0.25
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Uniform surface with no visible damage or weaker areas."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

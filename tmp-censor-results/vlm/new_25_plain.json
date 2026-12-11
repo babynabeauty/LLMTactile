@@ -1,0 +1,77 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"Kitchen sponge\",\"material\":\"Foam with an abrasive scouring layer\",\"strength\":\"strong\",\"safe_force_N\":[5,10],\"confidence\":0.55},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"Uniform surface with no visible tears, dents, or weak spots.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Kitchen sponge",
+    "material": "Foam with an abrasive scouring layer",
+    "strength": "strong",
+    "safe_force_N": [
+     5.0,
+     10.0
+    ],
+    "confidence": 0.55
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "Uniform surface with no visible tears, dents, or weak spots."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"Two-layer sponge\",\"material\":\"Foam with a green scouring layer\",\"strength\":\"normal\",\"safe_force_N\":[2,5],\"confidence\":0.48},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Uniform surface with no visible tears, dents, or damaged areas.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Two-layer sponge",
+    "material": "Foam with a green scouring layer",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     5.0
+    ],
+    "confidence": 0.48
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Uniform surface with no visible tears, dents, or damaged areas."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"Kitchen sponge\",\"material\":\"Foam with a scouring pad\",\"strength\":\"strong\",\"safe_force_N\":[5,10],\"confidence\":0.6},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"Uniform surface with no visible tears, dents, or damaged areas.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Kitchen sponge",
+    "material": "Foam with a scouring pad",
+    "strength": "strong",
+    "safe_force_N": [
+     5.0,
+     10.0
+    ],
+    "confidence": 0.6
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "Uniform surface with no visible tears, dents, or damaged areas."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

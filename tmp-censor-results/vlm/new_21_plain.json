@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"Small cylindrical bottle\",\"material\":\"Plastic\",\"strength\":\"normal\",\"safe_force_N\":[2,5],\"confidence\":0.57},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.69,\"reason\":\"Smooth central bottle wall with no visible damage.\"},{\"id\":1,\"label\":\"strong\",\"confidence\":0.77,\"reason\":\"Short, thick-looking cap supported by the neck.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"Smooth bottle wall near the upper edge of the label.\"},{\"id\":3,\"label\":\"strong\",\"confidence\":0.65,\"reason\":\"Rounded base is likely reinforced by its shape.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.58,\"reason\":\"Smooth upper body with no visible damage.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Small cylindrical bottle",
+    "material": "Plastic",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     5.0
+    ],
+    "confidence": 0.57
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.69,
+     "reason": "Smooth central bottle wall with no visible damage."
+    },
+    "1": {
+     "label": "strong",
+     "confidence": 0.77,
+     "reason": "Short, thick-looking cap supported by the neck."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "Smooth bottle wall near the upper edge of the label."
+    },
+    "3": {
+     "label": "strong",
+     "confidence": 0.65,
+     "reason": "Rounded base is likely reinforced by its shape."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.58,
+     "reason": "Smooth upper body with no visible damage."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"Plastic bottle\",\"material\":\"Plastic\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.67},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"Smooth labeled sidewall; no visible damage.\"},{\"id\":1,\"label\":\"strong\",\"confidence\":0.86,\"reason\":\"Small, rigid-looking cap and neck.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.77,\"reason\":\"Smooth sidewall with no visible dents or creases.\"},{\"id\":3,\"label\":\"strong\",\"confidence\":0.67,\"reason\":\"Rounded base appears thicker and more supported.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.71,\"reason\":\"Smooth upper body with no visible damage.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Plastic bottle",
+    "material": "Plastic",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.67
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "Smooth labeled sidewall; no visible damage."
+    },
+    "1": {
+     "label": "strong",
+     "confidence": 0.86,
+     "reason": "Small, rigid-looking cap and neck."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.77,
+     "reason": "Smooth sidewall with no visible dents or creases."
+    },
+    "3": {
+     "label": "strong",
+     "confidence": 0.67,
+     "reason": "Rounded base appears thicker and more supported."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.71,
+     "reason": "Smooth upper body with no visible damage."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"\u5c0f\u5851\u6599\u74f6\",\"material\":\"\u5851\u6599\",\"strength\":\"normal\",\"safe_force_N\":[2,5],\"confidence\":0.59},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"\u767d\u8272\u74f6\u8eab\u8868\u9762\u5e73\u6574\uff0c\u7eff\u8272\u6807\u8bb0\u65e0\u660e\u663e\u7834\u635f\u3002\"},{\"id\":1,\"label\":\"strong\",\"confidence\":0.82,\"reason\":\"\u767d\u8272\u74f6\u76d6\u5f62\u72b6\u7d27\u51d1\uff0c\u7ed3\u6784\u8f83\u539a\u5b9e\u3002\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"\u74f6\u8eab\u4e0a\u90e8\u8868\u9762\u5e73\u6574\uff0c\u65e0\u660e\u663e\u51f9\u9677\u3002\"},{\"id\":3,\"label\":\"strong\",\"confidence\":0.7,\"reason\":\"\u5e95\u90e8\u8fb9\u7f18\u5f2f\u66f2\uff0c\u7ed3\u6784\u76f8\u5bf9\u7a33\u56fa\u3002\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.62,\"reason\":\"\u9ec4\u8272\u74f6\u80a9\u5706\u6da6\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002\"}]}",
+  "parsed": {
+   "object": {
+    "name": "\u5c0f\u5851\u6599\u74f6",
+    "material": "\u5851\u6599",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     5.0
+    ],
+    "confidence": 0.59
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "\u767d\u8272\u74f6\u8eab\u8868\u9762\u5e73\u6574\uff0c\u7eff\u8272\u6807\u8bb0\u65e0\u660e\u663e\u7834\u635f\u3002"
+    },
+    "1": {
+     "label": "strong",
+     "confidence": 0.82,
+     "reason": "\u767d\u8272\u74f6\u76d6\u5f62\u72b6\u7d27\u51d1\uff0c\u7ed3\u6784\u8f83\u539a\u5b9e\u3002"
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "\u74f6\u8eab\u4e0a\u90e8\u8868\u9762\u5e73\u6574\uff0c\u65e0\u660e\u663e\u51f9\u9677\u3002"
+    },
+    "3": {
+     "label": "strong",
+     "confidence": 0.7,
+     "reason": "\u5e95\u90e8\u8fb9\u7f18\u5f2f\u66f2\uff0c\u7ed3\u6784\u76f8\u5bf9\u7a33\u56fa\u3002"
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.62,
+     "reason": "\u9ec4\u8272\u74f6\u80a9\u5706\u6da6\uff0c\u672a\u89c1\u660e\u663e\u635f\u4f24\u3002"
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

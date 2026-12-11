@@ -1,0 +1,77 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"soft ball\",\"material\":\"soft material, visually indeterminate\",\"strength\":\"normal\",\"safe_force_N\":[0.5,3.0],\"confidence\":0.35},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.85,\"reason\":\"Uniform spherical surface with no visible damage or weak areas.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "soft ball",
+    "material": "soft material, visually indeterminate",
+    "strength": "normal",
+    "safe_force_N": [
+     0.5,
+     3.0
+    ],
+    "confidence": 0.35
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.85,
+     "reason": "Uniform spherical surface with no visible damage or weak areas."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"soft ball\",\"material\":\"possibly foam or soft rubber\",\"strength\":\"normal\",\"safe_force_N\":[2,4],\"confidence\":0.35},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.8,\"reason\":\"Smooth, uniform surface with no visible damage or weaker areas.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "soft ball",
+    "material": "possibly foam or soft rubber",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     4.0
+    ],
+    "confidence": 0.35
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.8,
+     "reason": "Smooth, uniform surface with no visible damage or weaker areas."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"soft blue ball\",\"material\":\"unknown soft material\",\"strength\":\"fragile\",\"safe_force_N\":[0.5,1.5],\"confidence\":0.25},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.75,\"reason\":\"Smooth, uniform surface with no visible dents, marks, or weak areas.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "soft blue ball",
+    "material": "unknown soft material",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.5,
+     1.5
+    ],
+    "confidence": 0.25
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.75,
+     "reason": "Smooth, uniform surface with no visible dents, marks, or weak areas."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

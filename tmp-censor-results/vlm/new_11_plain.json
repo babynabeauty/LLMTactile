@@ -1,0 +1,137 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"Plastic bottle\",\"material\":\"Thin plastic, likely PET\",\"strength\":\"normal\",\"safe_force_N\":[0.5,3],\"confidence\":0.67},\"regions\":[{\"id\":0,\"label\":\"strong\",\"confidence\":0.69,\"reason\":\"Rounded base appears more rigid than the bottle walls.\"},{\"id\":1,\"label\":\"strong\",\"confidence\":0.91,\"reason\":\"Rigid screw cap and narrow neck.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.77,\"reason\":\"Plain side wall with no visible damage.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.74,\"reason\":\"Curved shoulder shows no visible damage.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.77,\"reason\":\"Plain side wall with no visible damage.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Plastic bottle",
+    "material": "Thin plastic, likely PET",
+    "strength": "normal",
+    "safe_force_N": [
+     0.5,
+     3.0
+    ],
+    "confidence": 0.67
+   },
+   "regions": {
+    "0": {
+     "label": "strong",
+     "confidence": 0.69,
+     "reason": "Rounded base appears more rigid than the bottle walls."
+    },
+    "1": {
+     "label": "strong",
+     "confidence": 0.91,
+     "reason": "Rigid screw cap and narrow neck."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.77,
+     "reason": "Plain side wall with no visible damage."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.74,
+     "reason": "Curved shoulder shows no visible damage."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.77,
+     "reason": "Plain side wall with no visible damage."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"Plastic bottle\",\"material\":\"Plastic, likely PET\",\"strength\":\"normal\",\"safe_force_N\":[1,4],\"confidence\":0.6},\"regions\":[{\"id\":0,\"label\":\"strong\",\"confidence\":0.67,\"reason\":\"Rounded base appears more rigid than the bottle walls.\"},{\"id\":1,\"label\":\"strong\",\"confidence\":0.9,\"reason\":\"Small, thick cap and neck provide rigid support.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"Smooth side wall with no visible damage.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Curved shoulder shows no visible damage or reinforcement.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"Smooth side wall with no visible dents or creases.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Plastic bottle",
+    "material": "Plastic, likely PET",
+    "strength": "normal",
+    "safe_force_N": [
+     1.0,
+     4.0
+    ],
+    "confidence": 0.6
+   },
+   "regions": {
+    "0": {
+     "label": "strong",
+     "confidence": 0.67,
+     "reason": "Rounded base appears more rigid than the bottle walls."
+    },
+    "1": {
+     "label": "strong",
+     "confidence": 0.9,
+     "reason": "Small, thick cap and neck provide rigid support."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "Smooth side wall with no visible damage."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Curved shoulder shows no visible damage or reinforcement."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "Smooth side wall with no visible dents or creases."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"Plastic bottle\",\"material\":\"Plastic\",\"strength\":\"normal\",\"safe_force_N\":[2,5],\"confidence\":0.63},\"regions\":[{\"id\":0,\"label\":\"strong\",\"confidence\":0.58,\"reason\":\"Rounded base provides more structural support than the side walls.\"},{\"id\":1,\"label\":\"strong\",\"confidence\":0.85,\"reason\":\"Rigid cap and narrow neck resist squeezing.\"},{\"id\":2,\"label\":\"normal\",\"confidence\":0.69,\"reason\":\"Smooth bottle wall with no visible damage.\"},{\"id\":3,\"label\":\"normal\",\"confidence\":0.65,\"reason\":\"Curved shoulder has no visible damage or obvious reinforcement.\"},{\"id\":4,\"label\":\"normal\",\"confidence\":0.69,\"reason\":\"Smooth bottle wall with no visible damage.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Plastic bottle",
+    "material": "Plastic",
+    "strength": "normal",
+    "safe_force_N": [
+     2.0,
+     5.0
+    ],
+    "confidence": 0.63
+   },
+   "regions": {
+    "0": {
+     "label": "strong",
+     "confidence": 0.58,
+     "reason": "Rounded base provides more structural support than the side walls."
+    },
+    "1": {
+     "label": "strong",
+     "confidence": 0.85,
+     "reason": "Rigid cap and narrow neck resist squeezing."
+    },
+    "2": {
+     "label": "normal",
+     "confidence": 0.69,
+     "reason": "Smooth bottle wall with no visible damage."
+    },
+    "3": {
+     "label": "normal",
+     "confidence": 0.65,
+     "reason": "Curved shoulder has no visible damage or obvious reinforcement."
+    },
+    "4": {
+     "label": "normal",
+     "confidence": 0.69,
+     "reason": "Smooth bottle wall with no visible damage."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]

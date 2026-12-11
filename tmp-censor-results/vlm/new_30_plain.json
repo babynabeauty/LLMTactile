@@ -1,0 +1,77 @@
+[
+ {
+  "repeat": 0,
+  "raw": "{\"object\":{\"name\":\"Fluted hollow object\",\"material\":\"Soft foam or rubber, uncertain\",\"strength\":\"fragile\",\"safe_force_N\":[0.5,1.5],\"confidence\":0.35},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.7,\"reason\":\"Uniform surface with no visible tears, dents, or damaged areas.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Fluted hollow object",
+    "material": "Soft foam or rubber, uncertain",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.5,
+     1.5
+    ],
+    "confidence": 0.35
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.7,
+     "reason": "Uniform surface with no visible tears, dents, or damaged areas."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 2,
+  "raw": "{\"object\":{\"name\":\"Hollow fluted soft object\",\"material\":\"Soft deformable material, possibly foam or gel\",\"strength\":\"fragile\",\"safe_force_N\":[0.3,1.5],\"confidence\":0.52},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.78,\"reason\":\"Uniform fluted wall with no visible damage or distinctly weaker areas.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Hollow fluted soft object",
+    "material": "Soft deformable material, possibly foam or gel",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.3,
+     1.5
+    ],
+    "confidence": 0.52
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.78,
+     "reason": "Uniform fluted wall with no visible damage or distinctly weaker areas."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ },
+ {
+  "repeat": 1,
+  "raw": "{\"object\":{\"name\":\"Fluted hollow mold\",\"material\":\"Soft, rubber-like material\",\"strength\":\"fragile\",\"safe_force_N\":[0.2,1.5],\"confidence\":0.36},\"regions\":[{\"id\":0,\"label\":\"normal\",\"confidence\":0.73,\"reason\":\"Uniform fluted wall with no visible cracks, dents, or bruises.\"}]}",
+  "parsed": {
+   "object": {
+    "name": "Fluted hollow mold",
+    "material": "Soft, rubber-like material",
+    "strength": "fragile",
+    "safe_force_N": [
+     0.2,
+     1.5
+    ],
+    "confidence": 0.36
+   },
+   "regions": {
+    "0": {
+     "label": "normal",
+     "confidence": 0.73,
+     "reason": "Uniform fluted wall with no visible cracks, dents, or bruises."
+    }
+   },
+   "missing": []
+  },
+  "error": null
+ }
+]
