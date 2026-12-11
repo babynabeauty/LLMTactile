@@ -1,0 +1,594 @@
+{
+ "table": [
+  {
+   "split": "train",
+   "objects": "old 16",
+   "privileged": 0.7465277777777778,
+   "n": 288,
+   "located": 0.7395833333333334
+  },
+  {
+   "split": "train",
+   "objects": "new 32",
+   "privileged": 0.2791666666666667,
+   "n": 480,
+   "located": 0.2791666666666667
+  },
+  {
+   "split": "train",
+   "objects": "all 48",
+   "privileged": 0.4544270833333333,
+   "n": 768,
+   "located": 0.4518229166666667
+  },
+  {
+   "split": "test",
+   "objects": "old 16",
+   "privileged": 0.59375,
+   "n": 192,
+   "located": 0.59375
+  },
+  {
+   "split": "test",
+   "objects": "new 32",
+   "privileged": 0.1579861111111111,
+   "n": 576,
+   "located": 0.1597222222222222
+  },
+  {
+   "split": "test",
+   "objects": "all 48",
+   "privileged": 0.2669270833333333,
+   "n": 768,
+   "located": 0.2682291666666667
+  }
+ ],
+ "objects": {
+  "012_strawberry": {
+   "split": "train",
+   "outcomes": {
+    "held": 22,
+    "lost_hold": 2
+   },
+   "privileged": 0.9166666666666666,
+   "located": 0.9166666666666666,
+   "loc_err_mm": 1.343224739042802,
+   "not_located": 0
+  },
+  "015_peach": {
+   "split": "train",
+   "outcomes": {
+    "held": 22,
+    "lost_hold": 1,
+    "lost_lift": 1
+   },
+   "privileged": 0.9166666666666666,
+   "located": 0.9166666666666666,
+   "loc_err_mm": 1.1401626145297927,
+   "not_located": 0
+  },
+  "014_lemon": {
+   "split": "train",
+   "outcomes": {
+    "held": 24
+   },
+   "privileged": 1.0,
+   "located": 1.0,
+   "loc_err_mm": 0.9957375764697011,
+   "not_located": 0
+  },
+  "new_01": {
+   "split": "train",
+   "outcomes": {
+    "never_touched": 24
+   },
+   "privileged": 0.0,
+   "located": 0.0,
+   "loc_err_mm": 21.92265669003214,
+   "not_located": 0
+  },
+  "new_02": {
+   "split": "train",
+   "outcomes": {
+    "no_lift": 3,
+    "held": 21
+   },
+   "privileged": 0.875,
+   "located": 0.875,
+   "loc_err_mm": 0.7432916238292725,
+   "not_located": 0
+  },
+  "new_03": {
+   "split": "train",
+   "outcomes": {
+    "held": 11,
+    "no_lift": 5,
+    "lost_hold": 8
+   },
+   "privileged": 0.4583333333333333,
+   "located": 0.4583333333333333,
+   "loc_err_mm": 0.8355115910266576,
+   "not_located": 0
+  },
+  "new_04": {
+   "split": "train",
+   "outcomes": {
+    "lost_lift": 9,
+    "held": 6,
+    "lost_hold": 9
+   },
+   "privileged": 0.25,
+   "located": 0.25,
+   "loc_err_mm": 1.0519993030592507,
+   "not_located": 0
+  },
+  "new_06": {
+   "split": "train",
+   "outcomes": {
+    "never_touched": 5,
+    "lost_lift": 13,
+    "lost_close": 4,
+    "held": 2
+   },
+   "privileged": 0.08333333333333333,
+   "located": 0.08333333333333333,
+   "loc_err_mm": 3.672988846044254,
+   "not_located": 0
+  },
+  "paper_cup": {
+   "split": "train",
+   "outcomes": {
+    "held": 22,
+    "lost_close": 2
+   },
+   "privileged": 0.9166666666666666,
+   "located": 0.9166666666666666,
+   "loc_err_mm": 2.784382160449454,
+   "not_located": 0
+  },
+  "glass_cup": {
+   "split": "train",
+   "outcomes": {
+    "held": 24
+   },
+   "privileged": 1.0,
+   "located": 1.0,
+   "loc_err_mm": 4.305294249195126,
+   "not_located": 0
+  },
+  "teacup": {
+   "split": "train",
+   "outcomes": {
+    "held": 24
+   },
+   "privileged": 1.0,
+   "located": 1.0,
+   "loc_err_mm": 8.161655216597701,
+   "not_located": 0
+  },
+  "new_10": {
+   "split": "train",
+   "outcomes": {
+    "held": 24
+   },
+   "privileged": 1.0,
+   "located": 1.0,
+   "loc_err_mm": 7.63456588791009,
+   "not_located": 0
+  },
+  "new_11": {
+   "split": "train",
+   "outcomes": {
+    "pre_touch": 24
+   },
+   "privileged": 0.0,
+   "located": 0.0,
+   "loc_err_mm": 5.949048557676804,
+   "not_located": 0
+  },
+  "new_12": {
+   "split": "train",
+   "outcomes": {
+    "pre_touch": 24
+   },
+   "privileged": 0.0,
+   "located": 0.0,
+   "loc_err_mm": 3.4828350180331675,
+   "not_located": 0
+  },
+  "new_14": {
+   "split": "train",
+   "outcomes": {
+    "never_touched": 24
+   },
+   "privileged": 0.0,
+   "located": 0.0,
+   "loc_err_mm": 2.779893993747516,
+   "not_located": 0
+  },
+  "new_16": {
+   "split": "train",
+   "outcomes": {
+    "pre_touch": 24
+   },
+   "privileged": 0.0,
+   "located": 0.0,
+   "loc_err_mm": 4.217991111369756,
+   "not_located": 0
+  },
+  "056_tennis_ball": {
+   "split": "train",
+   "outcomes": {
+    "held": 23,
+    "no_lift": 1
+   },
+   "privileged": 1.0,
+   "located": 0.9583333333333334,
+   "loc_err_mm": 0.12605697158566703,
+   "not_located": 0
+  },
+  "061_foam_brick": {
+   "split": "train",
+   "outcomes": {
+    "held": 24
+   },
+   "privileged": 1.0,
+   "located": 1.0,
+   "loc_err_mm": 2.155466523704105,
+   "not_located": 0
+  },
+  "005_tomato_soup_can": {
+   "split": "train",
+   "outcomes": {
+    "held": 14,
+    "no_lift": 8,
+    "lost_lift": 2
+   },
+   "privileged": 0.5833333333333334,
+   "located": 0.5833333333333334,
+   "loc_err_mm": 5.240043439578154,
+   "not_located": 0
+  },
+  "new_17": {
+   "split": "train",
+   "outcomes": {
+    "lost_lift": 24
+   },
+   "privileged": 0.0,
+   "located": 0.0,
+   "loc_err_mm": 3.7822878659460604,
+   "not_located": 0
+  },
+  "new_19": {
+   "split": "train",
+   "outcomes": {
+    "lost_close": 24
+   },
+   "privileged": 0.0,
+   "located": 0.0,
+   "loc_err_mm": 10.510465970780178,
+   "not_located": 0
+  },
+  "new_21": {
+   "split": "train",
+   "outcomes": {
+    "never_touched": 16,
+    "held": 8
+   },
+   "privileged": 0.3333333333333333,
+   "located": 0.3333333333333333,
+   "loc_err_mm": 4.371755074972445,
+   "not_located": 0
+  },
+  "new_22": {
+   "split": "train",
+   "outcomes": {
+    "pre_touch": 24
+   },
+   "privileged": 0.0,
+   "located": 0.0,
+   "loc_err_mm": 11.349465930984428,
+   "not_located": 0
+  },
+  "new_24": {
+   "split": "train",
+   "outcomes": {
+    "pre_touch": 24
+   },
+   "privileged": 0.0,
+   "located": 0.0,
+   "loc_err_mm": 6.7794918557372155,
+   "not_located": 0
+  },
+  "bread_cinnamon_roll_rigid": {
+   "split": "train",
+   "outcomes": {
+    "held": 1,
+    "lost_lift": 22,
+    "lost_hold": 1
+   },
+   "privileged": 0.041666666666666664,
+   "located": 0.041666666666666664,
+   "loc_err_mm": 1.540671217644305,
+   "not_located": 0
+  },
+  "bread_braid_rigid": {
+   "split": "train",
+   "outcomes": {
+    "held": 10,
+    "lost_lift": 11,
+    "never_touched": 1,
+    "lost_hold": 2
+   },
+   "privileged": 0.4583333333333333,
+   "located": 0.4166666666666667,
+   "loc_err_mm": 2.547765946473339,
+   "not_located": 0
+  },
+  "bread_kaiser_rigid": {
+   "split": "train",
+   "outcomes": {
+    "lost_lift": 20,
+    "held": 3,
+    "lost_hold": 1
+   },
+   "privileged": 0.125,
+   "located": 0.125,
+   "loc_err_mm": 2.242504827946827,
+   "not_located": 0
+  },
+  "new_25": {
+   "split": "train",
+   "outcomes": {
+    "lost_hold": 2,
+    "lost_lift": 17,
+    "never_touched": 3,
+    "held": 2
+   },
+   "privileged": 0.08333333333333333,
+   "located": 0.08333333333333333,
+   "loc_err_mm": 6.048010387575958,
+   "not_located": 0
+  },
+  "new_28": {
+   "split": "train",
+   "outcomes": {
+    "never_touched": 10,
+    "lost_lift": 6,
+    "held": 5,
+    "lost_close": 3
+   },
+   "privileged": 0.20833333333333334,
+   "located": 0.20833333333333334,
+   "loc_err_mm": 4.557592792356159,
+   "not_located": 0
+  },
+  "new_30": {
+   "split": "train",
+   "outcomes": {
+    "lost_lift": 13,
+    "no_lift": 1,
+    "held": 8,
+    "lost_hold": 2
+   },
+   "privileged": 0.3333333333333333,
+   "located": 0.3333333333333333,
+   "loc_err_mm": 2.856529764347719,
+   "not_located": 0
+  },
+  "new_31": {
+   "split": "train",
+   "outcomes": {
+    "held": 24
+   },
+   "privileged": 1.0,
+   "located": 1.0,
+   "loc_err_mm": 3.3520180641460087,
+   "not_located": 0
+  },
+  "new_32": {
+   "split": "train",
+   "outcomes": {
+    "held": 23,
+    "lost_close": 1
+   },
+   "privileged": 0.9583333333333334,
+   "located": 0.9583333333333334,
+   "loc_err_mm": 0.32801117133534863,
+   "not_located": 0
+  },
+  "018_plum": {
+   "split": "test",
+   "outcomes": {
+    "held": 47,
+    "lost_hold": 1
+   },
+   "privileged": 0.9791666666666666,
+   "located": 0.9791666666666666,
+   "loc_err_mm": 0.6143631634893734,
+   "not_located": 0
+  },
+  "new_05": {
+   "split": "test",
+   "outcomes": {
+    "lost_hold": 20,
+    "lost_lift": 17,
+    "held": 8,
+    "no_lift": 3
+   },
+   "privileged": 0.16666666666666666,
+   "located": 0.16666666666666666,
+   "loc_err_mm": 5.656650054208228,
+   "not_located": 0
+  },
+  "new_07": {
+   "split": "test",
+   "outcomes": {
+    "lost_lift": 33,
+    "pre_touch": 7,
+    "lost_hold": 4,
+    "never_touched": 4
+   },
+   "privileged": 0.0,
+   "located": 0.0,
+   "loc_err_mm": 23.670316494150057,
+   "not_located": 0
+  },
+  "new_08": {
+   "split": "test",
+   "outcomes": {
+    "lost_hold": 31,
+    "lost_lift": 17
+   },
+   "privileged": 0.0,
+   "located": 0.0,
+   "loc_err_mm": 3.7140817806762403,
+   "not_located": 0
+  },
+  "lightbulb": {
+   "split": "test",
+   "outcomes": {
+    "held": 40,
+    "lost_close": 7,
+    "lost_hold": 1
+   },
+   "privileged": 0.8333333333333334,
+   "located": 0.8333333333333334,
+   "loc_err_mm": 2.2827961586590853,
+   "not_located": 0
+  },
+  "new_13": {
+   "split": "test",
+   "outcomes": {
+    "pre_touch": 48
+   },
+   "privileged": 0.0,
+   "located": 0.0,
+   "loc_err_mm": 5.803468120651247,
+   "not_located": 0
+  },
+  "new_15": {
+   "split": "test",
+   "outcomes": {
+    "lost_close": 33,
+    "never_touched": 10,
+    "held": 4,
+    "lost_lift": 1
+   },
+   "privileged": 0.08333333333333333,
+   "located": 0.08333333333333333,
+   "loc_err_mm": 4.502141522097508,
+   "not_located": 0
+  },
+  "new_09": {
+   "split": "test",
+   "outcomes": {
+    "held": 48
+   },
+   "privileged": 1.0,
+   "located": 1.0,
+   "loc_err_mm": 3.9213455173210225,
+   "not_located": 0
+  },
+  "goose_egg_lying": {
+   "split": "test",
+   "outcomes": {
+    "held": 27,
+    "never_touched": 4,
+    "lost_hold": 10,
+    "lost_lift": 6,
+    "lost_close": 1
+   },
+   "privileged": 0.5625,
+   "located": 0.5625,
+   "loc_err_mm": 2.0656962008714874,
+   "not_located": 0
+  },
+  "new_23": {
+   "split": "test",
+   "outcomes": {
+    "pre_touch": 46,
+    "lost_close": 2
+   },
+   "privileged": 0.0,
+   "located": 0.0,
+   "loc_err_mm": 10.646491462913493,
+   "not_located": 0
+  },
+  "new_20": {
+   "split": "test",
+   "outcomes": {
+    "lost_lift": 12,
+    "lost_hold": 12,
+    "held": 23,
+    "lost_close": 1
+   },
+   "privileged": 0.4791666666666667,
+   "located": 0.4791666666666667,
+   "loc_err_mm": 1.0923141614217304,
+   "not_located": 0
+  },
+  "new_18": {
+   "split": "test",
+   "outcomes": {
+    "lost_lift": 40,
+    "never_touched": 8
+   },
+   "privileged": 0.0,
+   "located": 0.0,
+   "loc_err_mm": 4.4214385906533495,
+   "not_located": 0
+  },
+  "bread_sesame_ring_rigid": {
+   "split": "test",
+   "outcomes": {
+    "never_touched": 47,
+    "lost_close": 1
+   },
+   "privileged": 0.0,
+   "located": 0.0,
+   "loc_err_mm": 3.62617892409412,
+   "not_located": 0
+  },
+  "new_27": {
+   "split": "test",
+   "outcomes": {
+    "lost_hold": 14,
+    "lost_lift": 4,
+    "lost_close": 13,
+    "held": 6,
+    "no_lift": 11
+   },
+   "privileged": 0.10416666666666667,
+   "located": 0.125,
+   "loc_err_mm": 2.354526403863805,
+   "not_located": 0
+  },
+  "new_29": {
+   "split": "test",
+   "outcomes": {
+    "lost_lift": 36,
+    "lost_hold": 10,
+    "held": 2
+   },
+   "privileged": 0.041666666666666664,
+   "located": 0.041666666666666664,
+   "loc_err_mm": 1.2668567752126243,
+   "not_located": 0
+  },
+  "new_26": {
+   "split": "test",
+   "outcomes": {
+    "lost_lift": 31,
+    "lost_hold": 11,
+    "no_lift": 3,
+    "lost_close": 2,
+    "held": 1
+   },
+   "privileged": 0.020833333333333332,
+   "located": 0.020833333333333332,
+   "loc_err_mm": 3.4300988982189673,
+   "not_located": 0
+  }
+ }
+}
