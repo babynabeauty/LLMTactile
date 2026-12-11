@@ -787,3 +787,25 @@ def test_stereo_loc_uses_the_calibrated_wrist_intrinsics():
     assert v['resolution'] == [640, 480]
     assert np.allclose(K, v['intrinsics']) and abs(K[0, 2]-320) > 1
     assert np.allclose(X.K_of(dict(resolution=[640, 362], fov_y_deg=58.7)), X.intrinsics((640, 362), 58.7))
+
+
+def test_new_objects_sheets_lists_32_and_writes_what_vlm_query_reads(tmp_path):
+    """Task censor-A1: 32 new objects; rigid ones get 5 regions (default partition), deformable ones one region and
+    a hint; the summary entry has what vlm_query.py reads (regions.centroid, views.plain.regions_seen)."""
+    import trimesh
+    from risk_mvp.frontend import new_objects_sheets as NS
+    objs = NS.new_objects()
+    assert len(objs) == 32 and {o['group'] for o in objs} >= {NS.SOFT_GROUP}
+    hints = NS.soft_hints(objs)
+    assert len(hints) == 8 and '_default' not in hints
+    box = trimesh.creation.box(extents=[.06, .04, .1])
+    box.apply_translation([0, 0, .05])                      # bottom at z = 0, as the new models
+    rigid = next(o for o in objs if o['group'] != NS.SOFT_GROUP)
+    hull, part, info = NS.regions_of(rigid, box)
+    assert part.k == 5 and info['k'] == 5 and abs(hull.bounds.mean(0)).max() < 1e-6
+    rec = NS.summary_entry(rigid, part, {0, 2}, .5, 1., 'x.png')
+    assert len(rec['regions']['centroid']) == 5 and rec['views']['plain']['regions_seen'] == [0, 2] and rec['ok']
+    soft = next(o for o in objs if o['group'] == NS.SOFT_GROUP)
+    assert NS.regions_of(soft, box)[1] is None
+    rec = NS.summary_entry(soft, None, {0}, 4., None, 'y.png')
+    assert rec['regions']['centroid'] == [[0., 0., 0.]] and not rec['ok']
