@@ -1,0 +1,752 @@
+{
+  "branches": [
+    {
+      "condition": "L29: np.median(residual) < 0.002 and abs(np.median(radii) - widths.min() / 2) < 0.15 * widths.min()",
+      "value": "True",
+      "objects": {
+        "new_02": 3,
+        "paper_cup": 24,
+        "glass_cup": 24,
+        "teacup": 24,
+        "new_10": 24,
+        "new_12": 1,
+        "new_14": 23,
+        "new_16": 24,
+        "005_tomato_soup_can": 24,
+        "new_17": 24,
+        "new_21": 2,
+        "new_24": 24
+      }
+    },
+    {
+      "condition": "L29: np.median(residual) < 0.002 and abs(np.median(radii) - widths.min() / 2) < 0.15 * widths.min()",
+      "value": "False",
+      "objects": {
+        "012_strawberry": 24,
+        "015_peach": 24,
+        "014_lemon": 24,
+        "new_01": 24,
+        "new_02": 21,
+        "new_03": 24,
+        "new_04": 24,
+        "new_06": 24,
+        "new_11": 24,
+        "new_12": 23,
+        "new_14": 1,
+        "056_tennis_ball": 24,
+        "061_foam_brick": 24,
+        "new_19": 24,
+        "new_21": 22,
+        "new_22": 24,
+        "bread_cinnamon_roll_rigid": 24,
+        "bread_braid_rigid": 24,
+        "bread_kaiser_rigid": 24,
+        "new_25": 24,
+        "new_28": 7,
+        "new_30": 24,
+        "new_32": 24
+      }
+    },
+    {
+      "condition": "L20: len(xy) >= 12",
+      "value": "True",
+      "objects": {
+        "012_strawberry": 24,
+        "015_peach": 24,
+        "014_lemon": 24,
+        "new_01": 24,
+        "new_02": 24,
+        "new_03": 24,
+        "new_04": 24,
+        "new_06": 24,
+        "paper_cup": 24,
+        "glass_cup": 24,
+        "teacup": 24,
+        "new_10": 24,
+        "new_11": 24,
+        "new_12": 24,
+        "new_14": 24,
+        "new_16": 24,
+        "056_tennis_ball": 24,
+        "061_foam_brick": 24,
+        "005_tomato_soup_can": 24,
+        "new_17": 24,
+        "new_19": 24,
+        "new_21": 24,
+        "new_22": 24,
+        "new_24": 24,
+        "bread_cinnamon_roll_rigid": 24,
+        "bread_braid_rigid": 24,
+        "bread_kaiser_rigid": 24,
+        "new_25": 24,
+        "new_28": 7,
+        "new_30": 24,
+        "new_32": 24
+      }
+    },
+    {
+      "condition": "L20: len(xy) >= 12",
+      "value": "False",
+      "objects": {
+        "new_28": 17,
+        "new_31": 24
+      }
+    },
+    {
+      "condition": "L39: support.max() + support.min() > 0",
+      "value": "True",
+      "objects": {
+        "012_strawberry": 12,
+        "014_lemon": 8,
+        "new_01": 12,
+        "new_04": 14,
+        "teacup": 14,
+        "new_12": 12,
+        "new_14": 12,
+        "061_foam_brick": 12,
+        "new_19": 9,
+        "new_21": 9,
+        "new_22": 15,
+        "bread_cinnamon_roll_rigid": 1,
+        "bread_braid_rigid": 13,
+        "new_25": 11,
+        "new_28": 3,
+        "new_31": 11
+      }
+    },
+    {
+      "condition": "L39: support.max() + support.min() > 0",
+      "value": "False",
+      "objects": {
+        "012_strawberry": 12,
+        "015_peach": 1,
+        "014_lemon": 16,
+        "new_01": 12,
+        "new_04": 10,
+        "new_06": 1,
+        "teacup": 10,
+        "new_12": 12,
+        "new_14": 12,
+        "061_foam_brick": 12,
+        "new_19": 15,
+        "new_21": 15,
+        "new_22": 9,
+        "bread_cinnamon_roll_rigid": 1,
+        "bread_braid_rigid": 11,
+        "new_25": 13,
+        "new_28": 1,
+        "new_31": 13
+      }
+    },
+    {
+      "condition": "L34: elongated",
+      "value": "True",
+      "objects": {
+        "012_strawberry": 24,
+        "015_peach": 1,
+        "014_lemon": 24,
+        "new_01": 24,
+        "new_04": 24,
+        "new_06": 1,
+        "teacup": 24,
+        "new_12": 24,
+        "new_14": 24,
+        "061_foam_brick": 24,
+        "new_19": 24,
+        "new_21": 24,
+        "new_22": 24,
+        "bread_cinnamon_roll_rigid": 2,
+        "bread_braid_rigid": 24,
+        "new_25": 24,
+        "new_28": 4,
+        "new_31": 24
+      }
+    },
+    {
+      "condition": "L34: elongated",
+      "value": "False",
+      "objects": {
+        "015_peach": 23,
+        "new_02": 24,
+        "new_03": 24,
+        "new_06": 23,
+        "paper_cup": 24,
+        "glass_cup": 24,
+        "new_10": 24,
+        "new_11": 24,
+        "new_16": 24,
+        "056_tennis_ball": 24,
+        "005_tomato_soup_can": 24,
+        "new_17": 24,
+        "new_24": 24,
+        "bread_cinnamon_roll_rigid": 22,
+        "bread_kaiser_rigid": 24,
+        "new_28": 20,
+        "new_30": 24,
+        "new_32": 24
+      }
+    },
+    {
+      "condition": "L48: obs['height'] / widths.min() < 0.8",
+      "value": "True",
+      "objects": {
+        "new_01": 24,
+        "new_12": 24,
+        "new_17": 24,
+        "new_22": 24,
+        "bread_cinnamon_roll_rigid": 24,
+        "bread_braid_rigid": 24,
+        "bread_kaiser_rigid": 24,
+        "new_25": 24,
+        "new_30": 24,
+        "new_31": 24
+      }
+    },
+    {
+      "condition": "L48: obs['height'] / widths.min() < 0.8",
+      "value": "False",
+      "objects": {
+        "012_strawberry": 24,
+        "015_peach": 24,
+        "014_lemon": 24,
+        "new_02": 24,
+        "new_03": 24,
+        "new_04": 24,
+        "new_06": 24,
+        "paper_cup": 24,
+        "glass_cup": 24,
+        "teacup": 24,
+        "new_10": 24,
+        "new_11": 24,
+        "new_14": 24,
+        "new_16": 24,
+        "056_tennis_ball": 24,
+        "061_foam_brick": 24,
+        "005_tomato_soup_can": 24,
+        "new_19": 24,
+        "new_21": 24,
+        "new_24": 24,
+        "new_28": 24,
+        "new_32": 24
+      }
+    },
+    {
+      "condition": "L53 expression: elongated",
+      "value": "True",
+      "objects": {
+        "012_strawberry": 24,
+        "015_peach": 1,
+        "014_lemon": 24,
+        "new_04": 24,
+        "new_06": 1,
+        "teacup": 24,
+        "new_14": 24,
+        "061_foam_brick": 24,
+        "new_19": 24,
+        "new_21": 24,
+        "new_28": 4
+      }
+    },
+    {
+      "condition": "L53 expression: elongated",
+      "value": "False",
+      "objects": {
+        "015_peach": 23,
+        "new_02": 24,
+        "new_03": 24,
+        "new_06": 23,
+        "paper_cup": 24,
+        "glass_cup": 24,
+        "new_10": 24,
+        "new_11": 24,
+        "new_16": 24,
+        "056_tennis_ball": 24,
+        "005_tomato_soup_can": 24,
+        "new_24": 24,
+        "new_28": 20,
+        "new_32": 24
+      }
+    },
+    {
+      "condition": "L54 expression: elongated",
+      "value": "True",
+      "objects": {
+        "012_strawberry": 24,
+        "015_peach": 1,
+        "014_lemon": 24,
+        "new_04": 24,
+        "new_06": 1,
+        "teacup": 24,
+        "new_14": 24,
+        "061_foam_brick": 24,
+        "new_19": 24,
+        "new_21": 24,
+        "new_28": 4
+      }
+    },
+    {
+      "condition": "L54 expression: elongated",
+      "value": "False",
+      "objects": {
+        "015_peach": 23,
+        "new_02": 24,
+        "new_03": 24,
+        "new_06": 23,
+        "paper_cup": 24,
+        "glass_cup": 24,
+        "new_10": 24,
+        "new_11": 24,
+        "new_16": 24,
+        "056_tennis_ball": 24,
+        "005_tomato_soup_can": 24,
+        "new_24": 24,
+        "new_28": 20,
+        "new_32": 24
+      }
+    },
+    {
+      "condition": "L58: obs['height'] / widths.min() > 1.4",
+      "value": "True",
+      "objects": {
+        "glass_cup": 24,
+        "new_10": 24,
+        "new_11": 24,
+        "new_14": 24,
+        "005_tomato_soup_can": 24,
+        "new_19": 24,
+        "new_21": 24,
+        "new_28": 24
+      }
+    },
+    {
+      "condition": "L58: obs['height'] / widths.min() > 1.4",
+      "value": "False",
+      "objects": {
+        "012_strawberry": 24,
+        "015_peach": 24,
+        "014_lemon": 24,
+        "new_02": 24,
+        "new_03": 24,
+        "new_04": 24,
+        "new_06": 24,
+        "paper_cup": 24,
+        "teacup": 24,
+        "new_16": 24,
+        "056_tennis_ball": 24,
+        "061_foam_brick": 24,
+        "new_24": 24,
+        "new_32": 24
+      }
+    },
+    {
+      "condition": "L72: widths.min() > 0.09 and obs['height'] / widths.min() >= 0.8",
+      "value": "True",
+      "objects": {
+        "new_16": 24,
+        "new_24": 24
+      }
+    },
+    {
+      "condition": "L72: widths.min() > 0.09 and obs['height'] / widths.min() >= 0.8",
+      "value": "False",
+      "objects": {
+        "012_strawberry": 24,
+        "015_peach": 24,
+        "014_lemon": 24,
+        "new_01": 24,
+        "new_02": 24,
+        "new_03": 24,
+        "new_04": 24,
+        "new_06": 24,
+        "paper_cup": 24,
+        "glass_cup": 24,
+        "teacup": 24,
+        "new_10": 24,
+        "new_11": 24,
+        "new_12": 24,
+        "new_14": 24,
+        "056_tennis_ball": 24,
+        "061_foam_brick": 24,
+        "005_tomato_soup_can": 24,
+        "new_17": 24,
+        "new_19": 24,
+        "new_21": 24,
+        "new_22": 24,
+        "bread_cinnamon_roll_rigid": 24,
+        "bread_braid_rigid": 24,
+        "bread_kaiser_rigid": 24,
+        "new_25": 24,
+        "new_28": 24,
+        "new_30": 24,
+        "new_31": 24,
+        "new_32": 24
+      }
+    },
+    {
+      "condition": "L85: report['outcome'] in ('pre_touch', 'table', 'ik_unreachable')",
+      "value": "True",
+      "objects": {}
+    },
+    {
+      "condition": "L85: report['outcome'] in ('pre_touch', 'table', 'ik_unreachable')",
+      "value": "False",
+      "objects": {}
+    }
+  ],
+  "aperture": {
+    "012_strawberry": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "015_peach": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "014_lemon": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_01": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_02": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_03": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_04": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_06": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "paper_cup": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "glass_cup": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "teacup": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_10": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_11": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_12": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_14": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_16": {
+      "min": 0.5,
+      "max": 0.5,
+      "mean": 0.5,
+      "nonzero": 24
+    },
+    "056_tennis_ball": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "061_foam_brick": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "005_tomato_soup_can": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_17": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_19": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_21": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_22": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_24": {
+      "min": 0.5,
+      "max": 0.5,
+      "mean": 0.5,
+      "nonzero": 24
+    },
+    "bread_cinnamon_roll_rigid": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "bread_braid_rigid": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "bread_kaiser_rigid": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_25": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_28": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_30": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_31": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    },
+    "new_32": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "nonzero": 0
+    }
+  },
+  "tall_inward": {
+    "012_strawberry": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "015_peach": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "014_lemon": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "new_01": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "new_02": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "new_03": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "new_04": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "new_06": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "paper_cup": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "glass_cup": {
+      "min_mm": 5.364019577228888,
+      "max_mm": 8.380977252198573,
+      "nonzero": 24
+    },
+    "teacup": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "new_10": {
+      "min_mm": 1.703023373364393,
+      "max_mm": 4.73052754992094,
+      "nonzero": 24
+    },
+    "new_11": {
+      "min_mm": 2.0571581804169625,
+      "max_mm": 5.048265127843912,
+      "nonzero": 24
+    },
+    "new_12": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "new_14": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "new_16": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "056_tennis_ball": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "061_foam_brick": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "005_tomato_soup_can": {
+      "min_mm": 18.03207708753278,
+      "max_mm": 20.827279744226587,
+      "nonzero": 24
+    },
+    "new_17": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "new_19": {
+      "min_mm": 16.918411156990455,
+      "max_mm": 19.089180233748614,
+      "nonzero": 24
+    },
+    "new_21": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "new_22": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "new_24": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "bread_cinnamon_roll_rigid": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "bread_braid_rigid": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "bread_kaiser_rigid": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "new_25": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "new_28": {
+      "min_mm": 30.05275654153268,
+      "max_mm": 32.97619956850821,
+      "nonzero": 24
+    },
+    "new_30": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "new_31": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    },
+    "new_32": {
+      "min_mm": 0.0,
+      "max_mm": 0.0,
+      "nonzero": 0
+    }
+  }
+}

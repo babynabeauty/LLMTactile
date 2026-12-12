@@ -1,0 +1,30 @@
+[38;5;226m[Genesis] [00:13:15] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [00:13:15] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [00:13:15] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [00:13:15] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [00:13:15] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [00:13:15] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [00:13:15] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [00:13:15] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+  new_01: held 0% of 12, 76 s
+  new_12: held 0% of 12, 32 s
+  new_17: held 100% of 12, 31 s
+  new_22: held 0% of 12, 78 s
+  bread_cinnamon_roll_rigid: held 8% of 12, 29 s
+  bread_braid_rigid: held 17% of 12, 54 s
+  bread_kaiser_rigid: held 17% of 12, 76 s
+  new_25: held 58% of 12, 30 s
+  new_30: held 92% of 12, 29 s
+  new_31: held 100% of 12, 21 s
+ALL                n=120  reach 75%  touch 52%  held 39%  (first attempt held 39%, attempts 1.27)  last outcome: held 47, table 30, pre_touch 19, lost_lift 14, lost_close 5, never_touched 3, lost_hold 2
+bread_braid_rigid  n= 12  reach 33%  touch 17%  held 17%  (first attempt held 17%, attempts 1.08)  last outcome: table 8, held 2, lost_close 1, never_touched 1
+bread_cinnamon_roll_rigid n= 12  reach 100%  touch 100%  held 8%  (first attempt held 8%, attempts 1.00)  last outcome: lost_lift 10, held 1, lost_hold 1
+bread_kaiser_rigid n= 12  reach 17%  touch 17%  held 17%  (first attempt held 17%, attempts 1.67)  last outcome: table 10, held 2
+new_01             n= 12  reach 42%  touch 25%  held 0%  (first attempt held 0%, attempts 2.75)  last outcome: table 7, lost_lift 3, never_touched 2
+new_12             n= 12  reach 100%  touch 0%  held 0%  (first attempt held 0%, attempts 1.00)  last outcome: pre_touch 8, lost_close 4
+new_17             n= 12  reach 100%  touch 100%  held 100%  (first attempt held 100%, attempts 1.00)  last outcome: held 12
+new_22             n= 12  reach 100%  touch 8%  held 0%  (first attempt held 0%, attempts 1.17)  last outcome: pre_touch 11, lost_lift 1
+new_25             n= 12  reach 58%  touch 58%  held 58%  (first attempt held 58%, attempts 1.00)  last outcome: held 7, table 5
+new_30             n= 12  reach 100%  touch 100%  held 92%  (first attempt held 92%, attempts 1.00)  last outcome: held 11, lost_hold 1
+new_31             n= 12  reach 100%  touch 100%  held 100%  (first attempt held 100%, attempts 1.00)  last outcome: held 12
+WROTE outputs/risk_mvp/frontend/dev/run10_flat_inward/results.json

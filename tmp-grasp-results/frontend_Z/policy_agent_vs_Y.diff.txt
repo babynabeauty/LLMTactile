@@ -1,0 +1,48 @@
+--- risk_mvp/frontend/policies/agent_Y.py	2026-12-12 23:00:38.403752774 +0800
++++ risk_mvp/frontend/policy.py	2026-12-13 00:31:47.523212051 +0800
+@@ -1,7 +1,9 @@
+ """Geometry-only grasp placement.
+ 
+ Center round caps independently of protrusions; approach elongated shapes across
+-their narrow axis. Low-aspect shapes share a tilted, inward-shifted wrap grasp.
++their narrow axis. Flat shapes share a tilted, inward-shifted wrap grasp.
++Tall bodies receive width-scaled inward placement; broad upright bodies use
++a shallow wrap with additional hand opening. All decisions use geometry only.
+ """
+ import numpy as np
+ from risk_mvp.frontend.api import library_pose
+@@ -39,7 +41,7 @@
+     return points, center, widths, yaw, elongated
+ 
+ 
+-def plan(obs):
++def placement(obs):
+     points, center, widths, yaw, elongated = geometry(obs)
+     # Low height relative to width: tilt for table clearance and bring the
+     # grasp axis inward so the fingertips engage the sides, not only the top.
+@@ -55,6 +57,25 @@
+     p['offset'] = p['offset'] + center + shift*np.array([np.cos(a), np.sin(a), 1.])
+     if obs['height'] / widths.min() > 1.4:
+         p['offset'][2] += .025
++        # Broader tall bodies need deeper opposing contact; narrow stems keep
++        # the original placement. The correction varies continuously with width.
++        inward = np.clip(widths.min() - .050, 0., .040)
++        p['offset'] -= inward*np.array([np.cos(a), np.sin(a), 0.])
++    return p
++
++
++def plan(obs):
++    p = placement(obs)
++    points, center, widths, yaw, _ = geometry(obs)
++    # Broad upright bodies share a shallow wrap. Half opening adds clearance
++    # without the full extra closing travel; flat bodies keep the flat grasp.
++    if widths.min() > .090 and obs['height'] / widths.min() >= .8:
++        tilt = -20
++        p = library_pose(dict(obs, points=points-center), 'wrap', yaw, tilt, 'M')
++        a = np.deg2rad(yaw)
++        p['offset'] += center - .040*np.array([np.cos(a), np.sin(a), 0.])
++        p['offset'][2] += .010
++        p['aperture'] = .5
+     return p
+ 
+ 

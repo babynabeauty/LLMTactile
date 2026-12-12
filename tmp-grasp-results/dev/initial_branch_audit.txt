@@ -1,0 +1,208 @@
+L27: np.median(residual) < 0.002 and abs(np.median(radii) - widths.min() / 2) < 0.15 * widths.min() True {'new_02': 3, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, 'new_10': 24, 'new_12': 1, 'new_14': 23, 'new_16': 24, '005_tomato_soup_can': 24, 'new_17': 24, 'new_21': 2, 'new_24': 24}
+L27: np.median(residual) < 0.002 and abs(np.median(radii) - widths.min() / 2) < 0.15 * widths.min() False {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'new_01': 24, 'new_02': 21, 'new_03': 24, 'new_04': 24, 'new_06': 24, 'new_11': 24, 'new_12': 23, 'new_14': 1, '056_tennis_ball': 24, '061_foam_brick': 24, 'new_19': 24, 'new_21': 22, 'new_22': 24, 'bread_cinnamon_roll_rigid': 24, 'bread_braid_rigid': 24, 'bread_kaiser_rigid': 24, 'new_25': 24, 'new_28': 7, 'new_30': 24, 'new_32': 24}
+L18: len(xy) >= 12 True {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'new_01': 24, 'new_02': 24, 'new_03': 24, 'new_04': 24, 'new_06': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, 'new_10': 24, 'new_11': 24, 'new_12': 24, 'new_14': 24, 'new_16': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24, 'new_17': 24, 'new_19': 24, 'new_21': 24, 'new_22': 24, 'new_24': 24, 'bread_cinnamon_roll_rigid': 24, 'bread_braid_rigid': 24, 'bread_kaiser_rigid': 24, 'new_25': 24, 'new_28': 7, 'new_30': 24, 'new_32': 24}
+L18: len(xy) >= 12 False {'new_28': 17, 'new_31': 24}
+L37: support.max() + support.min() > 0 True {'012_strawberry': 12, '014_lemon': 8, 'new_01': 12, 'new_04': 14, 'teacup': 14, 'new_12': 12, 'new_14': 12, '061_foam_brick': 12, 'new_19': 9, 'new_21': 9, 'new_22': 15, 'bread_cinnamon_roll_rigid': 1, 'bread_braid_rigid': 13, 'new_25': 11, 'new_28': 3, 'new_31': 11}
+L37: support.max() + support.min() > 0 False {'012_strawberry': 12, '015_peach': 1, '014_lemon': 16, 'new_01': 12, 'new_04': 10, 'new_06': 1, 'teacup': 10, 'new_12': 12, 'new_14': 12, '061_foam_brick': 12, 'new_19': 15, 'new_21': 15, 'new_22': 9, 'bread_cinnamon_roll_rigid': 1, 'bread_braid_rigid': 11, 'new_25': 13, 'new_28': 1, 'new_31': 13}
+L32: elongated True {'012_strawberry': 24, '015_peach': 1, '014_lemon': 24, 'new_01': 24, 'new_04': 24, 'new_06': 1, 'teacup': 24, 'new_12': 24, 'new_14': 24, '061_foam_brick': 24, 'new_19': 24, 'new_21': 24, 'new_22': 24, 'bread_cinnamon_roll_rigid': 2, 'bread_braid_rigid': 24, 'new_25': 24, 'new_28': 4, 'new_31': 24}
+L32: elongated False {'015_peach': 23, 'new_02': 24, 'new_03': 24, 'new_06': 23, 'paper_cup': 24, 'glass_cup': 24, 'new_10': 24, 'new_11': 24, 'new_16': 24, '056_tennis_ball': 24, '005_tomato_soup_can': 24, 'new_17': 24, 'new_24': 24, 'bread_cinnamon_roll_rigid': 22, 'bread_kaiser_rigid': 24, 'new_28': 20, 'new_30': 24, 'new_32': 24}
+L46: obs['height'] / widths.min() < 0.8 True {'new_01': 24, 'new_12': 24, 'new_17': 24, 'new_22': 24, 'bread_cinnamon_roll_rigid': 24, 'bread_braid_rigid': 24, 'bread_kaiser_rigid': 24, 'new_25': 24, 'new_30': 24, 'new_31': 24}
+L46: obs['height'] / widths.min() < 0.8 False {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'new_02': 24, 'new_03': 24, 'new_04': 24, 'new_06': 24, 'paper_cup': 24, 'glass_cup': 24, 'teacup': 24, 'new_10': 24, 'new_11': 24, 'new_14': 24, 'new_16': 24, '056_tennis_ball': 24, '061_foam_brick': 24, '005_tomato_soup_can': 24, 'new_19': 24, 'new_21': 24, 'new_24': 24, 'new_28': 24, 'new_32': 24}
+L56: obs['height'] / widths.min() > 1.4 True {'glass_cup': 24, 'new_10': 24, 'new_11': 24, 'new_14': 24, '005_tomato_soup_can': 24, 'new_19': 24, 'new_21': 24, 'new_28': 24}
+L56: obs['height'] / widths.min() > 1.4 False {'012_strawberry': 24, '015_peach': 24, '014_lemon': 24, 'new_02': 24, 'new_03': 24, 'new_04': 24, 'new_06': 24, 'paper_cup': 24, 'teacup': 24, 'new_16': 24, '056_tennis_ball': 24, '061_foam_brick': 24, 'new_24': 24, 'new_32': 24}
+L64: report['outcome'] in ('pre_touch', 'table', 'ik_unreachable') True {}
+L64: report['outcome'] in ('pre_touch', 'table', 'ik_unreachable') False {}
+APERTURE {
+ "012_strawberry": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "015_peach": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "014_lemon": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_01": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_02": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_03": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_04": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_06": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "paper_cup": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "glass_cup": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "teacup": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_10": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_11": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_12": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_14": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_16": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "056_tennis_ball": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "061_foam_brick": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "005_tomato_soup_can": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_17": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_19": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_21": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_22": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_24": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "bread_cinnamon_roll_rigid": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "bread_braid_rigid": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "bread_kaiser_rigid": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_25": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_28": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_30": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_31": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ },
+ "new_32": {
+  "min": 0.0,
+  "max": 0.0,
+  "mean": 0.0,
+  "nonzero": 0
+ }
+}

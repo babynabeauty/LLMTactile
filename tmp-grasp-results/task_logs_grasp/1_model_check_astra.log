@@ -1,0 +1,24 @@
+codex_agent.sh: model astra, reasoning effort medium
+Reading additional input from stdin...
+2026-12-12T15:36:03.319490Z  WARN codex_models_manager::model_info: Unknown model astra is used. This will use fallback model metadata.
+2026-12-12T15:36:03.329158Z  WARN codex_skills::interface: ignoring interface.icon_small: icon path with '..' must resolve under plugin assets/
+2026-12-12T15:36:03.329178Z  WARN codex_skills::interface: ignoring interface.icon_large: icon path with '..' must resolve under plugin assets/
+2026-12-12T15:36:03.401270Z  WARN codex_models_manager::model_info: Unknown model astra is used. This will use fallback model metadata.
+OpenAI Codex v0.162.1
+--------
+workdir: /tmp/tactile-Z-0aaa8b2
+model: astra
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a26ae5-98d1-7c53-a613-85c666c471b8
+--------
+user
+Reply with the single word: ok
+2026-12-12T15:36:03.460371Z  WARN codex_models_manager::model_info: Unknown model astra is used. This will use fallback model metadata.
+warning: Model metadata for `astra` not found. Defaulting to fallback metadata; this can degrade performance and cause issues.
+2026-12-12T15:36:04.655195Z  WARN codex_core::session::startup_prewarm: startup websocket prewarm setup failed: {"type":"error","status":400,"error":{"type":"invalid_request_error","message":"The 'astra' model is not supported when using Codex with a ChatGPT account.","code":"model_not_found","subreason":"model_not_in_accessible_catalog"}}
+ERROR: {"type":"error","status":400,"error":{"type":"invalid_request_error","message":"The 'astra' model is not supported when using Codex with a ChatGPT account.","code":"model_not_found","subreason":"model_not_in_accessible_catalog"}}
+ERROR: {"type":"error","status":400,"error":{"type":"invalid_request_error","message":"The 'astra' model is not supported when using Codex with a ChatGPT account.","code":"model_not_found","subreason":"model_not_in_accessible_catalog"}}

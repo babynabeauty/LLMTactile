@@ -1,0 +1,106 @@
+# 任务 Z 实验记录
+
+约束：仅修改 policy.py；所有抓取评价经 x5.py eval --，仅 train；不设置留出开关，不修改 hold 配置。默认种子为 0，确认均为每物体 24 个摆放。训练形状分析仅使用已提供的 obs_train_seed0.pkl。
+
+初始工作区已有 policy.py 与 risk_mvp/astra_model.py 修改；本轮不改 astra_model.py。初始策略备份 dev/initial_policy.py。
+
+|轮次|改动和原因|种子/摆放|reach/touch/held/first held|
+|---|---|---|---|
+|基线|固定模板（已有结果）|0/24|89.32 / 38.67 / 26.69 / 26.69%|
+|基线|上一轮 Y（已有结果）；宽物体 pre_touch 是主要待解问题|0/24|93.62 / 69.92 / 62.37 / 56.77%|
+|base_template_seed1|补齐同种子固定模板对照|1/24 (32 物体)|89.84 / 39.19 / 28.12 / 28.12%|
+|base_Y_seed1|补齐上一轮 Y 对照；初始策略双种子均已验证|1/24 (32 物体)|93.23 / 70.44 / 62.37 / 56.51%|
+|run01_wide_max|宽度>90mm aperture=1；花盆/笔筒预接触改善，但拿住仍为0；仅筛选|0/12 (4 物体)|100.00 / 33.33 / 0.00 / 0.00%|
+|run02_wide_wrap|宽物体最大张开+包裹，扁平-45度/其余-30度，内移25mm；筛选花盆75%、笔筒17%|0/12 (4 物体)|100.00 / 22.92 / 22.92 / 18.75%|
+|run03_wide_t20|宽物体非扁平倾角改-20度；筛选花盆92%、笔筒33%；仍需全量确认|0/12 (4 物体)|100.00 / 31.25 / 31.25 / 22.92%|
+|run04_wide_raise|统一抬高25mm：笔筒100%，花盆仅8%，总拿住率下降；不保留|0/12 (4 物体)|100.00 / 54.17 / 27.08 / 27.08%|
+|run05_wide_inward|撤销抬高；宽物体内移40mm，花盆100%、笔筒75%，全部首次成功；当前筛选最佳|0/12 (4 物体)|100.00 / 45.83 / 43.75 / 43.75%|
+|run06_wide_up10|宽物体内移40mm并抬高10mm；花盆/笔筒均100%，宽扁物体仍0；当前筛选最佳|0/12 (4 物体)|100.00 / 66.67 / 50.00 / 50.00%|
+|run07_ap_half|aperture降至0.5；花盆/笔筒均100%，与1.0持平；更小张开候选|0/12 (4 物体)|100.00 / 52.08 / 50.00 / 50.00%|
+|run08_ap_zero|同姿态关闭aperture：花盆/笔筒仍100%；当前收益不能归因于aperture，宽扁物体预接触变多|0/12 (4 物体)|100.00 / 50.00 / 50.00 / 50.00%|
+|run09_wide_t30_all|所有宽物体统一-30度：宽扁仍0、非扁平退步；不保留|0/12 (4 物体)|100.00 / 77.08 / 43.75 / 43.75%|
+|run10_flat_inward|扁平内移25mm，辫子面包17%、果冻92%；回归明显，淘汰|0/12 (10 物体)|75.00 / 52.50 / 39.17 / 39.17%|
+|confirm05_seed0|run05快照，全32物体确认，宽物体ap=1、内移40mm不抬高|0/24 (32 物体)|94.14 / 74.74 / 68.10 / 61.85%|
+|confirm05_seed1|同run05快照第二种子全量确认|1/24 (32 物体)|93.36 / 76.04 / 67.84 / 62.37%|
+|run11_tall_inward|高且细长统一内移15mm：木块67%但洗护瓶0%，严重回归；淘汰|0/12 (4 物体)|100.00 / 18.75 / 16.67 / 8.33%|
+|run12_tall_scaled|高物体按0.5*clip(窄宽-50mm,0,40mm)内移；木块33%、兔50%、洗护瓶67%，其他高物体无明显回归|0/12 (8 物体)|100.00 / 73.96 / 68.75 / 56.25%|
+|confirm07_seed0|run07全量默认种子确认：宽物体内移40mm、抬高10mm、ap=0.5|0/24 (32 物体)|93.75 / 76.17 / 68.62 / 62.50%|
+|run13_tall_scaled_more|高物体按clip(窄宽-50mm,0,40mm)内移；木块92%、兔75%，洗护瓶67%，杯类/汤罐100%；进入双种子全量确认|0/12 (8 物体)|100.00 / 80.21 / 79.17 / 64.58%|
+|confirm12_seed1|较弱高物体宽度补偿的种子1全量结果；用于比较，未单独完成双种子确认|1/24 (32 物体)|93.49 / 78.26 / 71.09 / 65.10%|
+|final|最终完整默认种子；宽直立ap=0.5，高物体连续宽度补偿，扁平恢复原策略|0/24 (32 物体)|93.49 / 78.26 / 72.14 / 65.76%|
+|final_seed1|同一最终源码完整第二种子；冻结后未修改|1/24 (32 物体)|92.97 / 77.73 / 71.09 / 64.32%|
+
+## 最终总结
+
+策略仅依赖带噪声点云的主体中心、水平支持宽度、长宽比和高宽比。保留原圆截面定心、窄轴朝向、扁平倾斜包裹与失败重试；高物体按窄宽连续向内补偿，宽且直立的物体采用 −20° 包裹、内移40 mm、抬高10 mm、aperture=0.5。未给计划设置 forces。
+
+所有最终评价均经 x5.py eval --，train、每物体24摆放、hold sufficient k=8；未运行或探索留出集。以下只是训练结果，不证明未见物体泛化，也不作为论文贡献已成立的结论。
+
+|种子|reach|touch|held|首次held|相对Y拿住提升|相对同种子两基线较好值的最大单物体退步|
+|---|---|---|---|---|---|---|
+|0|93.49%|78.26%|72.14%|65.76%|+9.77pp|12.50pp|
+|1|92.97%|77.73%|71.09%|64.32%|+8.72pp|12.50pp|
+
+种子0相对两基线较好值有退步的物体：new_17 12.50pp, new_21 12.50pp。
+种子1相对两基线较好值有退步的物体：bread_braid_rigid 12.50pp, bread_cinnamon_roll_rigid 12.50pp, new_11 4.17pp, new_21 4.17pp, new_25 4.17pp。
+
+最终源码 MD5：`9320e81a130ccd163e3d010fd3531e71`；两次完整评价保存的 policy_source 与当前 policy.py 完全相同，锁定文件摘要与基线一致。默认种子结果在 `dev/final`，种子1在 `dev/final_seed1`。
+
+在已完成双种子全量确认的版本中，最终版本在两个种子上都超过 run05，因此保留最终版本。run07仅完成默认种子、run12仅完成种子1，不作为独立已确认版本。最终版本与较弱补偿run12的种子1总拿住数同为546/768；木块更好、毛绒兔较差，不能声称更强补偿普遍占优。
+
+### aperture 与消融
+
+默认种子离线观测（每物体24次）中的非零 aperture：
+- `new_16`：24/24 次，范围 0.5–0.5，均值 0.5。
+- `new_24`：24/24 次，范围 0.5–0.5，均值 0.5。
+- 其余训练物体均为0：`012_strawberry`, `015_peach`, `014_lemon`, `new_01`, `new_02`, `new_03`, `new_04`, `new_06`, `paper_cup`, `glass_cup`, `teacup`, `new_10`, `new_11`, `new_12`, `new_14`, `056_tennis_ball`, `061_foam_brick`, `005_tomato_soup_can`, `new_17`, `new_19`, `new_21`, `new_22`, `bread_cinnamon_roll_rigid`, `bread_braid_rigid`, `bread_kaiser_rigid`, `new_25`, `new_28`, `new_30`, `new_31`, `new_32`。
+
+实际最终评价的全部尝试（包括重试）也检查 aperture：
+- 种子0非零对象/数值：`{"new_16": [0.5], "new_24": [0.5]}`；其余均为0。
+- 种子1非零对象/数值：`{"new_16": [0.5], "new_24": [0.5]}`；其余均为0。
+
+快速消融 run06/run07/run08：相同宽物体姿态下，aperture=1、0.5、0 均使花盆和笔筒达到12/12。最大张开改善了宽扁物体的接触阶段，但没有转化为拿住。最终保留0.5作为中等张开候选；现有实验不能把总体拿住收益单独归因于 aperture，也不能声称0.5显著优于0。
+
+宽扁形状的多次姿态/aperture试验均未产生拿住收益，最终恢复其原有扁平策略，避免保留无收益的特殊调整。
+
+### 每个分支覆盖（默认种子离线观测）
+
+括号内为触发该路径的摆放数，按物体/摆放去重（同一次计划多次调用 geometry 不重复计数）。以下包含 if 与条件表达式；重试分支另按实际记录统计。
+- `L29: np.median(residual) < 0.002 and abs(np.median(radii) - widths.min() / 2) < 0.15 * widths.min()` → True：new_02(3), paper_cup(24), glass_cup(24), teacup(24), new_10(24), new_12(1), new_14(23), new_16(24), 005_tomato_soup_can(24), new_17(24), new_21(2), new_24(24)。
+- `L29: np.median(residual) < 0.002 and abs(np.median(radii) - widths.min() / 2) < 0.15 * widths.min()` → False：012_strawberry(24), 015_peach(24), 014_lemon(24), new_01(24), new_02(21), new_03(24), new_04(24), new_06(24), new_11(24), new_12(23), new_14(1), 056_tennis_ball(24), 061_foam_brick(24), new_19(24), new_21(22), new_22(24), bread_cinnamon_roll_rigid(24), bread_braid_rigid(24), bread_kaiser_rigid(24), new_25(24), new_28(7), new_30(24), new_32(24)。
+- `L20: len(xy) >= 12` → True：012_strawberry(24), 015_peach(24), 014_lemon(24), new_01(24), new_02(24), new_03(24), new_04(24), new_06(24), paper_cup(24), glass_cup(24), teacup(24), new_10(24), new_11(24), new_12(24), new_14(24), new_16(24), 056_tennis_ball(24), 061_foam_brick(24), 005_tomato_soup_can(24), new_17(24), new_19(24), new_21(24), new_22(24), new_24(24), bread_cinnamon_roll_rigid(24), bread_braid_rigid(24), bread_kaiser_rigid(24), new_25(24), new_28(7), new_30(24), new_32(24)。
+- `L20: len(xy) >= 12` → False：new_28(17), new_31(24)。
+- `L39: support.max() + support.min() > 0` → True：012_strawberry(12), 014_lemon(8), new_01(12), new_04(14), teacup(14), new_12(12), new_14(12), 061_foam_brick(12), new_19(9), new_21(9), new_22(15), bread_cinnamon_roll_rigid(1), bread_braid_rigid(13), new_25(11), new_28(3), new_31(11)。
+- `L39: support.max() + support.min() > 0` → False：012_strawberry(12), 015_peach(1), 014_lemon(16), new_01(12), new_04(10), new_06(1), teacup(10), new_12(12), new_14(12), 061_foam_brick(12), new_19(15), new_21(15), new_22(9), bread_cinnamon_roll_rigid(1), bread_braid_rigid(11), new_25(13), new_28(1), new_31(13)。
+- `L34: elongated` → True：012_strawberry(24), 015_peach(1), 014_lemon(24), new_01(24), new_04(24), new_06(1), teacup(24), new_12(24), new_14(24), 061_foam_brick(24), new_19(24), new_21(24), new_22(24), bread_cinnamon_roll_rigid(2), bread_braid_rigid(24), new_25(24), new_28(4), new_31(24)。
+- `L34: elongated` → False：015_peach(23), new_02(24), new_03(24), new_06(23), paper_cup(24), glass_cup(24), new_10(24), new_11(24), new_16(24), 056_tennis_ball(24), 005_tomato_soup_can(24), new_17(24), new_24(24), bread_cinnamon_roll_rigid(22), bread_kaiser_rigid(24), new_28(20), new_30(24), new_32(24)。
+- `L48: obs['height'] / widths.min() < 0.8` → True：new_01(24), new_12(24), new_17(24), new_22(24), bread_cinnamon_roll_rigid(24), bread_braid_rigid(24), bread_kaiser_rigid(24), new_25(24), new_30(24), new_31(24)。
+- `L48: obs['height'] / widths.min() < 0.8` → False：012_strawberry(24), 015_peach(24), 014_lemon(24), new_02(24), new_03(24), new_04(24), new_06(24), paper_cup(24), glass_cup(24), teacup(24), new_10(24), new_11(24), new_14(24), new_16(24), 056_tennis_ball(24), 061_foam_brick(24), 005_tomato_soup_can(24), new_19(24), new_21(24), new_24(24), new_28(24), new_32(24)。
+- `L53 expression: elongated` → True：012_strawberry(24), 015_peach(1), 014_lemon(24), new_04(24), new_06(1), teacup(24), new_14(24), 061_foam_brick(24), new_19(24), new_21(24), new_28(4)。
+- `L53 expression: elongated` → False：015_peach(23), new_02(24), new_03(24), new_06(23), paper_cup(24), glass_cup(24), new_10(24), new_11(24), new_16(24), 056_tennis_ball(24), 005_tomato_soup_can(24), new_24(24), new_28(20), new_32(24)。
+- `L54 expression: elongated` → True：012_strawberry(24), 015_peach(1), 014_lemon(24), new_04(24), new_06(1), teacup(24), new_14(24), 061_foam_brick(24), new_19(24), new_21(24), new_28(4)。
+- `L54 expression: elongated` → False：015_peach(23), new_02(24), new_03(24), new_06(23), paper_cup(24), glass_cup(24), new_10(24), new_11(24), new_16(24), 056_tennis_ball(24), 005_tomato_soup_can(24), new_24(24), new_28(20), new_32(24)。
+- `L58: obs['height'] / widths.min() > 1.4` → True：glass_cup(24), new_10(24), new_11(24), new_14(24), 005_tomato_soup_can(24), new_19(24), new_21(24), new_28(24)。
+- `L58: obs['height'] / widths.min() > 1.4` → False：012_strawberry(24), 015_peach(24), 014_lemon(24), new_02(24), new_03(24), new_04(24), new_06(24), paper_cup(24), teacup(24), new_16(24), 056_tennis_ball(24), 061_foam_brick(24), new_24(24), new_32(24)。
+- `L72: widths.min() > 0.09 and obs['height'] / widths.min() >= 0.8` → True：new_16(24), new_24(24)。
+- `L72: widths.min() > 0.09 and obs['height'] / widths.min() >= 0.8` → False：012_strawberry(24), 015_peach(24), 014_lemon(24), new_01(24), new_02(24), new_03(24), new_04(24), new_06(24), paper_cup(24), glass_cup(24), teacup(24), new_10(24), new_11(24), new_12(24), new_14(24), 056_tennis_ball(24), 061_foam_brick(24), 005_tomato_soup_can(24), new_17(24), new_19(24), new_21(24), new_22(24), bread_cinnamon_roll_rigid(24), bread_braid_rigid(24), bread_kaiser_rigid(24), new_25(24), new_28(24), new_30(24), new_31(24), new_32(24)。
+
+实际默认种子重试调用次数（重试观测未混同为离线首次观测）：
+- 抬高重试：pre_touch/table/ik_unreachable：new_01(14), new_11(24), new_17(6), new_22(4), bread_braid_rigid(2), bread_kaiser_rigid(22), new_25(14)。
+- 内移重试：其他可重试失败（never_touched）：new_01(31), new_17(5), new_19(6), new_21(18), bread_braid_rigid(2), bread_kaiser_rigid(22), new_25(14)。
+
+高物体连续宽度补偿的非零覆盖（不是身份阈值分支；单位mm）：
+- glass_cup：24/24 次，5.36–8.38 mm。
+- new_10：24/24 次，1.70–4.73 mm。
+- new_11：24/24 次，2.06–5.05 mm。
+- 005_tomato_soup_can：24/24 次，18.03–20.83 mm。
+- new_19：24/24 次，16.92–19.09 mm。
+- new_28：24/24 次，30.05–32.98 mm。
+
+### 未解决问题与限制
+
+宽餐盒、文具盒、香蕉、蛋卷仍困难；扁平面包存在撞桌或提起脱开，番茄仍常未触及。为改善个别形状而统一修改扁平内移、统一高细长内移都出现明显回归，已淘汰。尚未验证接触稳定性的真实物理原因，未使用穿透等仿真漏洞。
+
+固定种子的不同运行中也存在少量成功数波动；12摆放只用于筛选，最终判断使用两个种子的完整24摆放结果。阈值/参数来自本轮训练试验，未见物体泛化仍待任务方独立评价。
+
+仅修改 policy.py；outputs 下为评价、分析脚本、策略快照与本记录。初始已存在的 astra_model.py 修改保持不变。

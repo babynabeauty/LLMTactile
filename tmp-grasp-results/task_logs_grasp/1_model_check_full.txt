@@ -1,0 +1,24 @@
+codex_agent.sh: model astra-6.3, reasoning effort medium
+Reading additional input from stdin...
+2026-12-12T15:22:42.868070Z  WARN codex_models_manager::model_info: Unknown model astra-6.3 is used. This will use fallback model metadata.
+2026-12-12T15:22:42.879296Z  WARN codex_skills::interface: ignoring interface.icon_small: icon path with '..' must resolve under plugin assets/
+2026-12-12T15:22:42.879316Z  WARN codex_skills::interface: ignoring interface.icon_large: icon path with '..' must resolve under plugin assets/
+2026-12-12T15:22:42.947066Z  WARN codex_models_manager::model_info: Unknown model astra-6.3 is used. This will use fallback model metadata.
+OpenAI Codex v0.162.1
+--------
+workdir: /tmp/tactile-Z-0aaa8b2
+model: astra-6.3
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a26ad9-6502-7f13-968f-b87433135f71
+--------
+user
+Reply with the single word: ok
+2026-12-12T15:22:43.001774Z  WARN codex_models_manager::model_info: Unknown model astra-6.3 is used. This will use fallback model metadata.
+warning: Model metadata for `astra-6.3` not found. Defaulting to fallback metadata; this can degrade performance and cause issues.
+2026-12-12T15:22:43.999044Z  WARN codex_core::session::startup_prewarm: startup websocket prewarm setup failed: {"type":"error","status":400,"error":{"type":"invalid_request_error","message":"The 'astra-6.3' model is not supported when using Codex with a ChatGPT account.","code":"model_not_found","subreason":"model_not_in_accessible_catalog"}}
+ERROR: {"type":"error","status":400,"error":{"type":"invalid_request_error","message":"The 'astra-6.3' model is not supported when using Codex with a ChatGPT account.","code":"model_not_found","subreason":"model_not_in_accessible_catalog"}}
+ERROR: {"type":"error","status":400,"error":{"type":"invalid_request_error","message":"The 'astra-6.3' model is not supported when using Codex with a ChatGPT account.","code":"model_not_found","subreason":"model_not_in_accessible_catalog"}}

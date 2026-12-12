@@ -1,0 +1,778 @@
+{
+ "table": [
+  {
+   "policy": "agent_Y",
+   "split": "train",
+   "seed": 7,
+   "hold_k": 8.0,
+   "objects": "old 16",
+   "n": 288,
+   "held": 0.7881944444444444
+  },
+  {
+   "policy": "agent_Y",
+   "split": "train",
+   "seed": 7,
+   "hold_k": 8.0,
+   "objects": "new 32",
+   "n": 480,
+   "held": 0.5145833333333333
+  },
+  {
+   "policy": "agent_Y",
+   "split": "train",
+   "seed": 7,
+   "hold_k": 8.0,
+   "objects": "all 48",
+   "n": 768,
+   "held": 0.6171875
+  },
+  {
+   "policy": "agent",
+   "split": "train",
+   "seed": 7,
+   "hold_k": 8.0,
+   "objects": "old 16",
+   "n": 288,
+   "held": 0.7777777777777778
+  },
+  {
+   "policy": "agent",
+   "split": "train",
+   "seed": 7,
+   "hold_k": 8.0,
+   "objects": "new 32",
+   "n": 480,
+   "held": 0.6604166666666667
+  },
+  {
+   "policy": "agent",
+   "split": "train",
+   "seed": 7,
+   "hold_k": 8.0,
+   "objects": "all 48",
+   "n": 768,
+   "held": 0.7044270833333334
+  },
+  {
+   "policy": "agent_Y",
+   "split": "holdout",
+   "seed": 1000,
+   "hold_k": 8.0,
+   "objects": "old 16",
+   "n": 192,
+   "held": 0.65625
+  },
+  {
+   "policy": "agent_Y",
+   "split": "holdout",
+   "seed": 1000,
+   "hold_k": 8.0,
+   "objects": "new 32",
+   "n": 576,
+   "held": 0.3072916666666667
+  },
+  {
+   "policy": "agent_Y",
+   "split": "holdout",
+   "seed": 1000,
+   "hold_k": 8.0,
+   "objects": "all 48",
+   "n": 768,
+   "held": 0.39453125
+  },
+  {
+   "policy": "agent",
+   "split": "holdout",
+   "seed": 1000,
+   "hold_k": 8.0,
+   "objects": "old 16",
+   "n": 192,
+   "held": 0.6875
+  },
+  {
+   "policy": "agent",
+   "split": "holdout",
+   "seed": 1000,
+   "hold_k": 8.0,
+   "objects": "new 32",
+   "n": 576,
+   "held": 0.4392361111111111
+  },
+  {
+   "policy": "agent",
+   "split": "holdout",
+   "seed": 1000,
+   "hold_k": 8.0,
+   "objects": "all 48",
+   "n": 768,
+   "held": 0.5013020833333334
+  }
+ ],
+ "objects": {
+  "012_strawberry": {
+   "split": "train",
+   "agent_Y": 0.9166666666666666,
+   "agent_Y_outcomes": {
+    "held": 22,
+    "lost_hold": 2
+   },
+   "agent": 0.9166666666666666,
+   "agent_outcomes": {
+    "held": 22,
+    "lost_hold": 2
+   }
+  },
+  "015_peach": {
+   "split": "train",
+   "agent_Y": 0.9583333333333334,
+   "agent_Y_outcomes": {
+    "held": 23,
+    "lost_lift": 1
+   },
+   "agent": 0.9583333333333334,
+   "agent_outcomes": {
+    "held": 23,
+    "lost_lift": 1
+   }
+  },
+  "014_lemon": {
+   "split": "train",
+   "agent_Y": 1.0,
+   "agent_Y_outcomes": {
+    "held": 24
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "new_01": {
+   "split": "train",
+   "agent_Y": 0.0,
+   "agent_Y_outcomes": {
+    "table": 10,
+    "never_touched": 8,
+    "lost_lift": 5,
+    "lost_close": 1
+   },
+   "agent": 0.0,
+   "agent_outcomes": {
+    "table": 10,
+    "never_touched": 8,
+    "lost_lift": 5,
+    "lost_close": 1
+   }
+  },
+  "new_02": {
+   "split": "train",
+   "agent_Y": 0.9583333333333334,
+   "agent_Y_outcomes": {
+    "held": 23,
+    "no_lift": 1
+   },
+   "agent": 0.9583333333333334,
+   "agent_outcomes": {
+    "held": 23,
+    "no_lift": 1
+   }
+  },
+  "new_03": {
+   "split": "train",
+   "agent_Y": 0.9166666666666666,
+   "agent_Y_outcomes": {
+    "held": 22,
+    "no_lift": 1,
+    "lost_hold": 1
+   },
+   "agent": 0.9166666666666666,
+   "agent_outcomes": {
+    "held": 22,
+    "no_lift": 1,
+    "lost_hold": 1
+   }
+  },
+  "new_04": {
+   "split": "train",
+   "agent_Y": 0.8333333333333334,
+   "agent_Y_outcomes": {
+    "held": 20,
+    "lost_hold": 4
+   },
+   "agent": 0.7916666666666666,
+   "agent_outcomes": {
+    "held": 19,
+    "lost_hold": 5
+   }
+  },
+  "new_06": {
+   "split": "train",
+   "agent_Y": 0.20833333333333334,
+   "agent_Y_outcomes": {
+    "lost_close": 6,
+    "lost_lift": 6,
+    "held": 5,
+    "never_touched": 5,
+    "lost_hold": 1,
+    "no_lift": 1
+   },
+   "agent": 0.20833333333333334,
+   "agent_outcomes": {
+    "lost_lift": 8,
+    "held": 5,
+    "never_touched": 5,
+    "lost_close": 4,
+    "lost_hold": 2
+   }
+  },
+  "paper_cup": {
+   "split": "train",
+   "agent_Y": 0.9166666666666666,
+   "agent_Y_outcomes": {
+    "held": 22,
+    "lost_close": 2
+   },
+   "agent": 0.9166666666666666,
+   "agent_outcomes": {
+    "held": 22,
+    "lost_close": 2
+   }
+  },
+  "glass_cup": {
+   "split": "train",
+   "agent_Y": 1.0,
+   "agent_Y_outcomes": {
+    "held": 24
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "teacup": {
+   "split": "train",
+   "agent_Y": 1.0,
+   "agent_Y_outcomes": {
+    "held": 24
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "new_10": {
+   "split": "train",
+   "agent_Y": 1.0,
+   "agent_Y_outcomes": {
+    "held": 24
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "new_11": {
+   "split": "train",
+   "agent_Y": 1.0,
+   "agent_Y_outcomes": {
+    "held": 24
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "new_12": {
+   "split": "train",
+   "agent_Y": 0.0,
+   "agent_Y_outcomes": {
+    "pre_touch": 24
+   },
+   "agent": 0.0,
+   "agent_outcomes": {
+    "pre_touch": 24
+   }
+  },
+  "new_14": {
+   "split": "train",
+   "agent_Y": 0.0,
+   "agent_Y_outcomes": {
+    "never_touched": 24
+   },
+   "agent": 0.0,
+   "agent_outcomes": {
+    "never_touched": 24
+   }
+  },
+  "new_16": {
+   "split": "train",
+   "agent_Y": 0.0,
+   "agent_Y_outcomes": {
+    "pre_touch": 22,
+    "lost_lift": 2
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "056_tennis_ball": {
+   "split": "train",
+   "agent_Y": 1.0,
+   "agent_Y_outcomes": {
+    "held": 24
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "061_foam_brick": {
+   "split": "train",
+   "agent_Y": 1.0,
+   "agent_Y_outcomes": {
+    "held": 24
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "005_tomato_soup_can": {
+   "split": "train",
+   "agent_Y": 0.9583333333333334,
+   "agent_Y_outcomes": {
+    "held": 23,
+    "lost_lift": 1
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "new_17": {
+   "split": "train",
+   "agent_Y": 0.9583333333333334,
+   "agent_Y_outcomes": {
+    "held": 23,
+    "table": 1
+   },
+   "agent": 0.9583333333333334,
+   "agent_outcomes": {
+    "held": 23,
+    "table": 1
+   }
+  },
+  "new_19": {
+   "split": "train",
+   "agent_Y": 0.08333333333333333,
+   "agent_Y_outcomes": {
+    "lost_close": 22,
+    "held": 2
+   },
+   "agent": 0.7916666666666666,
+   "agent_outcomes": {
+    "held": 19,
+    "lost_close": 5
+   }
+  },
+  "new_21": {
+   "split": "train",
+   "agent_Y": 0.5416666666666666,
+   "agent_Y_outcomes": {
+    "held": 13,
+    "never_touched": 11
+   },
+   "agent": 0.7083333333333334,
+   "agent_outcomes": {
+    "held": 17,
+    "never_touched": 6,
+    "lost_close": 1
+   }
+  },
+  "new_22": {
+   "split": "train",
+   "agent_Y": 0.0,
+   "agent_Y_outcomes": {
+    "pre_touch": 24
+   },
+   "agent": 0.0,
+   "agent_outcomes": {
+    "pre_touch": 24
+   }
+  },
+  "new_24": {
+   "split": "train",
+   "agent_Y": 0.0,
+   "agent_Y_outcomes": {
+    "lost_close": 13,
+    "pre_touch": 9,
+    "lost_lift": 2
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "bread_cinnamon_roll_rigid": {
+   "split": "train",
+   "agent_Y": 0.041666666666666664,
+   "agent_Y_outcomes": {
+    "lost_lift": 20,
+    "lost_hold": 3,
+    "held": 1
+   },
+   "agent": 0.0,
+   "agent_outcomes": {
+    "lost_lift": 20,
+    "lost_hold": 4
+   }
+  },
+  "bread_braid_rigid": {
+   "split": "train",
+   "agent_Y": 0.5416666666666666,
+   "agent_Y_outcomes": {
+    "held": 13,
+    "table": 9,
+    "lost_lift": 2
+   },
+   "agent": 0.5,
+   "agent_outcomes": {
+    "held": 12,
+    "table": 9,
+    "lost_lift": 3
+   }
+  },
+  "bread_kaiser_rigid": {
+   "split": "train",
+   "agent_Y": 0.125,
+   "agent_Y_outcomes": {
+    "table": 21,
+    "held": 3
+   },
+   "agent": 0.041666666666666664,
+   "agent_outcomes": {
+    "table": 23,
+    "held": 1
+   }
+  },
+  "new_25": {
+   "split": "train",
+   "agent_Y": 0.625,
+   "agent_Y_outcomes": {
+    "held": 15,
+    "table": 9
+   },
+   "agent": 0.5833333333333334,
+   "agent_outcomes": {
+    "held": 14,
+    "table": 10
+   }
+  },
+  "new_28": {
+   "split": "train",
+   "agent_Y": 0.25,
+   "agent_Y_outcomes": {
+    "never_touched": 11,
+    "held": 6,
+    "lost_lift": 5,
+    "lost_hold": 1,
+    "lost_close": 1
+   },
+   "agent": 0.4166666666666667,
+   "agent_outcomes": {
+    "held": 10,
+    "never_touched": 6,
+    "lost_close": 5,
+    "lost_lift": 2,
+    "lost_hold": 1
+   }
+  },
+  "new_30": {
+   "split": "train",
+   "agent_Y": 1.0,
+   "agent_Y_outcomes": {
+    "held": 24
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "new_31": {
+   "split": "train",
+   "agent_Y": 0.9583333333333334,
+   "agent_Y_outcomes": {
+    "held": 23,
+    "lost_close": 1
+   },
+   "agent": 0.9166666666666666,
+   "agent_outcomes": {
+    "held": 22,
+    "lost_close": 2
+   }
+  },
+  "new_32": {
+   "split": "train",
+   "agent_Y": 0.9583333333333334,
+   "agent_Y_outcomes": {
+    "held": 23,
+    "lost_close": 1
+   },
+   "agent": 0.9583333333333334,
+   "agent_outcomes": {
+    "held": 23,
+    "lost_close": 1
+   }
+  },
+  "018_plum": {
+   "split": "holdout",
+   "agent_Y": 0.9791666666666666,
+   "agent_Y_outcomes": {
+    "held": 47,
+    "lost_hold": 1
+   },
+   "agent": 0.9791666666666666,
+   "agent_outcomes": {
+    "held": 47,
+    "lost_hold": 1
+   }
+  },
+  "new_05": {
+   "split": "holdout",
+   "agent_Y": 0.625,
+   "agent_Y_outcomes": {
+    "held": 30,
+    "lost_lift": 8,
+    "no_lift": 6,
+    "lost_hold": 4
+   },
+   "agent": 0.625,
+   "agent_outcomes": {
+    "held": 30,
+    "lost_lift": 8,
+    "no_lift": 6,
+    "lost_hold": 4
+   }
+  },
+  "new_07": {
+   "split": "holdout",
+   "agent_Y": 0.041666666666666664,
+   "agent_Y_outcomes": {
+    "lost_lift": 20,
+    "lost_hold": 10,
+    "pre_touch": 7,
+    "no_lift": 5,
+    "never_touched": 4,
+    "held": 2
+   },
+   "agent": 0.041666666666666664,
+   "agent_outcomes": {
+    "lost_lift": 19,
+    "lost_hold": 11,
+    "pre_touch": 7,
+    "no_lift": 5,
+    "never_touched": 4,
+    "held": 2
+   }
+  },
+  "new_08": {
+   "split": "holdout",
+   "agent_Y": 0.3333333333333333,
+   "agent_Y_outcomes": {
+    "lost_hold": 20,
+    "held": 16,
+    "lost_lift": 9,
+    "no_lift": 3
+   },
+   "agent": 0.3541666666666667,
+   "agent_outcomes": {
+    "lost_hold": 19,
+    "held": 17,
+    "lost_lift": 9,
+    "no_lift": 3
+   }
+  },
+  "lightbulb": {
+   "split": "holdout",
+   "agent_Y": 0.8541666666666666,
+   "agent_Y_outcomes": {
+    "held": 41,
+    "lost_close": 7
+   },
+   "agent": 0.9791666666666666,
+   "agent_outcomes": {
+    "held": 47,
+    "lost_close": 1
+   }
+  },
+  "new_13": {
+   "split": "holdout",
+   "agent_Y": 0.10416666666666667,
+   "agent_Y_outcomes": {
+    "lost_lift": 31,
+    "pre_touch": 9,
+    "held": 5,
+    "lost_close": 3
+   },
+   "agent": 0.041666666666666664,
+   "agent_outcomes": {
+    "lost_close": 45,
+    "held": 2,
+    "lost_lift": 1
+   }
+  },
+  "new_15": {
+   "split": "holdout",
+   "agent_Y": 0.0625,
+   "agent_Y_outcomes": {
+    "lost_close": 33,
+    "never_touched": 11,
+    "held": 3,
+    "lost_lift": 1
+   },
+   "agent": 0.7291666666666666,
+   "agent_outcomes": {
+    "held": 35,
+    "never_touched": 9,
+    "lost_close": 3,
+    "pre_touch": 1
+   }
+  },
+  "new_09": {
+   "split": "holdout",
+   "agent_Y": 1.0,
+   "agent_Y_outcomes": {
+    "held": 48
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 48
+   }
+  },
+  "goose_egg_lying": {
+   "split": "holdout",
+   "agent_Y": 0.7916666666666666,
+   "agent_Y_outcomes": {
+    "held": 38,
+    "lost_hold": 5,
+    "never_touched": 3,
+    "no_lift": 2
+   },
+   "agent": 0.7916666666666666,
+   "agent_outcomes": {
+    "held": 38,
+    "lost_hold": 5,
+    "never_touched": 3,
+    "no_lift": 1,
+    "lost_lift": 1
+   }
+  },
+  "new_23": {
+   "split": "holdout",
+   "agent_Y": 0.0,
+   "agent_Y_outcomes": {
+    "lost_lift": 41,
+    "pre_touch": 4,
+    "lost_close": 3
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 48
+   }
+  },
+  "new_20": {
+   "split": "holdout",
+   "agent_Y": 0.7708333333333334,
+   "agent_Y_outcomes": {
+    "held": 37,
+    "lost_hold": 8,
+    "lost_lift": 3
+   },
+   "agent": 0.7708333333333334,
+   "agent_outcomes": {
+    "held": 37,
+    "lost_lift": 7,
+    "lost_hold": 4
+   }
+  },
+  "new_18": {
+   "split": "holdout",
+   "agent_Y": 0.5416666666666666,
+   "agent_Y_outcomes": {
+    "held": 26,
+    "table": 20,
+    "lost_lift": 2
+   },
+   "agent": 0.5,
+   "agent_outcomes": {
+    "held": 24,
+    "table": 22,
+    "lost_lift": 2
+   }
+  },
+  "bread_sesame_ring_rigid": {
+   "split": "holdout",
+   "agent_Y": 0.0,
+   "agent_Y_outcomes": {
+    "table": 48
+   },
+   "agent": 0.0,
+   "agent_outcomes": {
+    "table": 48
+   }
+  },
+  "new_27": {
+   "split": "holdout",
+   "agent_Y": 0.16666666666666666,
+   "agent_Y_outcomes": {
+    "no_lift": 20,
+    "lost_close": 10,
+    "lost_hold": 9,
+    "held": 8,
+    "lost_lift": 1
+   },
+   "agent": 0.16666666666666666,
+   "agent_outcomes": {
+    "no_lift": 20,
+    "lost_hold": 11,
+    "lost_close": 9,
+    "held": 8
+   }
+  },
+  "new_29": {
+   "split": "holdout",
+   "agent_Y": 0.020833333333333332,
+   "agent_Y_outcomes": {
+    "lost_lift": 38,
+    "lost_hold": 9,
+    "held": 1
+   },
+   "agent": 0.020833333333333332,
+   "agent_outcomes": {
+    "lost_lift": 37,
+    "lost_hold": 10,
+    "held": 1
+   }
+  },
+  "new_26": {
+   "split": "holdout",
+   "agent_Y": 0.020833333333333332,
+   "agent_Y_outcomes": {
+    "lost_lift": 30,
+    "lost_hold": 10,
+    "no_lift": 5,
+    "lost_close": 2,
+    "held": 1
+   },
+   "agent": 0.020833333333333332,
+   "agent_outcomes": {
+    "lost_lift": 31,
+    "lost_hold": 10,
+    "no_lift": 4,
+    "lost_close": 2,
+    "held": 1
+   }
+  }
+ }
+}

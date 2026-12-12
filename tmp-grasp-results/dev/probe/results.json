@@ -11,18 +11,18 @@
  "damage": false,
  "astra": null,
  "astra_props": null,
- "policy_md5": "a319585c9f734a1488af1e9ef6417b4c",
- "policy_source": "\"\"\"Geometry-only grasp placement.\n\nCenter round caps independently of protrusions; approach elongated shapes across\ntheir narrow axis. Low-aspect shapes share a tilted, inward-shifted wrap grasp.\n\"\"\"\nimport numpy as np\nfrom risk_mvp.frontend.api import library_pose\n\n\ndef geometry(obs):\n    points = np.asarray(obs['points'], float)\n    center = (points.min(axis=0) + points.max(axis=0)) / 2\n    angles = np.linspace(0, np.pi, 90, endpoint=False)\n    axes = np.stack([np.cos(angles), np.sin(angles)], axis=1)\n    widths = np.ptp(points[:, :2] @ axes.T, axis=0)\n    # A circular top contour estimates the body center independently of protrusions.\n    xy = points[points[:, 2] > points[:, 2].max()-.010, :2]\n    if len(xy) >= 12:\n        mask = np.ones(len(xy), dtype=bool)\n        for _ in range(5):\n            v = xy[mask]\n            fit = np.linalg.lstsq(np.c_[2*v, np.ones(len(v))],\n                                  np.sum(v*v, axis=1), rcond=None)[0]\n            radii = np.linalg.norm(xy-fit[:2], axis=1)\n            residual = np.abs(radii-np.median(radii))\n            mask = residual <= max(.002, np.quantile(residual, .8))\n        if (np.median(residual) < .002\n                and abs(np.median(radii)-widths.min()/2) < .15*widths.min()):\n            center[:2] = fit[:2]\n    yaw = 0.\n    elongated = widths.max() > 1.15*widths.min()\n    if elongated:\n        yaw = float(np.rad2deg(angles[np.argmin(widths)]))\n        side = np.array([-np.sin(np.deg2rad(yaw)), np.cos(np.deg2rad(yaw))])\n        support = (points[:, :2]-center[:2]) @ side\n        # Tilt toward the shorter side to avoid lateral protrusions.\n        if support.max()+support.min() > 0:\n            yaw += 180.\n    return points, center, widths, yaw, elongated\n\n\ndef plan(obs):\n    points, center, widths, yaw, elongated = geometry(obs)\n    # Low height relative to width: tilt for table clearance and bring the\n    # grasp axis inward so the fingertips engage the sides, not only the top.\n    if obs['height'] / widths.min() < .8:\n        p = library_pose(dict(obs, points=points-center), 'wrap', yaw, -30, 'M')\n        a = np.deg2rad(yaw)\n        p['offset'] = p['offset'] + center - .010*np.array([np.cos(a), np.sin(a), 0.])\n        return p\n    fs = 'wrap' if elongated else 'tripod'\n    p = library_pose(dict(obs, points=points-center), fs, yaw, -30 if elongated else 0, 'M')\n    shift = -.005 * np.clip((obs['height']-.055)/.025, 0., 1.)\n    a = np.deg2rad(yaw)\n    p['offset'] = p['offset'] + center + shift*np.array([np.cos(a), np.sin(a), 1.])\n    if obs['height'] / widths.min() > 1.4:\n        p['offset'][2] += .025\n    return p\n\n\ndef retry(obs, report):\n    return None\n",
+ "policy_md5": "e0dd5014b9ccc91c8e76e130cf6392cc",
+ "policy_source": "\"\"\"Geometry-only grasp placement.\n\nCenter round caps independently of protrusions; approach elongated shapes across\ntheir narrow axis. Low-aspect shapes share a tilted, inward-shifted wrap grasp.\n\"\"\"\nimport numpy as np\nfrom risk_mvp.frontend.api import library_pose\n\n\ndef geometry(obs):\n    points = np.asarray(obs['points'], float)\n    center = (points.min(axis=0) + points.max(axis=0)) / 2\n    angles = np.linspace(0, np.pi, 90, endpoint=False)\n    axes = np.stack([np.cos(angles), np.sin(angles)], axis=1)\n    widths = np.ptp(points[:, :2] @ axes.T, axis=0)\n    # A circular top contour estimates the body center independently of protrusions.\n    xy = points[points[:, 2] > points[:, 2].max()-.010, :2]\n    if len(xy) >= 12:\n        mask = np.ones(len(xy), dtype=bool)\n        for _ in range(5):\n            v = xy[mask]\n            fit = np.linalg.lstsq(np.c_[2*v, np.ones(len(v))],\n                                  np.sum(v*v, axis=1), rcond=None)[0]\n            radii = np.linalg.norm(xy-fit[:2], axis=1)\n            residual = np.abs(radii-np.median(radii))\n            mask = residual <= max(.002, np.quantile(residual, .8))\n        if (np.median(residual) < .002\n                and abs(np.median(radii)-widths.min()/2) < .15*widths.min()):\n            center[:2] = fit[:2]\n    yaw = 0.\n    elongated = widths.max() > 1.15*widths.min()\n    if elongated:\n        yaw = float(np.rad2deg(angles[np.argmin(widths)]))\n        side = np.array([-np.sin(np.deg2rad(yaw)), np.cos(np.deg2rad(yaw))])\n        support = (points[:, :2]-center[:2]) @ side\n        # Tilt toward the shorter side to avoid lateral protrusions.\n        if support.max()+support.min() > 0:\n            yaw += 180.\n    return points, center, widths, yaw, elongated\n\n\ndef plan(obs):\n    points, center, widths, yaw, elongated = geometry(obs)\n    # Low height relative to width: tilt for table clearance and bring the\n    # grasp axis inward so the fingertips engage the sides, not only the top.\n    if obs['height'] / widths.min() < .8:\n        p = library_pose(dict(obs, points=points-center), 'wrap', yaw, -45, 'M')\n        a = np.deg2rad(yaw)\n        p['offset'] = p['offset'] + center - .015*np.array([np.cos(a), np.sin(a), 0.])\n        return p\n    fs = 'wrap' if elongated else 'tripod'\n    p = library_pose(dict(obs, points=points-center), fs, yaw, -30 if elongated else 0, 'M')\n    shift = -.005 * np.clip((obs['height']-.055)/.025, 0., 1.)\n    a = np.deg2rad(yaw)\n    p['offset'] = p['offset'] + center + shift*np.array([np.cos(a), np.sin(a), 1.])\n    if obs['height'] / widths.min() > 1.4:\n        p['offset'][2] += .025\n    return p\n\n\ndef retry(obs, report):\n    p = plan(obs)\n    attempt = obs['attempt']\n    if report['outcome'] in ('pre_touch', 'table', 'ik_unreachable'):\n        # Raise the open hand to clear the object or table before closing.\n        p['offset'][2] += .025 * attempt\n    else:\n        # Engage the sides more deeply when a finger never reaches them.\n        _, _, _, yaw, _ = geometry(obs)\n        a = np.deg2rad(yaw)\n        p['offset'] -= .010 * attempt * np.array([np.cos(a), np.sin(a), 0.])\n    return p\n",
  "locked_md5": {
-  "risk_mvp/frontend/api.py": "d927676ad17d0772aca74d833659a850",
-  "risk_mvp/frontend/harness.py": "bf5976af482de6140ec9f379cde88f3f",
+  "risk_mvp/frontend/api.py": "6ef344c88566e01a605e169033f31cd0",
+  "risk_mvp/frontend/harness.py": "7d71ba3db961d8f3fd6d4bd21f4db5df",
   "risk_mvp/frontend/eval_stages.py": "9ad78c160c868e04e55a88605c09e95e",
-  "risk_mvp/grasp/episode.py": "c8a0667af4cc9da7425d4125864377e8",
-  "risk_mvp/grasp/library.py": "1c7585b749910f12d3a18dd481de584f"
+  "risk_mvp/grasp/episode.py": "dc3702d79d81ec683b56159cc6ea0273",
+  "risk_mvp/grasp/library.py": "8c6b24f9b2cc20a427ededb6a38237f4"
  },
- "wall_s": 20.8,
+ "wall_s": 18.5,
  "seconds_per_object": {
-  "new_22": 20.8
+  "new_22": 18.5
  },
  "summary": {
   "all": {
@@ -70,15 +70,15 @@
      "plan": {
       "finger_set": "wrap",
       "offset": [
-       0.0497,
-       -0.1235,
-       0.1096
+       0.075,
+       -0.1247,
+       0.0853
       ],
       "quat": [
-       0.3061,
-       -0.3702,
-       0.7149,
-       0.5082
+       0.2246,
+       -0.293,
+       0.7315,
+       0.5733
       ],
       "approach": [
        0.0,
@@ -89,24 +89,25 @@
        "thumb": 2.0,
        "index": 1.0,
        "middle": 1.0
-      }
+      },
+      "aperture": 0.0
      },
-     "lift_m": 0.0302,
+     "lift_m": 0.0013,
      "forces_used": {
       "thumb": 7.411,
       "index": 3.705,
       "middle": 3.705
      },
-     "ik_err_m": 0.00037790898932144046,
+     "ik_err_m": 0.0003478369035292417,
      "table_N_before_close": 0.0,
      "pre_touch": true,
      "first_loss": [
-      "index",
-      "lost during lift"
+      "thumb",
+      "lost during close"
      ],
-     "approach_shift_mm": 1.0491884151141786,
-     "close_shift_mm": 4.2502171391546,
-     "all_touch_s": 1.1833333333333333
+     "approach_shift_mm": 5.917103523609879,
+     "close_shift_mm": 24.09495095413913,
+     "all_touch_s": 2.4166666666666665
     }
    ],
    "final": "pre_touch",
@@ -129,15 +130,15 @@
      "plan": {
       "finger_set": "wrap",
       "offset": [
-       -0.1186,
-       -0.0486,
-       0.1065
+       -0.1206,
+       -0.0738,
+       0.0823
       ],
       "quat": [
-       0.5781,
-       0.2571,
-       0.7629,
-       0.1328
+       0.5684,
+       0.3227,
+       0.7189,
+       0.2367
       ],
       "approach": [
        0.0,
@@ -148,24 +149,25 @@
        "thumb": 2.0,
        "index": 1.0,
        "middle": 1.0
-      }
+      },
+      "aperture": 0.0
      },
-     "lift_m": 0.0316,
+     "lift_m": -0.0016,
      "forces_used": {
       "thumb": 8.188,
       "index": 4.094,
       "middle": 4.094
      },
-     "ik_err_m": 0.00020181127183604985,
+     "ik_err_m": 0.00016551931912545115,
      "table_N_before_close": 0.0,
      "pre_touch": true,
      "first_loss": [
-      "index",
-      "lost during lift"
+      "thumb",
+      "lost during close"
      ],
-     "approach_shift_mm": 1.7919094090024401,
-     "close_shift_mm": 5.610619114070672,
-     "all_touch_s": 1.0666666666666667
+     "approach_shift_mm": 20.75835435889793,
+     "close_shift_mm": 40.891830375455115,
+     "all_touch_s": null
     }
    ],
    "final": "pre_touch",
@@ -188,15 +190,15 @@
      "plan": {
       "finger_set": "wrap",
       "offset": [
-       -0.0127,
-       -0.1295,
-       0.1043
+       0.0091,
+       -0.1423,
+       0.08
       ],
       "quat": [
-       0.4199,
-       -0.1862,
-       0.7832,
-       0.419
+       0.3566,
+       -0.1073,
+       0.7806,
+       0.5019
       ],
       "approach": [
        0.0,
@@ -207,24 +209,25 @@
        "thumb": 2.0,
        "index": 1.0,
        "middle": 1.0
-      }
+      },
+      "aperture": 0.0
      },
-     "lift_m": -0.0001,
+     "lift_m": 0.0016,
      "forces_used": {
       "thumb": 5.632,
       "index": 2.816,
       "middle": 2.816
      },
-     "ik_err_m": 0.00041481576045043766,
+     "ik_err_m": 0.00019912187417503446,
      "table_N_before_close": 0.0,
      "pre_touch": true,
      "first_loss": [
-      "index",
-      "lost during lift"
+      "thumb",
+      "lost during close"
      ],
-     "approach_shift_mm": 6.551790818029138,
-     "close_shift_mm": 5.862494899407684,
-     "all_touch_s": 1.2333333333333334
+     "approach_shift_mm": 20.30682870687585,
+     "close_shift_mm": 58.995498495573486,
+     "all_touch_s": null
     }
    ],
    "final": "pre_touch",
@@ -247,15 +250,15 @@
      "plan": {
       "finger_set": "wrap",
       "offset": [
-       -0.125,
-       0.0342,
-       0.1078
+       -0.1414,
+       0.015,
+       0.0836
       ],
       "quat": [
-       0.5909,
-       0.4803,
-       0.6461,
-       -0.0523
+       0.6137,
+       0.529,
+       0.584,
+       0.0495
       ],
       "approach": [
        0.0,
@@ -266,24 +269,25 @@
        "thumb": 2.0,
        "index": 1.0,
        "middle": 1.0
-      }
+      },
+      "aperture": 0.0
      },
-     "lift_m": 0.0274,
+     "lift_m": 0.0007,
      "forces_used": {
       "thumb": 5.616,
       "index": 2.808,
       "middle": 2.808
      },
-     "ik_err_m": 0.00019439539755694568,
+     "ik_err_m": 0.00017276161815971136,
      "table_N_before_close": 0.0,
      "pre_touch": true,
      "first_loss": [
       "thumb",
       "lost during close"
      ],
-     "approach_shift_mm": 6.70168700766463,
-     "close_shift_mm": 6.250073026223521,
-     "all_touch_s": 1.1666666666666667
+     "approach_shift_mm": 23.00182033065229,
+     "close_shift_mm": 36.70371155840879,
+     "all_touch_s": null
     }
    ],
    "final": "pre_touch",
