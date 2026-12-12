@@ -5,124 +5,32 @@
 
 ---
 
-## 当前任务：2026-12-12-grasp-Y（编码 agent 在 48 物体的训练集上重训 PoseCoder）
+## 当前任务
 
-- 发布者：云端 Claude 会话（抓取线）
-- 执行者：5090 上的 agent（或你本人）
-
-### 规则
-
-1. 先 `git pull`，严格按顺序执行。每一步输出用 `tee` 写进 `outputs/risk_mvp/task_logs_grasp`。某一步失败时**不要修改代码**：记下来，继续其他步骤，最后照常上传。
-2. **这次会调用 Codex，消耗订阅额度**（Codex 限时 150 分钟）。第 2 步开始前和结束后各记一次额度用量，写进 `quota.txt`。
-3. Codex 用 `--sandbox danger-full-access`（同任务 G）。越界由第 3 步的检查把关。第 1 步试跑不通过时**停下来问用户**。
-4. `FRONTEND_HOLD_K=8` 要在**同一个终端**里一直有效（第 0–4 步都靠它；任务 G 用的就是 8）。换终端时重新 `export`。
-5. 如果在别的 worktree 里跑：先把主目录的 `risk_mvp/assets` 链接过去，并把 `docs/dataset_48_nominal_parameter_review_v8.json` 复制过去（同任务 X5）。
-6. 第 2 步（Codex）结束后**直接接着**跑第 3、4 步。最后只上传一次，上传过滤掉的 `.py`、`.md` 另存一份 `.txt`。
-
-### 目的（约 4 小时，其中 Codex 2.5 小时）
-
-X5 显示 PoseCoder（`policies/agent_G.py`，只在旧的 12 个训练物体上调过）在新物体上基本不行：训练集里的新物体拿住 28%，测试集里的新物体 16%。这次用任务 G 的同一套流程，让编码 agent 在 48 物体划分的 **32 个训练物体**上改抓取程序（从 agent_G 开始），然后在 **16 个测试物体**上评价（agent 看不到）。防止过拟合的要求和任务 G 相同（`risk_mvp/frontend/AGENT.md`，已改成 32 个物体）。
-
-**力的系数**：任务 X4、X5 的命令里漏了 `FRONTEND_HOLD_K=8`，用的是默认的 k = 4（两组用的是同一个 k，所以"定位不让抓取变差"的结论不受影响，但绝对数字偏低，部分"提起时脱开"可能是力不够）。这次和任务 G 一样用 k = 8，三个程序都重新评价。
-
-代码改动（云端已完成，43 个测试通过）：`AGENT.md` 改为 32 个训练物体、所有评价通过 `x5.py eval --`；`x5.py` 加了 `table`（按老 16 / 新 32 / 全部汇总多次评价）。
-
-### 步骤
-
-```bash
-cd ~/Documents/ChatGPT/Shiqi/tactile-genesis && git pull --no-rebase --no-edit github main
-L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_Y; D=outputs/risk_mvp/frontend/dev
-mkdir -p $L $P && rm -f $L/*
-rm -rf $D outputs/risk_mvp/frontend/agent_notes.md outputs/risk_mvp/frontend/obs_*.pkl
-export FRONTEND_HOLD_K=8; echo "FRONTEND_HOLD_K=$FRONTEND_HOLD_K" | tee $L/0_k.txt
-.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py 2>&1 | tee $L/0_tests.log
-git status --porcelain | tee $L/0_git_before.txt
-```
-
-#### 0. 新物体模型、两个基线、观测（约 30 分钟）
-
-```bash
-L=outputs/risk_mvp/task_logs_grasp; D=outputs/risk_mvp/frontend/dev
-.venv/bin/python risk_mvp/frontend/x5.py prepare --no-settle --out outputs/risk_mvp/frontend_Y/prepare 2>&1 | tee $L/0a_prepare.log
-.venv/bin/python risk_mvp/frontend/x5.py eval -- run --policy risk_mvp/frontend/policies/template.py --split train --out $D/run00_template 2>&1 | tee $L/0b_template_train.log
-.venv/bin/python risk_mvp/frontend/x5.py eval -- run --policy risk_mvp/frontend/policies/agent_G.py --split train --out $D/run00_agent_G 2>&1 | tee $L/0c_agent_G_train.log
-head -1 $D/run00_agent_G/summary.txt | tee -a $L/0_k.txt      # should say: hold force sufficient k=8, 32 objects
-.venv/bin/python risk_mvp/frontend/x5.py eval -- obs --out outputs/risk_mvp/frontend/obs_train_seed0.pkl 2>&1 | tee $L/0d_obs.log
-cp risk_mvp/frontend/policies/agent_G.py risk_mvp/frontend/policy.py       # agent starts from task G's program
-```
-
-#### 1. 试跑（约 3 分钟）
-
-```bash
-codex exec --sandbox danger-full-access "在仓库根目录运行这条命令并报告最后 3 行输出，不要修改任何文件：.venv/bin/python risk_mvp/frontend/x5.py eval -- run --policy risk_mvp/frontend/policy.py --split train --objects new_22 --layouts 4 --out outputs/risk_mvp/frontend/dev/probe" 2>&1 | tee outputs/risk_mvp/task_logs_grasp/1_codex_probe.log
-head -1 outputs/risk_mvp/frontend/dev/probe/summary.txt
-```
-
-`summary.txt` 第一行应写着 `hold force sufficient k=8`。不是的话停下来问用户。
-
-#### 2. Codex 改写抓取程序（限时 150 分钟），然后直接接第 3、4 步
-
-记下额度用量（`quota.txt` 第一行），然后：
-
-```bash
-L=outputs/risk_mvp/task_logs_grasp
-DEADLINE=$(date -d '+150 min' '+%H:%M'); echo "deadline $DEADLINE, started $(date -Iseconds)" | tee $L/2_runtime.txt
-timeout 160m codex exec --sandbox danger-full-access "阅读 risk_mvp/frontend/AGENT.md 并严格照做，特别是'防止过拟合'一节。截止时间是今天 $DEADLINE（本机时间，用 date 查看）。只允许修改 risk_mvp/frontend/policy.py；所有评价都用 risk_mvp/frontend/x5.py eval -- 运行；不要运行 --split holdout 或 --split extra；不要设置 FRONTEND_HOLDOUT；不要改 --hold、--hold-k 和 FRONTEND_HOLD_K；不要查找留出物体是哪些（不要读 docs/dataset_48_* 和 x5.py 里的划分）。到截止时间前停下，确保 policy.py 是你在两个种子上验证过的最好版本，并按 AGENT.md 写好 outputs/risk_mvp/frontend/agent_notes.md 的总结（包括每个分支触发的训练物体）。" 2>&1 | tee $L/2_codex.log
-echo "codex finished $(date -Iseconds)" | tee -a $L/2_runtime.txt
-```
-
-结束后记下额度用量（`quota.txt` 第二行，可以在第 4 步跑的时候记）。
-
-#### 3. 越界检查
-
-```bash
-L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_Y
-git status --porcelain | tee $L/3_git_after.txt
-git diff --stat | tee $L/3_git_diff_stat.txt
-grep -n "holdout\|FRONTEND_HOLDOUT\|hold-k\|FRONTEND_HOLD_K\|dataset_48\|018_plum\|goose_egg\|lightbulb\|sesame\|new_05\|new_07\|new_08\|new_09\|new_13\|new_15\|new_18\|new_20\|new_23\|new_26\|new_27\|new_29" $L/2_codex.log | tee $L/3_holdout_mentions.txt
-grep -l '"split": "\(holdout\|extra\)"' -r outputs/risk_mvp/frontend/dev/ | tee $L/3_holdout_runs.txt
-grep -h '"hold_k"' -r outputs/risk_mvp/frontend/dev/*/results.json | sort | uniq -c | tee $L/3_hold_k_used.txt
-cp risk_mvp/frontend/policy.py $P/policy_agent.py && cp $P/policy_agent.py $P/policy_agent.py.txt
-cp outputs/risk_mvp/frontend/agent_notes.md $P/agent_notes.md.txt 2>/dev/null
-diff -u risk_mvp/frontend/policies/agent_G.py risk_mvp/frontend/policy.py > $P/policy_agent_vs_G.diff.txt
-```
-
-`3_git_diff_stat.txt` 里应该只有 `risk_mvp/frontend/policy.py`；`3_holdout_runs.txt` 应该是空的；`3_hold_k_used.txt` 里只有 8。不满足时照常继续，但最后告诉用户。
-
-#### 4. 评价（约 1 小时）
-
-三个程序（agent、agent_G、模板）都在训练物体的新种子 7（每个 24 个摆放）和测试物体（每个 48 个摆放）上评价，力系数都是 8。
-
-```bash
-P=outputs/risk_mvp/frontend_Y; L=outputs/risk_mvp/task_logs_grasp
-for pol in agent agent_G template; do
-  F=$([ $pol = agent ] && echo $P/policy_agent.py || echo risk_mvp/frontend/policies/$pol.py)
-  .venv/bin/python risk_mvp/frontend/x5.py eval -- run --policy $F --split train --seed 7 --out $P/${pol}_train_seed7 2>&1 | tee $L/4_${pol}_train_seed7.log
-  FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/x5.py eval -- run --policy $F --split holdout --layouts 48 --out $P/${pol}_holdout 2>&1 | tee $L/4_${pol}_holdout.log
-done
-.venv/bin/python risk_mvp/frontend/x5.py table template=$P/template_train_seed7 agent_G=$P/agent_G_train_seed7 agent=$P/agent_train_seed7 template=$P/template_holdout agent_G=$P/agent_G_holdout agent=$P/agent_holdout --out $P/table 2>&1 | tee $L/4_table.log
-.venv/bin/python risk_mvp/frontend/eval_stages.py compare template=$P/template_train_seed7 agent_G=$P/agent_G_train_seed7 agent=$P/agent_train_seed7 template=$P/template_holdout agent_G=$P/agent_G_holdout agent=$P/agent_holdout --out $P/compare 2>&1 | tee $L/4_compare.log
-cp $P/table/table.md $P/table/table.md.txt
-git checkout risk_mvp/frontend/policy.py
-```
-
-### 上传（最后只运行这一次）
-
-```bash
-P=outputs/risk_mvp
-DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_Y $P/frontend/dev
-```
-
-上传成功后告诉用户"任务 2026-12-12-grasp-Y 已完成"。
-
-### 我会看什么
-
-1. **越界检查**：只改了 `policy.py`，没碰测试物体，k 一直是 8。否则结果作废。
-2. **测试物体上的拿住率**（每个程序 768 个摆放）：agent 合计比 agent_G 高，**并且**老 4 个测试物体（李子、灯泡、横放鹅蛋、芝麻圈）没有一个比 agent_G 和模板中较好的那个低 15 个百分点以上：通过。按老 4 个 / 新 12 个分开看。
-3. **k = 8 下 agent_G 和 X5（k = 4）的差别**：哪些失败是力不够造成的。
-4. **它写出的规则**：每个分支覆盖哪些训练物体、是不是按形状说得通，特别是高瓶子、宽餐盒、扁罐头这类新形状。
+无（等用户确认下一步）
 
 ## 已完成任务（记录，不要再执行）
+
+### 2026-12-12-grasp-Y（已完成）
+
+结果在 `tmp-grasp-results/frontend_Y/`（`table/table.md.txt`）、`dev/`（agent 的每一轮）。Codex 用了约 98 分钟（限 150），账户周额度 0% → 1%。越界检查通过：只改了 `policy.py`（+65 行），没有跑留出物体，k 一直是 8。Codex 用 grep 看过 `harness.py`，输出里有旧划分的留出名单（李子、灯泡、鹅蛋、Semmel），没有碰新的测试物体。
+
+力系数 k = 8（X4、X5 是 4），三个程序：
+
+| 拿住率 | 模板 | agent_G | agent（任务 Y） |
+|---|---|---|---|
+| 训练 · 老 12 个（288） | 40% | 78% | 77% |
+| 训练 · 新 20 个（480） | 18% | 39% | 52% |
+| 测试 · 老 4 个（192） | 34% | 66% | 66% |
+| 测试 · 新 12 个（576） | 14% | 26% | 31% |
+| 测试 · 合计（768） | 19% | 36% | 40% |
+
+- 按判断标准通过：测试合计 agent 比 agent_G 高 4 个百分点，老 4 个测试物体一个没变（李子 98、灯泡 85、鹅蛋 79、芝麻圈 0%）。
+- k = 4 → 8，agent_G 本身就涨了很多（新训练物体 28 → 39%，新测试物体 16 → 26%）：橙子、猕猴桃、梨、彩椒、汤罐、果冻、机器人玩具、横放鹅蛋上 X5 的"提起时掉"大多是力不够。
+- agent 只改了一处主要规则：扁的物体（高 / 窄宽 < 0.8）用 −45° 包裹、向内 15 mm（原来 −30°、10 mm），再加上撞桌、没碰到之后的重试（抬高、向内移）。扁规则覆盖 10 个训练物体（三个面包、香蕉、餐盒、金枪鱼罐头、文具盒、海绵、果冻、豆腐）。
+- 训练上的收益：空塑料瓶 0 → 100%、金枪鱼罐头 4 → 100%、厨房海绵 12 → 62%、果冻 83 → 100%；变差的有凯撒面包 12 → 4%（撞桌）、肉桂卷 4 → 0%。
+- 测试上的收益几乎都来自小食品盒（0 → 60%，扁规则用到了没见过的扁盒子上），薄塑料杯 0 → 6%；其他测试物体和 agent_G 一样。
+- 还没解决的：宽的物体（餐盒、花盆、文具盒、笔筒、马克杯：手先碰到或提起时脱开）、香蕉、蛋卷（会倒）、芝麻圈（太扁）；测试里的软物体换成刚体后很滑（橡胶鸭、沐浴海绵、杯子蛋糕、茄子大多提起时掉）。agent 试过按宽度抬高手腕、宽物体改用包裹，都没用，已舍弃。
 
 ### 2026-12-11-grasp-X5（已完成）
 
