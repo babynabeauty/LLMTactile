@@ -302,6 +302,32 @@ def cmd_table(a):
     print('\n'.join(md))
 
 
+def cmd_aperture(a):
+    """Task grasp-Z: how far apart the fingertips are in the open hand for each finger set and aperture (thumb-index,
+    thumb-middle, index-middle distances between the fingertip links, mm), the arm at home, nothing touched."""
+    from risk_mvp.grasp import library as L
+    from risk_mvp.scene import GraspScene, cpu
+    import risk_mvp.grasp  # noqa: F401
+    sc = GraspScene('056_tennis_ball', 1, backend=a.backend)
+    rows = []
+    for fs in L.FINGER_SETS:
+        for ap in a.apertures:
+            sc.reset()
+            q = sc.home.copy()
+            q[6:] = L.open_posture(fs, ap)
+            sc.robot.set_dofs_position(q[None], sc.idx, zero_velocity=True)
+            sc.step(q[None], 30)
+            tip = {f: cpu(sc.finger_link[f].get_pos()).reshape(3) for f in ('thumb', 'index', 'middle')}
+            d = lambda x, y: round(float(np.linalg.norm(tip[x]-tip[y])*1000), 1)
+            rows.append(dict(finger_set=fs, aperture=ap, thumb_index_mm=d('thumb', 'index'),
+                             thumb_middle_mm=d('thumb', 'middle'), index_middle_mm=d('index', 'middle'),
+                             q_hand=np.round(sc.q()[0, 6:], 3).tolist()))
+            print(f"{fs:6s} aperture {ap:.2f}: thumb-index {rows[-1]['thumb_index_mm']:6.1f} mm  thumb-middle "
+                  f"{rows[-1]['thumb_middle_mm']:6.1f} mm", flush=True)
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out/'aperture.json').write_text(json.dumps(rows, indent=1)+'\n')
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--review', type=Path, default=REVIEW)
@@ -316,13 +342,17 @@ def main(argv=None):
         s.add_argument('rest', nargs=argparse.REMAINDER)
     r = sub.add_parser('report')
     r.add_argument('--dir', type=Path, required=True)
+    ap_ = sub.add_parser('aperture', help='task grasp-Z: fingertip distances of the open hand per aperture')
+    ap_.add_argument('--out', type=Path, required=True)
+    ap_.add_argument('--apertures', type=float, nargs='+', default=[0., .25, .5, .75, 1.])
+    ap_.add_argument('--backend', default='gpu')
     t = sub.add_parser('table', help='held rate of several runs (label=results_dir), old 16 / new 32 / all, per object')
     t.add_argument('runs', nargs='+')
     t.add_argument('--out', type=Path, required=True)
     a = ap.parse_args(argv)
     if a.cmd in ('eval', 'stereo') and a.rest[:1] == ['--']:
         a.rest = a.rest[1:]
-    dict(prepare=cmd_prepare, eval=cmd_eval, stereo=cmd_stereo, report=cmd_report, table=cmd_table)[a.cmd](a)
+    dict(prepare=cmd_prepare, eval=cmd_eval, stereo=cmd_stereo, report=cmd_report, table=cmd_table, aperture=cmd_aperture)[a.cmd](a)
 
 
 if __name__ == '__main__':

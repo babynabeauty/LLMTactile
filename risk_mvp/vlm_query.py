@@ -308,14 +308,15 @@ def main():
     ap.add_argument('--repeats', type=int, default=3)
     ap.add_argument('--jobs', type=int, default=4, help='parallel codex calls')
     ap.add_argument('--codex', default=shutil.which('codex') or '/usr/local/bin/codex')
-    ap.add_argument('--model', default=None, help='codex model (default: codex config)')
+    from risk_mvp.astra_model import EFFORT as ASTRA_EFFORT, MODEL as ASTRA_MODEL
+    ap.add_argument('--model', default=ASTRA_MODEL, help='codex model (default: risk_mvp/astra_model.py)')
     ap.add_argument('--timeout', type=int, default=600, help='seconds per codex call')
     ap.add_argument('--from-logs', action='store_true',
                     help='no codex calls: build labels.json from the answers already in <out>/logs (e.g. after '
                          'stopping a run); variants without any answer are left out')
     ap.add_argument('--fresh', action='store_true', help='ask again even where an earlier answer is saved')
     ap.add_argument('--no-preflight', action='store_true', help='skip the one text-only test call')
-    ap.add_argument('--effort', default=None, help='codex reasoning effort, e.g. low / medium (default: codex config)')
+    ap.add_argument('--effort', default=ASTRA_EFFORT, help='codex reasoning effort (default: risk_mvp/astra_model.py)')
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     summary = json.loads((a.images/'summary.json').read_text())

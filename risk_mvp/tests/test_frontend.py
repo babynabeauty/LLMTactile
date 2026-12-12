@@ -872,3 +872,41 @@ def test_x5_table_splits_runs_into_old_and_new(tmp_path):
     cell = {(r['policy'], r['objects']): r['held'] for r in t['table']}
     assert cell[('a', 'old 16')] == .5 and cell[('b', 'new 32')] == .5 and cell[('a', 'all 48')] == .75
     assert t['objects']['new_10']['b_outcomes'] == {'held': 1, 'pre_touch': 1}
+
+
+def test_aperture_plan_field_posture_and_close_time():
+    """Task grasp-Z: aperture defaults to 0 (the template's open hand, no extra close time), is checked to [0, 1], and
+    the episode's open posture is the library's."""
+    from risk_mvp.grasp import episode as EP, library as L
+    base = dict(finger_set='tripod', offset=[0, 0, .1], quat=[1, 0, 0, 0])
+    p, err = api.validate(base)
+    assert err is None and p['aperture'] == 0.
+    assert api.validate(dict(base, aperture=.6))[0]['aperture'] == .6
+    for bad in (-.1, 1.2, 'wide', float('nan')):
+        assert api.validate(dict(base, aperture=bad))[0] is None
+    for fs in L.FINGER_SETS:
+        o = np.asarray(L.template(fs)['open_hand_rad'])
+        assert np.allclose(L.open_posture(fs, 0.), o)
+        w = L.open_posture(fs, 1.)
+        assert np.isclose(w[0], o[0]) and np.isclose(w[1], EP.WIDE_THUMB_ROTA1) and np.allclose(w[2:], 0)
+        assert np.allclose(L.open_posture(fs, np.array([0., .5]))[1], (o+w)/2)
+        assert EP.extra_close_ticks(o, np.stack([o, o])) == 0
+        assert EP.extra_close_ticks(o, np.stack([o, w])) == 60      # thumb rota 1: 0.1 -> -0.3 rad at 0.4 rad/s
+    assert H.plan_json(dict(p, aperture=.25))['aperture'] == .25
+
+
+def test_one_codex_model_everywhere(tmp_path):
+    """astra_model.py is the only place the model is set: codex_agent.sh and the Astra scripts' defaults follow it."""
+    import os
+    import subprocess
+    from risk_mvp import astra_model as M
+    fake = tmp_path/'codex'
+    fake.write_text('#!/bin/sh\necho "$@"\n')
+    fake.chmod(0o755)
+    out = subprocess.run(['bash', str(ROOT/'risk_mvp/codex_agent.sh'), 'go'], capture_output=True, text=True,
+                         env=dict(os.environ, PATH=f'{tmp_path}:{os.environ["PATH"]}'), check=True).stdout
+    assert f'exec --model {M.MODEL} -c model_reasoning_effort="{M.EFFORT}" go' in out
+    for p in ('risk_mvp/vlm_query.py', 'risk_mvp/grasp/vlm_select.py', 'risk_mvp/frontend/astra_props.py'):
+        src = (ROOT/p).read_text()
+        assert "default=ASTRA_MODEL" in src and "default=ASTRA_EFFORT" in src and 'default=None)' not in src.split(
+            "'--model'")[1][:40]

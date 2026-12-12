@@ -20,6 +20,9 @@ criterion), generalised in three ways and nothing else:
   - (end-to-end, task grasp-H) optional on_tick(c, phase, all_touch_tick) hook, called on every force-controlled
     tick (close, lift, hold) after the contacts are read and before the finger goals are computed: it may change
     the per-env force targets in place (the force module) and judge damage from the contact forces.
+  - (task grasp-Z) optional per-env hand aperture (library.open_posture): the hand opens wider during the approach,
+    and the close phase is lengthened by the time the slowest joint needs, at the close speed, to come back to the
+    template's open posture (only when some env opens wider). With every aperture 0 the episode is exactly as before.
 pregrasp_search.run_episode itself is not touched; grasp/regress.py checks that the two give the same result on
 the template pose.
 """
@@ -31,6 +34,16 @@ PHASE_TICKS = dict(settle=10, approach=120, descend=60, correct=30, close=120, l
 TOUCH_N, RAMP_TICKS = .2, 20
 AUX_MIN_RAD, AUX_SPEED_RAD_S = .05, .4
 ALL_FINGERS = ('thumb', 'index', 'middle')
+WIDE_THUMB_ROTA1 = -.3            # library.WIDE_OPEN['thumb_rota1'] (kept here so the episode needs no library import)
+CLOSE_SPEED_RAD_S = .4            # force_ctrl.PIGains.close_speed_rad_s
+CONTROL_HZ = 60
+
+
+def extra_close_ticks(open_h, open_e) -> int:
+    """Control ticks the close phase gets on top of PHASE_TICKS['close'] for hands opened wider than the template:
+    the largest joint deficit (template open - this open, rad) over the close speed. 0 when no env opens wider."""
+    deficit = float(np.max(np.asarray(open_h)[None]-np.atleast_2d(open_e), initial=0.))
+    return int(np.ceil(deficit/CLOSE_SPEED_RAD_S*CONTROL_HZ-1e-9)) if deficit > 1e-9 else 0
 
 
 FLEX_JOINTS = {'right_hand_thumb_rota_joint1', 'right_hand_thumb_rota_joint2', 'right_hand_index_joint1',
@@ -51,13 +64,14 @@ def _cpu(x):
 
 def run_grasp_episode(sc, spec: dict, rel_offsets: np.ndarray, quats: np.ndarray, fingers=ALL_FINGERS,
                       targets: dict = None, placement_yaw_deg=0., on_phase_end=None, centers=None,
-                      approach=None, after_reset=None, on_tick=None):
+                      approach=None, after_reset=None, on_tick=None, apertures=None):
     """Run every env of `sc` (risk_mvp.scene.GraspScene) once.
     spec: the finger set's template (open/closed hand, grip gain). rel_offsets (E,3): wrist target relative to the
     object centre; quats (E,4) wxyz wrist orientation. targets: finger -> normal force (N), a number or (E,).
     placement_yaw_deg: a number or (E,); centers (E,3): object centres (default: the demo position);
     approach (E,3): pre-grasp point minus wrist target (default 12 cm up); after_reset(sc): called after the reset.
     on_tick(c, phase, all_touch_tick): see the module docstring; targets must then be (E,) arrays it can edit.
+    apertures (E,): hand opening per env, 0..1 (default 0: the template's open hand).
     Returns (rows, log)."""
     from risk_mvp.force_ctrl import BatchForceController, FINGER_JOINTS
     from risk_mvp.scene import quat_to_mat
@@ -65,6 +79,11 @@ def run_grasp_episode(sc, spec: dict, rel_offsets: np.ndarray, quats: np.ndarray
     fingers = tuple(fingers)
     targets = dict(targets or {})
     open_h, closed_h = np.asarray(spec['open_hand_rad']), np.asarray(spec['closed_hand_rad'])
+    ap = np.zeros(E) if apertures is None else np.clip(np.broadcast_to(np.asarray(apertures, float), (E,)), 0., 1.)
+    wide = np.zeros(12)
+    wide[0], wide[1] = open_h[0], WIDE_THUMB_ROTA1
+    open_e = open_h[None]+ap[:, None]*(wide-open_h)[None]          # (E, 12) open hand per env
+    close_ticks = PHASE_TICKS['close']+extra_close_ticks(open_h, open_e)
     quat = np.asarray(quats, float).reshape(E, 4)
     yaw = np.broadcast_to(np.deg2rad(np.asarray(placement_yaw_deg, float)), (E,)).copy()
     sc.reset(center=None if centers is None else np.asarray(centers, float).reshape(E, 3), yaw=yaw)
@@ -108,7 +127,7 @@ def run_grasp_episode(sc, spec: dict, rel_offsets: np.ndarray, quats: np.ndarray
     for _ in range(PHASE_TICKS['settle']):
         step(sc.target, 'settle')
     q_pre, err_pre = sc.ik(pre, quat)
-    move_arm(sc.q()[:, :6], q_pre, PHASE_TICKS['approach'], 'approach', np.zeros((E, 12)), np.tile(open_h, (E, 1)))
+    move_arm(sc.q()[:, :6], q_pre, PHASE_TICKS['approach'], 'approach', np.zeros((E, 12)), open_e)
     q_al, err_al = sc.ik(align, quat)
     move_arm(q_pre, q_al, PHASE_TICKS['descend'], 'descend')
     for _ in range(10):
@@ -162,7 +181,7 @@ def run_grasp_episode(sc, spec: dict, rel_offsets: np.ndarray, quats: np.ndarray
 
     obj_pre_close, _ = sc.object_pose()
     approach_shift = np.linalg.norm(obj_pre_close-center0, axis=1)
-    for _ in range(PHASE_TICKS['close']):
+    for _ in range(close_ticks):
         tgt, c = hand_tick()
         step(tgt, 'close', c)
     if on_phase_end:

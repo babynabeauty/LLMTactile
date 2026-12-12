@@ -447,8 +447,9 @@ def main():
     ap.add_argument('--repeats', type=int, default=3)
     ap.add_argument('--workers', type=int, default=4)
     ap.add_argument('--codex', default='codex')
-    ap.add_argument('--model', default=None)
-    ap.add_argument('--effort', default=None)
+    from risk_mvp.astra_model import EFFORT as ASTRA_EFFORT, MODEL as ASTRA_MODEL
+    ap.add_argument('--model', default=ASTRA_MODEL, help='default: risk_mvp/astra_model.py')
+    ap.add_argument('--effort', default=ASTRA_EFFORT, help='default: risk_mvp/astra_model.py')
     ap.add_argument('--timeout', type=int, default=600)
     ap.add_argument('--redo', action='store_true', help='ask again even where an answer file exists')
     ap.add_argument('--dry', action='store_true', help='write sheets and prompts only')

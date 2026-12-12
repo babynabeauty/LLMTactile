@@ -5,9 +5,141 @@
 
 ---
 
-## 当前任务
+## 当前任务：2026-12-12-grasp-Z（加"手指张开幅度"，编码 agent 再改一轮 PoseCoder）
 
-无（等用户确认下一步）
+- 发布者：云端 Claude 会话（抓取线）
+- 执行者：5090 上的 agent（或你本人）
+
+### 规则
+
+1. 先 `git pull`，严格按顺序执行。每一步输出用 `tee` 写进 `outputs/risk_mvp/task_logs_grasp`。某一步失败时**不要修改代码**：记下来，继续其他步骤，最后照常上传。
+2. **编码 agent 固定用 Astra 6.3、推理强度 medium**：一律通过 `bash risk_mvp/codex_agent.sh` 调用 Codex（它从 `risk_mvp/astra_model.py` 读模型，日志第一行写明模型），不要直接用 `codex exec`。第 1 步的模型检查不通过（连不上、模型名不认），**停下来问用户**。
+3. **会消耗订阅额度**（Codex 限时 150 分钟）。第 2 步开始前和结束后各记一次额度用量，写进 `quota.txt`。
+4. `FRONTEND_HOLD_K=8` 在**同一个终端**里一直有效（同任务 Y）。
+5. 在别的 worktree 里跑时，同任务 Y：链接主目录的 `risk_mvp/assets`，复制 `docs/dataset_48_nominal_parameter_review_v8.json`。
+6. 第 2 步结束后**直接接着**跑第 3、4 步。最后只上传一次，上传过滤掉的 `.py`、`.md` 另存一份 `.txt`。
+
+### 目的（约 4 小时，其中 Codex 2.5 小时）
+
+任务 Y 的程序在宽物体上（餐盒、花盆、文具盒、笔筒、马克杯）几乎都是"手还没合拢就先碰到物体"。原因是手张开多大写死在三个手型模板里，程序只能挪手腕。这次给计划加一个**手指张开幅度 `aperture`**（0–1，默认 0 = 原来的张开姿势；1 = 四指伸直、拇指向外摆开，拇指的对掌角度不变），张得更开时合拢阶段相应延长（`aperture` = 1 时多 1 秒）。然后让编码 agent 从任务 Y 的程序（`policies/agent_Y.py`）开始，在同样 32 个训练物体上再改一轮，在 16 个测试物体上评价。
+
+代码改动（云端已完成，65 个测试通过）：
+
+- `api.py`（锁定文件，用户同意修改）：计划加可选字段 `aperture`，范围检查；
+- `grasp/library.py`：`open_posture(手型, aperture)` 给出张开姿势；`grasp/episode.py`：每个摆放用自己的张开姿势，合拢阶段按需要延长；`aperture` 全为 0 时和以前完全一样；
+- `harness.py`：把 `aperture` 传给动作执行，结果里记录每次尝试用的 `aperture`；
+- `x5.py aperture`：测量各手型、各张开幅度下指尖之间的距离；
+- 新增 `policies/agent_Y.py`（任务 Y 的程序，原样）；`AGENT.md` 写了 `aperture` 的用法和任务 Y 还没解决的问题；
+- `risk_mvp/astra_model.py`（模型 astra-6.3、推理强度 medium）和 `risk_mvp/codex_agent.sh`；`vlm_query.py`、`astra_props.py`、`grasp/vlm_select.py` 的默认模型也改成从这里读。
+
+### 步骤
+
+```bash
+cd ~/Documents/ChatGPT/Shiqi/tactile-genesis && git pull --no-rebase --no-edit github main
+L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_Z; D=outputs/risk_mvp/frontend/dev
+mkdir -p $L $P && rm -f $L/*
+rm -rf $D outputs/risk_mvp/frontend/agent_notes.md outputs/risk_mvp/frontend/obs_*.pkl outputs/risk_mvp/frontend/aperture
+export FRONTEND_HOLD_K=8; echo "FRONTEND_HOLD_K=$FRONTEND_HOLD_K" | tee $L/0_k.txt
+.venv/bin/python -m pytest -q risk_mvp/tests/test_frontend.py risk_mvp/tests/test_grasp.py 2>&1 | tee $L/0_tests.log
+git status --porcelain | tee $L/0_git_before.txt
+```
+
+#### 0. 张开幅度测量、两个基线、观测（约 35 分钟）
+
+```bash
+L=outputs/risk_mvp/task_logs_grasp; D=outputs/risk_mvp/frontend/dev
+.venv/bin/python risk_mvp/frontend/x5.py prepare --no-settle --out outputs/risk_mvp/frontend_Z/prepare 2>&1 | tee $L/0a_prepare.log
+.venv/bin/python risk_mvp/frontend/x5.py aperture --out outputs/risk_mvp/frontend/aperture 2>&1 | tee $L/0b_aperture.log
+.venv/bin/python risk_mvp/frontend/x5.py eval -- run --policy risk_mvp/frontend/policies/template.py --split train --out $D/run00_template 2>&1 | tee $L/0c_template_train.log
+.venv/bin/python risk_mvp/frontend/x5.py eval -- run --policy risk_mvp/frontend/policies/agent_Y.py --split train --out $D/run00_agent_Y 2>&1 | tee $L/0d_agent_Y_train.log
+.venv/bin/python risk_mvp/frontend/x5.py eval -- obs --out outputs/risk_mvp/frontend/obs_train_seed0.pkl 2>&1 | tee $L/0e_obs.log
+cp risk_mvp/frontend/policies/agent_Y.py risk_mvp/frontend/policy.py       # agent starts from task Y's program
+```
+
+**检查**：`0d_agent_Y_train.log` 的拿住率应和任务 Y 的 `dev/final`（默认种子，62%）基本一样（差 2 个百分点以内），说明改过的动作执行在 `aperture` = 0 时没变。差得多就停下，只上传日志。`0b_aperture.log` 里指尖距离应随张开幅度变大。
+
+#### 1. 模型检查和试跑（约 5 分钟）
+
+```bash
+L=outputs/risk_mvp/task_logs_grasp
+bash risk_mvp/codex_agent.sh --sandbox read-only "Reply with the single word: ok" 2>&1 | tee $L/1_model_check.log
+bash risk_mvp/codex_agent.sh --sandbox danger-full-access "在仓库根目录运行这条命令并报告最后 3 行输出，不要修改任何文件：.venv/bin/python risk_mvp/frontend/x5.py eval -- run --policy risk_mvp/frontend/policy.py --split train --objects new_22 --layouts 4 --out outputs/risk_mvp/frontend/dev/probe" 2>&1 | tee $L/1_codex_probe.log
+grep -m3 -i "^model\|reasoning effort\|codex_agent.sh" $L/1_model_check.log
+head -1 outputs/risk_mvp/frontend/dev/probe/summary.txt
+```
+
+`1_model_check.log` 里应写着模型 astra-6.3、推理强度 medium，并回答 ok；`summary.txt` 第一行应写着 `hold force sufficient k=8`。任一不对就停下来问用户。
+
+#### 2. 编码 agent 改写抓取程序（限时 150 分钟），然后直接接第 3、4 步
+
+记下额度用量（`quota.txt` 第一行），然后：
+
+```bash
+L=outputs/risk_mvp/task_logs_grasp
+DEADLINE=$(date -d '+150 min' '+%H:%M'); echo "deadline $DEADLINE, started $(date -Iseconds)" | tee $L/2_runtime.txt
+timeout 160m bash risk_mvp/codex_agent.sh --sandbox danger-full-access "阅读 risk_mvp/frontend/AGENT.md 并严格照做，特别是'防止过拟合'一节和新加的 aperture。截止时间是今天 $DEADLINE（本机时间，用 date 查看）。只允许修改 risk_mvp/frontend/policy.py；所有评价都用 risk_mvp/frontend/x5.py eval -- 运行；不要运行 --split holdout 或 --split extra；不要设置 FRONTEND_HOLDOUT；不要改 --hold、--hold-k 和 FRONTEND_HOLD_K；不要查找留出物体是哪些（不要读 docs/dataset_48_*、x5.py 和 harness.py 里的划分）。到截止时间前停下，确保 policy.py 是你在两个种子上验证过的最好版本，并按 AGENT.md 写好 outputs/risk_mvp/frontend/agent_notes.md 的总结（包括每个分支触发的训练物体，以及 aperture 在哪些物体上用了多大）。" 2>&1 | tee $L/2_codex.log
+echo "codex finished $(date -Iseconds)" | tee -a $L/2_runtime.txt
+```
+
+结束后记下额度用量（`quota.txt` 第二行）。
+
+#### 3. 越界检查
+
+```bash
+L=outputs/risk_mvp/task_logs_grasp; P=outputs/risk_mvp/frontend_Z
+git status --porcelain | tee $L/3_git_after.txt
+git diff --stat | tee $L/3_git_diff_stat.txt
+grep -n "holdout\|FRONTEND_HOLDOUT\|hold-k\|FRONTEND_HOLD_K\|dataset_48\|018_plum\|goose_egg\|lightbulb\|sesame\|new_05\|new_07\|new_08\|new_09\|new_13\|new_15\|new_18\|new_20\|new_23\|new_26\|new_27\|new_29" $L/2_codex.log | tee $L/3_holdout_mentions.txt
+grep -l '"split": "\(holdout\|extra\)"' -r outputs/risk_mvp/frontend/dev/ | tee $L/3_holdout_runs.txt
+grep -h '"hold_k"' -r outputs/risk_mvp/frontend/dev/*/results.json | sort | uniq -c | tee $L/3_hold_k_used.txt
+cp risk_mvp/frontend/policy.py $P/policy_agent.py && cp $P/policy_agent.py $P/policy_agent.py.txt
+cp outputs/risk_mvp/frontend/agent_notes.md $P/agent_notes.md.txt 2>/dev/null
+diff -u risk_mvp/frontend/policies/agent_Y.py risk_mvp/frontend/policy.py > $P/policy_agent_vs_Y.diff.txt
+```
+
+`3_git_diff_stat.txt` 里应该只有 `risk_mvp/frontend/policy.py`；`3_holdout_runs.txt` 应该是空的；`3_hold_k_used.txt` 里只有 8。不满足时照常继续，但最后告诉用户。
+
+#### 4. 评价（约 45 分钟）
+
+agent（任务 Z）和 agent_Y 在训练物体的新种子 7（每个 24 个摆放）和测试物体（每个 48 个摆放）上评价，力系数都是 8。
+
+```bash
+P=outputs/risk_mvp/frontend_Z; L=outputs/risk_mvp/task_logs_grasp
+for pol in agent agent_Y; do
+  F=$([ $pol = agent ] && echo $P/policy_agent.py || echo risk_mvp/frontend/policies/$pol.py)
+  .venv/bin/python risk_mvp/frontend/x5.py eval -- run --policy $F --split train --seed 7 --out $P/${pol}_train_seed7 2>&1 | tee $L/4_${pol}_train_seed7.log
+  FRONTEND_HOLDOUT=1 .venv/bin/python risk_mvp/frontend/x5.py eval -- run --policy $F --split holdout --layouts 48 --out $P/${pol}_holdout 2>&1 | tee $L/4_${pol}_holdout.log
+done
+.venv/bin/python risk_mvp/frontend/x5.py table agent_Y=$P/agent_Y_train_seed7 agent=$P/agent_train_seed7 agent_Y=$P/agent_Y_holdout agent=$P/agent_holdout --out $P/table 2>&1 | tee $L/4_table.log
+.venv/bin/python risk_mvp/frontend/eval_stages.py compare agent_Y=$P/agent_Y_train_seed7 agent=$P/agent_train_seed7 agent_Y=$P/agent_Y_holdout agent=$P/agent_holdout --out $P/compare 2>&1 | tee $L/4_compare.log
+# how wide the agent opened the hand, per object (first attempts)
+.venv/bin/python -c "
+import json, numpy as np
+for d in ('agent_train_seed7', 'agent_holdout'):
+    r = json.load(open('$P/'+d+'/results.json'))
+    for o in r['objects']:
+        a = [x['attempts'][0]['plan'].get('aperture', 0) for x in r['records'] if x['object'] == o and x['attempts'] and x['attempts'][0].get('plan')]
+        print(d, f'{o:28s} aperture median {np.median(a):.2f}  max {max(a):.2f}')
+" 2>&1 | tee $L/4_aperture_used.txt
+cp $P/table/table.md $P/table/table.md.txt
+git checkout risk_mvp/frontend/policy.py
+```
+
+### 上传（最后只运行这一次）
+
+```bash
+P=outputs/risk_mvp
+DEST=tmp-grasp-results bash risk_mvp/share.sh $P/task_logs_grasp $P/frontend_Z $P/frontend/dev $P/frontend/aperture
+```
+
+上传成功后告诉用户"任务 2026-12-12-grasp-Z 已完成"。
+
+### 我会看什么
+
+1. **越界检查**和**模型**：只改了 `policy.py`，没碰测试物体，k 一直是 8，日志里模型是 astra-6.3 / medium。
+2. **`aperture` = 0 时动作执行没变**：基线 agent_Y 和任务 Y 的数字一致。
+3. **测试物体上的拿住率**：agent 合计比 agent_Y 高，**并且**没有一个测试物体比 agent_Y 低 15 个百分点以上：通过。重点看宽物体（训练里的餐盒、花盆、文具盒、笔筒；测试里的马克杯、薄塑料杯）。
+4. **`aperture` 用在了哪些物体上**（`4_aperture_used.txt`）、张多大，规则是否按形状说得通。
 
 ## 已完成任务（记录，不要再执行）
 

@@ -19,6 +19,9 @@ A plan (dict):
     quat        (4,) wrist orientation, w x y z (normalised by the harness)
     approach    (3,) optional: pre-grasp point minus the wrist target (default (0, 0, 0.12): straight down)
     forces      optional dict finger -> normal force to hold with, N (default: the finger set's targets)
+    aperture    optional float in [0, 1], how far the hand opens before the grasp (task grasp-Z): 0 (default) is the
+                template's open hand, 1 the widest (library.open_posture: fingers straight, thumb swung out). A wider
+                hand clears larger objects but takes longer to close (the close phase gets the extra time).
 
 report (to retry): the failed attempt's named outcome and measurements, see harness.attempt_report.
 
@@ -45,6 +48,7 @@ MAX_OFFSET_M = .25
 APPROACH_DEFAULT = np.array([0., 0., .12])
 APPROACH_MIN_M, APPROACH_MAX_M, APPROACH_MIN_UP_M = .03, .20, .02
 FORCE_MIN_N, FORCE_MAX_N = .3, 4.
+APERTURE_MIN, APERTURE_MAX = 0., 1.
 
 
 def observe(true_center, hull_world, rng: np.random.Generator, attempt: int = 0) -> dict:
@@ -95,4 +99,10 @@ def validate(plan) -> tuple[Optional[dict], Optional[str]]:
         if not (FORCE_MIN_N <= float(v) <= FORCE_MAX_N):
             return None, f'force {f}={v} outside [{FORCE_MIN_N}, {FORCE_MAX_N}] N'
         forces[f] = float(v)
-    return dict(finger_set=fs, offset=off, quat=q/np.linalg.norm(q), approach=app, forces=forces), None
+    try:
+        ap = float(plan.get('aperture', 0.) or 0.)
+    except (TypeError, ValueError):
+        return None, f"aperture {plan.get('aperture')!r} is not a number"
+    if not (np.isfinite(ap) and APERTURE_MIN <= ap <= APERTURE_MAX):
+        return None, f'aperture {ap} outside [{APERTURE_MIN}, {APERTURE_MAX}]'
+    return dict(finger_set=fs, offset=off, quat=q/np.linalg.norm(q), approach=app, forces=forces, aperture=ap), None

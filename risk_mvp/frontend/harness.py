@@ -143,7 +143,8 @@ def retryable(outcome: str, row: Optional[dict]) -> bool:
 
 def plan_json(p: dict) -> dict:
     return dict(finger_set=p['finger_set'], offset=np.round(p['offset'], 4).tolist(),
-                quat=np.round(p['quat'], 4).tolist(), approach=np.round(p['approach'], 4).tolist(), forces=p['forces'])
+                quat=np.round(p['quat'], 4).tolist(), approach=np.round(p['approach'], 4).tolist(), forces=p['forces'],
+                aperture=round(float(p.get('aperture', 0.)), 3))
 
 
 def attempt_report(attempt: int, plan: dict, outcome: str, row: dict) -> dict:
@@ -218,6 +219,7 @@ class SimRunner:
                                         placement_yaw_deg=np.array([l['yaw_deg'] for l in self.lays]),
                                         centers=self.centers, approach=np.array([p['approach'] for p in full]),
                                         after_reset=after_reset, on_tick=on_tick,
+                                        apertures=np.array([float(p.get('aperture', 0.)) for p in full]),
                                         on_phase_end=(lambda ph, fs=fs, envs=envs: on_phase_end(fs, envs, ph))
                                         if on_phase_end else None)
             for e in envs:

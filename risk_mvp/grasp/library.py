@@ -39,6 +39,24 @@ FINGER_SETS = {
     'wrap': dict(template='cuboid_wrap.json', fingers=('thumb', 'index', 'middle'),
                  targets=dict(thumb=2., index=1., middle=1.)),
 }
+# Hand opening (task grasp-Z): a plan's `aperture` a in [0, 1] moves the open hand from the template's open posture
+# (a = 0, unchanged) toward WIDE_OPEN, joint by joint: open + a (wide - open). WIDE_OPEN keeps the thumb's opposition
+# (bend joint) of the template, swings the thumb's first flexion joint out to -0.3 rad and straightens every other
+# joint (0). Hand joint order: thumb bend, thumb rota 1, 2, index bend, index 1, 2, middle 1, 2, ring 1, 2, pinky 1, 2.
+WIDE_OPEN = dict(thumb_rota1=-.3)
+APERTURE_MAX = 1.
+
+
+def open_posture(finger_set: str, aperture=0.) -> np.ndarray:
+    """Open hand (12 joints, rad) for one aperture (a number) or several ((E,) -> (E, 12))."""
+    o = np.asarray(template(finger_set)['open_hand_rad'], float)
+    wide = np.zeros(12)
+    wide[0] = o[0]
+    wide[1] = WIDE_OPEN['thumb_rota1']
+    a = np.clip(np.asarray(aperture, float), 0., APERTURE_MAX)
+    return o+a[..., None]*(wide-o) if a.ndim else o+float(a)*(wide-o)
+
+
 YAWS = (-45, 0, 45, 90)
 TILTS = (-20, 0, 20)
 HEIGHTS = ('L', 'M', 'H')
