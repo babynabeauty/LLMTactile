@@ -259,6 +259,49 @@ def cmd_report(a):
     print('\n'.join(md))
 
 
+def table(runs) -> dict:
+    """Held rate per run (label, results dir) and split, for the old 16 / new 32 / all, and per object."""
+    out = dict(table=[], objects={})
+    for label, d in runs:
+        res = json.loads((Path(d)/'results.json').read_text())
+        recs, sp = res['records'], res['split']
+        for part, keep in (('old 16', lambda o: not o.startswith('new_')), ('new 32', lambda o: o.startswith('new_')),
+                           ('all 48', lambda o: True)):
+            rate, n = held_rate([r for r in recs if keep(r['object'])])
+            out['table'].append(dict(policy=label, split=sp, seed=res['seed'], hold_k=res.get('hold_k'), objects=part,
+                                     n=n, held=rate))
+        for o in res['objects']:
+            mine = [r for r in recs if r['object'] == o]
+            row = out['objects'].setdefault(o, dict(split=sp))
+            row[label] = held_rate(mine)[0]
+            row[label+'_outcomes'] = dict(sorted(((k, sum(r['final'] == k for r in mine)) for k in
+                                                 {r['final'] for r in mine}), key=lambda kv: -kv[1]))
+    return out
+
+
+def cmd_table(a):
+    runs = [tuple(x.split('=', 1)) for x in a.runs]
+    labels = list(dict.fromkeys(l for l, _ in runs))
+    names = {sim_id(o): e['name'] for o, e in readiness().items()}
+    t = table(runs)
+    pct = lambda x: '-' if x is None or x != x else f'{x:.0%}'
+    md = ['| split | objects | '+' | '.join(labels)+' |', '|'+'---|'*(2+len(labels))]
+    for sp in dict.fromkeys(r['split'] for r in t['table']):
+        for part in ('old 16', 'new 32', 'all 48'):
+            cells = {r['policy']: r for r in t['table'] if r['split'] == sp and r['objects'] == part}
+            md.append(f'| {sp} | {part} | '+' | '.join(f"{pct(cells[l]['held'])} ({cells[l]['n']})" if l in cells
+                                                        else '-' for l in labels)+' |')
+    md += ['', '| split | id | object | '+' | '.join(labels)+f' | {labels[-1]} outcomes |', '|'+'---|'*(4+len(labels))]
+    for o, r in t['objects'].items():
+        oc = r.get(labels[-1]+'_outcomes', {})
+        md.append(f"| {r['split']} | {o} | {names.get(o, o)} | "+' | '.join(pct(r.get(l)) for l in labels)
+                  + f" | {', '.join(f'{k} {v}' for k, v in oc.items())} |")
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out/'table.json').write_text(json.dumps(t, indent=1)+'\n')
+    (a.out/'table.md').write_text('\n'.join(md)+'\n')
+    print('\n'.join(md))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--review', type=Path, default=REVIEW)
@@ -273,10 +316,13 @@ def main(argv=None):
         s.add_argument('rest', nargs=argparse.REMAINDER)
     r = sub.add_parser('report')
     r.add_argument('--dir', type=Path, required=True)
+    t = sub.add_parser('table', help='held rate of several runs (label=results_dir), old 16 / new 32 / all, per object')
+    t.add_argument('runs', nargs='+')
+    t.add_argument('--out', type=Path, required=True)
     a = ap.parse_args(argv)
     if a.cmd in ('eval', 'stereo') and a.rest[:1] == ['--']:
         a.rest = a.rest[1:]
-    dict(prepare=cmd_prepare, eval=cmd_eval, stereo=cmd_stereo, report=cmd_report)[a.cmd](a)
+    dict(prepare=cmd_prepare, eval=cmd_eval, stereo=cmd_stereo, report=cmd_report, table=cmd_table)[a.cmd](a)
 
 
 if __name__ == '__main__':

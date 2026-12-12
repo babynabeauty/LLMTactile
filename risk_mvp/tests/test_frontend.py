@@ -858,3 +858,17 @@ def test_stereo_loc_carve_box_follows_the_module_constants(monkeypatch):
     monkeypatch.setattr(S, 'CARVE_XY_M', .13)
     monkeypatch.setattr(S, 'CARVE_TOP_M', .22)
     assert len(S.carve([view], K, (320, 240), 0., (0., 0.))) > n_small
+
+
+def test_x5_table_splits_runs_into_old_and_new(tmp_path):
+    from risk_mvp.frontend import x5
+    for label, held in (('a', (1, 0, 1, 1)), ('b', (0, 0, 1, 0))):
+        recs = [dict(object=o, layout=i, held=bool(h), final='held' if h else 'pre_touch')
+                for i, (o, h) in enumerate(zip(('teacup', 'teacup', 'new_10', 'new_10'), held))]
+        (tmp_path/label).mkdir()
+        (tmp_path/label/'results.json').write_text(json.dumps(dict(records=recs, split='train', seed=7, hold_k=8.,
+                                                                  objects=['teacup', 'new_10'])))
+    t = x5.table([('a', tmp_path/'a'), ('b', tmp_path/'b')])
+    cell = {(r['policy'], r['objects']): r['held'] for r in t['table']}
+    assert cell[('a', 'old 16')] == .5 and cell[('b', 'new 32')] == .5 and cell[('a', 'all 48')] == .75
+    assert t['objects']['new_10']['b_outcomes'] == {'held': 1, 'pre_touch': 1}
