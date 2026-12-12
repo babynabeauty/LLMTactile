@@ -1,0 +1,1124 @@
+{
+ "table": [
+  {
+   "policy": "template",
+   "split": "train",
+   "seed": 7,
+   "hold_k": 8.0,
+   "objects": "old 16",
+   "n": 288,
+   "held": 0.4027777777777778
+  },
+  {
+   "policy": "template",
+   "split": "train",
+   "seed": 7,
+   "hold_k": 8.0,
+   "objects": "new 32",
+   "n": 480,
+   "held": 0.18333333333333332
+  },
+  {
+   "policy": "template",
+   "split": "train",
+   "seed": 7,
+   "hold_k": 8.0,
+   "objects": "all 48",
+   "n": 768,
+   "held": 0.265625
+  },
+  {
+   "policy": "agent_G",
+   "split": "train",
+   "seed": 7,
+   "hold_k": 8.0,
+   "objects": "old 16",
+   "n": 288,
+   "held": 0.7777777777777778
+  },
+  {
+   "policy": "agent_G",
+   "split": "train",
+   "seed": 7,
+   "hold_k": 8.0,
+   "objects": "new 32",
+   "n": 480,
+   "held": 0.39375
+  },
+  {
+   "policy": "agent_G",
+   "split": "train",
+   "seed": 7,
+   "hold_k": 8.0,
+   "objects": "all 48",
+   "n": 768,
+   "held": 0.5377604166666666
+  },
+  {
+   "policy": "agent",
+   "split": "train",
+   "seed": 7,
+   "hold_k": 8.0,
+   "objects": "old 16",
+   "n": 288,
+   "held": 0.7743055555555556
+  },
+  {
+   "policy": "agent",
+   "split": "train",
+   "seed": 7,
+   "hold_k": 8.0,
+   "objects": "new 32",
+   "n": 480,
+   "held": 0.5208333333333334
+  },
+  {
+   "policy": "agent",
+   "split": "train",
+   "seed": 7,
+   "hold_k": 8.0,
+   "objects": "all 48",
+   "n": 768,
+   "held": 0.6158854166666666
+  },
+  {
+   "policy": "template",
+   "split": "holdout",
+   "seed": 1000,
+   "hold_k": 8.0,
+   "objects": "old 16",
+   "n": 192,
+   "held": 0.3385416666666667
+  },
+  {
+   "policy": "template",
+   "split": "holdout",
+   "seed": 1000,
+   "hold_k": 8.0,
+   "objects": "new 32",
+   "n": 576,
+   "held": 0.1388888888888889
+  },
+  {
+   "policy": "template",
+   "split": "holdout",
+   "seed": 1000,
+   "hold_k": 8.0,
+   "objects": "all 48",
+   "n": 768,
+   "held": 0.18880208333333334
+  },
+  {
+   "policy": "agent_G",
+   "split": "holdout",
+   "seed": 1000,
+   "hold_k": 8.0,
+   "objects": "old 16",
+   "n": 192,
+   "held": 0.65625
+  },
+  {
+   "policy": "agent_G",
+   "split": "holdout",
+   "seed": 1000,
+   "hold_k": 8.0,
+   "objects": "new 32",
+   "n": 576,
+   "held": 0.2586805555555556
+  },
+  {
+   "policy": "agent_G",
+   "split": "holdout",
+   "seed": 1000,
+   "hold_k": 8.0,
+   "objects": "all 48",
+   "n": 768,
+   "held": 0.3580729166666667
+  },
+  {
+   "policy": "agent",
+   "split": "holdout",
+   "seed": 1000,
+   "hold_k": 8.0,
+   "objects": "old 16",
+   "n": 192,
+   "held": 0.65625
+  },
+  {
+   "policy": "agent",
+   "split": "holdout",
+   "seed": 1000,
+   "hold_k": 8.0,
+   "objects": "new 32",
+   "n": 576,
+   "held": 0.3142361111111111
+  },
+  {
+   "policy": "agent",
+   "split": "holdout",
+   "seed": 1000,
+   "hold_k": 8.0,
+   "objects": "all 48",
+   "n": 768,
+   "held": 0.3997395833333333
+  }
+ ],
+ "objects": {
+  "012_strawberry": {
+   "split": "train",
+   "template": 0.5833333333333334,
+   "template_outcomes": {
+    "held": 14,
+    "never_touched": 4,
+    "lost_lift": 3,
+    "lost_hold": 3
+   },
+   "agent_G": 0.9166666666666666,
+   "agent_G_outcomes": {
+    "held": 22,
+    "lost_hold": 2
+   },
+   "agent": 0.9166666666666666,
+   "agent_outcomes": {
+    "held": 22,
+    "lost_hold": 2
+   }
+  },
+  "015_peach": {
+   "split": "train",
+   "template": 0.875,
+   "template_outcomes": {
+    "held": 21,
+    "lost_hold": 2,
+    "lost_lift": 1
+   },
+   "agent_G": 0.9583333333333334,
+   "agent_G_outcomes": {
+    "held": 23,
+    "lost_lift": 1
+   },
+   "agent": 0.9583333333333334,
+   "agent_outcomes": {
+    "held": 23,
+    "lost_lift": 1
+   }
+  },
+  "014_lemon": {
+   "split": "train",
+   "template": 0.8333333333333334,
+   "template_outcomes": {
+    "held": 20,
+    "lost_lift": 4
+   },
+   "agent_G": 1.0,
+   "agent_G_outcomes": {
+    "held": 24
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "new_01": {
+   "split": "train",
+   "template": 0.0,
+   "template_outcomes": {
+    "never_touched": 16,
+    "table": 7,
+    "lost_close": 1
+   },
+   "agent_G": 0.0,
+   "agent_G_outcomes": {
+    "never_touched": 24
+   },
+   "agent": 0.0,
+   "agent_outcomes": {
+    "table": 10,
+    "never_touched": 8,
+    "lost_lift": 6
+   }
+  },
+  "new_02": {
+   "split": "train",
+   "template": 0.5833333333333334,
+   "template_outcomes": {
+    "held": 14,
+    "no_lift": 8,
+    "lost_hold": 2
+   },
+   "agent_G": 0.9583333333333334,
+   "agent_G_outcomes": {
+    "held": 23,
+    "no_lift": 1
+   },
+   "agent": 0.9583333333333334,
+   "agent_outcomes": {
+    "held": 23,
+    "no_lift": 1
+   }
+  },
+  "new_03": {
+   "split": "train",
+   "template": 0.2916666666666667,
+   "template_outcomes": {
+    "lost_lift": 9,
+    "held": 7,
+    "lost_hold": 5,
+    "no_lift": 3
+   },
+   "agent_G": 0.9166666666666666,
+   "agent_G_outcomes": {
+    "held": 22,
+    "lost_hold": 1,
+    "no_lift": 1
+   },
+   "agent": 0.9166666666666666,
+   "agent_outcomes": {
+    "held": 22,
+    "lost_hold": 1,
+    "no_lift": 1
+   }
+  },
+  "new_04": {
+   "split": "train",
+   "template": 0.2916666666666667,
+   "template_outcomes": {
+    "held": 7,
+    "lost_lift": 7,
+    "never_touched": 3,
+    "no_lift": 3,
+    "lost_hold": 3,
+    "lost_close": 1
+   },
+   "agent_G": 0.8333333333333334,
+   "agent_G_outcomes": {
+    "held": 20,
+    "lost_hold": 4
+   },
+   "agent": 0.7916666666666666,
+   "agent_outcomes": {
+    "held": 19,
+    "lost_hold": 5
+   }
+  },
+  "new_06": {
+   "split": "train",
+   "template": 0.20833333333333334,
+   "template_outcomes": {
+    "never_touched": 8,
+    "lost_lift": 8,
+    "held": 5,
+    "lost_close": 2,
+    "lost_hold": 1
+   },
+   "agent_G": 0.20833333333333334,
+   "agent_G_outcomes": {
+    "lost_close": 6,
+    "lost_lift": 6,
+    "never_touched": 5,
+    "held": 5,
+    "lost_hold": 2
+   },
+   "agent": 0.20833333333333334,
+   "agent_outcomes": {
+    "lost_lift": 8,
+    "never_touched": 5,
+    "held": 5,
+    "lost_close": 4,
+    "lost_hold": 2
+   }
+  },
+  "paper_cup": {
+   "split": "train",
+   "template": 0.6666666666666666,
+   "template_outcomes": {
+    "held": 16,
+    "lost_close": 7,
+    "no_lift": 1
+   },
+   "agent_G": 0.9166666666666666,
+   "agent_G_outcomes": {
+    "held": 22,
+    "lost_close": 2
+   },
+   "agent": 0.9166666666666666,
+   "agent_outcomes": {
+    "held": 22,
+    "lost_close": 2
+   }
+  },
+  "glass_cup": {
+   "split": "train",
+   "template": 0.25,
+   "template_outcomes": {
+    "lost_close": 17,
+    "held": 6,
+    "never_touched": 1
+   },
+   "agent_G": 1.0,
+   "agent_G_outcomes": {
+    "held": 24
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "teacup": {
+   "split": "train",
+   "template": 0.2916666666666667,
+   "template_outcomes": {
+    "held": 7,
+    "no_lift": 4,
+    "pre_touch": 4,
+    "lost_lift": 3,
+    "never_touched": 2,
+    "lost_close": 2,
+    "lost_hold": 2
+   },
+   "agent_G": 1.0,
+   "agent_G_outcomes": {
+    "held": 24
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "new_10": {
+   "split": "train",
+   "template": 0.8333333333333334,
+   "template_outcomes": {
+    "held": 20,
+    "lost_close": 4
+   },
+   "agent_G": 1.0,
+   "agent_G_outcomes": {
+    "held": 24
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "new_11": {
+   "split": "train",
+   "template": 0.0,
+   "template_outcomes": {
+    "pre_touch": 24
+   },
+   "agent_G": 0.0,
+   "agent_G_outcomes": {
+    "pre_touch": 24
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "new_12": {
+   "split": "train",
+   "template": 0.0,
+   "template_outcomes": {
+    "pre_touch": 24
+   },
+   "agent_G": 0.0,
+   "agent_G_outcomes": {
+    "pre_touch": 24
+   },
+   "agent": 0.0,
+   "agent_outcomes": {
+    "pre_touch": 24
+   }
+  },
+  "new_14": {
+   "split": "train",
+   "template": 0.0,
+   "template_outcomes": {
+    "never_touched": 24
+   },
+   "agent_G": 0.0,
+   "agent_G_outcomes": {
+    "never_touched": 24
+   },
+   "agent": 0.0,
+   "agent_outcomes": {
+    "never_touched": 24
+   }
+  },
+  "new_16": {
+   "split": "train",
+   "template": 0.0,
+   "template_outcomes": {
+    "pre_touch": 24
+   },
+   "agent_G": 0.0,
+   "agent_G_outcomes": {
+    "pre_touch": 24
+   },
+   "agent": 0.0,
+   "agent_outcomes": {
+    "pre_touch": 22,
+    "lost_lift": 1,
+    "lost_close": 1
+   }
+  },
+  "056_tennis_ball": {
+   "split": "train",
+   "template": 0.9583333333333334,
+   "template_outcomes": {
+    "held": 23,
+    "lost_lift": 1
+   },
+   "agent_G": 1.0,
+   "agent_G_outcomes": {
+    "held": 24
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "061_foam_brick": {
+   "split": "train",
+   "template": 0.375,
+   "template_outcomes": {
+    "held": 9,
+    "lost_lift": 6,
+    "lost_close": 5,
+    "never_touched": 3,
+    "lost_hold": 1
+   },
+   "agent_G": 1.0,
+   "agent_G_outcomes": {
+    "held": 24
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "005_tomato_soup_can": {
+   "split": "train",
+   "template": 0.0,
+   "template_outcomes": {
+    "lost_close": 18,
+    "pre_touch": 5,
+    "no_lift": 1
+   },
+   "agent_G": 0.9583333333333334,
+   "agent_G_outcomes": {
+    "held": 23,
+    "lost_lift": 1
+   },
+   "agent": 0.9583333333333334,
+   "agent_outcomes": {
+    "held": 23,
+    "lost_lift": 1
+   }
+  },
+  "new_17": {
+   "split": "train",
+   "template": 0.0,
+   "template_outcomes": {
+    "table": 16,
+    "never_touched": 8
+   },
+   "agent_G": 0.041666666666666664,
+   "agent_G_outcomes": {
+    "lost_lift": 21,
+    "lost_hold": 2,
+    "held": 1
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "new_19": {
+   "split": "train",
+   "template": 0.0,
+   "template_outcomes": {
+    "pre_touch": 24
+   },
+   "agent_G": 0.08333333333333333,
+   "agent_G_outcomes": {
+    "lost_close": 22,
+    "held": 2
+   },
+   "agent": 0.125,
+   "agent_outcomes": {
+    "lost_close": 21,
+    "held": 3
+   }
+  },
+  "new_21": {
+   "split": "train",
+   "template": 0.0,
+   "template_outcomes": {
+    "pre_touch": 24
+   },
+   "agent_G": 0.6666666666666666,
+   "agent_G_outcomes": {
+    "held": 16,
+    "never_touched": 8
+   },
+   "agent": 0.7083333333333334,
+   "agent_outcomes": {
+    "held": 17,
+    "never_touched": 7
+   }
+  },
+  "new_22": {
+   "split": "train",
+   "template": 0.0,
+   "template_outcomes": {
+    "never_touched": 12,
+    "table": 12
+   },
+   "agent_G": 0.0,
+   "agent_G_outcomes": {
+    "pre_touch": 24
+   },
+   "agent": 0.0,
+   "agent_outcomes": {
+    "pre_touch": 24
+   }
+  },
+  "new_24": {
+   "split": "train",
+   "template": 0.0,
+   "template_outcomes": {
+    "pre_touch": 24
+   },
+   "agent_G": 0.0,
+   "agent_G_outcomes": {
+    "pre_touch": 24
+   },
+   "agent": 0.0,
+   "agent_outcomes": {
+    "lost_close": 13,
+    "pre_touch": 10,
+    "lost_lift": 1
+   }
+  },
+  "bread_cinnamon_roll_rigid": {
+   "split": "train",
+   "template": 0.0,
+   "template_outcomes": {
+    "never_touched": 16,
+    "lost_lift": 6,
+    "lost_close": 2
+   },
+   "agent_G": 0.041666666666666664,
+   "agent_G_outcomes": {
+    "lost_lift": 22,
+    "lost_hold": 1,
+    "held": 1
+   },
+   "agent": 0.0,
+   "agent_outcomes": {
+    "lost_lift": 20,
+    "lost_hold": 4
+   }
+  },
+  "bread_braid_rigid": {
+   "split": "train",
+   "template": 0.0,
+   "template_outcomes": {
+    "table": 17,
+    "never_touched": 7
+   },
+   "agent_G": 0.4166666666666667,
+   "agent_G_outcomes": {
+    "lost_lift": 10,
+    "held": 10,
+    "lost_hold": 3,
+    "never_touched": 1
+   },
+   "agent": 0.5,
+   "agent_outcomes": {
+    "held": 12,
+    "table": 9,
+    "lost_lift": 3
+   }
+  },
+  "bread_kaiser_rigid": {
+   "split": "train",
+   "template": 0.0,
+   "template_outcomes": {
+    "table": 16,
+    "never_touched": 8
+   },
+   "agent_G": 0.125,
+   "agent_G_outcomes": {
+    "lost_lift": 20,
+    "held": 3,
+    "lost_hold": 1
+   },
+   "agent": 0.041666666666666664,
+   "agent_outcomes": {
+    "table": 23,
+    "held": 1
+   }
+  },
+  "new_25": {
+   "split": "train",
+   "template": 0.0,
+   "template_outcomes": {
+    "table": 24
+   },
+   "agent_G": 0.125,
+   "agent_G_outcomes": {
+    "lost_lift": 17,
+    "held": 3,
+    "never_touched": 2,
+    "lost_hold": 2
+   },
+   "agent": 0.625,
+   "agent_outcomes": {
+    "held": 15,
+    "table": 9
+   }
+  },
+  "new_28": {
+   "split": "train",
+   "template": 0.125,
+   "template_outcomes": {
+    "pre_touch": 19,
+    "held": 3,
+    "lost_close": 1,
+    "never_touched": 1
+   },
+   "agent_G": 0.25,
+   "agent_G_outcomes": {
+    "never_touched": 11,
+    "held": 6,
+    "lost_lift": 5,
+    "lost_close": 1,
+    "lost_hold": 1
+   },
+   "agent": 0.20833333333333334,
+   "agent_outcomes": {
+    "never_touched": 10,
+    "held": 5,
+    "lost_close": 4,
+    "lost_lift": 4,
+    "lost_hold": 1
+   }
+  },
+  "new_30": {
+   "split": "train",
+   "template": 0.4166666666666667,
+   "template_outcomes": {
+    "never_touched": 10,
+    "held": 10,
+    "lost_close": 4
+   },
+   "agent_G": 0.8333333333333334,
+   "agent_G_outcomes": {
+    "held": 20,
+    "lost_hold": 2,
+    "no_lift": 2
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 24
+   }
+  },
+  "new_31": {
+   "split": "train",
+   "template": 0.0,
+   "template_outcomes": {
+    "never_touched": 11,
+    "lost_lift": 9,
+    "pre_touch": 2,
+    "lost_close": 1,
+    "lost_hold": 1
+   },
+   "agent_G": 1.0,
+   "agent_G_outcomes": {
+    "held": 24
+   },
+   "agent": 0.9166666666666666,
+   "agent_outcomes": {
+    "held": 22,
+    "lost_close": 2
+   }
+  },
+  "new_32": {
+   "split": "train",
+   "template": 0.9166666666666666,
+   "template_outcomes": {
+    "held": 22,
+    "lost_lift": 1,
+    "lost_close": 1
+   },
+   "agent_G": 0.9583333333333334,
+   "agent_G_outcomes": {
+    "held": 23,
+    "lost_close": 1
+   },
+   "agent": 0.9583333333333334,
+   "agent_outcomes": {
+    "held": 23,
+    "lost_close": 1
+   }
+  },
+  "018_plum": {
+   "split": "holdout",
+   "template": 0.875,
+   "template_outcomes": {
+    "held": 42,
+    "lost_lift": 5,
+    "lost_hold": 1
+   },
+   "agent_G": 0.9791666666666666,
+   "agent_G_outcomes": {
+    "held": 47,
+    "lost_hold": 1
+   },
+   "agent": 0.9791666666666666,
+   "agent_outcomes": {
+    "held": 47,
+    "lost_hold": 1
+   }
+  },
+  "new_05": {
+   "split": "holdout",
+   "template": 0.1875,
+   "template_outcomes": {
+    "lost_lift": 20,
+    "never_touched": 18,
+    "held": 9,
+    "lost_hold": 1
+   },
+   "agent_G": 0.625,
+   "agent_G_outcomes": {
+    "held": 30,
+    "lost_lift": 8,
+    "no_lift": 6,
+    "lost_hold": 4
+   },
+   "agent": 0.625,
+   "agent_outcomes": {
+    "held": 30,
+    "lost_lift": 8,
+    "no_lift": 6,
+    "lost_hold": 4
+   }
+  },
+  "new_07": {
+   "split": "holdout",
+   "template": 0.0,
+   "template_outcomes": {
+    "pre_touch": 25,
+    "never_touched": 13,
+    "lost_lift": 8,
+    "lost_close": 2
+   },
+   "agent_G": 0.041666666666666664,
+   "agent_G_outcomes": {
+    "lost_lift": 20,
+    "lost_hold": 10,
+    "pre_touch": 7,
+    "no_lift": 5,
+    "never_touched": 4,
+    "held": 2
+   },
+   "agent": 0.041666666666666664,
+   "agent_outcomes": {
+    "lost_lift": 19,
+    "lost_hold": 11,
+    "pre_touch": 7,
+    "no_lift": 5,
+    "never_touched": 4,
+    "held": 2
+   }
+  },
+  "new_08": {
+   "split": "holdout",
+   "template": 0.08333333333333333,
+   "template_outcomes": {
+    "lost_lift": 20,
+    "never_touched": 13,
+    "lost_close": 5,
+    "held": 4,
+    "pre_touch": 3,
+    "lost_hold": 3
+   },
+   "agent_G": 0.3333333333333333,
+   "agent_G_outcomes": {
+    "lost_hold": 20,
+    "held": 16,
+    "lost_lift": 9,
+    "no_lift": 3
+   },
+   "agent": 0.3333333333333333,
+   "agent_outcomes": {
+    "lost_hold": 20,
+    "held": 16,
+    "lost_lift": 9,
+    "no_lift": 3
+   }
+  },
+  "lightbulb": {
+   "split": "holdout",
+   "template": 0.25,
+   "template_outcomes": {
+    "lost_close": 32,
+    "held": 12,
+    "never_touched": 4
+   },
+   "agent_G": 0.8541666666666666,
+   "agent_G_outcomes": {
+    "held": 41,
+    "lost_close": 7
+   },
+   "agent": 0.8541666666666666,
+   "agent_outcomes": {
+    "held": 41,
+    "lost_close": 7
+   }
+  },
+  "new_13": {
+   "split": "holdout",
+   "template": 0.0,
+   "template_outcomes": {
+    "pre_touch": 48
+   },
+   "agent_G": 0.0,
+   "agent_G_outcomes": {
+    "pre_touch": 48
+   },
+   "agent": 0.0625,
+   "agent_outcomes": {
+    "lost_lift": 33,
+    "pre_touch": 9,
+    "lost_close": 3,
+    "held": 3
+   }
+  },
+  "new_15": {
+   "split": "holdout",
+   "template": 0.041666666666666664,
+   "template_outcomes": {
+    "lost_close": 31,
+    "never_touched": 14,
+    "held": 2,
+    "pre_touch": 1
+   },
+   "agent_G": 0.0625,
+   "agent_G_outcomes": {
+    "lost_close": 33,
+    "never_touched": 11,
+    "held": 3,
+    "lost_lift": 1
+   },
+   "agent": 0.0625,
+   "agent_outcomes": {
+    "lost_close": 33,
+    "never_touched": 11,
+    "held": 3,
+    "lost_lift": 1
+   }
+  },
+  "new_09": {
+   "split": "holdout",
+   "template": 0.4791666666666667,
+   "template_outcomes": {
+    "held": 23,
+    "pre_touch": 14,
+    "lost_close": 9,
+    "lost_hold": 1,
+    "lost_lift": 1
+   },
+   "agent_G": 1.0,
+   "agent_G_outcomes": {
+    "held": 48
+   },
+   "agent": 1.0,
+   "agent_outcomes": {
+    "held": 48
+   }
+  },
+  "goose_egg_lying": {
+   "split": "holdout",
+   "template": 0.22916666666666666,
+   "template_outcomes": {
+    "lost_lift": 19,
+    "never_touched": 11,
+    "held": 11,
+    "lost_close": 3,
+    "lost_hold": 3,
+    "no_lift": 1
+   },
+   "agent_G": 0.7916666666666666,
+   "agent_G_outcomes": {
+    "held": 38,
+    "lost_hold": 5,
+    "never_touched": 3,
+    "no_lift": 2
+   },
+   "agent": 0.7916666666666666,
+   "agent_outcomes": {
+    "held": 38,
+    "lost_hold": 5,
+    "never_touched": 3,
+    "no_lift": 2
+   }
+  },
+  "new_23": {
+   "split": "holdout",
+   "template": 0.0,
+   "template_outcomes": {
+    "pre_touch": 48
+   },
+   "agent_G": 0.0,
+   "agent_G_outcomes": {
+    "pre_touch": 45,
+    "lost_close": 2,
+    "never_touched": 1
+   },
+   "agent": 0.0,
+   "agent_outcomes": {
+    "lost_lift": 43,
+    "pre_touch": 4,
+    "lost_close": 1
+   }
+  },
+  "new_20": {
+   "split": "holdout",
+   "template": 0.7291666666666666,
+   "template_outcomes": {
+    "held": 35,
+    "lost_lift": 10,
+    "lost_hold": 3
+   },
+   "agent_G": 0.7708333333333334,
+   "agent_G_outcomes": {
+    "held": 37,
+    "lost_hold": 8,
+    "lost_lift": 3
+   },
+   "agent": 0.7708333333333334,
+   "agent_outcomes": {
+    "held": 37,
+    "lost_hold": 8,
+    "lost_lift": 3
+   }
+  },
+  "new_18": {
+   "split": "holdout",
+   "template": 0.0,
+   "template_outcomes": {
+    "table": 39,
+    "never_touched": 9
+   },
+   "agent_G": 0.0,
+   "agent_G_outcomes": {
+    "lost_lift": 39,
+    "never_touched": 8,
+    "lost_hold": 1
+   },
+   "agent": 0.6041666666666666,
+   "agent_outcomes": {
+    "held": 29,
+    "table": 17,
+    "lost_lift": 2
+   }
+  },
+  "bread_sesame_ring_rigid": {
+   "split": "holdout",
+   "template": 0.0,
+   "template_outcomes": {
+    "table": 48
+   },
+   "agent_G": 0.0,
+   "agent_G_outcomes": {
+    "never_touched": 47,
+    "lost_lift": 1
+   },
+   "agent": 0.0,
+   "agent_outcomes": {
+    "table": 48
+   }
+  },
+  "new_27": {
+   "split": "holdout",
+   "template": 0.10416666666666667,
+   "template_outcomes": {
+    "lost_lift": 14,
+    "lost_hold": 10,
+    "no_lift": 9,
+    "lost_close": 9,
+    "held": 5,
+    "never_touched": 1
+   },
+   "agent_G": 0.22916666666666666,
+   "agent_G_outcomes": {
+    "no_lift": 18,
+    "lost_hold": 12,
+    "held": 11,
+    "lost_close": 7
+   },
+   "agent": 0.22916666666666666,
+   "agent_outcomes": {
+    "no_lift": 18,
+    "lost_hold": 12,
+    "held": 11,
+    "lost_close": 7
+   }
+  },
+  "new_29": {
+   "split": "holdout",
+   "template": 0.0,
+   "template_outcomes": {
+    "lost_lift": 35,
+    "lost_close": 8,
+    "never_touched": 4,
+    "lost_hold": 1
+   },
+   "agent_G": 0.020833333333333332,
+   "agent_G_outcomes": {
+    "lost_lift": 38,
+    "lost_hold": 9,
+    "held": 1
+   },
+   "agent": 0.020833333333333332,
+   "agent_outcomes": {
+    "lost_lift": 38,
+    "lost_hold": 9,
+    "held": 1
+   }
+  },
+  "new_26": {
+   "split": "holdout",
+   "template": 0.041666666666666664,
+   "template_outcomes": {
+    "lost_lift": 22,
+    "never_touched": 12,
+    "pre_touch": 10,
+    "held": 2,
+    "lost_close": 1,
+    "lost_hold": 1
+   },
+   "agent_G": 0.020833333333333332,
+   "agent_G_outcomes": {
+    "lost_lift": 32,
+    "lost_hold": 10,
+    "no_lift": 3,
+    "lost_close": 2,
+    "held": 1
+   },
+   "agent": 0.020833333333333332,
+   "agent_outcomes": {
+    "lost_lift": 32,
+    "lost_hold": 10,
+    "no_lift": 3,
+    "lost_close": 2,
+    "held": 1
+   }
+  }
+ }
+}

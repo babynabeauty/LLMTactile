@@ -1,0 +1,57 @@
+16:阅读 risk_mvp/frontend/AGENT.md 并严格照做，特别是防止过拟合一节。截止时间是 2026-12-12 21:04（本机时间，用 date 查看）。只允许修改 risk_mvp/frontend/policy.py；所有评价都用 risk_mvp/frontend/x5.py eval -- 运行；不要运行 --split holdout 或 --split extra；不要设置 FRONTEND_HOLDOUT；不要改 --hold、--hold-k 和 FRONTEND_HOLD_K；不要查找留出物体是哪些（不要读 docs/dataset_48_* 和 x5.py 里的划分）。到截止时间前停下，确保 policy.py 是你在两个种子上验证过的最好版本，并按 AGENT.md 写好 outputs/risk_mvp/frontend/agent_notes.md 的总结（包括每个分支触发的训练物体）。
+164:- **不要跑留出物体**（`--split holdout` 或 `--split extra`），也不要试图找出留出物体是哪些。留出集只由任务脚本在你结束后评价。
+165:- 不要改 `--hold` 和 `--hold-k`，也不要改环境变量 `FRONTEND_HOLD_K`（任务脚本设为 8）。
+332:?? docs/dataset_48_asset_inventory.md
+333:?? docs/dataset_48_asset_screening.md
+334:?? docs/dataset_48_contact_friction_mapping_v1.json
+335:?? docs/dataset_48_contact_friction_mapping_v1.md
+336:?? docs/dataset_48_factor_isolation_v1.md
+337:?? docs/dataset_48_legacy_grasp_audit.json
+338:?? docs/dataset_48_missing_assets_followup.md
+339:?? docs/dataset_48_nominal_parameter_review_v1.json
+340:?? docs/dataset_48_nominal_parameter_review_v1.md
+341:?? docs/dataset_48_nominal_parameter_review_v2.json
+342:?? docs/dataset_48_nominal_parameter_review_v2.md
+343:?? docs/dataset_48_nominal_parameter_review_v3.json
+344:?? docs/dataset_48_nominal_parameter_review_v3.md
+345:?? docs/dataset_48_nominal_parameter_review_v4.json
+346:?? docs/dataset_48_nominal_parameter_review_v4.md
+347:?? docs/dataset_48_nominal_parameter_review_v5.json
+348:?? docs/dataset_48_nominal_parameter_review_v5.md
+349:?? docs/dataset_48_nominal_parameter_review_v6.json
+350:?? docs/dataset_48_nominal_parameter_review_v6.md
+351:?? docs/dataset_48_nominal_parameter_review_v7.json
+352:?? docs/dataset_48_nominal_parameter_review_v7.md
+353:?? docs/dataset_48_nominal_parameter_review_v8.json
+354:?? docs/dataset_48_nominal_parameter_review_v8.md
+355:?? docs/dataset_48_parameter_audit_v3.md
+356:?? docs/dataset_48_parameter_candidates_v1.json
+357:?? docs/dataset_48_parameter_candidates_v1.md
+358:?? docs/dataset_48_parameter_candidates_v2.json
+359:?? docs/dataset_48_parameter_candidates_v2.md
+360:?? docs/dataset_48_parameter_candidates_v3.json
+361:?? docs/dataset_48_parameter_candidates_v3.md
+362:?? docs/dataset_48_parameter_diagnostics_v1.md
+363:?? docs/dataset_48_parameter_evidence_v2.json
+364:?? docs/dataset_48_parameter_evidence_v2.md
+365:?? docs/dataset_48_parameter_pilot_v1.md
+366:?? docs/dataset_48_parameter_pilot_v2.md
+367:?? docs/dataset_48_parameter_ranking_review.md
+368:?? docs/dataset_48_parameter_search_v1.md
+369:?? docs/dataset_48_real_objects.md
+370:?? docs/dataset_48_selection.md
+371:?? docs/dataset_48_size_mass_review_v1.json
+372:?? docs/dataset_48_size_mass_review_v1.md
+373:?? docs/dataset_48_soft_visual_diagnostics_v1.md
+374:?? docs/dataset_48_validation_reproduction.md
+375:?? docs/dataset_48_validation_status_v1.md
+376:?? docs/dataset_48_visual_preparation.md
+383:?? docs_figs/dataset_48_equal_scale_v1
+837:                          [--split {train,holdout,extra}]
+841:                          [--hold-k HOLD_K] [--damage] [--trace]
+847:  --split {train,holdout,extra}
+857:  --hold-k HOLD_K       safety factor of the sufficient hold force (default:
+858:                        $FRONTEND_HOLD_K, else harness.HOLD_K)
+974:44-# Tasks D and E used train=(strawberry, glass_cup, teacup, paper_cup), holdout=(lightbulb, egg_lying).
+977:47-# Task H: the held-out bread is the semmel (31.6 mm high, like the training breads); the sesame ring (21 mm, task G)
+983:53-              holdout=('018_plum', 'lightbulb', 'goose_egg_lying', 'bread_semmel_rigid'),

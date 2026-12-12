@@ -1,0 +1,297 @@
+{
+ "split": "train",
+ "seed": 0,
+ "layouts_per_object": 4,
+ "objects": [
+  "new_22"
+ ],
+ "policy": "risk_mvp/frontend/policy.py",
+ "hold": "sufficient",
+ "hold_k": 8.0,
+ "damage": false,
+ "astra": null,
+ "astra_props": null,
+ "policy_md5": "a319585c9f734a1488af1e9ef6417b4c",
+ "policy_source": "\"\"\"Geometry-only grasp placement.\n\nCenter round caps independently of protrusions; approach elongated shapes across\ntheir narrow axis. Low-aspect shapes share a tilted, inward-shifted wrap grasp.\n\"\"\"\nimport numpy as np\nfrom risk_mvp.frontend.api import library_pose\n\n\ndef geometry(obs):\n    points = np.asarray(obs['points'], float)\n    center = (points.min(axis=0) + points.max(axis=0)) / 2\n    angles = np.linspace(0, np.pi, 90, endpoint=False)\n    axes = np.stack([np.cos(angles), np.sin(angles)], axis=1)\n    widths = np.ptp(points[:, :2] @ axes.T, axis=0)\n    # A circular top contour estimates the body center independently of protrusions.\n    xy = points[points[:, 2] > points[:, 2].max()-.010, :2]\n    if len(xy) >= 12:\n        mask = np.ones(len(xy), dtype=bool)\n        for _ in range(5):\n            v = xy[mask]\n            fit = np.linalg.lstsq(np.c_[2*v, np.ones(len(v))],\n                                  np.sum(v*v, axis=1), rcond=None)[0]\n            radii = np.linalg.norm(xy-fit[:2], axis=1)\n            residual = np.abs(radii-np.median(radii))\n            mask = residual <= max(.002, np.quantile(residual, .8))\n        if (np.median(residual) < .002\n                and abs(np.median(radii)-widths.min()/2) < .15*widths.min()):\n            center[:2] = fit[:2]\n    yaw = 0.\n    elongated = widths.max() > 1.15*widths.min()\n    if elongated:\n        yaw = float(np.rad2deg(angles[np.argmin(widths)]))\n        side = np.array([-np.sin(np.deg2rad(yaw)), np.cos(np.deg2rad(yaw))])\n        support = (points[:, :2]-center[:2]) @ side\n        # Tilt toward the shorter side to avoid lateral protrusions.\n        if support.max()+support.min() > 0:\n            yaw += 180.\n    return points, center, widths, yaw, elongated\n\n\ndef plan(obs):\n    points, center, widths, yaw, elongated = geometry(obs)\n    # Low height relative to width: tilt for table clearance and bring the\n    # grasp axis inward so the fingertips engage the sides, not only the top.\n    if obs['height'] / widths.min() < .8:\n        p = library_pose(dict(obs, points=points-center), 'wrap', yaw, -30, 'M')\n        a = np.deg2rad(yaw)\n        p['offset'] = p['offset'] + center - .010*np.array([np.cos(a), np.sin(a), 0.])\n        return p\n    fs = 'wrap' if elongated else 'tripod'\n    p = library_pose(dict(obs, points=points-center), fs, yaw, -30 if elongated else 0, 'M')\n    shift = -.005 * np.clip((obs['height']-.055)/.025, 0., 1.)\n    a = np.deg2rad(yaw)\n    p['offset'] = p['offset'] + center + shift*np.array([np.cos(a), np.sin(a), 1.])\n    if obs['height'] / widths.min() > 1.4:\n        p['offset'][2] += .025\n    return p\n\n\ndef retry(obs, report):\n    return None\n",
+ "locked_md5": {
+  "risk_mvp/frontend/api.py": "d927676ad17d0772aca74d833659a850",
+  "risk_mvp/frontend/harness.py": "bf5976af482de6140ec9f379cde88f3f",
+  "risk_mvp/frontend/eval_stages.py": "9ad78c160c868e04e55a88605c09e95e",
+  "risk_mvp/grasp/episode.py": "c8a0667af4cc9da7425d4125864377e8",
+  "risk_mvp/grasp/library.py": "1c7585b749910f12d3a18dd481de584f"
+ },
+ "wall_s": 20.8,
+ "seconds_per_object": {
+  "new_22": 20.8
+ },
+ "summary": {
+  "all": {
+   "n": 4,
+   "reach": 1.0,
+   "touch": 0.0,
+   "held": 0.0,
+   "first_held": 0.0,
+   "mean_attempts": 1.0,
+   "outcomes": {
+    "pre_touch": 4
+   },
+   "first_outcomes": {
+    "pre_touch": 4
+   }
+  },
+  "per_object": {
+   "new_22": {
+    "n": 4,
+    "reach": 1.0,
+    "touch": 0.0,
+    "held": 0.0,
+    "first_held": 0.0,
+    "mean_attempts": 1.0,
+    "outcomes": {
+     "pre_touch": 4
+    },
+    "first_outcomes": {
+     "pre_touch": 4
+    }
+   }
+  }
+ },
+ "records": [
+  {
+   "object": "new_22",
+   "layout": 0,
+   "yaw_deg": 166.4,
+   "mu": 0.917,
+   "mass_factor": 1.05,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.0497,
+       -0.1235,
+       0.1096
+      ],
+      "quat": [
+       0.3061,
+       -0.3702,
+       0.7149,
+       0.5082
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0302,
+     "forces_used": {
+      "thumb": 7.411,
+      "index": 3.705,
+      "middle": 3.705
+     },
+     "ik_err_m": 0.00037790898932144046,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "index",
+      "lost during lift"
+     ],
+     "approach_shift_mm": 1.0491884151141786,
+     "close_shift_mm": 4.2502171391546,
+     "all_touch_s": 1.1833333333333333
+    }
+   ],
+   "final": "pre_touch",
+   "n_attempts": 1,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_22",
+   "layout": 1,
+   "yaw_deg": 73.9,
+   "mu": 0.908,
+   "mass_factor": 1.148,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       -0.1186,
+       -0.0486,
+       0.1065
+      ],
+      "quat": [
+       0.5781,
+       0.2571,
+       0.7629,
+       0.1328
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0316,
+     "forces_used": {
+      "thumb": 8.188,
+      "index": 4.094,
+      "middle": 4.094
+     },
+     "ik_err_m": 0.00020181127183604985,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "index",
+      "lost during lift"
+     ],
+     "approach_shift_mm": 1.7919094090024401,
+     "close_shift_mm": 5.610619114070672,
+     "all_touch_s": 1.0666666666666667
+    }
+   ],
+   "final": "pre_touch",
+   "n_attempts": 1,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_22",
+   "layout": 2,
+   "yaw_deg": 318.5,
+   "mu": 0.974,
+   "mass_factor": 0.847,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       -0.0127,
+       -0.1295,
+       0.1043
+      ],
+      "quat": [
+       0.4199,
+       -0.1862,
+       0.7832,
+       0.419
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": -0.0001,
+     "forces_used": {
+      "thumb": 5.632,
+      "index": 2.816,
+      "middle": 2.816
+     },
+     "ik_err_m": 0.00041481576045043766,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "index",
+      "lost during lift"
+     ],
+     "approach_shift_mm": 6.551790818029138,
+     "close_shift_mm": 5.862494899407684,
+     "all_touch_s": 1.2333333333333334
+    }
+   ],
+   "final": "pre_touch",
+   "n_attempts": 1,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_22",
+   "layout": 3,
+   "yaw_deg": 38.4,
+   "mu": 0.981,
+   "mass_factor": 0.851,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       -0.125,
+       0.0342,
+       0.1078
+      ],
+      "quat": [
+       0.5909,
+       0.4803,
+       0.6461,
+       -0.0523
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0274,
+     "forces_used": {
+      "thumb": 5.616,
+      "index": 2.808,
+      "middle": 2.808
+     },
+     "ik_err_m": 0.00019439539755694568,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 6.70168700766463,
+     "close_shift_mm": 6.250073026223521,
+     "all_touch_s": 1.1666666666666667
+    }
+   ],
+   "final": "pre_touch",
+   "n_attempts": 1,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  }
+ ]
+}

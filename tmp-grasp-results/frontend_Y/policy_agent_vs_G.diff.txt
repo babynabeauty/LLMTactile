@@ -1,0 +1,30 @@
+--- risk_mvp/frontend/policies/agent_G.py	2026-12-12 18:14:14.498063991 +0800
++++ risk_mvp/frontend/policy.py	2026-12-12 20:00:57.043164083 +0800
+@@ -44,9 +44,9 @@
+     # Low height relative to width: tilt for table clearance and bring the
+     # grasp axis inward so the fingertips engage the sides, not only the top.
+     if obs['height'] / widths.min() < .8:
+-        p = library_pose(dict(obs, points=points-center), 'wrap', yaw, -30, 'M')
++        p = library_pose(dict(obs, points=points-center), 'wrap', yaw, -45, 'M')
+         a = np.deg2rad(yaw)
+-        p['offset'] = p['offset'] + center - .010*np.array([np.cos(a), np.sin(a), 0.])
++        p['offset'] = p['offset'] + center - .015*np.array([np.cos(a), np.sin(a), 0.])
+         return p
+     fs = 'wrap' if elongated else 'tripod'
+     p = library_pose(dict(obs, points=points-center), fs, yaw, -30 if elongated else 0, 'M')
+@@ -59,4 +59,14 @@
+ 
+ 
+ def retry(obs, report):
+-    return None
++    p = plan(obs)
++    attempt = obs['attempt']
++    if report['outcome'] in ('pre_touch', 'table', 'ik_unreachable'):
++        # Raise the open hand to clear the object or table before closing.
++        p['offset'][2] += .025 * attempt
++    else:
++        # Engage the sides more deeply when a finger never reaches them.
++        _, _, _, yaw, _ = geometry(obs)
++        a = np.deg2rad(yaw)
++        p['offset'] -= .010 * attempt * np.array([np.cos(a), np.sin(a), 0.])
++    return p

@@ -1,0 +1,6921 @@
+{
+ "split": "train",
+ "seed": 0,
+ "layouts_per_object": 12,
+ "objects": [
+  "new_16",
+  "new_24",
+  "new_28",
+  "new_06",
+  "new_02",
+  "teacup",
+  "new_32",
+  "new_03"
+ ],
+ "policy": "risk_mvp/frontend/policy.py",
+ "hold": "sufficient",
+ "hold_k": 8.0,
+ "damage": false,
+ "astra": null,
+ "astra_props": null,
+ "policy_md5": "87849c72446264c9df54aed8d9d806b2",
+ "policy_source": "\"\"\"Geometry-only grasp placement.\n\nCenter round caps independently of protrusions; approach elongated shapes across\ntheir narrow axis. Low-aspect shapes share a tilted, inward-shifted wrap grasp.\n\"\"\"\nimport numpy as np\nfrom risk_mvp.frontend.api import library_pose\n\n\ndef geometry(obs):\n    points = np.asarray(obs['points'], float)\n    center = (points.min(axis=0) + points.max(axis=0)) / 2\n    angles = np.linspace(0, np.pi, 90, endpoint=False)\n    axes = np.stack([np.cos(angles), np.sin(angles)], axis=1)\n    widths = np.ptp(points[:, :2] @ axes.T, axis=0)\n    # A circular top contour estimates the body center independently of protrusions.\n    xy = points[points[:, 2] > points[:, 2].max()-.010, :2]\n    if len(xy) >= 12:\n        mask = np.ones(len(xy), dtype=bool)\n        for _ in range(5):\n            v = xy[mask]\n            fit = np.linalg.lstsq(np.c_[2*v, np.ones(len(v))],\n                                  np.sum(v*v, axis=1), rcond=None)[0]\n            radii = np.linalg.norm(xy-fit[:2], axis=1)\n            residual = np.abs(radii-np.median(radii))\n            mask = residual <= max(.002, np.quantile(residual, .8))\n        if (np.median(residual) < .002\n                and abs(np.median(radii)-widths.min()/2) < .15*widths.min()):\n            center[:2] = fit[:2]\n    yaw = 0.\n    elongated = widths.max() > 1.15*widths.min()\n    if elongated:\n        yaw = float(np.rad2deg(angles[np.argmin(widths)]))\n        side = np.array([-np.sin(np.deg2rad(yaw)), np.cos(np.deg2rad(yaw))])\n        support = (points[:, :2]-center[:2]) @ side\n        # Tilt toward the shorter side to avoid lateral protrusions.\n        if support.max()+support.min() > 0:\n            yaw += 180.\n    return points, center, widths, yaw, elongated\n\n\ndef plan(obs):\n    points, center, widths, yaw, elongated = geometry(obs)\n    # Low height relative to width: tilt for table clearance and bring the\n    # grasp axis inward so the fingertips engage the sides, not only the top.\n    if obs['height'] / widths.min() < .8:\n        p = library_pose(dict(obs, points=points-center), 'wrap', yaw, -45, 'M')\n        a = np.deg2rad(yaw)\n        p['offset'] = p['offset'] + center - .015*np.array([np.cos(a), np.sin(a), 0.])\n        return p\n    use_wrap = elongated or widths.min() > .078\n    fs = 'wrap' if use_wrap else 'tripod'\n    p = library_pose(dict(obs, points=points-center), fs, yaw, -30 if use_wrap else 0, 'M')\n    shift = -.005 * np.clip((obs['height']-.055)/.025, 0., 1.)\n    a = np.deg2rad(yaw)\n    p['offset'] = p['offset'] + center + shift*np.array([np.cos(a), np.sin(a), 1.])\n    if obs['height'] / widths.min() > 1.4:\n        p['offset'][2] += .025\n    return p\n\n\ndef retry(obs, report):\n    p = plan(obs)\n    attempt = obs['attempt']\n    if report['outcome'] in ('pre_touch', 'table', 'ik_unreachable'):\n        # Raise the open hand to clear the object or table before closing.\n        p['offset'][2] += .025 * attempt\n    else:\n        # Engage the sides more deeply when a finger never reaches them.\n        _, _, _, yaw, _ = geometry(obs)\n        a = np.deg2rad(yaw)\n        p['offset'] -= .010 * attempt * np.array([np.cos(a), np.sin(a), 0.])\n    return p\n",
+ "locked_md5": {
+  "risk_mvp/frontend/api.py": "d927676ad17d0772aca74d833659a850",
+  "risk_mvp/frontend/harness.py": "bf5976af482de6140ec9f379cde88f3f",
+  "risk_mvp/frontend/eval_stages.py": "9ad78c160c868e04e55a88605c09e95e",
+  "risk_mvp/grasp/episode.py": "c8a0667af4cc9da7425d4125864377e8",
+  "risk_mvp/grasp/library.py": "1c7585b749910f12d3a18dd481de584f"
+ },
+ "wall_s": 212.5,
+ "seconds_per_object": {
+  "new_16": 42.1,
+  "new_24": 49.2,
+  "new_28": 17.9,
+  "new_06": 33.1,
+  "new_02": 19.4,
+  "teacup": 19.8,
+  "new_32": 15.4,
+  "new_03": 15.7
+ },
+ "summary": {
+  "all": {
+   "n": 96,
+   "reach": 1.0,
+   "touch": 0.6666666666666666,
+   "held": 0.5416666666666666,
+   "first_held": 0.5416666666666666,
+   "mean_attempts": 1.25,
+   "outcomes": {
+    "held": 52,
+    "never_touched": 19,
+    "lost_lift": 10,
+    "pre_touch": 9,
+    "lost_close": 4,
+    "no_lift": 2
+   },
+   "first_outcomes": {
+    "held": 52,
+    "pre_touch": 24,
+    "never_touched": 11,
+    "lost_lift": 5,
+    "lost_close": 3,
+    "no_lift": 1
+   }
+  },
+  "per_object": {
+   "new_02": {
+    "n": 12,
+    "reach": 1.0,
+    "touch": 1.0,
+    "held": 1.0,
+    "first_held": 1.0,
+    "mean_attempts": 1.0,
+    "outcomes": {
+     "held": 12
+    },
+    "first_outcomes": {
+     "held": 12
+    }
+   },
+   "new_03": {
+    "n": 12,
+    "reach": 1.0,
+    "touch": 1.0,
+    "held": 0.9166666666666666,
+    "first_held": 0.9166666666666666,
+    "mean_attempts": 1.0,
+    "outcomes": {
+     "held": 11,
+     "no_lift": 1
+    },
+    "first_outcomes": {
+     "held": 11,
+     "no_lift": 1
+    }
+   },
+   "new_06": {
+    "n": 12,
+    "reach": 1.0,
+    "touch": 0.5,
+    "held": 0.3333333333333333,
+    "first_held": 0.3333333333333333,
+    "mean_attempts": 1.0,
+    "outcomes": {
+     "never_touched": 5,
+     "held": 4,
+     "lost_lift": 2,
+     "lost_close": 1
+    },
+    "first_outcomes": {
+     "never_touched": 5,
+     "held": 4,
+     "lost_lift": 2,
+     "lost_close": 1
+    }
+   },
+   "new_16": {
+    "n": 12,
+    "reach": 1.0,
+    "touch": 0.4166666666666667,
+    "held": 0.0,
+    "first_held": 0.0,
+    "mean_attempts": 1.4166666666666667,
+    "outcomes": {
+     "pre_touch": 7,
+     "lost_lift": 5
+    },
+    "first_outcomes": {
+     "pre_touch": 12
+    }
+   },
+   "new_24": {
+    "n": 12,
+    "reach": 1.0,
+    "touch": 0.08333333333333333,
+    "held": 0.0,
+    "first_held": 0.0,
+    "mean_attempts": 2.5833333333333335,
+    "outcomes": {
+     "never_touched": 8,
+     "pre_touch": 2,
+     "lost_close": 1,
+     "no_lift": 1
+    },
+    "first_outcomes": {
+     "pre_touch": 12
+    }
+   },
+   "new_28": {
+    "n": 12,
+    "reach": 1.0,
+    "touch": 0.3333333333333333,
+    "held": 0.08333333333333333,
+    "first_held": 0.08333333333333333,
+    "mean_attempts": 1.0,
+    "outcomes": {
+     "never_touched": 6,
+     "lost_lift": 3,
+     "lost_close": 2,
+     "held": 1
+    },
+    "first_outcomes": {
+     "never_touched": 6,
+     "lost_lift": 3,
+     "lost_close": 2,
+     "held": 1
+    }
+   },
+   "new_32": {
+    "n": 12,
+    "reach": 1.0,
+    "touch": 1.0,
+    "held": 1.0,
+    "first_held": 1.0,
+    "mean_attempts": 1.0,
+    "outcomes": {
+     "held": 12
+    },
+    "first_outcomes": {
+     "held": 12
+    }
+   },
+   "teacup": {
+    "n": 12,
+    "reach": 1.0,
+    "touch": 1.0,
+    "held": 1.0,
+    "first_held": 1.0,
+    "mean_attempts": 1.0,
+    "outcomes": {
+     "held": 12
+    },
+    "first_outcomes": {
+     "held": 12
+    }
+   }
+  }
+ },
+ "records": [
+  {
+   "object": "new_16",
+   "layout": 0,
+   "yaw_deg": 341.9,
+   "mu": 0.941,
+   "mass_factor": 0.941,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1076,
+       0.0818,
+       0.0977
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.005,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 1.4199425095284823e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 3.0327788560092217,
+     "close_shift_mm": 2.4069791929424063,
+     "all_touch_s": 2.033333333333333
+    }
+   ],
+   "final": "pre_touch",
+   "n_attempts": 1,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_16",
+   "layout": 1,
+   "yaw_deg": 307.1,
+   "mu": 0.752,
+   "mass_factor": 0.867,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.111,
+       0.0765,
+       0.1019
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": -0.0058,
+     "forces_used": {
+      "thumb": 2.261,
+      "index": 1.13,
+      "middle": 1.13
+     },
+     "ik_err_m": 1.5268362403730862e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 5.014298913106546,
+     "close_shift_mm": 0.84076649148831,
+     "all_touch_s": 2.45
+    }
+   ],
+   "final": "pre_touch",
+   "n_attempts": 1,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_16",
+   "layout": 2,
+   "yaw_deg": 49.0,
+   "mu": 0.691,
+   "mass_factor": 0.907,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1131,
+       0.0753,
+       0.1043
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0043,
+     "forces_used": {
+      "thumb": 2.573,
+      "index": 1.287,
+      "middle": 1.287
+     },
+     "ik_err_m": 1.96342352865031e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 2.283171169730733,
+     "close_shift_mm": 6.241109137283628,
+     "all_touch_s": 2.15
+    }
+   ],
+   "final": "pre_touch",
+   "n_attempts": 1,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_16",
+   "layout": 3,
+   "yaw_deg": 96.0,
+   "mu": 0.888,
+   "mass_factor": 1.007,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1086,
+       0.0817,
+       0.1044
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0032,
+     "forces_used": {
+      "thumb": 2.226,
+      "index": 1.113,
+      "middle": 1.113
+     },
+     "ik_err_m": 8.989316484075971e-06,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 2.5376245448690136,
+     "close_shift_mm": 5.004963955498968,
+     "all_touch_s": 2.15
+    }
+   ],
+   "final": "pre_touch",
+   "n_attempts": 1,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_16",
+   "layout": 4,
+   "yaw_deg": 257.5,
+   "mu": 0.993,
+   "mass_factor": 0.993,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1055,
+       0.0797,
+       0.0993
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0044,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 1.3041557394899428e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 2.40811672783044,
+     "close_shift_mm": 2.1845005443298313,
+     "all_touch_s": 2.1166666666666667
+    },
+    {
+     "attempt": 1,
+     "outcome": "lost_lift",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1101,
+       0.0796,
+       0.1226
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": -0.0041,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 1.2862072253483348e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "lost during lift"
+     ],
+     "approach_shift_mm": 0.8644049857818511,
+     "close_shift_mm": 0.10785778183564704,
+     "all_touch_s": 1.6666666666666667
+    }
+   ],
+   "final": "lost_lift",
+   "n_attempts": 2,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": true,
+   "held": false
+  },
+  {
+   "object": "new_16",
+   "layout": 5,
+   "yaw_deg": 27.2,
+   "mu": 0.982,
+   "mass_factor": 0.935,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1078,
+       0.0844,
+       0.1017
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0049,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 1.462830368836876e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 2.3250729144205273,
+     "close_shift_mm": 1.8980682474919768,
+     "all_touch_s": 2.0833333333333335
+    },
+    {
+     "attempt": 1,
+     "outcome": "lost_lift",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1106,
+       0.0761,
+       0.1282
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": -0.0053,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 1.3021773156651761e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "lost during lift"
+     ],
+     "approach_shift_mm": 0.8625194473557731,
+     "close_shift_mm": 0.27304333895161553,
+     "all_touch_s": 1.6
+    }
+   ],
+   "final": "lost_lift",
+   "n_attempts": 2,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": true,
+   "held": false
+  },
+  {
+   "object": "new_16",
+   "layout": 6,
+   "yaw_deg": 347.4,
+   "mu": 0.747,
+   "mass_factor": 1.193,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1113,
+       0.0792,
+       0.1004
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0066,
+     "forces_used": {
+      "thumb": 3.134,
+      "index": 1.567,
+      "middle": 1.567
+     },
+     "ik_err_m": 1.071794395102188e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "index",
+      "lost during lift"
+     ],
+     "approach_shift_mm": 1.90994770716752,
+     "close_shift_mm": 1.7330034112569217,
+     "all_touch_s": 1.95
+    },
+    {
+     "attempt": 1,
+     "outcome": "lost_lift",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1074,
+       0.0828,
+       0.127
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": -0.0047,
+     "forces_used": {
+      "thumb": 3.134,
+      "index": 1.567,
+      "middle": 1.567
+     },
+     "ik_err_m": 1.117886040447047e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "lost during lift"
+     ],
+     "approach_shift_mm": 0.8393479421538778,
+     "close_shift_mm": 0.2980952949604124,
+     "all_touch_s": 1.5333333333333334
+    }
+   ],
+   "final": "lost_lift",
+   "n_attempts": 2,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": true,
+   "held": false
+  },
+  {
+   "object": "new_16",
+   "layout": 7,
+   "yaw_deg": 297.6,
+   "mu": 0.658,
+   "mass_factor": 1.132,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1036,
+       0.0835,
+       0.1012
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.009,
+     "forces_used": {
+      "thumb": 3.376,
+      "index": 1.688,
+      "middle": 1.688
+     },
+     "ik_err_m": 1.6480713384225965e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 0.7839312732599848,
+     "close_shift_mm": 0.8566225281949568,
+     "all_touch_s": 2.3
+    },
+    {
+     "attempt": 1,
+     "outcome": "lost_lift",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1085,
+       0.0789,
+       0.1227
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.007,
+     "forces_used": {
+      "thumb": 3.376,
+      "index": 1.688,
+      "middle": 1.688
+     },
+     "ik_err_m": 1.3733180821873248e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "lost during lift"
+     ],
+     "approach_shift_mm": 0.8551443423409162,
+     "close_shift_mm": 0.3226258838987228,
+     "all_touch_s": 1.5666666666666667
+    }
+   ],
+   "final": "lost_lift",
+   "n_attempts": 2,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": true,
+   "held": false
+  },
+  {
+   "object": "new_16",
+   "layout": 8,
+   "yaw_deg": 28.0,
+   "mu": 0.959,
+   "mass_factor": 0.85,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.106,
+       0.0796,
+       0.1029
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": -0.0064,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 1.4805194041400682e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 3.1848180487866236,
+     "close_shift_mm": 2.4622614310024424,
+     "all_touch_s": 2.05
+    }
+   ],
+   "final": "pre_touch",
+   "n_attempts": 1,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_16",
+   "layout": 9,
+   "yaw_deg": 155.1,
+   "mu": 0.889,
+   "mass_factor": 1.183,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1074,
+       0.0804,
+       0.1031
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0037,
+     "forces_used": {
+      "thumb": 2.611,
+      "index": 1.305,
+      "middle": 1.305
+     },
+     "ik_err_m": 1.1513924619066529e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 2.333801188383793,
+     "close_shift_mm": 4.4816785625244355,
+     "all_touch_s": 2.1666666666666665
+    }
+   ],
+   "final": "pre_touch",
+   "n_attempts": 1,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_16",
+   "layout": 10,
+   "yaw_deg": 167.4,
+   "mu": 0.623,
+   "mass_factor": 0.929,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1057,
+       0.0828,
+       0.1013
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0079,
+     "forces_used": {
+      "thumb": 2.925,
+      "index": 1.462,
+      "middle": 1.462
+     },
+     "ik_err_m": 1.0335677870898508e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 0.9729980836954465,
+     "close_shift_mm": 0.35132370972445576,
+     "all_touch_s": 2.2333333333333334
+    },
+    {
+     "attempt": 1,
+     "outcome": "lost_lift",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1082,
+       0.0813,
+       0.1227
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0058,
+     "forces_used": {
+      "thumb": 2.925,
+      "index": 1.462,
+      "middle": 1.462
+     },
+     "ik_err_m": 1.1417851055739447e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "lost during lift"
+     ],
+     "approach_shift_mm": 0.8393709777735943,
+     "close_shift_mm": 0.5170811953766707,
+     "all_touch_s": 1.6333333333333333
+    }
+   ],
+   "final": "lost_lift",
+   "n_attempts": 2,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": true,
+   "held": false
+  },
+  {
+   "object": "new_16",
+   "layout": 11,
+   "yaw_deg": 243.0,
+   "mu": 0.948,
+   "mass_factor": 1.0,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1041,
+       0.0774,
+       0.0981
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0031,
+     "forces_used": {
+      "thumb": 2.069,
+      "index": 1.035,
+      "middle": 1.035
+     },
+     "ik_err_m": 1.766036803019233e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 2.811303640361259,
+     "close_shift_mm": 3.724676320185901,
+     "all_touch_s": 2.1666666666666665
+    }
+   ],
+   "final": "pre_touch",
+   "n_attempts": 1,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_24",
+   "layout": 0,
+   "yaw_deg": 158.7,
+   "mu": 0.731,
+   "mass_factor": 1.035,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.107,
+       0.0803,
+       0.1049
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0158,
+     "forces_used": {
+      "thumb": 5.971,
+      "index": 2.986,
+      "middle": 2.986
+     },
+     "ik_err_m": 1.2539575436676387e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 1.2997210151437613,
+     "close_shift_mm": 0.20832058462288597,
+     "all_touch_s": 2.3666666666666667
+    },
+    {
+     "attempt": 1,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1086,
+       0.076,
+       0.1277
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0322,
+     "forces_used": {
+      "thumb": 5.971,
+      "index": 2.986,
+      "middle": 2.986
+     },
+     "ik_err_m": 1.3404091077973135e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "index",
+      "lost during hold"
+     ],
+     "approach_shift_mm": 0.2945964509960127,
+     "close_shift_mm": 1.4604844611771284,
+     "all_touch_s": 1.4166666666666667
+    },
+    {
+     "attempt": 2,
+     "outcome": "lost_close",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1068,
+       0.0825,
+       0.1499
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0,
+     "forces_used": {
+      "thumb": 5.971,
+      "index": 2.986,
+      "middle": 2.986
+     },
+     "ik_err_m": 0.000474555476102978,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 0.11573626724595475,
+     "close_shift_mm": 0.029681670543653157,
+     "all_touch_s": null
+    }
+   ],
+   "final": "lost_close",
+   "n_attempts": 3,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_24",
+   "layout": 1,
+   "yaw_deg": 277.2,
+   "mu": 0.829,
+   "mass_factor": 1.063,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1076,
+       0.074,
+       0.1018
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.016,
+     "forces_used": {
+      "thumb": 5.411,
+      "index": 2.705,
+      "middle": 2.705
+     },
+     "ik_err_m": 1.3180505447962787e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 1.2441022289243255,
+     "close_shift_mm": 0.7919302675986557,
+     "all_touch_s": 2.3833333333333333
+    },
+    {
+     "attempt": 1,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1122,
+       0.0839,
+       0.1258
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0352,
+     "forces_used": {
+      "thumb": 5.411,
+      "index": 2.705,
+      "middle": 2.705
+     },
+     "ik_err_m": 1.4778113836655393e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 0.37592709765616694,
+     "close_shift_mm": 1.1645370635814158,
+     "all_touch_s": 1.45
+    },
+    {
+     "attempt": 2,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1081,
+       0.0814,
+       0.1523
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0,
+     "forces_used": {
+      "thumb": 5.411,
+      "index": 2.705,
+      "middle": 2.705
+     },
+     "ik_err_m": 0.0004739387659355998,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "never touched"
+     ],
+     "approach_shift_mm": 0.11441193173244017,
+     "close_shift_mm": 0.06712613150743132,
+     "all_touch_s": null
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 3,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_24",
+   "layout": 2,
+   "yaw_deg": 293.9,
+   "mu": 0.735,
+   "mass_factor": 1.016,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.112,
+       0.0813,
+       0.1061
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.015,
+     "forces_used": {
+      "thumb": 5.827,
+      "index": 2.913,
+      "middle": 2.913
+     },
+     "ik_err_m": 1.1033059308829252e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 1.0604918732922448,
+     "close_shift_mm": 0.46192709046152136,
+     "all_touch_s": 2.3833333333333333
+    },
+    {
+     "attempt": 1,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1104,
+       0.0777,
+       0.1284
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0301,
+     "forces_used": {
+      "thumb": 5.827,
+      "index": 2.913,
+      "middle": 2.913
+     },
+     "ik_err_m": 1.1975623237958644e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "index",
+      "lost during hold"
+     ],
+     "approach_shift_mm": 0.2476062110593932,
+     "close_shift_mm": 1.7241804757544965,
+     "all_touch_s": 1.4166666666666667
+    },
+    {
+     "attempt": 2,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1137,
+       0.0814,
+       0.155
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0,
+     "forces_used": {
+      "thumb": 5.827,
+      "index": 2.913,
+      "middle": 2.913
+     },
+     "ik_err_m": 0.0004841297632083297,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "never touched"
+     ],
+     "approach_shift_mm": 0.11358994251388972,
+     "close_shift_mm": 0.08605317549488435,
+     "all_touch_s": null
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 3,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_24",
+   "layout": 3,
+   "yaw_deg": 94.1,
+   "mu": 0.913,
+   "mass_factor": 1.183,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1122,
+       0.0822,
+       0.0984
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0161,
+     "forces_used": {
+      "thumb": 5.466,
+      "index": 2.733,
+      "middle": 2.733
+     },
+     "ik_err_m": 1.723011337162461e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 2.378213112387829,
+     "close_shift_mm": 1.0553751256359318,
+     "all_touch_s": 2.35
+    },
+    {
+     "attempt": 1,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1137,
+       0.084,
+       0.1247
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0325,
+     "forces_used": {
+      "thumb": 5.466,
+      "index": 2.733,
+      "middle": 2.733
+     },
+     "ik_err_m": 1.5747194993309677e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "index",
+      "lost during hold"
+     ],
+     "approach_shift_mm": 0.21624213579104187,
+     "close_shift_mm": 1.4834474816723469,
+     "all_touch_s": 1.5
+    },
+    {
+     "attempt": 2,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1086,
+       0.0814,
+       0.1528
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0,
+     "forces_used": {
+      "thumb": 5.466,
+      "index": 2.733,
+      "middle": 2.733
+     },
+     "ik_err_m": 1.680027889960911e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "never touched"
+     ],
+     "approach_shift_mm": 0.12091305009132643,
+     "close_shift_mm": 0.023835232545751397,
+     "all_touch_s": null
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 3,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_24",
+   "layout": 4,
+   "yaw_deg": 238.7,
+   "mu": 0.994,
+   "mass_factor": 1.045,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1105,
+       0.0797,
+       0.1023
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0127,
+     "forces_used": {
+      "thumb": 4.437,
+      "index": 2.218,
+      "middle": 2.218
+     },
+     "ik_err_m": 1.5016131328593474e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 5.4555383734048135,
+     "close_shift_mm": 3.1919610317697202,
+     "all_touch_s": 2.466666666666667
+    }
+   ],
+   "final": "pre_touch",
+   "n_attempts": 1,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_24",
+   "layout": 5,
+   "yaw_deg": 318.5,
+   "mu": 0.726,
+   "mass_factor": 1.032,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1071,
+       0.0832,
+       0.1025
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0131,
+     "forces_used": {
+      "thumb": 5.993,
+      "index": 2.996,
+      "middle": 2.996
+     },
+     "ik_err_m": 9.218279956257902e-06,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 1.5292699553096254,
+     "close_shift_mm": 0.42898820505736074,
+     "all_touch_s": 2.4
+    },
+    {
+     "attempt": 1,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1076,
+       0.0799,
+       0.1298
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0182,
+     "forces_used": {
+      "thumb": 5.993,
+      "index": 2.996,
+      "middle": 2.996
+     },
+     "ik_err_m": 1.136359878728399e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "index",
+      "lost during hold"
+     ],
+     "approach_shift_mm": 0.30653076647747973,
+     "close_shift_mm": 1.585409109693117,
+     "all_touch_s": 1.4
+    },
+    {
+     "attempt": 2,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.11,
+       0.0807,
+       0.1483
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0,
+     "forces_used": {
+      "thumb": 5.993,
+      "index": 2.996,
+      "middle": 2.996
+     },
+     "ik_err_m": 0.00047654975787736475,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "never touched"
+     ],
+     "approach_shift_mm": 0.11189978575735868,
+     "close_shift_mm": 0.06735975190463198,
+     "all_touch_s": null
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 3,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_24",
+   "layout": 6,
+   "yaw_deg": 55.8,
+   "mu": 0.669,
+   "mass_factor": 0.977,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1118,
+       0.0841,
+       0.1014
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0134,
+     "forces_used": {
+      "thumb": 6.162,
+      "index": 3.081,
+      "middle": 3.081
+     },
+     "ik_err_m": 1.5356519725173712e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 0.8369984502613773,
+     "close_shift_mm": 0.3146619003331394,
+     "all_touch_s": 2.3833333333333333
+    },
+    {
+     "attempt": 1,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1074,
+       0.0814,
+       0.123
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0189,
+     "forces_used": {
+      "thumb": 6.162,
+      "index": 3.081,
+      "middle": 3.081
+     },
+     "ik_err_m": 1.4995218407420907e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "index",
+      "lost during lift"
+     ],
+     "approach_shift_mm": 0.6923662749276245,
+     "close_shift_mm": 1.6438067441466646,
+     "all_touch_s": 1.45
+    },
+    {
+     "attempt": 2,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1116,
+       0.0822,
+       0.1518
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0,
+     "forces_used": {
+      "thumb": 6.162,
+      "index": 3.081,
+      "middle": 3.081
+     },
+     "ik_err_m": 0.0004957517958246171,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "never touched"
+     ],
+     "approach_shift_mm": 0.11434505911903707,
+     "close_shift_mm": 0.03848915780651693,
+     "all_touch_s": null
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 3,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_24",
+   "layout": 7,
+   "yaw_deg": 206.0,
+   "mu": 0.699,
+   "mass_factor": 0.845,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1075,
+       0.0804,
+       0.1043
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0168,
+     "forces_used": {
+      "thumb": 5.1,
+      "index": 2.55,
+      "middle": 2.55
+     },
+     "ik_err_m": 1.3978838069306221e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 1.1386324096070368,
+     "close_shift_mm": 0.3151302131316724,
+     "all_touch_s": 2.3666666666666667
+    },
+    {
+     "attempt": 1,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1086,
+       0.082,
+       0.1249
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0194,
+     "forces_used": {
+      "thumb": 5.1,
+      "index": 2.55,
+      "middle": 2.55
+     },
+     "ik_err_m": 1.3582700375991408e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "index",
+      "lost during hold"
+     ],
+     "approach_shift_mm": 0.3037445089536723,
+     "close_shift_mm": 1.881755752319709,
+     "all_touch_s": 1.4
+    },
+    {
+     "attempt": 2,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1145,
+       0.0811,
+       0.1485
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0,
+     "forces_used": {
+      "thumb": 5.1,
+      "index": 2.55,
+      "middle": 2.55
+     },
+     "ik_err_m": 0.00048782594967633486,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "never touched"
+     ],
+     "approach_shift_mm": 0.11487079037381898,
+     "close_shift_mm": 0.038411319216239595,
+     "all_touch_s": null
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 3,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_24",
+   "layout": 8,
+   "yaw_deg": 326.1,
+   "mu": 0.976,
+   "mass_factor": 1.017,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1137,
+       0.0792,
+       0.101
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0142,
+     "forces_used": {
+      "thumb": 4.395,
+      "index": 2.197,
+      "middle": 2.197
+     },
+     "ik_err_m": 1.1479253771540243e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 2.265258251536638,
+     "close_shift_mm": 1.1462811595042683,
+     "all_touch_s": 2.4
+    },
+    {
+     "attempt": 1,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1057,
+       0.0776,
+       0.1284
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0368,
+     "forces_used": {
+      "thumb": 4.395,
+      "index": 2.197,
+      "middle": 2.197
+     },
+     "ik_err_m": 1.3082277291687205e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 0.31308543313711296,
+     "close_shift_mm": 1.3603113588874653,
+     "all_touch_s": 1.4
+    },
+    {
+     "attempt": 2,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1093,
+       0.0783,
+       0.1511
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0,
+     "forces_used": {
+      "thumb": 4.395,
+      "index": 2.197,
+      "middle": 2.197
+     },
+     "ik_err_m": 0.00047846781671978533,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "never touched"
+     ],
+     "approach_shift_mm": 0.12287548725408118,
+     "close_shift_mm": 0.07515629426557578,
+     "all_touch_s": null
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 3,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_24",
+   "layout": 9,
+   "yaw_deg": 287.8,
+   "mu": 0.846,
+   "mass_factor": 0.851,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1048,
+       0.0792,
+       0.1006
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0131,
+     "forces_used": {
+      "thumb": 4.243,
+      "index": 2.122,
+      "middle": 2.122
+     },
+     "ik_err_m": 2.0361303540994413e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 0.9766923267643486,
+     "close_shift_mm": 0.36071496876575365,
+     "all_touch_s": 2.4
+    },
+    {
+     "attempt": 1,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1041,
+       0.0791,
+       0.1253
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0279,
+     "forces_used": {
+      "thumb": 4.243,
+      "index": 2.122,
+      "middle": 2.122
+     },
+     "ik_err_m": 1.727496419334784e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "middle",
+      "lost during lift"
+     ],
+     "approach_shift_mm": 0.19199190688855838,
+     "close_shift_mm": 2.01032029437084,
+     "all_touch_s": 1.35
+    },
+    {
+     "attempt": 2,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1116,
+       0.0828,
+       0.1516
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0,
+     "forces_used": {
+      "thumb": 4.243,
+      "index": 2.122,
+      "middle": 2.122
+     },
+     "ik_err_m": 0.0004985277191735804,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "never touched"
+     ],
+     "approach_shift_mm": 0.11561283981988038,
+     "close_shift_mm": 0.07316856606487075,
+     "all_touch_s": null
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 3,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_24",
+   "layout": 10,
+   "yaw_deg": 40.9,
+   "mu": 0.789,
+   "mass_factor": 1.027,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1086,
+       0.0797,
+       0.1006
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0148,
+     "forces_used": {
+      "thumb": 5.492,
+      "index": 2.746,
+      "middle": 2.746
+     },
+     "ik_err_m": 1.6087473341031e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 1.046487520853814,
+     "close_shift_mm": 0.49824838775088115,
+     "all_touch_s": 2.4
+    },
+    {
+     "attempt": 1,
+     "outcome": "no_lift",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1117,
+       0.0772,
+       0.1272
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0326,
+     "forces_used": {
+      "thumb": 5.492,
+      "index": 2.746,
+      "middle": 2.746
+     },
+     "ik_err_m": 1.4321281923912466e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 0.1159068593575715,
+     "close_shift_mm": 1.9842231297924295,
+     "all_touch_s": 1.3666666666666667
+    }
+   ],
+   "final": "no_lift",
+   "n_attempts": 2,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": true,
+   "held": false
+  },
+  {
+   "object": "new_24",
+   "layout": 11,
+   "yaw_deg": 191.5,
+   "mu": 0.997,
+   "mass_factor": 1.05,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "pre_touch",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1084,
+       0.079,
+       0.103
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0117,
+     "forces_used": {
+      "thumb": 4.439,
+      "index": 2.22,
+      "middle": 2.22
+     },
+     "ik_err_m": 9.333056368632242e-06,
+     "table_N_before_close": 0.0,
+     "pre_touch": true,
+     "first_loss": [
+      "thumb",
+      "lost during close"
+     ],
+     "approach_shift_mm": 3.3763838927958316,
+     "close_shift_mm": 1.5611010079200796,
+     "all_touch_s": 2.4166666666666665
+    }
+   ],
+   "final": "pre_touch",
+   "n_attempts": 1,
+   "first": "pre_touch",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_28",
+   "layout": 0,
+   "yaw_deg": 90.2,
+   "mu": 0.82,
+   "mass_factor": 1.06,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "lost_close",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1002,
+       0.0795,
+       0.1223
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": -0.0,
+     "forces_used": {
+      "thumb": 2.285,
+      "index": 1.142,
+      "middle": 1.142
+     },
+     "ik_err_m": 0.00047232332872226834,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "lost during close"
+     ],
+     "approach_shift_mm": 3.157921175941093,
+     "close_shift_mm": 19.34898712053265,
+     "all_touch_s": 1.9166666666666667
+    }
+   ],
+   "final": "lost_close",
+   "n_attempts": 1,
+   "first": "lost_close",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_28",
+   "layout": 1,
+   "yaw_deg": 20.7,
+   "mu": 0.806,
+   "mass_factor": 0.908,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1062,
+       0.0809,
+       0.1245
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": -0.001,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 1.7495602151029743e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 3.164353548730485,
+     "close_shift_mm": 4.522801737945452,
+     "all_touch_s": 2.1333333333333333
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 1,
+   "first": "never_touched",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_28",
+   "layout": 2,
+   "yaw_deg": 202.9,
+   "mu": 0.609,
+   "mass_factor": 1.166,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "lost_lift",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.0967,
+       0.0783,
+       0.1259
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0017,
+     "forces_used": {
+      "thumb": 3.38,
+      "index": 1.69,
+      "middle": 1.69
+     },
+     "ik_err_m": 0.00047921432997100055,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "thumb",
+      "lost during lift"
+     ],
+     "approach_shift_mm": 3.175130805409948,
+     "close_shift_mm": 15.37922972690705,
+     "all_touch_s": 1.7833333333333334
+    }
+   ],
+   "final": "lost_lift",
+   "n_attempts": 1,
+   "first": "lost_lift",
+   "reach": true,
+   "touch": true,
+   "held": false
+  },
+  {
+   "object": "new_28",
+   "layout": 3,
+   "yaw_deg": 92.2,
+   "mu": 0.776,
+   "mass_factor": 1.085,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "lost_close",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1056,
+       0.0771,
+       0.127
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": -0.0001,
+     "forces_used": {
+      "thumb": 2.468,
+      "index": 1.234,
+      "middle": 1.234
+     },
+     "ik_err_m": 0.00048131748917512596,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "lost during close"
+     ],
+     "approach_shift_mm": 3.1670420483924553,
+     "close_shift_mm": 20.53838537520368,
+     "all_touch_s": 1.8
+    }
+   ],
+   "final": "lost_close",
+   "n_attempts": 1,
+   "first": "lost_close",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_28",
+   "layout": 4,
+   "yaw_deg": 95.9,
+   "mu": 0.723,
+   "mass_factor": 0.874,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "lost_lift",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       -0.016,
+       -0.1296,
+       0.1285
+      ],
+      "quat": [
+       0.4271,
+       -0.1725,
+       0.7863,
+       0.4116
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": -0.0002,
+     "forces_used": {
+      "thumb": 2.134,
+      "index": 1.067,
+      "middle": 1.067
+     },
+     "ik_err_m": 0.00010733825183706358,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "lost during lift"
+     ],
+     "approach_shift_mm": 3.1684890109143935,
+     "close_shift_mm": 12.24907864772298,
+     "all_touch_s": 1.7
+    }
+   ],
+   "final": "lost_lift",
+   "n_attempts": 1,
+   "first": "lost_lift",
+   "reach": true,
+   "touch": true,
+   "held": false
+  },
+  {
+   "object": "new_28",
+   "layout": 5,
+   "yaw_deg": 310.7,
+   "mu": 0.876,
+   "mass_factor": 1.19,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1041,
+       0.0733,
+       0.1304
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0015,
+     "forces_used": {
+      "thumb": 2.4,
+      "index": 1.2,
+      "middle": 1.2
+     },
+     "ik_err_m": 1.7218557331943884e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 3.1282903437615426,
+     "close_shift_mm": 4.800489123910493,
+     "all_touch_s": 2.0833333333333335
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 1,
+   "first": "never_touched",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_28",
+   "layout": 6,
+   "yaw_deg": 72.2,
+   "mu": 0.999,
+   "mass_factor": 0.888,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1036,
+       0.0854,
+       0.1267
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": -0.0026,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 0.0004718337731901556,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 3.016492331430367,
+     "close_shift_mm": 3.378401298764442,
+     "all_touch_s": null
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 1,
+   "first": "never_touched",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_28",
+   "layout": 7,
+   "yaw_deg": 134.3,
+   "mu": 0.818,
+   "mass_factor": 1.095,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.091,
+       0.0899,
+       0.1275
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0455,
+     "forces_used": {
+      "thumb": 2.364,
+      "index": 1.182,
+      "middle": 1.182
+     },
+     "ik_err_m": 0.00044090719893574715,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 3.1176471733682383,
+     "close_shift_mm": 14.127920077774592,
+     "all_touch_s": 1.75
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_28",
+   "layout": 8,
+   "yaw_deg": 281.7,
+   "mu": 0.853,
+   "mass_factor": 1.154,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1061,
+       0.077,
+       0.1248
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": -0.0005,
+     "forces_used": {
+      "thumb": 2.388,
+      "index": 1.194,
+      "middle": 1.194
+     },
+     "ik_err_m": 0.0004934510216116905,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 3.1561227853281175,
+     "close_shift_mm": 6.817210211755057,
+     "all_touch_s": 2.1666666666666665
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 1,
+   "first": "never_touched",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_28",
+   "layout": 9,
+   "yaw_deg": 180.7,
+   "mu": 0.79,
+   "mass_factor": 1.025,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.0998,
+       0.0804,
+       0.1255
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": -0.0,
+     "forces_used": {
+      "thumb": 2.292,
+      "index": 1.146,
+      "middle": 1.146
+     },
+     "ik_err_m": 0.0004605575231835246,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 3.1677743777945437,
+     "close_shift_mm": 14.831934904980342,
+     "all_touch_s": 2.3333333333333335
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 1,
+   "first": "never_touched",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_28",
+   "layout": 10,
+   "yaw_deg": 187.4,
+   "mu": 0.742,
+   "mass_factor": 1.111,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.0981,
+       0.0808,
+       0.1242
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": -0.0,
+     "forces_used": {
+      "thumb": 2.646,
+      "index": 1.323,
+      "middle": 1.323
+     },
+     "ik_err_m": 0.0004554218612611294,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 3.167659006157762,
+     "close_shift_mm": 15.734923535016785,
+     "all_touch_s": 2.3
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 1,
+   "first": "never_touched",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_28",
+   "layout": 11,
+   "yaw_deg": 241.0,
+   "mu": 0.746,
+   "mass_factor": 1.015,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "lost_lift",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.0982,
+       0.0714,
+       0.1235
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0465,
+     "forces_used": {
+      "thumb": 2.404,
+      "index": 1.202,
+      "middle": 1.202
+     },
+     "ik_err_m": 0.0004492703592404723,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "lost during lift"
+     ],
+     "approach_shift_mm": 3.1730476430836876,
+     "close_shift_mm": 13.232326730991128,
+     "all_touch_s": 1.9
+    }
+   ],
+   "final": "lost_lift",
+   "n_attempts": 1,
+   "first": "lost_lift",
+   "reach": true,
+   "touch": true,
+   "held": false
+  },
+  {
+   "object": "new_06",
+   "layout": 0,
+   "yaw_deg": 328.6,
+   "mu": 0.966,
+   "mass_factor": 1.13,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.1024,
+       0.0138,
+       0.1267
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0365,
+     "forces_used": {
+      "thumb": 7.116,
+      "index": 3.558,
+      "middle": 3.558
+     },
+     "ik_err_m": 0.0004908454138785601,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 24.459282364347363,
+     "close_shift_mm": 0.09640620161461677,
+     "all_touch_s": 1.3333333333333333
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_06",
+   "layout": 1,
+   "yaw_deg": 149.7,
+   "mu": 0.938,
+   "mass_factor": 0.953,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.0981,
+       0.0782,
+       0.1017
+      ],
+      "quat": [
+       0.212,
+       0.7912,
+       -0.1485,
+       -0.554
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0,
+     "forces_used": {
+      "thumb": 6.178,
+      "index": 3.089,
+      "middle": 3.089
+     },
+     "ik_err_m": 1.1975344932579901e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 24.471429677636714,
+     "close_shift_mm": 0.09601534528018854,
+     "all_touch_s": null
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 1,
+   "first": "never_touched",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_06",
+   "layout": 2,
+   "yaw_deg": 211.2,
+   "mu": 0.9,
+   "mass_factor": 0.895,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.1001,
+       0.0173,
+       0.1273
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0,
+     "forces_used": {
+      "thumb": 6.051,
+      "index": 3.025,
+      "middle": 3.025
+     },
+     "ik_err_m": 2.3517413865192793e-06,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 24.484802805288766,
+     "close_shift_mm": 0.1307411706842054,
+     "all_touch_s": null
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 1,
+   "first": "never_touched",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_06",
+   "layout": 3,
+   "yaw_deg": 55.0,
+   "mu": 0.921,
+   "mass_factor": 1.197,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "lost_close",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.1036,
+       0.0186,
+       0.1264
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0006,
+     "forces_used": {
+      "thumb": 7.907,
+      "index": 3.953,
+      "middle": 3.953
+     },
+     "ik_err_m": 0.0004984633415006101,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "lost during close"
+     ],
+     "approach_shift_mm": 24.50492671885425,
+     "close_shift_mm": 25.332360490226957,
+     "all_touch_s": 1.35
+    }
+   ],
+   "final": "lost_close",
+   "n_attempts": 1,
+   "first": "lost_close",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_06",
+   "layout": 4,
+   "yaw_deg": 344.1,
+   "mu": 0.924,
+   "mass_factor": 1.015,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0972,
+       0.0163,
+       0.1247
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0446,
+     "forces_used": {
+      "thumb": 6.682,
+      "index": 3.341,
+      "middle": 3.341
+     },
+     "ik_err_m": 2.3526970380771672e-06,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 24.478734157501545,
+     "close_shift_mm": 0.4052118607537266,
+     "all_touch_s": 1.3333333333333333
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_06",
+   "layout": 5,
+   "yaw_deg": 272.8,
+   "mu": 0.645,
+   "mass_factor": 0.868,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0978,
+       0.0166,
+       0.1275
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0,
+     "forces_used": {
+      "thumb": 8.179,
+      "index": 4.089,
+      "middle": 4.089
+     },
+     "ik_err_m": 0.00045175416744314134,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 16.309737627908827,
+     "close_shift_mm": 1.5624821599970478,
+     "all_touch_s": 2.066666666666667
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 1,
+   "first": "never_touched",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_06",
+   "layout": 6,
+   "yaw_deg": 272.8,
+   "mu": 0.681,
+   "mass_factor": 1.134,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0931,
+       0.0182,
+       0.1261
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0,
+     "forces_used": {
+      "thumb": 10.124,
+      "index": 5.062,
+      "middle": 5.062
+     },
+     "ik_err_m": 0.0004726378247141838,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 16.431428515222244,
+     "close_shift_mm": 1.1866206429888917,
+     "all_touch_s": 2.1
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 1,
+   "first": "never_touched",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_06",
+   "layout": 7,
+   "yaw_deg": 342.6,
+   "mu": 0.626,
+   "mass_factor": 1.122,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.102,
+       0.0156,
+       0.125
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.045,
+     "forces_used": {
+      "thumb": 10.897,
+      "index": 5.449,
+      "middle": 5.449
+     },
+     "ik_err_m": 2.376641759838094e-06,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 24.53728349292604,
+     "close_shift_mm": 1.4869101849675201,
+     "all_touch_s": 1.35
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_06",
+   "layout": 8,
+   "yaw_deg": 160.5,
+   "mu": 0.734,
+   "mass_factor": 0.831,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "lost_lift",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.1017,
+       0.0144,
+       0.124
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0,
+     "forces_used": {
+      "thumb": 6.885,
+      "index": 3.442,
+      "middle": 3.442
+     },
+     "ik_err_m": 0.00048119647544808686,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "lost during lift"
+     ],
+     "approach_shift_mm": 16.350234582756638,
+     "close_shift_mm": 0.11396370252012619,
+     "all_touch_s": 1.8833333333333333
+    }
+   ],
+   "final": "lost_lift",
+   "n_attempts": 1,
+   "first": "lost_lift",
+   "reach": true,
+   "touch": true,
+   "held": false
+  },
+  {
+   "object": "new_06",
+   "layout": 9,
+   "yaw_deg": 347.4,
+   "mu": 0.683,
+   "mass_factor": 0.996,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.1005,
+       0.0154,
+       0.1264
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0441,
+     "forces_used": {
+      "thumb": 8.869,
+      "index": 4.435,
+      "middle": 4.435
+     },
+     "ik_err_m": 0.00043986240052618086,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 15.158129710759427,
+     "close_shift_mm": 0.7381317672416245,
+     "all_touch_s": 1.1166666666666667
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_06",
+   "layout": 10,
+   "yaw_deg": 283.0,
+   "mu": 0.749,
+   "mass_factor": 1.118,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "never_touched",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0947,
+       0.0147,
+       0.1263
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": -0.0001,
+     "forces_used": {
+      "thumb": 9.082,
+      "index": 4.541,
+      "middle": 4.541
+     },
+     "ik_err_m": 0.0004561480600386858,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "thumb",
+      "never touched"
+     ],
+     "approach_shift_mm": 22.699923943889644,
+     "close_shift_mm": 1.5110395031336212,
+     "all_touch_s": null
+    }
+   ],
+   "final": "never_touched",
+   "n_attempts": 1,
+   "first": "never_touched",
+   "reach": true,
+   "touch": false,
+   "held": false
+  },
+  {
+   "object": "new_06",
+   "layout": 11,
+   "yaw_deg": 0.8,
+   "mu": 0.701,
+   "mass_factor": 1.103,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "lost_lift",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.1016,
+       0.02,
+       0.1311
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": -0.0007,
+     "forces_used": {
+      "thumb": 9.565,
+      "index": 4.782,
+      "middle": 4.782
+     },
+     "ik_err_m": 0.0004945519031025469,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      "index",
+      "lost during lift"
+     ],
+     "approach_shift_mm": 21.866495028144623,
+     "close_shift_mm": 4.677110854961187,
+     "all_touch_s": 1.2833333333333334
+    }
+   ],
+   "final": "lost_lift",
+   "n_attempts": 1,
+   "first": "lost_lift",
+   "reach": true,
+   "touch": true,
+   "held": false
+  },
+  {
+   "object": "new_02",
+   "layout": 0,
+   "yaw_deg": 336.8,
+   "mu": 0.952,
+   "mass_factor": 0.853,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.1015,
+       0.0154,
+       0.1285
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0452,
+     "forces_used": {
+      "thumb": 6.505,
+      "index": 3.253,
+      "middle": 3.253
+     },
+     "ik_err_m": 0.00046995081356726587,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 1.3234349807734003,
+     "close_shift_mm": 0.4619900860199107,
+     "all_touch_s": 1.5
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_02",
+   "layout": 1,
+   "yaw_deg": 26.0,
+   "mu": 0.705,
+   "mass_factor": 0.899,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0995,
+       0.0143,
+       0.1258
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0429,
+     "forces_used": {
+      "thumb": 9.258,
+      "index": 4.629,
+      "middle": 4.629
+     },
+     "ik_err_m": 0.00045877080992795527,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 1.3255560790015104,
+     "close_shift_mm": 0.5256907750189199,
+     "all_touch_s": 1.4833333333333334
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_02",
+   "layout": 2,
+   "yaw_deg": 49.2,
+   "mu": 0.683,
+   "mass_factor": 1.17,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.091,
+       0.0183,
+       0.1257
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0352,
+     "forces_used": {
+      "thumb": 12.432,
+      "index": 6.216,
+      "middle": 6.216
+     },
+     "ik_err_m": 0.00047198456013575196,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 1.312675111340531,
+     "close_shift_mm": 0.5184668436550476,
+     "all_touch_s": 1.4833333333333334
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_02",
+   "layout": 3,
+   "yaw_deg": 338.2,
+   "mu": 0.947,
+   "mass_factor": 1.147,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0992,
+       0.0174,
+       0.1301
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0379,
+     "forces_used": {
+      "thumb": 8.794,
+      "index": 4.397,
+      "middle": 4.397
+     },
+     "ik_err_m": 0.00047239355626516044,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 1.314925190475518,
+     "close_shift_mm": 0.324884988113887,
+     "all_touch_s": 1.5333333333333334
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_02",
+   "layout": 4,
+   "yaw_deg": 228.2,
+   "mu": 0.886,
+   "mass_factor": 0.971,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0973,
+       0.0135,
+       0.1297
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0406,
+     "forces_used": {
+      "thumb": 7.957,
+      "index": 3.979,
+      "middle": 3.979
+     },
+     "ik_err_m": 0.0004679943958763033,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 1.3380536131613703,
+     "close_shift_mm": 0.6436203177768692,
+     "all_touch_s": 1.5
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_02",
+   "layout": 5,
+   "yaw_deg": 187.5,
+   "mu": 0.778,
+   "mass_factor": 1.184,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.095,
+       0.0175,
+       0.1253
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0355,
+     "forces_used": {
+      "thumb": 11.05,
+      "index": 5.525,
+      "middle": 5.525
+     },
+     "ik_err_m": 0.00045488023897632957,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 1.3234760584676544,
+     "close_shift_mm": 0.3294135813512724,
+     "all_touch_s": 1.4666666666666666
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_02",
+   "layout": 6,
+   "yaw_deg": 40.4,
+   "mu": 0.816,
+   "mass_factor": 0.998,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0943,
+       0.0127,
+       0.1227
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0456,
+     "forces_used": {
+      "thumb": 8.88,
+      "index": 4.44,
+      "middle": 4.44
+     },
+     "ik_err_m": 0.0004640137776732445,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 1.3266613866730304,
+     "close_shift_mm": 0.4691718092475253,
+     "all_touch_s": 1.4666666666666666
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_02",
+   "layout": 7,
+   "yaw_deg": 325.2,
+   "mu": 0.735,
+   "mass_factor": 1.193,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0983,
+       0.0179,
+       0.1263
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0404,
+     "forces_used": {
+      "thumb": 11.777,
+      "index": 5.888,
+      "middle": 5.888
+     },
+     "ik_err_m": 0.0004420331970322877,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 1.322955720839258,
+     "close_shift_mm": 1.5862168215795152,
+     "all_touch_s": 1.4833333333333334
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_02",
+   "layout": 8,
+   "yaw_deg": 303.4,
+   "mu": 0.925,
+   "mass_factor": 0.897,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0937,
+       0.0139,
+       0.1238
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0368,
+     "forces_used": {
+      "thumb": 7.038,
+      "index": 3.519,
+      "middle": 3.519
+     },
+     "ik_err_m": 0.00046998783363960683,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 1.330937327934137,
+     "close_shift_mm": 2.113442312318342,
+     "all_touch_s": 1.5
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_02",
+   "layout": 9,
+   "yaw_deg": 302.0,
+   "mu": 0.76,
+   "mass_factor": 1.023,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0974,
+       0.0213,
+       0.1237
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0375,
+     "forces_used": {
+      "thumb": 9.767,
+      "index": 4.883,
+      "middle": 4.883
+     },
+     "ik_err_m": 0.0004478969785850495,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 1.325187289029222,
+     "close_shift_mm": 2.5288406090143907,
+     "all_touch_s": 1.4333333333333333
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_02",
+   "layout": 10,
+   "yaw_deg": 94.6,
+   "mu": 0.661,
+   "mass_factor": 1.028,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0971,
+       0.0157,
+       0.1255
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0383,
+     "forces_used": {
+      "thumb": 11.294,
+      "index": 5.647,
+      "middle": 5.647
+     },
+     "ik_err_m": 0.000476789748063311,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 1.3243432215138973,
+     "close_shift_mm": 0.2420337954570804,
+     "all_touch_s": 1.4333333333333333
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_02",
+   "layout": 11,
+   "yaw_deg": 19.2,
+   "mu": 0.792,
+   "mass_factor": 0.877,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0955,
+       0.0155,
+       0.1262
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0475,
+     "forces_used": {
+      "thumb": 8.036,
+      "index": 4.018,
+      "middle": 4.018
+     },
+     "ik_err_m": 0.00043738543172366917,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 1.308505853919968,
+     "close_shift_mm": 0.5446644642118786,
+     "all_touch_s": 1.4666666666666666
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "teacup",
+   "layout": 0,
+   "yaw_deg": 146.2,
+   "mu": 0.969,
+   "mass_factor": 1.008,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       -0.0022,
+       -0.13,
+       0.1027
+      ],
+      "quat": [
+       0.4271,
+       -0.1725,
+       0.7863,
+       0.4116
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0401,
+     "forces_used": {
+      "thumb": 4.898,
+      "index": 2.449,
+      "middle": 2.449
+     },
+     "ik_err_m": 0.0004721084551420063,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 0.19372711923770927,
+     "close_shift_mm": 0.5562142722093517,
+     "all_touch_s": 1.35
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "teacup",
+   "layout": 1,
+   "yaw_deg": 55.8,
+   "mu": 0.867,
+   "mass_factor": 1.122,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       -0.129,
+       0.034,
+       0.104
+      ],
+      "quat": [
+       0.5874,
+       0.5134,
+       0.6201,
+       -0.0832
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0401,
+     "forces_used": {
+      "thumb": 6.091,
+      "index": 3.046,
+      "middle": 3.046
+     },
+     "ik_err_m": 0.00040997943142428994,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 0.18666640615110658,
+     "close_shift_mm": 0.7966375243818304,
+     "all_touch_s": 1.3666666666666667
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "teacup",
+   "layout": 2,
+   "yaw_deg": 150.9,
+   "mu": 0.751,
+   "mass_factor": 0.834,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.0302,
+       -0.129,
+       0.1002
+      ],
+      "quat": [
+       0.3657,
+       -0.2803,
+       0.7547,
+       0.4671
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0409,
+     "forces_used": {
+      "thumb": 5.229,
+      "index": 2.614,
+      "middle": 2.614
+     },
+     "ik_err_m": 1.4270209248934407e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 0.18572727450032595,
+     "close_shift_mm": 0.8780495431081567,
+     "all_touch_s": 1.3666666666666667
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "teacup",
+   "layout": 3,
+   "yaw_deg": 351.3,
+   "mu": 0.86,
+   "mass_factor": 0.978,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.0048,
+       0.1316,
+       0.1046
+      ],
+      "quat": [
+       0.4041,
+       0.7892,
+       0.1588,
+       -0.4343
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.042,
+     "forces_used": {
+      "thumb": 5.352,
+      "index": 2.676,
+      "middle": 2.676
+     },
+     "ik_err_m": 0.0004829799581784755,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 0.188229745924332,
+     "close_shift_mm": 0.6198628653494976,
+     "all_touch_s": 1.4
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "teacup",
+   "layout": 4,
+   "yaw_deg": 168.4,
+   "mu": 0.748,
+   "mass_factor": 1.071,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.0168,
+       -0.1301,
+       0.1058
+      ],
+      "quat": [
+       0.3974,
+       -0.2269,
+       0.7724,
+       0.4404
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.041,
+     "forces_used": {
+      "thumb": 6.737,
+      "index": 3.368,
+      "middle": 3.368
+     },
+     "ik_err_m": 6.306974682956934e-05,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 0.1887410453024602,
+     "close_shift_mm": 0.9101121863155763,
+     "all_touch_s": 1.3833333333333333
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "teacup",
+   "layout": 5,
+   "yaw_deg": 57.9,
+   "mu": 0.818,
+   "mass_factor": 0.886,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       -0.1051,
+       -0.0856,
+       0.1042
+      ],
+      "quat": [
+       0.554,
+       0.1485,
+       0.7912,
+       0.212
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0412,
+     "forces_used": {
+      "thumb": 5.099,
+      "index": 2.55,
+      "middle": 2.55
+     },
+     "ik_err_m": 0.00024071967345662415,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 0.18626839216488442,
+     "close_shift_mm": 0.6709985070996517,
+     "all_touch_s": 1.35
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "teacup",
+   "layout": 6,
+   "yaw_deg": 29.6,
+   "mu": 0.737,
+   "mass_factor": 1.14,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       -0.131,
+       -0.0325,
+       0.1021
+      ],
+      "quat": [
+       0.5875,
+       0.3226,
+       0.7376,
+       0.0819
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.041,
+     "forces_used": {
+      "thumb": 7.278,
+      "index": 3.639,
+      "middle": 3.639
+     },
+     "ik_err_m": 0.0003236514166928828,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 0.18627565887016592,
+     "close_shift_mm": 0.7195969789682795,
+     "all_touch_s": 1.35
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "teacup",
+   "layout": 7,
+   "yaw_deg": 123.3,
+   "mu": 0.808,
+   "mass_factor": 0.955,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       -0.113,
+       -0.0741,
+       0.1044
+      ],
+      "quat": [
+       0.5675,
+       0.2033,
+       0.779,
+       0.1728
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0403,
+     "forces_used": {
+      "thumb": 5.561,
+      "index": 2.78,
+      "middle": 2.78
+     },
+     "ik_err_m": 0.0002200958551838994,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 0.18804429077413862,
+     "close_shift_mm": 0.9510213350025271,
+     "all_touch_s": 1.35
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "teacup",
+   "layout": 8,
+   "yaw_deg": 273.8,
+   "mu": 0.905,
+   "mass_factor": 0.925,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.1251,
+       0.008,
+       0.1031
+      ],
+      "quat": [
+       -0.0097,
+       -0.6927,
+       0.4101,
+       0.5931
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0407,
+     "forces_used": {
+      "thumb": 4.809,
+      "index": 2.404,
+      "middle": 2.404
+     },
+     "ik_err_m": 0.00021995097631588578,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 0.19279458080739506,
+     "close_shift_mm": 0.8109381496611873,
+     "all_touch_s": 1.4
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "teacup",
+   "layout": 9,
+   "yaw_deg": 131.2,
+   "mu": 0.817,
+   "mass_factor": 0.842,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.0396,
+       -0.1314,
+       0.1005
+      ],
+      "quat": [
+       0.3492,
+       -0.3064,
+       0.7444,
+       0.4796
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0411,
+     "forces_used": {
+      "thumb": 4.849,
+      "index": 2.425,
+      "middle": 2.425
+     },
+     "ik_err_m": 2.2972931219555903e-06,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 0.18820097509081446,
+     "close_shift_mm": 0.9192335800992197,
+     "all_touch_s": 1.3666666666666667
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "teacup",
+   "layout": 10,
+   "yaw_deg": 255.8,
+   "mu": 0.913,
+   "mass_factor": 1.086,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       0.0581,
+       0.1254,
+       0.1015
+      ],
+      "quat": [
+       0.3312,
+       0.8044,
+       0.0333,
+       -0.4921
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0414,
+     "forces_used": {
+      "thumb": 5.602,
+      "index": 2.801,
+      "middle": 2.801
+     },
+     "ik_err_m": 0.0003180546627845615,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 0.18952475751694323,
+     "close_shift_mm": 0.5246234544658186,
+     "all_touch_s": 1.4
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "teacup",
+   "layout": 11,
+   "yaw_deg": 80.6,
+   "mu": 0.642,
+   "mass_factor": 0.841,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "wrap",
+      "offset": [
+       -0.0372,
+       -0.1288,
+       0.1013
+      ],
+      "quat": [
+       0.4678,
+       -0.0894,
+       0.8001,
+       0.3647
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0427,
+     "forces_used": {
+      "thumb": 6.163,
+      "index": 3.082,
+      "middle": 3.082
+     },
+     "ik_err_m": 0.000326458306517452,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 0.1850110987486357,
+     "close_shift_mm": 1.5333699917843358,
+     "all_touch_s": 1.3166666666666667
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_32",
+   "layout": 0,
+   "yaw_deg": 332.1,
+   "mu": 0.725,
+   "mass_factor": 1.119,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0949,
+       0.0104,
+       0.1291
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0486,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 0.0004569891607388854,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.9673874138015743,
+     "close_shift_mm": 4.292258620910713,
+     "all_touch_s": 1.2833333333333334
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_32",
+   "layout": 1,
+   "yaw_deg": 264.6,
+   "mu": 0.972,
+   "mass_factor": 0.851,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0947,
+       0.0118,
+       0.1287
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0479,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 0.00048765199608169496,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.9894029248955474,
+     "close_shift_mm": 5.553069831141776,
+     "all_touch_s": 1.4
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_32",
+   "layout": 2,
+   "yaw_deg": 310.2,
+   "mu": 0.836,
+   "mass_factor": 1.113,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0993,
+       0.0186,
+       0.1268
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0468,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 0.0004642026324290782,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.967024551548939,
+     "close_shift_mm": 4.514252789093691,
+     "all_touch_s": 1.35
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_32",
+   "layout": 3,
+   "yaw_deg": 229.6,
+   "mu": 0.989,
+   "mass_factor": 0.817,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.1044,
+       0.0159,
+       0.1315
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0472,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 0.00044028356205672026,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.9925657036071995,
+     "close_shift_mm": 6.434642210738532,
+     "all_touch_s": 1.3666666666666667
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_32",
+   "layout": 4,
+   "yaw_deg": 71.1,
+   "mu": 0.82,
+   "mass_factor": 0.97,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0985,
+       0.0185,
+       0.128
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0477,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 0.0004625840811058879,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.967150738788018,
+     "close_shift_mm": 3.8866980717028157,
+     "all_touch_s": 1.35
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_32",
+   "layout": 5,
+   "yaw_deg": 192.9,
+   "mu": 0.75,
+   "mass_factor": 1.199,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0938,
+       0.0151,
+       0.1251
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0452,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 0.00047991430619731545,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.967204383361321,
+     "close_shift_mm": 4.649463646759819,
+     "all_touch_s": 1.4
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_32",
+   "layout": 6,
+   "yaw_deg": 34.4,
+   "mu": 0.656,
+   "mass_factor": 1.114,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0893,
+       0.0167,
+       0.1283
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0466,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 0.0004625260189641267,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.9667622708947334,
+     "close_shift_mm": 3.7073683198922702,
+     "all_touch_s": 1.2833333333333334
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_32",
+   "layout": 7,
+   "yaw_deg": 196.1,
+   "mu": 0.723,
+   "mass_factor": 0.891,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0981,
+       0.0171,
+       0.1279
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0465,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 0.00045763503294438124,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.965505657117821,
+     "close_shift_mm": 5.874518834007234,
+     "all_touch_s": 1.4333333333333333
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_32",
+   "layout": 8,
+   "yaw_deg": 150.4,
+   "mu": 0.686,
+   "mass_factor": 1.056,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.096,
+       0.0184,
+       0.1267
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0456,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 0.0004566183197312057,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.9654469660278755,
+     "close_shift_mm": 5.918741045975296,
+     "all_touch_s": 1.4
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_32",
+   "layout": 9,
+   "yaw_deg": 158.3,
+   "mu": 0.809,
+   "mass_factor": 1.042,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0956,
+       0.0134,
+       0.1277
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0498,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 0.00046868762001395226,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.9675709496783074,
+     "close_shift_mm": 6.104206719265458,
+     "all_touch_s": 1.3833333333333333
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_32",
+   "layout": 10,
+   "yaw_deg": 186.0,
+   "mu": 0.879,
+   "mass_factor": 0.948,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0942,
+       0.0145,
+       0.1325
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0468,
+     "forces_used": {
+      "thumb": 2.0,
+      "index": 1.0,
+      "middle": 1.0
+     },
+     "ik_err_m": 0.00047357965377159417,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.9747346380765687,
+     "close_shift_mm": 5.370496195575455,
+     "all_touch_s": 1.4333333333333333
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_32",
+   "layout": 11,
+   "yaw_deg": 73.7,
+   "mu": 0.607,
+   "mass_factor": 1.16,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0946,
+       0.0119,
+       0.1249
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0498,
+     "forces_used": {
+      "thumb": 2.063,
+      "index": 1.032,
+      "middle": 1.032
+     },
+     "ik_err_m": 0.0004697830299846828,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.9646084535076342,
+     "close_shift_mm": 9.837063069635617,
+     "all_touch_s": 1.2
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_03",
+   "layout": 0,
+   "yaw_deg": 287.9,
+   "mu": 0.746,
+   "mass_factor": 1.167,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0985,
+       0.0142,
+       0.1284
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0414,
+     "forces_used": {
+      "thumb": 9.517,
+      "index": 4.759,
+      "middle": 4.759
+     },
+     "ik_err_m": 0.0004958161734975874,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.429374704614481,
+     "close_shift_mm": 0.2979989249324582,
+     "all_touch_s": 1.4666666666666666
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_03",
+   "layout": 1,
+   "yaw_deg": 156.9,
+   "mu": 0.895,
+   "mass_factor": 1.025,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0974,
+       0.0147,
+       0.1298
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0392,
+     "forces_used": {
+      "thumb": 6.971,
+      "index": 3.485,
+      "middle": 3.485
+     },
+     "ik_err_m": 0.00044716402771882713,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.4558809280287557,
+     "close_shift_mm": 0.4594020597124021,
+     "all_touch_s": 1.5166666666666666
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_03",
+   "layout": 2,
+   "yaw_deg": 1.9,
+   "mu": 0.928,
+   "mass_factor": 0.842,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0961,
+       0.0127,
+       0.1248
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0404,
+     "forces_used": {
+      "thumb": 5.519,
+      "index": 2.759,
+      "middle": 2.759
+     },
+     "ik_err_m": 0.0004683254810515791,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.457586486389859,
+     "close_shift_mm": 0.27392150888726097,
+     "all_touch_s": 1.5
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_03",
+   "layout": 3,
+   "yaw_deg": 80.4,
+   "mu": 0.642,
+   "mass_factor": 1.153,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "no_lift",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0966,
+       0.0172,
+       0.1257
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.033,
+     "forces_used": {
+      "thumb": 10.918,
+      "index": 5.459,
+      "middle": 5.459
+     },
+     "ik_err_m": 0.00044025472016073763,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.4456362275392705,
+     "close_shift_mm": 0.7681288429496529,
+     "all_touch_s": 1.45
+    }
+   ],
+   "final": "no_lift",
+   "n_attempts": 1,
+   "first": "no_lift",
+   "reach": true,
+   "touch": true,
+   "held": false
+  },
+  {
+   "object": "new_03",
+   "layout": 4,
+   "yaw_deg": 285.3,
+   "mu": 0.632,
+   "mass_factor": 0.877,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.1012,
+       0.018,
+       0.1273
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0388,
+     "forces_used": {
+      "thumb": 8.438,
+      "index": 4.219,
+      "middle": 4.219
+     },
+     "ik_err_m": 0.0004753729735966772,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.429163733300907,
+     "close_shift_mm": 0.34743819641275436,
+     "all_touch_s": 1.5166666666666666
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_03",
+   "layout": 5,
+   "yaw_deg": 359.7,
+   "mu": 0.69,
+   "mass_factor": 1.118,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0911,
+       0.0183,
+       0.1278
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0409,
+     "forces_used": {
+      "thumb": 9.852,
+      "index": 4.926,
+      "middle": 4.926
+     },
+     "ik_err_m": 0.00044474421883933246,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.451271381373754,
+     "close_shift_mm": 0.6099607787647937,
+     "all_touch_s": 1.3833333333333333
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_03",
+   "layout": 6,
+   "yaw_deg": 23.0,
+   "mu": 0.725,
+   "mass_factor": 0.941,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0994,
+       0.024,
+       0.1261
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0415,
+     "forces_used": {
+      "thumb": 7.889,
+      "index": 3.945,
+      "middle": 3.945
+     },
+     "ik_err_m": 0.00045488125761039555,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.4513337364212227,
+     "close_shift_mm": 1.3888120837361513,
+     "all_touch_s": 1.3833333333333333
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_03",
+   "layout": 7,
+   "yaw_deg": 167.4,
+   "mu": 0.857,
+   "mass_factor": 0.819,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0883,
+       0.0173,
+       0.1273
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0421,
+     "forces_used": {
+      "thumb": 5.815,
+      "index": 2.907,
+      "middle": 2.907
+     },
+     "ik_err_m": 0.0004432832356542349,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.453922799876992,
+     "close_shift_mm": 0.4434725341996946,
+     "all_touch_s": 1.5166666666666666
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_03",
+   "layout": 8,
+   "yaw_deg": 104.9,
+   "mu": 0.85,
+   "mass_factor": 1.109,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0983,
+       0.0181,
+       0.1271
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0415,
+     "forces_used": {
+      "thumb": 7.933,
+      "index": 3.966,
+      "middle": 3.966
+     },
+     "ik_err_m": 0.0004399648169055581,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.4463873837619374,
+     "close_shift_mm": 0.6558125451525121,
+     "all_touch_s": 1.45
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_03",
+   "layout": 9,
+   "yaw_deg": 260.5,
+   "mu": 0.617,
+   "mass_factor": 1.123,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0909,
+       0.0249,
+       0.1247
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0371,
+     "forces_used": {
+      "thumb": 11.062,
+      "index": 5.531,
+      "middle": 5.531
+     },
+     "ik_err_m": 0.00045268007670529187,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.4516898941609586,
+     "close_shift_mm": 0.4720840172265856,
+     "all_touch_s": 1.5
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_03",
+   "layout": 10,
+   "yaw_deg": 42.8,
+   "mu": 0.833,
+   "mass_factor": 0.94,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.096,
+       0.0121,
+       0.1277
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0447,
+     "forces_used": {
+      "thumb": 6.861,
+      "index": 3.431,
+      "middle": 3.431
+     },
+     "ik_err_m": 0.0004490769060794264,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.4537019895700185,
+     "close_shift_mm": 1.1829422933467324,
+     "all_touch_s": 1.35
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  },
+  {
+   "object": "new_03",
+   "layout": 11,
+   "yaw_deg": 59.5,
+   "mu": 0.902,
+   "mass_factor": 1.105,
+   "attempts": [
+    {
+     "attempt": 0,
+     "outcome": "held",
+     "plan": {
+      "finger_set": "tripod",
+      "offset": [
+       0.0935,
+       0.0177,
+       0.1248
+      ],
+      "quat": [
+       0.0,
+       0.8192,
+       0.0,
+       -0.5736
+      ],
+      "approach": [
+       0.0,
+       0.0,
+       0.12
+      ],
+      "forces": {
+       "thumb": 2.0,
+       "index": 1.0,
+       "middle": 1.0
+      }
+     },
+     "lift_m": 0.0443,
+     "forces_used": {
+      "thumb": 7.447,
+      "index": 3.723,
+      "middle": 3.723
+     },
+     "ik_err_m": 0.0004750395892187953,
+     "table_N_before_close": 0.0,
+     "pre_touch": false,
+     "first_loss": [
+      null,
+      null
+     ],
+     "approach_shift_mm": 2.4517981703210245,
+     "close_shift_mm": 0.5099636498667349,
+     "all_touch_s": 1.4
+    }
+   ],
+   "final": "held",
+   "n_attempts": 1,
+   "first": "held",
+   "reach": true,
+   "touch": true,
+   "held": true
+  }
+ ]
+}

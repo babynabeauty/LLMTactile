@@ -1,0 +1,62 @@
+/tmp/tactile-Y-f316009/risk_mvp/frontend/eval_stages.py:157: UserWarning: Tight layout not applied. tight_layout cannot make Axes width small enough to accommodate all Axes decorations
+  fig.tight_layout()
+| split | policy | layouts | reach | touch | held | held at 1st attempt | attempts |
+|---|---|---|---|---|---|---|---|
+| train | template | 768 | 88% | 39% | 27% | 27% | 1.00 |
+| train | agent_G | 768 | 100% | 70% | 54% | 54% | 1.00 |
+| train | agent | 768 | 93% | 70% | 62% | 56% | 1.27 |
+| holdout | template | 768 | 89% | 43% | 19% | 19% | 1.00 |
+| holdout | agent_G | 768 | 100% | 71% | 36% | 36% | 1.00 |
+| holdout | agent | 768 | 92% | 80% | 40% | 37% | 1.30 |
+
+| split | object | template | agent_G | agent |
+|---|---|---|---|---|
+| train | 012_strawberry | 58% | 92% | 92% |
+| train | 015_peach | 88% | 96% | 96% |
+| train | 014_lemon | 83% | 100% | 100% |
+| train | new_01 | 0% | 0% | 0% |
+| train | new_02 | 58% | 96% | 96% |
+| train | new_03 | 29% | 92% | 92% |
+| train | new_04 | 29% | 83% | 79% |
+| train | new_06 | 21% | 21% | 21% |
+| train | paper_cup | 67% | 92% | 92% |
+| train | glass_cup | 25% | 100% | 100% |
+| train | teacup | 29% | 100% | 100% |
+| train | new_10 | 83% | 100% | 100% |
+| train | new_11 | 0% | 0% | 100% |
+| train | new_12 | 0% | 0% | 0% |
+| train | new_14 | 0% | 0% | 0% |
+| train | new_16 | 0% | 0% | 0% |
+| train | 056_tennis_ball | 96% | 100% | 100% |
+| train | 061_foam_brick | 38% | 100% | 100% |
+| train | 005_tomato_soup_can | 0% | 96% | 96% |
+| train | new_17 | 0% | 4% | 100% |
+| train | new_19 | 0% | 8% | 12% |
+| train | new_21 | 0% | 67% | 71% |
+| train | new_22 | 0% | 0% | 0% |
+| train | new_24 | 0% | 0% | 0% |
+| train | bread_cinnamon_roll_rigid | 0% | 4% | 0% |
+| train | bread_braid_rigid | 0% | 42% | 50% |
+| train | bread_kaiser_rigid | 0% | 12% | 4% |
+| train | new_25 | 0% | 12% | 62% |
+| train | new_28 | 12% | 25% | 21% |
+| train | new_30 | 42% | 83% | 100% |
+| train | new_31 | 0% | 100% | 92% |
+| train | new_32 | 92% | 96% | 96% |
+| holdout | 018_plum | 88% | 98% | 98% |
+| holdout | new_05 | 19% | 62% | 62% |
+| holdout | new_07 | 0% | 4% | 4% |
+| holdout | new_08 | 8% | 33% | 33% |
+| holdout | lightbulb | 25% | 85% | 85% |
+| holdout | new_13 | 0% | 0% | 6% |
+| holdout | new_15 | 4% | 6% | 6% |
+| holdout | new_09 | 48% | 100% | 100% |
+| holdout | goose_egg_lying | 23% | 79% | 79% |
+| holdout | new_23 | 0% | 0% | 0% |
+| holdout | new_20 | 73% | 77% | 77% |
+| holdout | new_18 | 0% | 0% | 60% |
+| holdout | bread_sesame_ring_rigid | 0% | 0% | 0% |
+| holdout | new_27 | 10% | 23% | 23% |
+| holdout | new_29 | 0% | 2% | 2% |
+| holdout | new_26 | 4% | 2% | 2% |
+WROTE /tmp/tactile-Y-f316009/outputs/risk_mvp/frontend_Y/compare/compare.png /tmp/tactile-Y-f316009/outputs/risk_mvp/frontend_Y/compare/compare.md

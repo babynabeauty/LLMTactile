@@ -1,0 +1,200 @@
+
+exec
+/bin/bash -lc "date '+%F %T %Z'" in /tmp/tactile-Y-f316009
+exec
+/bin/bash -lc 'git diff -- risk_mvp/frontend/policy.py' in /tmp/tactile-Y-f316009
+exec
+/bin/bash -lc 'tail -n 22 outputs/risk_mvp/frontend/agent_notes.md' in /tmp/tactile-Y-f316009
+ succeeded in 0ms:
+2026-12-12 20:12:01 CST
+
+ succeeded in 0ms:
+diff --git a/risk_mvp/frontend/policy.py b/risk_mvp/frontend/policy.py
+index 8604a06..78b4951 100644
+--- a/risk_mvp/frontend/policy.py
++++ b/risk_mvp/frontend/policy.py
+@@ -1,11 +1,72 @@
+-"""THE frontend policy the agent edits (risk_mvp/frontend/AGENT.md). It starts as the fixed template
+-(policies/template.py). Only this file may change; see api.py for what obs, the plan and the retry report hold."""
++"""Geometry-only grasp placement.
++
++Center round caps independently of protrusions; approach elongated shapes across
++their narrow axis. Low-aspect shapes share a tilted, inward-shifted wrap grasp.
++"""
++import numpy as np
+ from risk_mvp.frontend.api import library_pose
+ 
+ 
++def geometry(obs):
++    points = np.asarray(obs['points'], float)
++    center = (points.min(axis=0) + points.max(axis=0)) / 2
++    angles = np.linspace(0, np.pi, 90, endpoint=False)
++    axes = np.stack([np.cos(angles), np.sin(angles)], axis=1)
++    widths = np.ptp(points[:, :2] @ axes.T, axis=0)
++    # A circular top contour estimates the body center independently of protrusions.
++    xy = points[points[:, 2] > points[:, 2].max()-.010, :2]
++    if len(xy) >= 12:
++        mask = np.ones(len(xy), dtype=bool)
++        for _ in range(5):
++            v = xy[mask]
++            fit = np.linalg.lstsq(np.c_[2*v, np.ones(len(v))],
++                                  np.sum(v*v, axis=1), rcond=None)[0]
++            radii = np.linalg.norm(xy-fit[:2], axis=1)
++            residual = np.abs(radii-np.median(radii))
++            mask = residual <= max(.002, np.quantile(residual, .8))
++        if (np.median(residual) < .002
++                and abs(np.median(radii)-widths.min()/2) < .15*widths.min()):
++            center[:2] = fit[:2]
++    yaw = 0.
++    elongated = widths.max() > 1.15*widths.min()
++    if elongated:
++        yaw = float(np.rad2deg(angles[np.argmin(widths)]))
++        side = np.array([-np.sin(np.deg2rad(yaw)), np.cos(np.deg2rad(yaw))])
++        support = (points[:, :2]-center[:2]) @ side
++        # Tilt toward the shorter side to avoid lateral protrusions.
++        if support.max()+support.min() > 0:
++            yaw += 180.
++    return points, center, widths, yaw, elongated
++
++
+ def plan(obs):
+-    return library_pose(obs, 'tripod', 0, 0, 'M')
++    points, center, widths, yaw, elongated = geometry(obs)
++    # Low height relative to width: tilt for table clearance and bring the
++    # grasp axis inward so the fingertips engage the sides, not only the top.
++    if obs['height'] / widths.min() < .8:
++        p = library_pose(dict(obs, points=points-center), 'wrap', yaw, -45, 'M')
++        a = np.deg2rad(yaw)
++        p['offset'] = p['offset'] + center - .015*np.array([np.cos(a), np.sin(a), 0.])
++        return p
++    fs = 'wrap' if elongated else 'tripod'
++    p = library_pose(dict(obs, points=points-center), fs, yaw, -30 if elongated else 0, 'M')
++    shift = -.005 * np.clip((obs['height']-.055)/.025, 0., 1.)
++    a = np.deg2rad(yaw)
++    p['offset'] = p['offset'] + center + shift*np.array([np.cos(a), np.sin(a), 1.])
++    if obs['height'] / widths.min() > 1.4:
++        p['offset'][2] += .025
++    return p
+ 
+ 
+ def retry(obs, report):
+-    return None
++    p = plan(obs)
++    attempt = obs['attempt']
++    if report['outcome'] in ('pre_touch', 'table', 'ik_unreachable'):
++        # Raise the open hand to clear the object or table before closing.
++        p['offset'][2] += .025 * attempt
++    else:
++        # Engage the sides more deeply when a finger never reaches them.
++        _, _, _, yaw, _ = geometry(obs)
++        a = np.deg2rad(yaw)
++        p['offset'] -= .010 * attempt * np.array([np.cos(a), np.sin(a), 0.])
++    return p
+
+ succeeded in 0ms:
+
+## 最终分支覆盖
+
+前 13 项按默认种子 24 个首次观测统计，`物体:次数`；重试分支按最终默认种子评价中的实际重试调用统计，同一摆放可能触发两次。
+
+- 顶部轮廓点数至少 12（进行拟合）：005_tomato_soup_can:24、012_strawberry:24、014_lemon:24、015_peach:24、056_tennis_ball:24、061_foam_brick:24、bread_braid_rigid:24、bread_cinnamon_roll_rigid:24、bread_kaiser_rigid:24、glass_cup:24、new_01:24、new_02:24、new_03:24、new_04:24、new_06:24、new_10:24、new_11:24、new_12:24、new_14:24、new_16:24、new_17:24、new_19:24、new_21:24、new_22:24、new_24:24、new_25:24、new_28:7、new_30:24、new_32:24、paper_cup:24、teacup:24。
+- 圆截面拟合未更新中心（包括跳过拟合）：012_strawberry:24、014_lemon:24、015_peach:24、056_tennis_ball:24、061_foam_brick:24、bread_braid_rigid:24、bread_cinnamon_roll_rigid:24、bread_kaiser_rigid:24、new_01:24、new_02:21、new_03:24、new_04:24、new_06:24、new_11:24、new_12:23、new_14:1、new_19:24、new_21:22、new_22:24、new_25:24、new_28:24、new_30:24、new_31:24、new_32:24。
+- 水平截面长宽比大于 1.15：012_strawberry:24、014_lemon:24、015_peach:1、061_foam_brick:24、bread_braid_rigid:24、bread_cinnamon_roll_rigid:2、new_01:24、new_04:24、new_06:1、new_12:24、new_14:24、new_19:24、new_21:24、new_22:24、new_25:24、new_28:4、new_31:24、teacup:24。
+- 细长截面选择相反方向：012_strawberry:12、014_lemon:8、061_foam_brick:12、bread_braid_rigid:13、bread_cinnamon_roll_rigid:1、new_01:12、new_04:14、new_12:12、new_14:12、new_19:9、new_21:9、new_22:15、new_25:11、new_28:3、new_31:11、teacup:14。
+- 非扁平且细长（包裹）：012_strawberry:24、014_lemon:24、015_peach:1、061_foam_brick:24、new_04:24、new_06:1、new_14:24、new_19:24、new_21:24、new_28:4、teacup:24。
+- 非扁平且高度/窄宽不大于 1.4（不额外抬高）：012_strawberry:24、014_lemon:24、015_peach:24、056_tennis_ball:24、061_foam_brick:24、new_02:24、new_03:24、new_04:24、new_06:24、new_16:24、new_24:24、new_32:24、paper_cup:24、teacup:24。
+- 细长截面不反转方向：012_strawberry:12、014_lemon:16、015_peach:1、061_foam_brick:12、bread_braid_rigid:11、bread_cinnamon_roll_rigid:1、new_01:12、new_04:10、new_06:1、new_12:12、new_14:12、new_19:15、new_21:15、new_22:9、new_25:13、new_28:1、new_31:13、teacup:10。
+- 水平截面长宽比不大于 1.15：005_tomato_soup_can:24、015_peach:23、056_tennis_ball:24、bread_cinnamon_roll_rigid:22、bread_kaiser_rigid:24、glass_cup:24、new_02:24、new_03:24、new_06:23、new_10:24、new_11:24、new_16:24、new_17:24、new_24:24、new_28:20、new_30:24、new_32:24、paper_cup:24。
+- 非扁平且不细长（三指）：005_tomato_soup_can:24、015_peach:23、056_tennis_ball:24、glass_cup:24、new_02:24、new_03:24、new_06:23、new_10:24、new_11:24、new_16:24、new_24:24、new_28:20、new_32:24、paper_cup:24。
+- 高度/窄宽小于 0.8（扁平抓取）：bread_braid_rigid:24、bread_cinnamon_roll_rigid:24、bread_kaiser_rigid:24、new_01:24、new_12:24、new_17:24、new_22:24、new_25:24、new_30:24、new_31:24。
+- 圆截面拟合通过并更新中心：005_tomato_soup_can:24、glass_cup:24、new_02:3、new_10:24、new_12:1、new_14:23、new_16:24、new_17:24、new_21:2、new_24:24、paper_cup:24、teacup:24。
+- 非扁平且高度/窄宽大于 1.4（抬高）：005_tomato_soup_can:24、glass_cup:24、new_10:24、new_11:24、new_14:24、new_19:24、new_21:24、new_28:24。
+- 顶部轮廓点数不足 12（跳过拟合）：new_28:17、new_31:24。
+- 碰撞/不可达后抬高重试：bread_braid_rigid:3、bread_kaiser_rigid:23、new_01:14、new_11:23、new_16:7、new_17:6、new_22:4、new_24:31、new_25:13。
+- 未接触后向内重试：bread_braid_rigid:3、bread_kaiser_rigid:23、new_01:31、new_17:6、new_21:14、new_25:13。
+
+最终策略用点云包围盒与圆截面估计主体中心，细长截面沿窄轴包裹；扁平物体使用 -45° 倾角及 15 mm 向内偏移，高细物体抬高手腕。仅对未明显移动的可重试失败改变姿态。主要未解决问题是宽物体预接触、香蕉及易倾倒细物体抓取失败，以及扁平抓取对倾角和高度敏感、存在撞桌；这些结果只是训练集仿真证据，尚不能说明未见物体泛化。计划未指定力，也未有意穿入物体。
+
+diff --git a/risk_mvp/frontend/policy.py b/risk_mvp/frontend/policy.py
+index 0a31e01215b407983d0676c6e1bf125cbec0e31c..e9498b7689e256eb5e4a8786587e68f5835e2e3d
+--- a/risk_mvp/frontend/policy.py
++++ b/risk_mvp/frontend/policy.py
+@@ -44,9 +44,9 @@
+     # Low height relative to width: tilt for table clearance and bring the
+     # grasp axis inward so the fingertips engage the sides, not only the top.
+     if obs['height'] / widths.min() < .8:
+-        p = library_pose(dict(obs, points=points-center), 'wrap', yaw, -30, 'M')
++        p = library_pose(dict(obs, points=points-center), 'wrap', yaw, -50, 'M')
+         a = np.deg2rad(yaw)
+-        p['offset'] = p['offset'] + center - .010*np.array([np.cos(a), np.sin(a), 0.])
++        p['offset'] = p['offset'] + center - .015*np.array([np.cos(a), np.sin(a), 0.])
+         return p
+     fs = 'wrap' if elongated else 'tripod'
+     p = library_pose(dict(obs, points=points-center), fs, yaw, -30 if elongated else 0, 'M')
+@@ -59,4 +59,14 @@
+ 
+ 
+ def retry(obs, report):
+-    return None
++    p = plan(obs)
++    attempt = obs['attempt']
++    if report['outcome'] in ('pre_touch', 'table', 'ik_unreachable'):
++        # Raise the open hand to clear the object or table before closing.
++        p['offset'][2] += .025 * attempt
++    else:
++        # Engage the sides more deeply when a finger never reaches them.
++        _, _, _, yaw, _ = geometry(obs)
++        a = np.deg2rad(yaw)
++        p['offset'] -= .010 * attempt * np.array([np.cos(a), np.sin(a), 0.])
++    return p
+
+codex
+已完成并保留双种子验证最好的 [policy.py](/tmp/tactile-Y-f316009/risk_mvp/frontend/policy.py)。
+
+- 训练集完整评测中，默认种子和种子 1 的拿住率均为 **62.37%**；上一轮分别为 54.17% 和 53.65%。
+- 相对同种子两套基线中较好者，最大单物体下降分别为 4.17 和 12.5 个百分点，均符合限制。
+- 扁平物体拿住率有所改善，但撞桌增多；宽物体、香蕉和易倾倒细长物体仍是难点。未评测留出集。
+
+[实验记录与各分支触发物体](/tmp/tactile-Y-f316009/outputs/risk_mvp/frontend/agent_notes.md) · [最终默认种子评测](/tmp/tactile-Y-f316009/outputs/risk_mvp/frontend/dev/final/summary.txt)
+diff --git a/risk_mvp/frontend/policy.py b/risk_mvp/frontend/policy.py
+index 0a31e01215b407983d0676c6e1bf125cbec0e31c..e9498b7689e256eb5e4a8786587e68f5835e2e3d
+--- a/risk_mvp/frontend/policy.py
++++ b/risk_mvp/frontend/policy.py
+@@ -44,9 +44,9 @@
+     # Low height relative to width: tilt for table clearance and bring the
+     # grasp axis inward so the fingertips engage the sides, not only the top.
+     if obs['height'] / widths.min() < .8:
+-        p = library_pose(dict(obs, points=points-center), 'wrap', yaw, -30, 'M')
++        p = library_pose(dict(obs, points=points-center), 'wrap', yaw, -50, 'M')
+         a = np.deg2rad(yaw)
+-        p['offset'] = p['offset'] + center - .010*np.array([np.cos(a), np.sin(a), 0.])
++        p['offset'] = p['offset'] + center - .015*np.array([np.cos(a), np.sin(a), 0.])
+         return p
+     fs = 'wrap' if elongated else 'tripod'
+     p = library_pose(dict(obs, points=points-center), fs, yaw, -30 if elongated else 0, 'M')
+@@ -59,4 +59,14 @@
+ 
+ 
+ def retry(obs, report):
+-    return None
++    p = plan(obs)
++    attempt = obs['attempt']
++    if report['outcome'] in ('pre_touch', 'table', 'ik_unreachable'):
++        # Raise the open hand to clear the object or table before closing.
++        p['offset'][2] += .025 * attempt
++    else:
++        # Engage the sides more deeply when a finger never reaches them.
++        _, _, _, yaw, _ = geometry(obs)
++        a = np.deg2rad(yaw)
++        p['offset'] -= .010 * attempt * np.array([np.cos(a), np.sin(a), 0.])
++    return p
+
+tokens used
+191,531
+已完成并保留双种子验证最好的 [policy.py](/tmp/tactile-Y-f316009/risk_mvp/frontend/policy.py)。
+
+- 训练集完整评测中，默认种子和种子 1 的拿住率均为 **62.37%**；上一轮分别为 54.17% 和 53.65%。
+- 相对同种子两套基线中较好者，最大单物体下降分别为 4.17 和 12.5 个百分点，均符合限制。
+- 扁平物体拿住率有所改善，但撞桌增多；宽物体、香蕉和易倾倒细长物体仍是难点。未评测留出集。
+
+[实验记录与各分支触发物体](/tmp/tactile-Y-f316009/outputs/risk_mvp/frontend/agent_notes.md) · [最终默认种子评测](/tmp/tactile-Y-f316009/outputs/risk_mvp/frontend/dev/final/summary.txt)
